@@ -1,6 +1,6 @@
 # Database architecture
 
-**Status:** PostgreSQL, versioned migrations and tenant isolation are Approved (P001 §4). The details are Proposed. No schema exists. SQL here is illustrative and untested.
+**Status:** PostgreSQL, versioned migrations and tenant isolation are Approved (P001 §4). The details are Proposed. Phase 01 added the logins and one `system_info` table. The ticketing and admission SQL here is illustrative and untested.
 
 ## Conventions
 
@@ -60,6 +60,7 @@ Append-only, balanced entries. The application role has no `UPDATE` or `DELETE` 
 
 ## Migrations
 
+0. A new server is prepared once with [bootstrap.sql](../../backend/database/bootstrap.sql), run by an administrator. It creates the logins and the database. Each migration then grants the application login only what it needs.
 1. Forward-only, versioned files in `backend/migrations/`. A merged migration is never edited.
 2. Run by a dedicated role as a pre-deploy step. A failure stops the release.
 3. Compatible with the version already running: add first, backfill, switch, then remove in a later release.

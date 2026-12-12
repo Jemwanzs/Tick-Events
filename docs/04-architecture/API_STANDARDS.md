@@ -1,6 +1,6 @@
 # API standards
 
-**Status:** Versioned, strongly typed API is Approved (P001 §4). Conventions are Proposed. No endpoints exist.
+**Status:** Versioned, strongly typed API is Approved (P001 §4). Conventions are Proposed beyond what Phase 01 uses: health, system status, errors and request IDs. The generated contract is [openapi.json](../../backend/openapi.json).
 
 ## Shape
 
@@ -38,7 +38,7 @@ Use the RFC 9457 problem format:
 }
 ```
 
-`code` is stable and translated by the client. Responses never include stack traces, SQL or internal names.
+Phase 01 omits `type` and `errors`, which are optional, until there are error pages and validated input. `code` is stable and translated by the client. The server always creates the request ID and ignores one sent by a caller. Responses never include stack traces, SQL or internal names.
 
 | Status | Use |
 |---|---|

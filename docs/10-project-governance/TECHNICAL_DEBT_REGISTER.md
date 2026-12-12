@@ -1,12 +1,14 @@
 # Technical debt register
 
-**Status:** Current. No code exists, so there is no technical debt.
+**Status:** Current on 2026-12-12.
 
 Debt is a shortcut taken knowingly, with a plan to remove it. It is not a place for defects, missing requirements or unapproved work.
 
 | ID | Phase | Shortcut | Why accepted | Risk while it stays | Remove by | Approved by | Status |
 |---|---|---|---|---|---|---|---|
-| – | – | None | – | – | – | – | – |
+| – | – | None accepted | – | – | – | – | – |
+
+Phase 01 deliberately has browser-default styling and one small message file. Both are in its approved plan and are replaced in P02, so they are not recorded as debt.
 
 ## Rules
 

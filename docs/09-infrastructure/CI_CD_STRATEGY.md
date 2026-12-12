@@ -1,6 +1,6 @@
 # CI/CD strategy
 
-**Status:** Automated build, test and deployment are Approved (P001 §4). Design Proposed. No pipeline exists.
+**Status:** Automated build, test and deployment are Approved (P001 §4). The pull request pipeline is written in [ci.yml](../../.github/workflows/ci.yml) and passes a syntax check. **It has not run on GitHub yet.** Deployment steps are Proposed.
 
 ## On every pull request (P01)
 
@@ -14,7 +14,7 @@
 | Supply chain | Secrets, vulnerabilities, licences |
 | Documentation | Relative links resolve |
 
-Jobs run in parallel, and a change to documentation alone skips unrelated jobs. Aim for under ten minutes.
+A further job builds the container, runs it without root rights and checks that it stops cleanly. Jobs run in parallel. All run on every change for now; skip unrelated ones only if time or cost requires it. Aim for under ten minutes.
 
 ## After merge to `main`
 

@@ -44,7 +44,7 @@ PostgreSQL superusers and roles with `BYPASSRLS` ignore these policies. Managed 
 | `tickevents_public` | Marketplace | Reads views of published, public event fields only |
 | `tickevents_platform` | Console and system jobs | Narrow, explicit policies; every use audited |
 
-The application checks at startup that its role is neither superuser nor `BYPASSRLS`, and refuses to start otherwise.
+The migrator and application roles exist since Phase 01; the other two arrive with their features. The application checks at startup that its role is not a superuser, cannot bypass row-level security, cannot create roles or databases, and neither owns nor can change the schema. Otherwise it refuses to start.
 
 ## Paths that cross tenants
 

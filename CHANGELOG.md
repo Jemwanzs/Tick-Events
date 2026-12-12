@@ -10,4 +10,6 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Standing development guide (`CLAUDE.md`) and repository hygiene files.
 - Two supplied brand boards, stored as reference material.
 
-No application functionality exists yet.
+- Phase 01 foundation: Rust API with health and status endpoints, PostgreSQL roles and migrations, React skeleton, exact money type, automated tests, CI workflow and container file.
+
+No product features exist yet.

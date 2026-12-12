@@ -16,8 +16,8 @@
 | R-010 | Name already in use or not registrable | Medium | Unknown | Search before branding; identifier is easy to change early | Before public use | Management | Open |
 | R-011 | Reliance on one or two people | High | Medium | Documentation, handover, shared access to accounts | Absence | Owner | Open |
 | R-012 | Fraudulent organizers sell fake events | High | Medium | Verification, reporting, provider holds, gradual opening | Before open sign-up | Management | Open |
-| R-013 | New major library versions do not work together | Low | Medium | Compatibility check in P01-M1 | Build failure | Engineering | Open |
+| R-013 | New major library versions do not work together | Low | Low | Checked in P01; TypeScript pinned to 5.9 | Build failure | Engineering | Closed |
 | R-014 | Financial plan rests on unexplained revenue | Medium | High | Rebuild the model with cases | Before funding decisions | Management | Open |
 | R-015 | Logo arrives late and forces rework | Low | Medium | Text placeholder; isolated brand components | P02 starts | Owner | Open |
 | R-016 | Documentation drifts from the code | Medium | Medium | Same-change updates; link checks in CI | Any mismatch | Engineering | Open |
-| R-017 | Local tools block Phase 01 | Medium | High | Fix Docker, update Node, move the folder | Phase 01 starts | Owner | Open |
+| R-017 | Local tools block Phase 01 | Medium | High | Local database no longer needs Docker. Update Node, free disk space | Any build failure | Owner | Open |

@@ -7,7 +7,7 @@
 | Phase | Name | Depends on | Status |
 |---|---|---|---|
 | P00 | Project planning and initialization | – | Verified; approved 2026-12-12 |
-| P01 | Full-stack foundation | P00 | In progress |
+| P01 | Full-stack foundation | P00 | Under testing |
 | P02 | Brand identity and responsive design system | P01 | Planned |
 | P03 | Authentication, tenancy and security | P01, P02 | Planned |
 | P04 | Platform owner console foundation | P03 | Planned |
