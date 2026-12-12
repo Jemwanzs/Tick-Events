@@ -1,0 +1,44 @@
+import { readFileSync } from 'node:fs';
+
+import { expect, test } from 'vitest';
+
+// Recalculates WCAG contrast from the real token file, so that a colour change
+// cannot quietly make text unreadable.
+const css = readFileSync('src/styles/tokens.css', 'utf8');
+const tokens = new Map(
+  [...css.matchAll(/--color-([\w-]+): light-dark\((#\w{6}), (#\w{6})\)/g)].map(
+    ([, name, light, dark]) => [name, { light, dark }],
+  ),
+);
+
+function luminance(hex: string): number {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((start) => {
+    const value = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(one: string, two: string, theme: 'light' | 'dark'): number {
+  const [a, b] = [one, two].map((name) => {
+    const hex = tokens.get(name)?.[theme];
+    if (!hex) throw new Error(`No token called ${name}`);
+    return luminance(hex);
+  }) as [number, number];
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+const text = ['text', 'text-muted', 'link', 'success', 'warning', 'error', 'info'];
+const pairs = [
+  ...text.flatMap((name) => [[name, 'bg', 4.5] as const, [name, 'surface', 4.5] as const]),
+  ['action-text', 'action-bg', 4.5] as const,
+  ...['border-input', 'focus'].flatMap((name) => [
+    [name, 'bg', 3] as const,
+    [name, 'surface', 3] as const,
+  ]),
+];
+
+test.each(pairs)('%s on %s reaches %s:1 in both themes', (one, two, minimum) => {
+  expect(contrast(one, two, 'light')).toBeGreaterThanOrEqual(minimum);
+  expect(contrast(one, two, 'dark')).toBeGreaterThanOrEqual(minimum);
+});

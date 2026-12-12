@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Tick'Events",
+  "short_name": "Tick'Events",
+  "description": "Create. Connect. Experience.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#f5ebdd",
+  "theme_color": "#f5ebdd",
+  "icons": [
+    { "src": "/icons/app-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/app-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icons/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

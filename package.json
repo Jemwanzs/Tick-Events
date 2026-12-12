@@ -25,6 +25,7 @@
     "test": "npm run test -w @tickevents/web",
     "test:backend": "node --env-file=.env scripts/backend.mjs test",
     "test:e2e": "node --env-file=.env scripts/e2e.mjs",
+    "brand:icons": "node scripts/brand-icons.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "check:licenses": "node scripts/check-licenses.mjs"
   },

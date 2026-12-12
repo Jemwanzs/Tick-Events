@@ -7,12 +7,14 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run types && vite build",
+    "build:diagnostics": "vite build --outDir ../../.local/web-diagnostics --emptyOutDir",
     "preview": "vite preview",
     "types": "tsc --noEmit",
     "test": "vitest run",
     "api:types": "openapi-typescript ../../backend/openapi.json --output src/shared/api/schema.ts"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "5.3.1",
     "@tanstack/react-query": "5.108.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
