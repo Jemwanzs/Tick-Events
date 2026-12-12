@@ -5,19 +5,19 @@
 | Item | State |
 |---|---|
 | Current phase | P01 Full-stack foundation, extended by P002 |
-| Phase status | Under testing. Built and tested locally; **not complete**, because hosted CI results and both containers are unproven |
+| Phase status | Under testing. The foundation passed CI and is on `main`. The P002 work has not run in CI yet |
 | Last completed milestone | P00, approved 2026-12-12 (D-015) |
-| Current milestone | P01-M7 and M8, waiting for CI results |
+| Current milestone | P01-M8, waiting for the checks on the second pull request |
 | Approved scope | [PHASE_01_PLAN](../07-development/PHASE_01_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
-| Remote repository | `main` holds Phase 00. `feat/p01-foundation` is in pull request 1. `feat/p01-brand-foundation` (P002 work) is pushed |
-| **Next action** | **Owner reports the check results on pull request 1** |
+| Remote repository | `main` holds Phase 00 and the Phase 01 foundation (pull request 1). `feat/p01-brand-foundation` (P002 work) is pushed |
+| **Next action** | **Owner opens the pull request for `feat/p01-brand-foundation` and reports the check results** |
 
 ## Decisions needed now
 
-1. Report the result of the checks on pull request 1, or sign in GitHub's command-line tool on this computer (GAP-022).
-2. Open a pull request for `feat/p01-brand-foundation` after the first is merged.
-3. Approve Phase 01 once both pull requests pass, then the [Phase 02 plan](../07-development/PHASE_02_PLAN.md).
+1. Open the pull request for `feat/p01-brand-foundation` and report its checks (GAP-022).
+2. Decide how to protect `main` (D-206, GAP-017). Until then, merge only when checks are green.
+3. Approve Phase 01 once the checks pass, then the [Phase 02 plan](../07-development/PHASE_02_PLAN.md).
 4. Supply vector, light and single-colour versions of the logo (GAP-001).
 5. Start legal advice on ticket money and data transfer (D-201, D-203).
 
@@ -31,7 +31,7 @@ Everything else is in the [decision log](DECISION_LOG.md).
 | P01-A2 Browser, API and PostgreSQL connected | Pass | Browser test reads a value that exists only in the database |
 | P01-A3 Readiness fails without the database; liveness does not | Pass | Rust tests, and a browser test that cuts the real connection and restores it |
 | P01-A4 Application login cannot change the schema or bypass rules | Pass | Nine forbidden statements refused; privileged logins refused at startup |
-| P01-A5 All CI checks run and block on failure | **Not yet met** | Caught deliberate faults locally. No result seen from GitHub |
+| P01-A5 All CI checks run and block on failure | **Partly met** | All five jobs passed on GitHub on 2026-12-13 (run 2). A failed run is shown as red but does not stop a merge (GAP-017) |
 | P01-A6 Generated API types match the backend | Pass | Regenerated without differences |
 | P01-A7 No floating-point money | Pass | Generated tests; lint rule forbids floating-point arithmetic |
 | P01-A8 No critical or high finding | Pass | cargo-deny, npm audit and gitleaks are clean |
@@ -54,10 +54,10 @@ Run on 2026-12-13 on Windows, with Node.js 24.24.0, Rust 1.96.1 and PostgreSQL 1
 | Format, lint, types, release-style web build | Pass |
 | Secrets, vulnerabilities, licences | Pass |
 | Documentation links | All resolve |
-| GitHub Actions | Result not seen |
-| Both container images | Not built; Docker unavailable here |
+| GitHub Actions | Foundation: all five jobs passed (run 2, as reported by the owner). P002 work: not run yet |
+| Container images | Backend: built, run without root rights and stopped cleanly in CI. Web: not built yet |
 | Web server configuration (Caddyfile) | **Never run** |
-| Docker database setup | Not run; same reason |
+| Docker database setup | Works in CI |
 | Screen reader, real phones, real Safari | Not done |
 
 ## Defects

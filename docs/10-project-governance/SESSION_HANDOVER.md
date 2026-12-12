@@ -15,13 +15,13 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Not done, and why**
 
-- CI has not been seen to pass, because GitHub's command-line tool is not installed here (GAP-022).
+- CI results must come from the owner, because GitHub's command-line tool is not installed here (GAP-022). The first run never started, because the account's Actions allowance was blocked by billing. Run 2 passed all five jobs, and pull request 1 was merged.
 - The web image and Caddyfile have not been seen to work. CI checks them on the second pull request (GAP-021).
 - `.railway/railway.ts` is not written. It needs a package and a real project.
 
 **What the next session must know**
 
-1. Stack the pull requests: `feat/p01-foundation` first, then `feat/p01-brand-foundation`.
+1. If all CI jobs fail within seconds, check GitHub billing first.
 2. The logo has white lettering, so the header is dark in both themes. The interface palette stays brown and cream (D-234, Proposed).
 3. Browser tests build the web app twice: `dist` is the normal build, `.local/web-diagnostics` has connection details.
 4. The full three-browser run takes 8 to 15 minutes here. `CI=1` turns on Firefox and WebKit; without it only Chromium runs.

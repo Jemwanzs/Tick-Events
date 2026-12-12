@@ -1,6 +1,6 @@
 # CI/CD strategy
 
-**Status:** Automated build, test and deployment are Approved (P001 §4). The pull request pipeline is written in [ci.yml](../../.github/workflows/ci.yml) and passes a syntax check. It runs on pull request 1; **no result has been seen yet** (GAP-022). Deployment steps are Proposed.
+**Status:** Automated build, test and deployment are Approved (P001 §4). The pull request pipeline is written in [ci.yml](../../.github/workflows/ci.yml) and passes a syntax check. All five jobs passed on pull request 1 on 2026-12-13, in about four minutes. The web image steps were added later and have not run yet (GAP-021). Deployment steps are Proposed.
 
 ## On every pull request (P01)
 
