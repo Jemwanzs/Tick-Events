@@ -1,0 +1,10 @@
+# Only the web image uses this folder as its context. List what it needs.
+*
+!package.json
+!package-lock.json
+!apps/web
+!assets/brand/provisional
+!tests/e2e/package.json
+**/node_modules
+**/dist
+**/.env*
