@@ -151,6 +151,29 @@ jobs:
           docker run --rm --network host --env-file .env tickevents-backend migrate
           docker run -d --name api --network host --env-file .env tickevents-backend
           curl -sSf --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health/ready
+      - run: docker build -f apps/web/Dockerfile -t tickevents-web .
+      - name: Run the web image against the API, and check routing and headers
+        run: |
+          test "$(docker inspect -f '{{.Config.User}}' tickevents-web)" = nobody
+          docker run -d --name web --network host -e PORT=8081 -e API_UPSTREAM=127.0.0.1:8080 tickevents-web
+          web=http://127.0.0.1:8081
+          curl -sSf --retry 20 --retry-delay 1 --retry-all-errors "$web/" > page.html
+          curl -sSf "$web/api/v1/status" | grep available
+          curl -sSf "$web/any/app/address" | grep 'id="root"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$web/assets/missing.js")" = 404
+          script="$(grep -o '/assets/[^"]*\.js' page.html | head -n 1)"
+          curl -sSfI "$web$script" | grep -i 'cache-control: public, max-age=31536000, immutable'
+          # The browser tests prove that the app works under this exact policy.
+          policy="$(grep -o "default-src 'none'[^\"]*" apps/web/Caddyfile)"
+          grep -F "$policy" apps/web/vite.config.ts
+          curl -sSfI "$web/" | grep -F "$policy"
+      - name: Show web server logs after a failure
+        if: failure()
+        run: docker logs web
+      - name: Stop cleanly
+        run: |
+          docker stop --time 10 web
+          test "$(docker inspect -f '{{.State.ExitCode}}' web)" = 0
           docker stop --time 10 api
           docker logs api
           test "$(docker inspect -f '{{.State.ExitCode}}' api)" = 0
