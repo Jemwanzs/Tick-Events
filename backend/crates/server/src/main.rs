@@ -1,8 +1,8 @@
-use std::{error::Error, io::Write, process::ExitCode, sync::Arc};
+use std::{error::Error, io::Write, net::Ipv4Addr, process::ExitCode, sync::Arc};
 
 use tickevents_core::{clock::SystemClock, id::TimeOrderedIds};
 use tickevents_server::{
-    config::{ApiConfig, MigrateConfig},
+    config::{ApiConfig, Environment, MigrateConfig},
     db,
     http::{self, AppState},
     telemetry,
@@ -43,7 +43,12 @@ async fn api() -> Result<(), Box<dyn Error>> {
     let pool = db::connect(&config.database_url, config.max_connections).await?;
     db::ensure_unprivileged(&pool).await?;
 
-    let listener = TcpListener::bind(("0.0.0.0", config.port)).await?;
+    // A developer's API is not offered to the rest of their network.
+    let address = match config.environment {
+        Environment::Development => Ipv4Addr::LOCALHOST,
+        Environment::Staging | Environment::Production => Ipv4Addr::UNSPECIFIED,
+    };
+    let listener = TcpListener::bind((address, config.port)).await?;
     tracing::info!(port = config.port, environment = %config.environment, "api listening");
 
     let state = AppState {
