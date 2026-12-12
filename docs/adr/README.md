@@ -10,15 +10,16 @@ An ADR keeps the context and consequences of a significant technical decision. T
 
 ## Records
 
-None yet. No architecture recommendation has been approved, so writing accepted records now would be misleading.
+| ADR | Subject | Decision | Status |
+|---|---|---|---|
+| [0001](0001-modular-monolith-with-axum.md) | Modular monolith with Axum | D-101 | Accepted |
+| [0002](0002-sqlx-and-forward-only-migrations.md) | SQLx and migrations | D-102 | Accepted |
+| [0003](0003-repository-and-frontend-layout.md) | Repository and frontend layout | D-104, D-105, D-106, D-115 | Accepted |
 
 ## Queue
 
 | Planned | Subject | Decision | Write when |
 |---|---|---|---|
-| 0001 | Modular monolith with Axum | D-101 | Phase 01 approved |
-| 0002 | SQLx and migrations | D-102 | Phase 01 approved |
-| 0003 | Repository and frontend layout | D-104, D-105 | Phase 01 approved |
 | 0004 | Tenant isolation | D-103 | Before P03 |
 | 0005 | Sessions | D-111 | Before P03 |
 | 0006 | Background jobs and outbox | D-112 | Before P03 |

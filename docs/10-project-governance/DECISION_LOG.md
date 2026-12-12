@@ -24,18 +24,19 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Logo concept: ticket shape with checkmark. Final artwork still to be supplied | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-015 | Phase 00 approved; first push to `main` approved; Phase 01 approved to start. Covers D-101, D-102, D-104, D-105, D-106, D-115 and D-117 | Owner reply, 2026-12-12 |
 
-## Needed to start Phase 01
+## Phase 01 foundation decisions
 
 | ID | Question | Recommendation | Status |
 |---|---|---|---|
-| D-101 | Backend architecture and HTTP framework | Modular monolith with Axum and Tokio. Keeps stock, money and admission in simple transactions | Awaiting approval |
-| D-102 | Database library | SQLx. Plain checked SQL suits row-level security and locking | Awaiting approval |
-| D-104 | Repository layout | `apps/`, `backend/`, `tests/`, as in [APPLICATION_STRUCTURE](../04-architecture/APPLICATION_STRUCTURE.md) | Awaiting approval |
-| D-105 | Number of frontend apps | One web app; scanner separate from P10 | Awaiting approval |
-| D-106 | Node version and package manager | Node.js 24 LTS and npm workspaces | Awaiting approval |
-| D-115 | API contract | OpenAPI generated from Rust, types generated for TypeScript | Awaiting approval |
-| D-117 | Git workflow | One permanent branch, short-lived branches, squash merges | Awaiting approval |
+| D-101 | Backend architecture and HTTP framework | Modular monolith with Axum and Tokio. Keeps stock, money and admission in simple transactions | Approved 2026-12-12 |
+| D-102 | Database library | SQLx. Plain checked SQL suits row-level security and locking | Approved 2026-12-12 |
+| D-104 | Repository layout | `apps/`, `backend/`, `tests/`, as in [APPLICATION_STRUCTURE](../04-architecture/APPLICATION_STRUCTURE.md) | Approved 2026-12-12 |
+| D-105 | Number of frontend apps | One web app; scanner separate from P10 | Approved 2026-12-12 |
+| D-106 | Node version and package manager | Node.js 24 LTS and npm workspaces | Approved 2026-12-12 |
+| D-115 | API contract | OpenAPI generated from Rust, types generated for TypeScript | Approved 2026-12-12 |
+| D-117 | Git workflow | One permanent branch, short-lived branches, squash merges | Approved 2026-12-12 |
 | D-116 | Roadmap adjustments | Accept the eight listed in the [roadmap](../07-development/DEVELOPMENT_ROADMAP.md#recommended-sequencing-adjustments) | Awaiting approval; needed by P03 |
 
 ## Technical recommendations for later phases
@@ -43,7 +44,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | ID | Question | Recommendation | Needed by | Status |
 |---|---|---|---|---|
 | D-103 | Tenant isolation | Shared tables with `tenant_id`, forced row-level security, unprivileged role | P03 | Proposed |
-| D-107 | PostgreSQL version | Newest stable major that Railway supports | P01-M3 | Proposed |
+| D-107 | PostgreSQL version | PostgreSQL 17 for Phase 01, because it is the version available to test against locally. Check what Railway offers and reconsider a newer major before the first staging database | First staging | Proposed |
 | D-108 | Brand palette | Confirm the P001 palette over the two brand boards | P02 | Awaiting approval |
 | D-109 | Derived and dark colours | Accept the accessible values in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md) | P02 | Proposed |
 | D-110 | Styling approach | Tailwind CSS over CSS variables | P02 | Proposed |
