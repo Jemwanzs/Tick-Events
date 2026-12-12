@@ -140,10 +140,14 @@ test('a normal build shows no connection details', async ({ page }) => {
   expect(requests.filter((path) => path.startsWith('/api'))).toEqual([]);
 });
 
-test('icons and manifest are served', async ({ page, request }) => {
+test('logo, icons and manifest are served', async ({ page, request }) => {
   await page.goto('/');
+  const logo = page.getByRole('img', { name: "Tick'Events" });
+  await expect
+    .poll(() => logo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
   for (const rel of ['icon', 'apple-touch-icon', 'manifest']) {
-    const href = await page.locator(`link[rel="${rel}"]`).getAttribute('href');
+    const href = await page.locator(`link[rel="${rel}"]`).first().getAttribute('href');
     const response = await request.get(href ?? 'missing');
     expect(response.ok(), rel).toBe(true);
     expect(response.headers()['content-type'], rel).not.toContain('text/html');

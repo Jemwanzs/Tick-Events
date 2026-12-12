@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 50">
-  <!-- PROVISIONAL drawing of the supplied concept. Not approved artwork (GAP-001). -->
-  <mask id="check">
-    <rect width="64" height="50" fill="#fff" />
-    <path d="M16.5 22.5 28.5 33 49 14.5" fill="none" stroke="#000" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round" />
-  </mask>
-  <path mask="url(#check)" d="M4 0H60a4 4 0 0 1 4 4V17a8 8 0 0 0 0 16V46a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V33a8 8 0 0 0 0-16V4a4 4 0 0 1 4-4Z" />
-</svg>

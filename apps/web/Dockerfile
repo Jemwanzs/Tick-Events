@@ -6,7 +6,6 @@ COPY apps/web/package.json apps/web/
 COPY tests/e2e/package.json tests/e2e/
 RUN npm ci --ignore-scripts
 COPY apps/web apps/web
-COPY assets/brand/provisional assets/brand/provisional
 RUN npm run build
 
 FROM caddy:2.11.9-alpine

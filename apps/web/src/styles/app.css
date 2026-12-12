@@ -92,6 +92,17 @@ main:focus {
   transform: translateY(-200%);
 }
 
+/* Dark in both themes, because the approved logo needs a dark surface. */
+.site-header {
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-header);
+}
+
+.site-header :focus-visible,
+.skip-link:focus-visible {
+  outline-color: var(--color-header-focus);
+}
+
 .site-header .container {
   display: flex;
   flex-wrap: wrap;
@@ -129,30 +140,9 @@ main:focus {
 }
 
 .logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  font: 700 min(1.625rem, 6.9vw) / 1 var(--font-sans);
-  letter-spacing: -0.02em;
-}
-
-/* The shape is a mask, so one file works on any background. */
-.logo-symbol {
-  inline-size: 1.4em;
-  aspect-ratio: 64 / 50;
-  background: var(--logo-symbol);
-  mask: var(--logo-image) center / contain no-repeat;
-  forced-color-adjust: none;
-}
-
-.logo-apostrophe {
-  color: var(--logo-apostrophe);
-}
-
-@media (forced-colors: active) {
-  .logo-symbol {
-    background: CanvasText;
-  }
+  display: block;
+  inline-size: min(10.5rem, 48vw);
+  block-size: auto;
 }
 
 /* Controls */

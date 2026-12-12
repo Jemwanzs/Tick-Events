@@ -4,8 +4,7 @@ The authoritative list, with licences and missing items, is the [brand asset reg
 
 | Folder | Contents |
 |---|---|
-| `reference/` | Supplied brand boards and an alternative monogram. Direction only, not production artwork |
-| `provisional/` | Drawings of the supplied concept, used until approved artwork arrives. The web app imports from here |
-| `logo/` | To be created when the approved logo files arrive |
+| `reference/` | Supplied brand boards. History and direction only, not production artwork |
+| `logo/` | The approved logo and symbol (D-017). Masters: do not edit |
 
-No approved logo file exists in this repository yet. Do not present the provisional files as approved.
+Run `npm run brand:images` after a master changes. The full logo works only on dark surfaces.

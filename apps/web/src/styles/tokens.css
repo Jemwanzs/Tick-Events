@@ -19,9 +19,9 @@
   --color-error: light-dark(#a8321f, #f2a092);
   --color-info: light-dark(#2b5c8a, #9cc4ea);
 
-  /* Logo only. Caramel is too faint for text. */
-  --logo-symbol: light-dark(#795039, #f5ebdd);
-  --logo-apostrophe: #b88760;
+  /* The same in both themes. The approved logo needs a dark surface. */
+  --color-header: #2a1c15;
+  --color-header-focus: #f5ebdd;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
