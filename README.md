@@ -6,7 +6,7 @@ Tick'Events is a multi-tenant event management, ticketing and access control pla
 
 ## Status
 
-**Phase 01: full-stack foundation.** The repository runs a connected skeleton: a branded web page, API and database. It has no product features yet, and the logo is provisional. The current position is in [PROJECT_STATUS.md](docs/10-project-governance/PROJECT_STATUS.md).
+**Phase 01: full-stack foundation.** The repository runs a connected skeleton: a branded web page, API and database. It has no product features yet. The current position is in [PROJECT_STATUS.md](docs/10-project-governance/PROJECT_STATUS.md).
 
 ## Where to start
 
@@ -49,7 +49,7 @@ Before the first browser test, run `npx playwright install chromium` in `tests/e
 | `npm run test:e2e` | Browser tests; builds everything and needs the database |
 | `npm run lint`, `npm run format` | Checks or fixes style |
 | `npm run api:generate` | Regenerates `openapi.json` and the TypeScript types after an API change |
-| `npm run brand:icons` | Redraws the app icons after the master in `assets/brand` changes |
+| `npm run brand:images` | Remakes the web logo and icons after a master in `assets/brand/logo` changes |
 | `npm run check:docs`, `check:licenses` | Checks links and npm licences |
 
 ### Stop, restart and fix

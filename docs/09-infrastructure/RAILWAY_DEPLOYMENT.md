@@ -18,13 +18,13 @@ Platform facts below come from Railway's documentation, read on 2026-12-12 and 2
 
 | Setting | `api` | `web` |
 |---|---|---|
-| Root directory | `backend` | Repository root, because the build needs the lockfile and brand files |
+| Root directory | `backend` | Repository root, because the build needs the lockfile |
 | Dockerfile | `backend/Dockerfile` | `apps/web/Dockerfile` |
 | Build and start commands | From the Dockerfile | From the Dockerfile |
 | Migrations | `/usr/local/bin/tickevents migrate` before the new version starts | None |
 | Health check | `/health/ready` | `/` |
 | Variables | `APP_ENV`, `DATABASE_URL`, `MIGRATION_DATABASE_URL`, `PORT` | `API_UPSTREAM`, such as `api.railway.internal:8080`, and `PORT` |
-| Rebuild when these change | `backend/**` | `apps/web/**`, `assets/brand/**`, `package-lock.json` |
+| Rebuild when these change | `backend/**` | `apps/web/**`, `package-lock.json` |
 
 Set `PORT` to 8080 on `api`, so that `web` knows where to find it. Every variable is listed in [ENVIRONMENT_STRATEGY](ENVIRONMENT_STRATEGY.md#configuration).
 
@@ -39,7 +39,7 @@ Set `PORT` to 8080 on `api`, so that `web` knows where to find it. Every variabl
 1. The backend image has no command shell. Railway's documentation does not say whether a pre-deploy command needs one. If it does, run migrations from a separate service.
 2. A pre-deploy command sees its service's variables, so the running API would also hold the migration login. A separate migration service avoids this (D-119).
 3. The API listens on IPv4. Private names resolve to IPv4 and IPv6 in environments created after 16 October 2025, and to IPv6 only in older ones. Use a new environment.
-4. The web image and its server configuration have never run (GAP-021).
+4. The web image and its server configuration must first pass in CI (GAP-021).
 
 ## Region
 

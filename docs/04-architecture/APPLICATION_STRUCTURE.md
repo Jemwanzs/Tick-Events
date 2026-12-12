@@ -31,7 +31,7 @@ Tick-Events/
 ├── scripts/                  Development and checking commands
 ├── tests/e2e/                Playwright
 ├── docs/
-├── assets/brand/             Master brand files; the web app imports from here
+├── assets/brand/             Master brand files; a script makes the web versions
 ├── .github/workflows/
 ├── compose.yaml              Local PostgreSQL
 └── package.json              npm workspaces
@@ -48,7 +48,7 @@ P002 asks for an evaluation and allows existing conventions. The responsibilitie
 | `backend/src/…` | `backend/crates/server/src/`, `crates/core/` | Separate crates let the compiler enforce module boundaries |
 | `domain/`, `modules/`, `services/` | One crate per module, from P03 | Would be empty now |
 | `infrastructure/` | `Dockerfile` and `Caddyfile` beside the app they run | Would hold nothing else |
-| `frontend/public/brand/` | `assets/brand/`, imported by the build | One copy, so versions cannot conflict |
+| `frontend/public/brand/` | `assets/brand/logo/`, scaled by `npm run brand:images` | One set of masters, and a documented process for web copies |
 
 Empty folders are not created in advance. `packages/` appears when the scanner needs the design system.
 

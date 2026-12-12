@@ -7,21 +7,21 @@
 | Current phase | P01 Full-stack foundation, extended by P002 |
 | Phase status | Under testing. Built and tested locally; **not complete**, because hosted CI results and both containers are unproven |
 | Last completed milestone | P00, approved 2026-12-12 (D-015) |
-| Current milestone | P01-M7 and M8, waiting for a pull request and CI result |
+| Current milestone | P01-M7 and M8, waiting for CI results |
 | Approved scope | [PHASE_01_PLAN](../07-development/PHASE_01_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
-| Remote repository | `main` holds Phase 00. `feat/p01-foundation` is pushed. `feat/p01-brand-foundation` (P002 work) is local only |
-| **Next action** | **Owner opens the pull request for `feat/p01-foundation` and approves pushing `feat/p01-brand-foundation`** |
+| Remote repository | `main` holds Phase 00. `feat/p01-foundation` is in pull request 1. `feat/p01-brand-foundation` (P002 work) is pushed |
+| **Next action** | **Owner reports the check results on pull request 1** |
 
 ## Decisions needed now
 
-1. Open the first pull request, so that CI runs, and share its result (GAP-022).
-2. Approve pushing `feat/p01-brand-foundation`.
-3. Allow the CI change that builds and checks the web image (GAP-021).
-4. Choose the logo: brown ticket or "TE" monogram (D-233), and supply production files (GAP-001).
+1. Report the result of the checks on pull request 1, or sign in GitHub's command-line tool on this computer (GAP-022).
+2. Open a pull request for `feat/p01-brand-foundation` after the first is merged.
+3. Approve Phase 01 once both pull requests pass, then the [Phase 02 plan](../07-development/PHASE_02_PLAN.md).
+4. Supply vector, light and single-colour versions of the logo (GAP-001).
 5. Start legal advice on ticket money and data transfer (D-201, D-203).
 
-Everything else is in the [decision log](DECISION_LOG.md). Phase 02 waits for approval of its [plan](../07-development/PHASE_02_PLAN.md).
+Everything else is in the [decision log](DECISION_LOG.md).
 
 ## Phase 01 acceptance
 
@@ -38,9 +38,9 @@ Everything else is in the [decision log](DECISION_LOG.md). Phase 02 waits for ap
 | P01-A9 No business feature, paid service or deployment | Pass | Reviewed |
 | P01-A10 Documentation matches what was built | Pass | Updated on this branch |
 | P01-A11 Screen shows the real connection state | Pass | Both kinds of outage and recovery tested against real services; a normal build has no such code |
-| P01-A12 Brand baseline applied | Pass, provisional | Palette, Outfit and themes in place. The logo is not approved artwork (TD-001) |
+| P01-A12 Brand baseline applied | Pass | Approved logo (D-017), palette, Outfit and themes |
 | P01-A13 All nine widths, both themes | Pass | [Results log](../08-quality-assurance/RESPONSIVE_TEST_MATRIX.md#results-log) |
-| P01-A14 Railway preparation documented | Pass, untested | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md). The web image has never been built |
+| P01-A14 Railway preparation documented | Pass, untested | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md). The web image has not been seen to build |
 
 ## Testing
 
@@ -72,7 +72,7 @@ None open. BUG-001 was found and fixed. Also fixed before commit: enlarged text 
 
 ## Dependencies
 
-Most urgent: legal adviser, logo choice and files, payment providers. See the [dependency register](DEPENDENCY_REGISTER.md).
+Most urgent: legal adviser, payment providers, vector logo files. See the [dependency register](DEPENDENCY_REGISTER.md).
 
 ## Pending work
 

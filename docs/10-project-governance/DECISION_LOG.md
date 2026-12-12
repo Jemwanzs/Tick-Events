@@ -11,7 +11,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | ID | Decision | Section |
 |---|---|---|
 | D-001 | Core stack: React, Vite, TypeScript, Rust, PostgreSQL, Git, GitHub, Railway. No substitution without approval | §4 |
-| D-002 | Product name Tick'Events, wordmark tick'events, identifier tickevents. Replaces "EventAxis" in early mockups | §3 |
+| D-002 | Product name Tick'Events, wordmark tick'events (the approved logo of D-017 writes Tick'Events), identifier tickevents. Replaces "EventAxis" in early mockups | §3 |
 | D-003 | Slogan "Create. Connect. Experience."; brand promise "Making Every Event Count." | §3 |
 | D-004 | One repository and one connected product with several experiences | §3, §6 |
 | D-005 | Outfit is the default font | §8 |
@@ -22,8 +22,9 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-010 | Payment success needs verified backend evidence; providers sit behind one interface | §10 |
 | D-011 | Phases P00 to P15 are the planning baseline | §16 |
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
-| D-013 | Logo concept: ticket shape with checkmark. Final artwork still to be supplied | §8 |
+| D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-017 | **Logo:** the "TE" monogram with the Tick'Events wordmark (IMG-25, the same file as IMG-24). Replaces the ticket with checkmark in D-013 and settles D-233. Also approved: pushing `feat/p01-brand-foundation` with fixes for its checks, and the CI check of the web image | Owner message, 2026-12-13 |
 | D-016 | Phase 01 continues under Development Prompt 002 (P002), which adds a branded foundation screen, themes, a public status endpoint and deployment files. Pushing `feat/p01-foundation`, with fixes for its checks, is approved. Later work is not pushed without a new approval | Owner message, 2026-12-13 |
 | D-015 | Phase 00 approved; first push to `main` approved; Phase 01 approved to start. Covers D-101, D-102, D-104, D-105, D-106, D-115 and D-117 | Owner reply, 2026-12-12 |
 
@@ -61,7 +62,8 @@ Source: Development Prompt 001, received 2026-12-12.
 
 | ID | Question | Recommendation | Owner | Needed by | Status |
 |---|---|---|---|---|---|
-| D-233 | **Which logo?** P002 §13 and IMG-21 specify the brown ticket with a checkmark. IMG-23 and IMG-24, sent with the same message, show an orange and pink "TE" monogram | Keep the ticket. The written instruction describes it, and the monogram does not fit the approved colours | Owner | P02 | Awaiting approval |
+| D-233 | **Which logo?** P002 §13 and IMG-21 specify the brown ticket with a checkmark. IMG-23 and IMG-24, sent with the same message, show an orange and pink "TE" monogram | Ticket was recommended; the owner chose the monogram | Owner | P02 | Approved 2026-12-13: "TE" monogram (D-017) |
+| D-234 | Should the interface colours follow the new logo? | Keep the brown and cream palette (D-108) for the interface, and use orange and pink only in the logo. Check in P02 whether a small accent helps | Owner | P02 | Proposed |
 | D-201 | Who holds ticket money, and what organizer checks apply? | Licensed provider with split settlement; fallback is the organizer's own account. Take legal advice now | Management, counsel | P09; start now | Open |
 | D-202 | Production pricing | None until research and tax advice | Management | Paid pilot | Open |
 | D-203 | Hosting region and data transfer | Amsterdam, after latency tests and legal advice | Owner, counsel | First staging; real data | Open |
@@ -97,7 +99,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | Topic | Sources | Handling |
 |---|---|---|
 | Colours | P001 §8; IMG-15; IMG-16 all differ | P001, confirmed by P002 (D-108) |
-| Logo | Ticket with checkmark (P001, P002, IMG-21); "TE" monogram (IMG-23, IMG-24) | Ticket used, marked provisional; decide in D-233 |
+| Logo | Ticket with checkmark (P001, P002, IMG-21); "TE" monogram (IMG-23, IMG-24) | "TE" monogram (D-017) |
 | Folder names | `frontend/` in P002 §4; `apps/web` approved in D-104 | Kept `apps/web`; P002 allows existing conventions |
 | First migration | "Create tenants table" as an example in IMG-21; P002 §7 requires approval for business tables | No tenants table until P03 |
 | Health address | `/api/health` with version in IMG-21; three endpoints without internal details in P002 §9 | P002 §9 |

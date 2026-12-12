@@ -9,23 +9,20 @@
 | Brand board 01, platform overview | [PNG](../../assets/brand/reference/brand-board-01-platform-overview.png) | Reference only | Cream and brown direction, ticket logo, sample screens. Uses an older palette and Poppins |
 | Brand board 02, identity exploration | [PNG](../../assets/brand/reference/brand-board-02-identity-exploration.png) | Reference only | Three logo concepts, name variants, tagline options. Its checklist says name and trademark availability are unverified |
 
-| Brand board 03, Prompt 002 | [PNG](../../assets/brand/reference/brand-board-03-prompt-002.png) | Reference only | The clearest view of the ticket logo: light, dark, wordmark, app icon and icon sizes |
-| "TE" monogram | [PNG](../../assets/brand/reference/alternative-te-monogram.png) | Alternative, undecided (D-233) | Orange and pink. Its edges carry stray coloured pixels |
-| "TE" monogram with wordmark | [PNG](../../assets/brand/reference/alternative-te-lockup-dark.png) | Alternative, undecided (D-233) | White text, so it works only on dark backgrounds |
+| Brand board 03, Prompt 002 | [PNG](../../assets/brand/reference/brand-board-03-prompt-002.png) | Reference only | Shows the earlier ticket logo, replaced by D-017 |
 
 None is production artwork, and the boards contain illustrative data.
 
-## In use, provisional
+## Approved logo
 
-Drawn for development from board 03, in the approved palette. **Not approved artwork** (TD-001).
+Supplied and approved by the owner on 2026-12-13 (D-017). Rights belong to SyncScore Limited, as supplied; confirm the artwork's origin in the trademark check (D-208).
 
-| Asset | Master | Used for |
-|---|---|---|
-| Symbol, one colour, transparent | [SVG](../../assets/brand/provisional/tickevents-symbol.svg) | The logo on light and dark backgrounds |
-| Browser icon | [SVG](../../assets/brand/provisional/tickevents-favicon.svg) | Browser tab |
-| App icon, square | [SVG](../../assets/brand/provisional/tickevents-app-icon.svg) | Source of the 180, 192 and 512 px icons |
+| Asset | Master | Size | Used for |
+|---|---|---|---|
+| Logo with wordmark and slogan, for dark surfaces | [PNG](../../assets/brand/logo/tickevents-logo-on-dark.png) | 2172 × 724 | Page header |
+| "TE" symbol, any surface | [PNG](../../assets/brand/logo/tickevents-symbol.png) | 1254 × 1254 | Browser icon; app icons on an espresso square |
 
-The wordmark is live text in Outfit with a highlighted apostrophe. The web app imports the symbol and browser icon straight from this folder, so there is no second copy. `npm run brand:icons` draws the PNG icons into `apps/web/public/icons/`; commit the result.
+`npm run brand:images` crops and scales these masters for the web, without redrawing them. Commit the result. Never edit the generated files in `apps/web/src/assets/` and `apps/web/public/icons/`.
 
 **Font:** Outfit, SIL Open Font License 1.1, from the `@fontsource-variable/outfit` package. It is served from our own site.
 
@@ -33,9 +30,9 @@ The wordmark is live text in Outfit with a highlighted apostrophe. The web app i
 
 | Asset | Needed for | Needed by | Gap |
 |---|---|---|---|
-| Approved logo, SVG: full with slogan, symbol, wordmark | All interfaces | P02 | GAP-001 |
-| Reversed and single-colour versions | Dark mode, printing | P02 | GAP-001 |
-| App icons, including maskable | PWA, browser tab | P02 | GAP-001 |
+| Logo and symbol as vector files (SVG) | Print, large sizes, sharper icons | P02 | GAP-001 |
+| Logo for light surfaces | Documents, emails, light pages | P02 | GAP-001 |
+| Single-colour version | Stamps, receipts, small print | P08 | GAP-001 |
 | Social sharing image | Public pages | P07 | GAP-001 |
 | Default pass artwork | Passes | P08 | GAP-001 |
 | SyncScore Limited logo | Endorsement | P07 | GAP-002 |

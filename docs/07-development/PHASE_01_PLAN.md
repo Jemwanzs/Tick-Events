@@ -133,7 +133,7 @@ Secrets outside Git; scanning in CI; unprivileged database role; security header
 P002 §25 restates most of the criteria above. These are new:
 
 - **P01-A11** The foundation screen shows the real state of frontend, API and database. It reports an outage of each correctly and recovers. A normal build contains none of this.
-- **P01-A12** The brand baseline is applied: palette, Outfit, provisional logo, icons, light, dark and system themes.
+- **P01-A12** The brand baseline is applied: palette, Outfit, approved logo, icons, light, dark and system themes.
 - **P01-A13** The foundation screens pass at all nine matrix widths in both themes, with no overflow or clipping.
 - **P01-A14** Railway settings, variables, checks and rollback are documented, without any deployment.
 

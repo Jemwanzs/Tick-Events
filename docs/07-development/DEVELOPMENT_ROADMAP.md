@@ -61,8 +61,8 @@ The sections below add what is specific.
 
 - **Objective:** one accessible set of components for all experiences. Full detail in [PHASE_02_PLAN](PHASE_02_PLAN.md), which awaits approval.
 - **Scope:** tokens, themes, Outfit, core components, organizer and public layouts, translation setup, component gallery.
-- **Exclusions:** business screens with real or invented data; a substitute logo.
-- **Dependencies:** D-109, D-110, D-233; logo files (GAP-001). Can proceed with the provisional mark.
+- **Exclusions:** business screens with real or invented data; a redrawn logo.
+- **Dependencies:** D-109, D-110, D-234; vector logo files (GAP-001). Can proceed with the approved pictures.
 - **Security:** theme and language storage holds no personal data; content security policy stays strict.
 - **Testing:** component tests, visual checks at all widths in both themes, automated accessibility and contrast.
 - **Acceptance:** every component passes keyboard, contrast and 320px checks; no raw colours in components.

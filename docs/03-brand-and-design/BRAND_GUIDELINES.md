@@ -7,7 +7,7 @@
 | Use | Form |
 |---|---|
 | Official name in text | Tick'Events |
-| Visual wordmark | tick'events |
+| Wordmark in the logo | Tick'Events |
 | Code, URLs, packages, databases | tickevents |
 | Repository | Tick-Events |
 | Parent company | SyncScore Limited |
@@ -28,24 +28,24 @@ Premium, warm, modern, intelligent, trustworthy.
 
 ## Logo
 
-Selected concept (P001 §8):
+**Approved (D-017):** the orange and pink "TE" monogram, shaped like a ticket, with the italic wordmark Tick'Events and the slogan. Files are in the [asset folder](../../assets/brand/README.md).
 
-- Ticket-shaped symbol with curved cutouts on both sides.
-- Bold checkmark inside the ticket.
-- Lowercase wordmark with a highlighted apostrophe.
-- Clean uppercase slogan beneath.
+| Rule | Reason |
+|---|---|
+| Place the full logo only on a dark surface, such as espresso `#2A1C15` | "Tick'" and the slogan are white, with a soft glow |
+| On light surfaces use the symbol alone, with the name as text beside it | No light version exists yet (GAP-001) |
+| Do not recolour, redraw, stretch, outline or crop into the artwork | |
+| Show the full logo at least 150 px wide on screen | The wordmark is hard to read below that |
+| Repeat the slogan as text where it matters | It is too small to read inside the logo at header size |
+| Use the symbol for icons | The wordmark is unreadable at that size |
 
-**Open (GAP-001, D-233):** no production logo file has been supplied. The [brand boards](../../assets/brand/README.md) show the concept inside flattened images and differ in detail, and an alternative "TE" monogram was also sent. Until the choice is confirmed and an approved file arrives:
+The page header is therefore dark in both themes. In code, use the `Logo` component.
 
-- Use the provisional mark in `assets/brand/provisional/`, through the `Logo` component only. It is labelled provisional in code (TD-001).
-- Never present it as approved, and do not print or publish it.
-- The slogan is shown as text near the logo, because it is unreadable beneath the wordmark at header size.
-
-Clear space, minimum size, single-colour and reversed versions should come with the approved artwork.
+The earlier ticket with a checkmark (P001 §8, P002 §13) is superseded. Do not use it.
 
 ## Colour and type
 
-Values are in [DESIGN_TOKENS](DESIGN_TOKENS.md). Outfit is the default font; Inter, Poppins and Montserrat are supporting alternatives. The boards name Poppins as primary; P001 is later and specifies Outfit.
+Values are in [DESIGN_TOKENS](DESIGN_TOKENS.md). The interface keeps the brown and cream palette. Orange and pink belong to the logo only, unless D-234 decides otherwise. Outfit is the default font; Inter, Poppins and Montserrat are supporting alternatives. The boards name Poppins as primary; P001 is later and specifies Outfit.
 
 ## Organizer branding
 

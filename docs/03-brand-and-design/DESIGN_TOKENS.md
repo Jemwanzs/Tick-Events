@@ -51,6 +51,7 @@ Components use these names, never the brand values.
 | `color.border.input` | #9A7355 | #A07C62 |
 | `color.action.bg` / `.text` | #39271E / #FFFAF3 | #B88760 / #2A1C15 |
 | `color.focus` | #795039 | #F5EBDD |
+| `color.header` / `.focus` | #2A1C15 / #F5EBDD | The same |
 | `color.success` | #2F6B3C | #8CCB98 |
 | `color.warning` | #8A5A00 | #E8B95A |
 | `color.error` | #A8321F | #F2A092 |

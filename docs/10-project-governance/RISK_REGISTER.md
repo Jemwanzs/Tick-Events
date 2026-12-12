@@ -18,7 +18,7 @@
 | R-012 | Fraudulent organizers sell fake events | High | Medium | Verification, reporting, provider holds, gradual opening | Before open sign-up | Management | Open |
 | R-013 | New major library versions do not work together | Low | Low | Checked in P01; TypeScript pinned to 5.9 | Build failure | Engineering | Closed |
 | R-014 | Financial plan rests on unexplained revenue | Medium | High | Rebuild the model with cases | Before funding decisions | Management | Open |
-| R-015 | Logo arrives late and forces rework | Low | Medium | Provisional mark in one component and one folder | P02 starts | Owner | Open |
+| R-015 | Logo arrives late and forces rework | Low | Medium | Approved logo in use since 2026-12-13 (D-017) | – | Owner | Closed |
 | R-016 | Documentation drifts from the code | Medium | Medium | Same-change updates; link checks in CI | Any mismatch | Engineering | Open |
-| R-018 | The web server's content security policy and the one used in tests are two copies that could drift apart | Medium | Low | Comments in both files; add an automated comparison to CI (GAP-021) | Either file changes | Engineering | Open |
+| R-018 | The web server's content security policy and the one used in tests are two copies that could drift apart | Medium | Low | CI compares them | Either file changes | Engineering | Open |
 | R-017 | Local tools block Phase 01 | Medium | High | Local database no longer needs Docker. Update Node, free disk space | Any build failure | Owner | Open |

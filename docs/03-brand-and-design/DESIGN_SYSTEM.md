@@ -20,7 +20,7 @@ A component enters the system when two screens need it. Single-use pieces stay w
 | Feedback | Toast, inline alert, dialog, drawer, progress, skeleton |
 | Navigation | Top bar, sidebar, bottom bar, tabs, breadcrumb, pagination, skip link |
 | Data | Data register, card list, stat tile, status badge, description list, chart container |
-| Brand | Text wordmark placeholder, theme switch |
+| Brand | Logo, theme switch |
 
 Every component documents its purpose, states, keyboard behaviour, accessible name, mobile behaviour, and light and dark appearance.
 

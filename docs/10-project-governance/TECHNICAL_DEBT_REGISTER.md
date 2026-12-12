@@ -6,7 +6,7 @@ Debt is a shortcut taken knowingly, with a plan to remove it. It is not a place 
 
 | ID | Phase | Shortcut | Why accepted | Risk while it stays | Remove by | Approved by | Status |
 |---|---|---|---|---|---|---|---|
-| TD-001 | P01 | The logo, browser icon and app icons are a provisional drawing of the supplied concept | P002 §13 asks for brand integration, and no production artwork exists (GAP-001) | It could be mistaken for approved artwork | P02, when artwork arrives | P002 §13 permits provisional assets | Open |
+| TD-001 | P01 | A provisional drawing of the ticket logo was used for part of one day | No logo had been chosen | – | Removed 2026-12-13 with D-017 | P002 §13 | Closed |
 
 Phase 01 deliberately has one small stylesheet and one message file. P02 replaces both, so they are not recorded as debt.
 

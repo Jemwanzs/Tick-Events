@@ -13,7 +13,7 @@ The scanner is the app people will install. Keeping its service worker separate 
 
 ## What exists now
 
-- [manifest.webmanifest](../../apps/web/public/manifest.webmanifest) with name, colours and provisional icons (TD-001). `display` is `browser`, so phones do not promote installation of an unfinished product.
+- [manifest.webmanifest](../../apps/web/public/manifest.webmanifest) with name, colours and icons made from the approved symbol. `display` is `browser`, so phones do not promote installation of an unfinished product.
 - Icons at 180, 192 and 512 px, with the mark inside the area that every phone keeps.
 
 ## Rules for the service worker

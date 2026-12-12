@@ -136,5 +136,6 @@ P001 is Development Prompt 001, received 2026-12-12. P002 is Development Prompt 
 | IMG-22 | Illustrative foundation screen and phase list |
 | IMG-23 | "TE" monogram |
 | IMG-24 | "TE" monogram with wordmark, for dark backgrounds |
+| IMG-25 | The same file as IMG-24, sent again as the approved logo |
 
 Where sources disagree, the newer prompt's text takes precedence, then the older prompt, then images. Conflicts are listed in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).

@@ -8,7 +8,7 @@ One accessible set of components and page layouts that every later phase uses, p
 
 ## Scope
 
-**In:** approved logo, full token set, component library, page layouts for three audiences, navigation, translation setup, component gallery.
+**In:** logo versions, full token set, component library, page layouts for three audiences, navigation, translation setup, component gallery.
 
 **Out:** sign-in, tenant data, real dashboards, event pages, invented business figures. Layouts are shown only in the component gallery, with sample content labelled as sample. They are not linked from the site.
 
@@ -16,8 +16,8 @@ One accessible set of components and page layouts that every later phase uses, p
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| D-233 | Brown ticket or "TE" monogram | Brown ticket |
-| GAP-001 | Production logo files | Owner supplies SVG files; otherwise the provisional mark stays and TD-001 moves |
+| D-234 | Should interface colours follow the new logo? | Keep brown and cream; logo colours stay in the logo |
+| GAP-001 | Vector logo, and light and single-colour versions | Owner supplies them; otherwise the logo stays on dark surfaces |
 | D-109 | Derived and dark colours | Accept |
 | D-110 | Styling approach | Tailwind CSS over the existing CSS variables |
 | New libraries | Accessible primitives, translation, forms | Evaluate in M1 and submit for approval before use |
