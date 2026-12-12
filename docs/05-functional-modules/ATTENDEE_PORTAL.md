@@ -1,0 +1,47 @@
+# Attendee portal (X02)
+
+**Status:** Outline. Details Proposed. Phase 08.
+
+## Purpose
+
+Lets buyers and attendees find tickets, open passes, assign tickets, correct details, request refunds and manage their data.
+
+## Getting in
+
+Buying should not require a password. Proposed: the confirmation message has a personal link to that order, and a one-time code sent to the verified email address opens the full list of tickets. Personal links are unguessable, expire or can be revoked, and do not allow changes to payment or identity details by themselves. (D-229)
+
+Phone numbers are reassigned between people over time, so a phone number alone should not unlock past tickets.
+
+## Functions
+
+| Function | MVP | Notes |
+|---|---|---|
+| View upcoming and past tickets | Yes | Across organizers, for the verified person only |
+| Open the pass | Yes | Works on weak connections after first load |
+| Reveal the manual admission code | Yes | Hidden until tapped; see below |
+| Assign a ticket to someone | Yes | The assignee gets their own pass |
+| Correct attendee details | Yes | Until a cut-off set by the organizer |
+| Request a refund | Yes | According to the event's policy |
+| Add to calendar | Yes | Standard calendar file |
+| Transfer a ticket | Later | New credential issued and the old one cancelled |
+| Apple or Google Wallet pass | Later | Requires provider accounts |
+| Download or delete my data | By P13 | See [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md) |
+
+## The pass on screen
+
+Event name, date, time with timezone, venue, attendee name, category, QR code and organizer branding. The mobile number is masked by default. Nationality appears only if the organizer lawfully collects it and chooses to show it.
+
+- The QR code keeps a white background in dark mode, with enough quiet space to scan.
+- The screen suggests raising brightness.
+- A void ticket shows its state and no usable QR code. An old screenshot still fails at the gate, because the server decides.
+
+## Manual admission code
+
+Hidden by default. The holder reveals it after opening the pass through a verified route. Organizer staff need a separate permission, and each staff reveal is audited. See [TICKETING_ENGINE](TICKETING_ENGINE.md#admission-credentials).
+
+## Acceptance criteria
+
+- One attendee cannot open another's pass by changing an address.
+- The assignee of a ticket cannot see the buyer's order total or other attendees.
+- A voided ticket stops showing a usable pass on the next refresh.
+- The pass page meets the responsive and accessibility criteria at 320px.

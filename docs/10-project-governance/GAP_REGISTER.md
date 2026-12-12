@@ -1,0 +1,25 @@
+# Gap register
+
+**Status:** Current on 2026-12-12. Gaps are missing facts, assets or access. Choices to be made are in the [decision log](DECISION_LOG.md).
+
+| ID | Gap | Effect | Needed by | Owner | Status |
+|---|---|---|---|---|---|
+| GAP-001 | No approved logo files. Only flattened brand boards were supplied | Text placeholder until supplied | P02 | Owner | Open |
+| GAP-002 | No SyncScore Limited logo file | Endorsement is text only | P07 | Owner | Open |
+| GAP-003 | No licensed default images; mockup photos have no recorded licence | Templates cannot ship with photos | P07 | Owner | Open |
+| GAP-004 | The earlier concept document was seen only as screenshots. Its sections run to at least 40, and most were not supplied | Requirements may be missing from this baseline | Before P05 | Owner | Open |
+| GAP-005 | The local folder name contains an apostrophe, inside a user folder with a space | Scripts that do not quote paths may break | P01 | Owner | Open |
+| GAP-006 | Trademark, domain and social handles not checked | Name may have to change | Public branding | Management | Open |
+| GAP-007 | No legal adviser or accountant identified | Blocks P09 | Now | Management | Open |
+| GAP-008 | Revenue split and cost breakdown missing from the financial model | Model cannot be validated | Funding decisions | Management | Open |
+| GAP-009 | No market or competitor research | Pricing and MVP rest on assumption | Before P05 | Management | Open |
+| GAP-010 | No user research | Personas and journeys are assumptions | Before P05 | Owner | Open |
+| GAP-011 | Team, budget and dates unknown | No schedule can be committed | P01 approval | Owner | Open |
+| GAP-012 | Outfit's coverage of languages and tabular figures not checked | Possible fallback fonts | P02 | Engineering | Open |
+| GAP-013 | No security contact or incident contacts | Reports may be missed | First pilot | Owner | Open |
+| GAP-014 | No licence or ownership wording approved by counsel | README holds a plain statement only | Before outside contributors | Management | Open |
+| GAP-015 | Partner, sponsor and exhibitor requirements too thin | Portal cannot be specified | P11 | Owner | Open |
+| GAP-016 | Host's encryption at rest and data processing terms not reviewed | Security and privacy claims unproven | First staging | Engineering, counsel | Open |
+| GAP-017 | GitHub plan and repository settings not visible from this environment | Branch protection state unknown | P01-M7 | Owner | Open |
+| GAP-018 | Docker Desktop's engine would not start on the development machine | No local container database | P01-M3 | Owner | Open |
+| GAP-019 | Node.js 22.16.0 is too old for some proposed tools | Install errors | P01-M1 | Owner | Open |

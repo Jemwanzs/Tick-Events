@@ -1,0 +1,47 @@
+# Security test plan
+
+**Status:** Proposed. No security test has run on application code, because none exists. Controls are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md).
+
+## Automated, every change
+
+| Test | Threats | From |
+|---|---|---|
+| Secret scan over history | T-18 | P01 |
+| Dependency vulnerability and licence scan | T-18 | P01 |
+| Security header check | T-09 | P01 |
+| Database role privileges | T-01 | P01 |
+| Tenant table audit (TEN-1) | T-01 | P03 |
+| Cross-tenant read, write and delete for each endpoint | T-01 | P03 |
+| Every route has a permission or is declared public | T-07 | P03 |
+| Role matrix, including refusals | T-07, T-08 | P03 |
+| Log content patterns | T-09 | P03 |
+| Upload rejection samples | T-10 | P05 |
+| Callback forgery and replay | T-04, T-05 | P09 |
+| Concurrent admission | T-03 | P10 |
+
+## Manual, by phase
+
+| Phase | Focus |
+|---|---|
+| P03 | Session fixation, recovery abuse, account discovery, multi-factor bypass; independent review of isolation |
+| P04 | Reaching the console from tenant accounts; staff access controls |
+| P07 | Stored scripts in event content; private event discovery |
+| P08 | Guessing passes and links; stock hoarding |
+| P09 | Price changes in requests; refund races; payout diversion |
+| P10 | Stolen device, manual code guessing, changed gate or event |
+
+## External, before launch
+
+An independent penetration test in P13, covering all experiences, with a retest of fixes. The host's acceptable use rules must be checked first. Only test Tick'Events systems, never a payment provider's.
+
+Reference: OWASP Application Security Verification Standard, level 2 (Proposed), with the OWASP Top 10 as a minimum check.
+
+## Rules
+
+Test only in development and staging, with generated data. Record findings privately, with severity and an owner. A critical finding stops the milestone. Publishing exploit detail in shared channels is not allowed.
+
+## Findings
+
+| ID | Date | Finding | Severity | Status |
+|---|---|---|---|---|
+| – | – | None recorded; no application to test | – | – |

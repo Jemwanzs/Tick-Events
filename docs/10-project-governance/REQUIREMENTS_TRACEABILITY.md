@@ -1,0 +1,136 @@
+# Requirements traceability
+
+**Status:** Current on 2026-12-12. 91 requirements are tracked. None is implemented or verified.
+
+Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md). This matrix links each one to its specification, acceptance criteria and evidence.
+
+## How to use it
+
+- **When planning a phase:** filter by phase, then add implementation tasks to the phase plan using the requirement ID.
+- **When writing tests:** name them `TC-<requirement ID>-<n>`. A dash under Criteria means specific criteria must be written before that phase starts.
+- **When finishing:** change the status and link evidence, such as a CI run and commit. No evidence means not Verified.
+
+## Matrix
+
+| Requirement | Release | Phase | Specification | Criteria | Status | Evidence |
+|---|---|---|---|---|---|---|
+| FR-ONB-001 | MVP | P05 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-ONB-002 | MVP | P05 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-ONB-003 | MVP | P05 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-ONB-004 | MVP | P09 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-ONB-005 | Post-MVP | P15 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-USR-001 | MVP | P05 | [Roles](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | – | Planned | – |
+| FR-EVT-001 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-002 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-003 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-004 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-005 | Post-MVP | P11 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-006 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-007 | Post-MVP | P15 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-008 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-009 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-010 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-011 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-012 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-013 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-REG-001 | MVP | P08 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
+| FR-REG-002 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
+| FR-REG-003 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
+| FR-DSN-001 | MVP | P07 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-DSN-002 | MVP | P08 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-MKT-001 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
+| FR-MKT-002 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
+| FR-TKT-001 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-TKT-002 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-TKT-003 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | TKT-1 | Planned | – |
+| FR-TKT-004 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-TKT-005 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-TKT-006 | Post-MVP | P15 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-PAS-001 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | TKT-2, TKT-4 | Planned | – |
+| FR-PAS-002 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-PAS-003 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-PAS-004 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-ATT-001 | MVP | P08 | [Attendee portal](../05-functional-modules/ATTENDEE_PORTAL.md) | – | Planned | – |
+| FR-ACC-001 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
+| FR-ACC-002 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-6, ACC-7 | Planned | – |
+| FR-ACC-003 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
+| FR-ACC-004 | Post-MVP | P11 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
+| FR-ACC-005 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
+| FR-ACC-006 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-3 | Planned | – |
+| FR-ACC-007 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
+| FR-ACC-008 | Future | P15 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-9 | Planned | – |
+| FR-OPS-001 | Post-MVP | P11 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-COM-001 | MVP | P03, P08 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-COM-002 | Post-MVP | P11 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-PRM-001 | Post-MVP | P11 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-PAR-001 | Post-MVP | P11 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-RPT-001 | MVP | P12 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | FIN-G | Planned | – |
+| FR-RPT-002 | MVP | P08 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-ADM-001 | MVP | P04 | [Owner console](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md) | – | Planned | – |
+| FR-ADM-002 | MVP | P04 | [Owner console](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md) | – | Planned | – |
+| FR-BIL-001 | MVP for fee rules | P09, P12 | [Pricing strategy](../02-business/PRICING_STRATEGY.md) | – | Planned | – |
+| FIN-001 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-6 | Planned | – |
+| FIN-002 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-1 | Planned | – |
+| FIN-003 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-2, PAY-3 | Planned | – |
+| FIN-004 | MVP | P01 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-B, FIN-F | Planned | – |
+| FIN-005 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-A | Planned | – |
+| FIN-006 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-D | Planned | – |
+| FIN-007 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | – | Planned | – |
+| FIN-008 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-C | Planned | – |
+| FIN-009 | MVP | P09 | [Business model](../02-business/BUSINESS_MODEL.md) | – | Planned | – |
+| SEC-001 | MVP | P03 | [Multi-tenancy](../04-architecture/MULTI_TENANCY.md) | TEN-1 to TEN-7 | Planned | – |
+| SEC-002 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-1, S-2 | Planned | – |
+| SEC-003 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
+| SEC-004 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
+| SEC-005 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-5 | Planned | – |
+| SEC-006 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-6 | Planned | – |
+| SEC-007 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
+| SEC-008 | MVP | P05 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-8 | Planned | – |
+| SEC-009 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
+| SEC-010 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-3 | Planned | – |
+| SEC-011 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-4 | Planned | – |
+| SEC-012 | MVP | P09 | [Roles](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | – | Planned | – |
+| SEC-013 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | TKT-6 | Planned | – |
+| SEC-014 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-1, ACC-2 | Planned | – |
+| SEC-015 | MVP | P08, P13 | [Data privacy](../06-security-and-compliance/DATA_PRIVACY.md) | – | Planned | – |
+| SEC-016 | MVP | P13 | [Backup and recovery](../09-infrastructure/BACKUP_AND_RECOVERY.md) | – | Planned | – |
+| NFR-RSP-001 | MVP | P02 | [Responsive design](../03-brand-and-design/RESPONSIVE_DESIGN.md) | RSP-1 to RSP-10 | Planned | – |
+| NFR-ACC-001 | MVP | P02 | [Accessibility](../03-brand-and-design/ACCESSIBILITY.md) | A11Y-1 to A11Y-14 | Planned | – |
+| NFR-THM-001 | MVP | P02 | [Design system](../03-brand-and-design/DESIGN_SYSTEM.md) | – | Planned | – |
+| NFR-TOK-001 | MVP | P02 | [Design tokens](../03-brand-and-design/DESIGN_TOKENS.md) | – | Planned | – |
+| NFR-GLB-001 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | Planned | – |
+| NFR-GLB-002 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | Planned | – |
+| NFR-GLB-003 | MVP | P02 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | Planned | – |
+| NFR-PWA-001 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
+| NFR-PRF-001 | MVP | P13 | [QA strategy](../08-quality-assurance/QA_STRATEGY.md) | – | Planned | – |
+| NFR-ENV-001 | MVP | P01 | [Environments](../09-infrastructure/ENVIRONMENT_STRATEGY.md) | – | Planned | – |
+| NFR-DOC-001 | MVP | P00 | [Definition of done](../07-development/DEFINITION_OF_DONE.md) | – | In progress | – |
+
+## Source register
+
+P001 is Development Prompt 001, received 2026-12-12; § numbers are its sections. IMG numbers are the images supplied with it, in order. IMG-15 and IMG-16 are stored in the [asset folder](../../assets/brand/README.md). The others are screenshots that were transcribed into these documents and not stored.
+
+| ID | Content |
+|---|---|
+| IMG-01 | Target customers |
+| IMG-02 | Dashboard concept |
+| IMG-03 | Module list |
+| IMG-04 | Business hierarchy |
+| IMG-05 | Event Book, statuses, Event 360 tabs |
+| IMG-06 | Event Studio workflow |
+| IMG-07 | Digital attendee card, EventAxis version |
+| IMG-08 | Ticket categories and prices |
+| IMG-09 | Scanning equipment options |
+| IMG-10 | Scanner screen concept |
+| IMG-11 | Scan results and actions |
+| IMG-12 | Seven-phase, 22-week roadmap (superseded) |
+| IMG-13 | Organizer workspace concept |
+| IMG-14 | Five separate records; Ticket Book |
+| IMG-15 | Brand board 01 |
+| IMG-16 | Brand board 02 |
+| IMG-17 | Product ecosystem |
+| IMG-18 | Attendee pass, Tick'Events version |
+| IMG-19 | Technology stack |
+| IMG-20 | Fifteen-step development journey |
+
+Where sources disagree, P001 takes precedence. Conflicts are listed in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).

@@ -1,0 +1,23 @@
+# Risk register
+
+**Status:** Current on 2026-12-12. Ratings are initial judgements. Review at each phase boundary. Security threats are in [THREAT_MODEL](../06-security-and-compliance/THREAT_MODEL.md).
+
+| ID | Risk | Impact | Likelihood | Response | Trigger to act | Owner | Status |
+|---|---|---|---|---|---|---|---|
+| R-001 | Funds-flow model turns out to need a licence | High | Medium | Legal advice now; avoid holding money; support two models | Advice received, or provider refuses | Management | Open |
+| R-002 | Payment law changes during development | High | Medium | Watch the 2026 Bill; keep providers replaceable | Bill enters Parliament | Management | Open |
+| R-003 | Hosting abroad breaches data transfer rules | High | Medium | Counsel before real data; register; contracts | Before first pilot | Management | Open |
+| R-004 | Distance to the host makes scanning slow | High | Medium | Measure early in staging; one request per scan | 95th percentile above 1 second | Engineering | Open |
+| R-005 | Venue internet fails and gates stop | High | High | Connection test, second network, venue procedure; study offline later | Any pilot | Engineering, organizer | Open |
+| R-006 | Scope too large; nothing ships | High | High | Approve the MVP; small milestones; free-event pilot | Phase exceeds its estimate by half | Owner | Open |
+| R-007 | Cross-tenant data exposure | High | Medium | Two layers, automated tests, independent review | Any failed isolation test | Engineering | Open |
+| R-008 | Payment or ledger error | High | Medium | Exact money, balanced entries, daily reconciliation | Any unexplained difference | Engineering, finance | Open |
+| R-009 | Provider approval takes longer than planned | Medium | High | Apply early; do P10 first if blocked | No agreement when P08 starts | Management | Open |
+| R-010 | Name already in use or not registrable | Medium | Unknown | Search before branding; identifier is easy to change early | Before public use | Management | Open |
+| R-011 | Reliance on one or two people | High | Medium | Documentation, handover, shared access to accounts | Absence | Owner | Open |
+| R-012 | Fraudulent organizers sell fake events | High | Medium | Verification, reporting, provider holds, gradual opening | Before open sign-up | Management | Open |
+| R-013 | New major library versions do not work together | Low | Medium | Compatibility check in P01-M1 | Build failure | Engineering | Open |
+| R-014 | Financial plan rests on unexplained revenue | Medium | High | Rebuild the model with cases | Before funding decisions | Management | Open |
+| R-015 | Logo arrives late and forces rework | Low | Medium | Text placeholder; isolated brand components | P02 starts | Owner | Open |
+| R-016 | Documentation drifts from the code | Medium | Medium | Same-change updates; link checks in CI | Any mismatch | Engineering | Open |
+| R-017 | Local tools block Phase 01 | Medium | High | Fix Docker, update Node, move the folder | Phase 01 starts | Owner | Open |

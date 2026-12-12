@@ -1,0 +1,67 @@
+# Data dictionary
+
+**Status:** Conceptual. No tables exist. Column-level definitions are added with each migration.
+
+## Entities
+
+| Entity | Meaning | Owner module | Tenant-owned | Personal data |
+|---|---|---|---|---|
+| User | A person who can sign in | identity | No | Yes |
+| Session, device | Sign-in session and known device | identity | No | Yes |
+| Tenant | Organizer workspace | tenancy | Is the tenant | Business contact |
+| Membership | A user's role in a tenant | tenancy | Yes | Link only |
+| Event | Something people attend | events | Yes | No |
+| Event occurrence | A date of a multi-day or recurring event | events | Yes | No |
+| Venue | Physical or virtual place | events | Yes | No |
+| Form, form version | Registration questions | events | Yes | No |
+| Ticket category | Organizer-defined ticket type | ticketing | Yes | No |
+| Order | A purchase of one or more tickets | ticketing | Yes | Buyer |
+| Order item | Category, quantity and price at sale | ticketing | Yes | No |
+| Stock hold | Temporary reservation | ticketing | Yes | No |
+| Ticket | One entitlement to attend | ticketing | Yes | Link only |
+| Attendee | The person assigned to a ticket | ticketing | Yes | Yes |
+| Form answer | Attendee's answers | ticketing | Yes | Yes, possibly sensitive |
+| Payment | A financial transaction for an order | payments | Yes | Masked payer reference |
+| Provider event | Callback received | payments | After matching | Possibly; restricted |
+| Refund | Returned money | payments | Yes | No |
+| Ledger entry | Balanced accounting record | ledger | Yes | No |
+| Settlement | Provider payout record | ledger | Yes | No |
+| Gate, zone, session | Places and times of admission | access | Yes | No |
+| Admission entitlement | Right to enter, with a count | access | Yes | No |
+| Admission | One recorded scan and its result | access | Yes | Link only |
+| Scanner device | Authorized device | access | Yes | Agent link |
+| Plan, subscription, rate | Commercial terms | platform | Mixed | No |
+| Audit entry | Who did what | core | Mixed | Actor |
+| Outbox job | Work to do | core | Mixed | References only |
+
+## The five records
+
+| Record | Answers | Cardinality |
+|---|---|---|
+| Order | What was bought, by whom? | One buyer, many tickets |
+| Payment | Was money received? | Many attempts for one order |
+| Ticket | What right was granted? | One right |
+| Attendee | Who may use it? | One current attendee per ticket |
+| Admission | Was it used, when and where? | Many scans for one ticket |
+
+## States (Proposed)
+
+**Event.** The supplied sequence is: Draft, Pending Approval, Published, Registration Open, Ongoing, Completed, Closed, Archived, plus Sold Out, Postponed, Cancelled and Suspended (IMG-05). Some of these are decisions and others follow from time or stock. An event can be ongoing, sold out and open for registration together. Recommended split (D-212):
+
+| Stored status, changed by people | Derived label, calculated |
+|---|---|
+| draft, pending_approval, published, postponed, suspended, cancelled, closed, archived | Registration open or closed, sold out, ongoing, completed |
+
+Users still see every supplied label. The software avoids contradictory stored states.
+
+**Order:** draft → awaiting_payment → confirmed; or expired, cancelled. Refund status is derived from refunds.
+
+**Payment:** created → pending → succeeded; or failed, cancelled, expired. `needs_review` holds mismatches for staff.
+
+**Ticket:** reserved → active → void. A void reason records refund, cancellation, transfer or fraud.
+
+**Refund:** requested → approved → processing → completed; or rejected, failed.
+
+**Admission result:** see the [scan results](../05-functional-modules/ACCESS_CONTROL.md#scan-results).
+
+Admission status is not stored on the ticket. It comes from the entitlement count and admission records.

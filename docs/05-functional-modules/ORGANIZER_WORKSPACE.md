@@ -1,0 +1,130 @@
+# Organizer workspace
+
+**Status:** Outline. Module list Approved; details Proposed unless a source is cited. Nothing is implemented.
+
+## Navigation
+
+Twenty modules are too many for a flat menu. Proposed groups:
+
+| Group | Modules |
+|---|---|
+| Overview | Dashboard |
+| Events | Event Book, Event Studio, Design Studio, Event Operations |
+| Sales | Ticket Book, Orders, Attendee Book |
+| Admission | Access Control |
+| Money | Payments, Finance |
+| Growth | Marketing, Communications, Partners & Sponsors |
+| Insight | Reports & Analytics |
+| Administration | Integrations, Users & Access, Settings, Subscription & Billing |
+| Support | Help Centre |
+
+Users see only modules they have permission to use. Modules that are not built yet do not appear as dead links. The workspace name is always visible. Mobile navigation is described in [RESPONSIVE_DESIGN](../03-brand-and-design/RESPONSIVE_DESIGN.md#layout).
+
+## M01 Dashboard
+
+**Purpose:** a quick view of the business. Shows active events, tickets issued, gross ticket sales, checked-in count, pending settlements, unique attendees, sales trend and ticket distribution (IMG-02).
+
+**Rules to define:** the exact meaning of each figure; how events in different currencies are shown without adding them; the timezone of the reporting day; whether "unique attendees" counts by email, phone or person. New workspaces see setup steps rather than zeros.
+
+## M02 Event Book
+
+**Purpose:** master register of the tenant's events (IMG-05). Search, status filters with counts, tickets issued against capacity, and a create action.
+
+**Event 360 tabs:** Overview, Attendees, Tickets, Orders, Payments, Check-ins, Teams, Gates, Marketing, Communications, Reports, Settings, Audit Trail. Tabs appear as their modules are delivered.
+
+**States:** see [DATA_DICTIONARY](../04-architecture/DATA_DICTIONARY.md#states-proposed) and D-212.
+
+**Rules to define:** who approves events in Pending Approval, the tenant or SyncScore (D-223); what ticket holders are told on postponement or cancellation; which fields lock after the first sale.
+
+## M03 Event Studio
+
+**Purpose:** guided creation and configuration, described by the source as one of the strongest selling points (IMG-06).
+
+| Step | Advanced Event | Quick Event |
+|---|---|---|
+| 1 | Event basics: name, category, description, organizer, type | Basics |
+| 2 | Date and location: country, timezone, venue, dates, physical or virtual | Location |
+| 3 | Ticket configuration: categories, prices, capacity, discounts, admission rules | Tickets |
+| 4 | Registration form: standard and custom fields | Default form |
+| 5 | Branding and design: logo, banner, fonts, colours, ticket layout | Branding |
+| 6 | Payments and policies: currency, channels, refunds, terms | Workspace defaults |
+| 7 | Access and event team: scanners, supervisors, gates, permissions | Default gate |
+| 8 | Preview and publish: validation, links, QR codes | Preview |
+
+The sources show both an eight-step and a five-step flow. They fit the Advanced and Quick modes, and this mapping is Proposed. Both use the same event record.
+
+**Rules:** autosave reports its real state (saving, saved, failed); steps can be visited in any order; publishing validates everything again in the backend; changes to a published event are versioned.
+
+**Build order:** steps 3, 4, 6 and 7 depend on later phases. Phase 06 delivers steps 1, 2 and 8 and a framework where later steps attach. Unfinished steps stay hidden.
+
+## M04 Design Studio
+
+**Purpose:** banners, tickets, badges and branding without design skills. MVP: choose a template, set logo, colours, banner and an approved font, and preview the event page and pass. Later: free-form poster and badge editing.
+
+**Rules:** designs cannot move, cover or shrink the admission QR code below a readable size. Contrast is checked. Uploads follow the [file rules](../06-security-and-compliance/SECURITY_ARCHITECTURE.md#file-uploads).
+
+## M05 Ticket Book
+
+**Purpose:** every ticket issued. Columns: ticket number, attendee, category, amount, payment, admission (IMG-14). The full record adds order and event references, purchaser, registration and issue dates, payment reference, sales channel, discount, fees, gate, admission time, scanning agent, transfer history and validity.
+
+**Actions:** resend pass, reassign attendee, void, issue complimentary ticket, export. Voiding and complimentary issue are audited. Rules are in [TICKETING_ENGINE](TICKETING_ENGINE.md).
+
+## M06 Attendee Book
+
+**Purpose:** attendee records and event history within one tenant. Organizers never see a person's activity with other tenants. Supports search, correction, export and data requests. Duplicate merging needs a rule (D-224).
+
+## M07 Orders
+
+**Purpose:** purchases and reservations: buyer, items, totals, payment attempts, tickets and timeline. Staff can create orders for offline or complimentary sales if permitted. Whether cash sales are supported is open (D-225).
+
+## M08 Access Control
+
+Specified in [ACCESS_CONTROL](ACCESS_CONTROL.md).
+
+## M09 Event Operations
+
+**Purpose:** gates, sessions, teams and schedules. Gate teams arrive with access control in P10. Programme, session capacity, staff rosters, tasks and incident notes follow in P11.
+
+## M10 Payments
+
+**Purpose:** collections and verification. Shows each attempt, its provider reference, state and exceptions. Nobody can mark a payment successful by hand without a permitted, audited and second-approved exception process. See [PAYMENT_INTEGRATIONS](PAYMENT_INTEGRATIONS.md).
+
+## M11 Finance
+
+**Purpose:** reconciliation, settlements and event expenses. See [FINANCIAL_INTEGRITY](FINANCIAL_INTEGRITY.md). Expenses and profitability arrive in P12.
+
+## M12 Marketing
+
+**Purpose:** campaigns, promotion codes, referral links and source tracking. Needs a consent record before any marketing message. Promotion rules must cover limits, stacking and effect on fees.
+
+## M13 Communications
+
+**Purpose:** email, SMS and WhatsApp. Transactional messages such as passes are separate from marketing and cannot be switched off by a marketing opt-out. Templates are per tenant and language. Delivery state is recorded. Transactional email is needed from P03 (D-116).
+
+## M14 Partners & Sponsors
+
+**Purpose:** sponsors, exhibitors and vendors, with the partner portal. Known topics are packages, deliverables, booths, passes and leads. Detailed requirements are missing (GAP-015). Lead capture involves sharing attendee data, so it needs explicit consent.
+
+## M15 Reports & Analytics
+
+**Purpose:** operational and financial reports. Each figure has one definition shared with the dashboard. Financial reports read from the ledger. Exports respect permissions and are audited when they contain personal data. Spreadsheet exports neutralize cells that begin with formula characters.
+
+## M16 Integrations
+
+**Purpose:** connect payment, messaging and other services. Shows state, last success and a test action. Stored credentials are never shown again. See [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md).
+
+## M17 Users & Access
+
+**Purpose:** invitations, roles, permissions, sessions and activity. See [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md). A workspace always has at least one owner.
+
+## M18 Settings
+
+**Purpose:** workspace profile, country, currency, timezone, branding, default policies, notifications and data requests. Changing defaults never alters existing events or orders.
+
+## M19 Subscription & Billing
+
+**Purpose:** plan, usage, invoices and payment method for SyncScore's own charges. Kept separate from ticket money. A failed subscription payment must not disable admission at an event in progress (Proposed, D-226).
+
+## M20 Help Centre
+
+**Purpose:** searchable guides, setup checklists and contact options. Gate-day help must work on a phone and be findable within seconds.

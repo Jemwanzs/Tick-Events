@@ -1,0 +1,78 @@
+# Technology stack
+
+**Status:** Core stack Approved and fixed (P001 §4). Supporting libraries are Proposed unless stated.
+
+## Core, approved
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Vite, TypeScript, PWA capabilities where appropriate |
+| Backend | Rust, versioned API |
+| Database | PostgreSQL |
+| Source control | Git, GitHub |
+| Hosting | Railway |
+
+## Versions observed on 2026-12-12
+
+Read from crates.io, the npm registry and nodejs.org. They are a snapshot for planning, not pinned choices. Phase 01 pins exact versions in lockfiles after a compatibility check.
+
+| Item | Version | Licence |
+|---|---|---|
+| React | 19.3.1 | MIT |
+| Vite | 8.4.2 | MIT |
+| TypeScript | 7.0.2 | Apache-2.0 |
+| Node.js LTS lines | 24.24.0, 26.15.0 | |
+| Rust, installed locally | 1.96.1 | |
+
+TypeScript 7 is a recent major version. Confirm that the linter and code generators support it before pinning; otherwise pin the last compatible 5.x or 6.x release.
+
+## Supporting libraries for Phase 01
+
+Approval of the [Phase 01 plan](../07-development/PHASE_01_PLAN.md) would approve these.
+
+| Need | Recommended | Seen version, licence | Reason | Alternative |
+|---|---|---|---|---|
+| HTTP framework | Axum with Tokio (D-101) | 0.8.9, MIT | Maintained with Tokio; uses the shared Tower middleware | Actix Web |
+| Database access and migrations | SQLx (D-102) | 0.9.1, MIT or Apache-2.0 | Plain SQL checked at compile time; suits row-level security and careful locking | Diesel, SeaORM |
+| HTTP middleware | tower-http | 0.7.1, MIT | Tracing, limits, headers | Hand-written |
+| API description | utoipa, OpenAPI (D-115) | 6.0.0, MIT or Apache-2.0 | Contract is generated from Rust types | Hand-written OpenAPI |
+| TypeScript API types | openapi-typescript | 7.13.0, MIT | Types only; no runtime code | orval |
+| Logging | tracing | 0.1.44, MIT | Standard for Tokio services | |
+| Errors | thiserror | 2.0.21, MIT or Apache-2.0 | Typed errors | |
+| Routing | React Router | 8.5.4, MIT | Mature; code splitting. Needs Node 22.22 or later | TanStack Router |
+| Server state | TanStack Query | 5.108.7, MIT | Caching, retries, request states | Hand-written |
+| Unit tests | Vitest, `cargo test` | 5.1.2, MIT | Shares Vite configuration | Jest |
+| Browser tests | Playwright | 1.66.0, Apache-2.0 | Chromium, WebKit and Firefox | Cypress |
+| Accessibility tests | axe-core for Playwright | 4.14.1, MPL-2.0 | Development tool only, not shipped | |
+
+Before pinning, confirm that the chosen Axum, tower-http and utoipa versions work together. These libraries release major versions separately.
+
+## Evaluate in later phases
+
+| Need | Candidate | Phase | Points to settle |
+|---|---|---|---|
+| Styling | Tailwind CSS 4 over CSS variables (D-110) | P02 | Versus CSS Modules |
+| Accessible primitives | Radix UI | P02 | Component coverage |
+| Translation | i18next | P02 | Bundle size, plural rules |
+| Forms and validation | React Hook Form, Zod | P02 | Keep backend validation authoritative |
+| Password hashing | argon2 | P03 | Cost parameters tuned on the host |
+| Sessions | Server-side opaque sessions (D-111) | P03 | Library or small module |
+| Background jobs | PostgreSQL queue (D-112) | P03 | apalis or a small module |
+| Object storage | S3-compatible bucket | P05 | Provider, region, cost |
+| Pass rendering | QR crate, SVG to PNG or PDF | P08 | Fonts, scripts, print size |
+| QR scanning | Native `BarcodeDetector` with a ZXing WebAssembly fallback | P10 | iOS Safari has no default `BarcodeDetector`, so the fallback is required |
+| PWA | vite-plugin-pwa or a hand-written service worker | P10 | Update behaviour during an event |
+| Live updates | Server-Sent Events (D-113) | P10 | Proxy timeouts |
+| Cache and rate limits across replicas | PostgreSQL first, Redis if measured need | P03 onwards | Added cost and operations |
+
+## Package and runtime choices
+
+- **Node.js 24 LTS** (D-106). The local machine has 22.16.0, which is older than React Router 8 and some other tools require.
+- **npm workspaces** (D-106). npm is installed and sufficient. pnpm is faster but adds another tool.
+- **PostgreSQL:** use the newest major version that Railway supports and that has had at least one minor release. Use the same major version everywhere.
+
+## Sources
+
+- [React on npm](https://www.npmjs.com/package/react), [crates.io](https://crates.io), [Node.js releases](https://nodejs.org/en/about/previous-releases)
+- [BarcodeDetector browser support](https://caniuse.com/mdn-api_barcodedetector)
+- [Vibration browser support](https://caniuse.com/mdn-api_navigator_vibrate)

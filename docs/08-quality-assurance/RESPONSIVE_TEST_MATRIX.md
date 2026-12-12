@@ -1,0 +1,52 @@
+# Responsive test matrix
+
+**Status:** Widths Approved (P001 §7). Heights, devices and procedure Proposed. Criteria RSP-1 to RSP-10 are in [RESPONSIVE_DESIGN](../03-brand-and-design/RESPONSIVE_DESIGN.md#acceptance-criteria).
+
+These widths are samples, not breakpoints. Between them, resize slowly and watch for breaks.
+
+| Width | Height | Represents | Automated | Manual |
+|---:|---:|---|---|---|
+| 320 | 568 | Smallest phone; desktop at 400% zoom | Every screen | Critical journeys |
+| 360 | 740 | Common Android size | Every screen | Critical journeys |
+| 390 | 844 | Standard iPhone size | Every screen | Critical journeys |
+| 430 | 932 | Large phone | Critical | Spot check |
+| 768 | 1024 | Tablet portrait | Every screen | Critical journeys |
+| 1024 | 768 | Tablet landscape, small laptop | Every screen | Spot check |
+| 1280 | 800 | Laptop | Every screen | Critical journeys |
+| 1440 | 900 | Desktop | Critical | Spot check |
+| 1920 | 1080 | Large monitor | Critical | Spot check |
+
+Also test landscape phones at 740 × 360 for checkout, the pass and the scanner.
+
+## Each screen
+
+| Check | Light | Dark |
+|---|---|---|
+| No page-level horizontal scroll (automated) | ☐ | ☐ |
+| No clipping or overlap | ☐ | ☐ |
+| Main task by touch | ☐ | ☐ |
+| Main task by keyboard | ☐ | ☐ |
+| Long text and large amounts | ☐ | ☐ |
+| Loading, empty and error states | ☐ | ☐ |
+| On-screen keyboard does not cover the field | ☐ | ☐ |
+
+## Browsers
+
+| Browser | Support (Proposed) |
+|---|---|
+| Chrome on Android, Safari on iOS | Current and previous two major versions |
+| Chrome, Edge, Firefox, Safari on desktop | Current and previous version |
+| Samsung Internet | Current version |
+| In-app browsers such as WhatsApp and Instagram | Event page and checkout |
+
+In-app browsers matter because event links are often shared in chats, and they sometimes block payment redirects or downloads.
+
+## Physical devices
+
+Needed before P10 (DEP-008): a low-cost Android phone, a mid-range Android phone, a recent iPhone, an older supported iPhone, and one tablet. Confirm popular models with pilot organizers.
+
+## Results log
+
+| Date | Commit | Screen | Widths | Theme | Tester | Result | Defects |
+|---|---|---|---|---|---|---|---|
+| – | – | No screens exist yet | – | – | – | – | – |

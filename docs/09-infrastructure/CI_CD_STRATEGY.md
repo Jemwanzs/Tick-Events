@@ -1,0 +1,41 @@
+# CI/CD strategy
+
+**Status:** Automated build, test and deployment are Approved (P001 §4). Design Proposed. No pipeline exists.
+
+## On every pull request (P01)
+
+| Job | Checks |
+|---|---|
+| Backend | Format, clippy, build, unit and integration tests with PostgreSQL |
+| Frontend | Format, lint, types, unit tests, build |
+| Contract | Generated OpenAPI and TypeScript types are current |
+| Browser | Critical journeys, accessibility, page overflow at matrix widths |
+| Migrations | Apply to an empty database |
+| Supply chain | Secrets, vulnerabilities, licences |
+| Documentation | Relative links resolve |
+
+Jobs run in parallel, and a change to documentation alone skips unrelated jobs. Aim for under ten minutes.
+
+## After merge to `main`
+
+Build one image, tagged with the commit. Once staging exists, deploy it there, run migrations, then a short smoke test. Nightly: full browser set, concurrency tests, dependency scan.
+
+## Production
+
+A release tag and a named approval start the deployment of the image already tested in staging. See [RELEASE_MANAGEMENT](RELEASE_MANAGEMENT.md). Production is never deployed automatically from `main`.
+
+## Pipeline security
+
+- Read-only permissions by default, raised per job.
+- Third-party actions pinned to full commit hashes.
+- Pull requests never receive production secrets.
+- Deployment credentials limited to one environment.
+- Build output lists its dependencies (software bill of materials) from P13.
+
+## Failure rules
+
+A red `main` is fixed or reverted before new work. Checks are not skipped to meet a date. Unreliable tests are treated as defects.
+
+## Cost
+
+Private repositories use GitHub Actions minutes from the account's allowance. Check the plan's limit in P01 (D-206).

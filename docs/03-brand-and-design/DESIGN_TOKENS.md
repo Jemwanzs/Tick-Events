@@ -1,0 +1,85 @@
+# Design tokens
+
+**Status:** Brand palette as given in P001 §8, where it is titled "proposed"; confirmation is D-108. Derived and dark-theme values are Proposed (D-109). Implementation is planned for Phase 02.
+
+## Brand palette
+
+| Token | Name | Hex |
+|---|---|---|
+| `brand.primary` | Espresso Brown | #39271E |
+| `brand.secondary` | Signature Brown | #795039 |
+| `brand.background` | Warm Cream | #F5EBDD |
+| `brand.surface` | Soft Ivory | #FFFAF3 |
+| `brand.accent` | Caramel | #B88760 |
+| `brand.border` | Warm Sand | #DCC5AE |
+
+The supplied brand boards use different values: #5A2E1A, #A6693A, #D9B382 and #FFF7E8 on board 01, and a wider set led by #5B3A1E and #C9A46A on board 02. The P001 palette is treated as authoritative.
+
+## Measured contrast
+
+Calculated with the WCAG relative luminance formula on 2026-12-12. Text needs 4.5:1, or 3:1 when large. Essential interface graphics need 3:1.
+
+| Foreground | On Ivory | On Cream | On Espresso |
+|---|---:|---:|---:|
+| Espresso | 13.64 | 12.01 | n/a |
+| Signature | 6.70 | 5.90 | 2.04 |
+| Caramel | 3.03 | 2.67 | 4.4996 |
+| Sand | 1.60 | 1.41 | 8.52 |
+| Cream | 1.14 | n/a | 12.01 |
+
+**Rules that follow**
+
+1. Espresso and Signature are safe for text on light surfaces.
+2. Caramel is not a body text colour. It fails on ivory and cream, and misses 4.5:1 on espresso by a hair. Use it for decoration and fills.
+3. Text on a caramel fill uses #2A1C15 (5.23:1), not Espresso (4.4996:1) and not cream (2.67:1).
+4. Sand borders are decorative only. Input outlines need a darker border.
+5. Signature is not visible enough on espresso (2.04:1). Do not use it in dark mode for text, icons or focus.
+
+## Semantic tokens (Proposed)
+
+Components use these names, never the brand values.
+
+| Token | Light | Dark |
+|---|---|---|
+| `color.bg` | #F5EBDD | #2A1C15 |
+| `color.surface` | #FFFAF3 | #39271E |
+| `color.surface.raised` | #FFFAF3 | #463228 |
+| `color.text` | #39271E | #F5EBDD |
+| `color.text.muted` | #795039 | #DCC5AE |
+| `color.link` | #795039 | #DCC5AE |
+| `color.border` (decorative) | #DCC5AE | #795039 |
+| `color.border.input` | #9A7355 | #A07C62 |
+| `color.action.bg` / `.text` | #39271E / #FFFAF3 | #B88760 / #2A1C15 |
+| `color.focus` | #795039 | #F5EBDD |
+| `color.success` | #2F6B3C | #8CCB98 |
+| `color.warning` | #8A5A00 | #E8B95A |
+| `color.error` | #A8321F | #F2A092 |
+| `color.info` | #2B5C8A | #9CC4EA |
+
+Measured on the surfaces above, every light status colour is at least 5.03:1 and every dark one at least 5.85:1. Input borders are at least 3.18:1. Links also need an underline or another cue besides colour.
+
+## Typography (Proposed scale)
+
+| Token | Size / line height | Weight |
+|---|---|---|
+| `type.display` | clamp(2rem, 5vw, 3rem) / 1.1 | 700 |
+| `type.h1` | clamp(1.5rem, 3.5vw, 2rem) / 1.2 | 600 |
+| `type.h2` | 1.25rem / 1.3 | 600 |
+| `type.h3` | 1.125rem / 1.4 | 600 |
+| `type.body` | 1rem / 1.5 | 400 |
+| `type.small` | 0.875rem / 1.45 | 400 |
+| `type.numeric` | Inherits size, tabular figures if the font supports them | 500 |
+
+Form inputs use at least 1rem, so that iOS does not zoom on focus. Self-host the font. Outfit's character coverage must be checked before adding languages (GAP-012).
+
+## Other scales (Proposed)
+
+- **Spacing:** 4, 8, 12, 16, 24, 32, 48, 64 px, expressed in rem.
+- **Radius:** 6 for inputs, 10 for cards, full for pills.
+- **Elevation:** two levels. Prefer borders over shadows.
+- **Motion:** 120 ms and 200 ms; no essential motion; honour reduced-motion settings.
+- **Target size:** 44 × 44 px by default. WCAG 2.2 AA requires at least 24 × 24 px, with exceptions.
+
+## Management
+
+Tokens have one source, exported as CSS custom properties and typed constants. A lint rule rejects raw colours in components. An automated test recalculates contrast for every approved pair.

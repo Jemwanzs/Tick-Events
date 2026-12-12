@@ -1,0 +1,182 @@
+# Development roadmap
+
+**Status:** Phase sequence Approved as the planning baseline (P001 §16). Phase details and adjustments are Proposed. No dates are committed (GAP-011).
+
+## Sequence
+
+| Phase | Name | Depends on | Status |
+|---|---|---|---|
+| P00 | Project planning and initialization | – | Awaiting approval |
+| P01 | Full-stack foundation | P00 | Proposed, awaiting approval |
+| P02 | Brand identity and responsive design system | P01 | Planned |
+| P03 | Authentication, tenancy and security | P01, P02 | Planned |
+| P04 | Platform owner console foundation | P03 | Planned |
+| P05 | Organizer onboarding and workspace | P03 | Planned |
+| P06 | Event Book and Event Studio | P05 | Planned |
+| P07 | Design Studio and public marketplace | P06 | Planned |
+| P08 | Registration, ticketing and attendee management | P06, P07 | Planned |
+| P09 | Payment integrations and financial integrity | P08, D-201 | Planned |
+| P10 | Access control and scanner | P08 | Planned |
+| P11 | Event operations and communications | P08 | Planned |
+| P12 | Analytics, finance and subscriptions | P09 | Planned |
+| P13 | Comprehensive QA, UAT and production readiness | P09, P10, MVP parts of P12 | Planned |
+| P14 | Controlled commercial launch | P13 | Planned |
+| P15 | Post-launch enhancements and global expansion | P14 | Planned |
+
+Two earlier plans exist: seven phases over 22 weeks (IMG-12) and a 15-step journey (IMG-20). The journey matches this sequence, with numbers shifted by one. The 22-week plan is superseded as a structure and its duration is not endorsed.
+
+## Recommended sequencing adjustments
+
+These need approval as D-116. The order of phases stays the same.
+
+| # | Adjustment | Reason |
+|---|---|---|
+| 1 | Bring basic transactional email and the job worker into P03 | Account verification and password reset need them; P11 is too late |
+| 2 | Bring object storage into P05 | Logos are uploaded there; banners follow in P07 |
+| 3 | Event Studio steps are added by the phase that owns them | Tickets, payments and gates do not exist in P06 |
+| 4 | Event pages ship in P07 without purchase buttons | Avoids dead controls until P08 |
+| 5 | Record fees in P09, bill subscriptions in P12 | Past orders must carry correct fees from the first sale |
+| 6 | Run a free-event pilot after P08 and P10 | Tests gates before money is involved |
+| 7 | Allow P10 before P09 if legal or provider approval is slow | Scanning depends on tickets, not payments |
+| 8 | Keep event-day basics in P10 | Gate teams cannot wait for P11 |
+
+Security, accessibility and performance work happens in every phase. P13 confirms it and is not where it begins.
+
+## Common to every phase
+
+**Security:** new tenant endpoints have cross-tenant tests, permissions and audit. **Responsive:** RSP-1 to RSP-10 and the accessibility criteria for every new screen. **Testing:** the levels in [QA_STRATEGY](../08-quality-assurance/QA_STRATEGY.md), plus regression. **Acceptance:** [DEFINITION_OF_DONE](DEFINITION_OF_DONE.md). **Approval:** the product owner approves the plan before work and the completion report after it. **Exclusions:** anything owned by a later phase.
+
+The sections below add what is specific.
+
+## P00 Project planning and initialization
+
+- **Objective:** a reliable documented base. **Scope:** documentation, standards, registers, Phase 01 plan. **Exclusions:** application code, infrastructure.
+- **Deliverables:** this documentation set. **Acceptance:** P001 §21; results in [PROJECT_STATUS](../10-project-governance/PROJECT_STATUS.md).
+
+## P01 Full-stack foundation
+
+- **Objective:** a running, tested skeleton from browser to database. Full detail in [PHASE_01_PLAN](PHASE_01_PLAN.md).
+
+## P02 Brand identity and responsive design system
+
+- **Objective:** one accessible set of components for all experiences.
+- **Scope:** tokens, themes, Outfit, core components, organizer and public layouts, translation setup, component gallery.
+- **Exclusions:** business screens with real or invented data; a substitute logo.
+- **Dependencies:** D-108, D-109, D-110; logo files (GAP-001). Can proceed with a text placeholder.
+- **Security:** theme and language storage holds no personal data; content security policy stays strict.
+- **Testing:** component tests, visual checks at all widths in both themes, automated accessibility and contrast.
+- **Acceptance:** every component passes keyboard, contrast and 320px checks; no raw colours in components.
+
+## P03 Authentication, tenancy and security
+
+- **Objective:** safe identity and proven isolation before business data exists.
+- **Scope:** registration, email verification, sign-in, recovery, multi-factor, sessions, tenants, memberships, roles, row-level security, audit, rate limits, email adapter, job worker.
+- **Exclusions:** social sign-in, single sign-on, custom roles.
+- **Dependencies:** D-103, D-111, D-112, D-231; an email provider (D-216).
+- **Testing:** isolation suite TEN-1 to TEN-7, role matrix, session and recovery abuse cases.
+- **Acceptance:** S-1, S-2, S-5 and S-6 pass; an independent review of the isolation design is completed.
+
+## P04 Platform owner console foundation
+
+- **Objective:** SyncScore can manage the platform without casual access to customer data.
+- **Scope:** staff accounts, tenant list and status, market profiles, feature switches, audit search.
+- **Exclusions:** billing, payment exceptions, signing in as a customer.
+- **Dependencies:** D-217, D-227.
+- **Testing:** tenant users cannot reach any console endpoint; reason and time limit enforced.
+- **Acceptance:** criteria in [PLATFORM_OWNER_CONSOLE](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md).
+
+## P05 Organizer onboarding and workspace
+
+- **Objective:** an organizer sets up a workspace alone.
+- **Scope:** onboarding, profile, branding, locale settings, invitations, file storage, navigation shell, setup checklist.
+- **Exclusions:** agency multi-workspace tools, payment connection.
+- **Dependencies:** D-204; storage approval; user validation (GAP-010).
+- **Security:** upload rules (S-8); invitation links expire and are single-use.
+- **Testing:** onboarding end to end at 320px; a second market with other currency and timezone.
+- **Acceptance:** five people unfamiliar with the product finish setup without help (Proposed).
+
+## P06 Event Book and Event Studio
+
+- **Objective:** create and manage events safely.
+- **Scope:** event engine, lifecycle, Quick and Advanced modes, autosave, schedule, venue, templates, Event Book, Event 360 shell.
+- **Exclusions:** ticket sales, payments, gates, recurring events.
+- **Dependencies:** D-212, D-223.
+- **Testing:** lifecycle rules, simultaneous editing, daylight saving, lost connection during autosave.
+- **Acceptance:** no work is lost on refresh; invalid transitions are refused by the backend.
+
+## P07 Design Studio and public marketplace
+
+- **Objective:** attractive, findable event pages.
+- **Scope:** page templates, branding, banners, event pages, discovery, registration link and QR, sharing previews.
+- **Exclusions:** checkout, free-form editor, promoted listings.
+- **Dependencies:** D-120, D-228; default artwork (GAP-003).
+- **Testing:** private event leakage, unsafe content, share previews, page weight on slow networks.
+- **Acceptance:** criteria in [PUBLIC_MARKETPLACE](../05-functional-modules/PUBLIC_MARKETPLACE.md).
+
+## P08 Registration, ticketing and attendee management
+
+- **Objective:** people register and receive secure passes.
+- **Scope:** forms, categories, holds, orders, free checkout, tickets, credentials, passes, attendee portal, Ticket Book, Attendee Book, exports.
+- **Exclusions:** paid checkout, transfers, promotion codes.
+- **Dependencies:** D-114, D-218, D-229; legal input C-07 and C-11.
+- **Testing:** overselling under load, credential uniqueness, printed QR quality.
+- **Acceptance:** TKT-1 to TKT-6; a free registration works from link to pass.
+
+## P09 Payment integrations and financial integrity
+
+- **Objective:** take money correctly and prove it.
+- **Scope:** provider interface, first providers, callbacks, ledger, fees, refunds, reconciliation, exceptions, settlement tracking.
+- **Exclusions:** holding customer funds, unless approved; subscriptions.
+- **Dependencies:** **D-201, C-03 and C-05 are hard gates**; D-202, D-207, D-209, D-219; provider agreements.
+- **Testing:** PAY-1 to PAY-7, FIN-A to FIN-G, generated money cases, provider outage.
+- **Acceptance:** a full sandbox day reconciles with no unexplained difference; small live payments and refunds reconcile.
+- **Approval:** product owner, accountant and legal adviser.
+
+## P10 Access control and scanner
+
+- **Objective:** fast, safe entry.
+- **Scope:** scanner PWA, gates, agents, devices, manual codes, overrides, re-entry, live counts.
+- **Exclusions:** offline admission, zones and sessions, certified hardware.
+- **Dependencies:** D-230; real test devices (DEP-008).
+- **Testing:** ACC-1 to ACC-9, real phones, poor light, weak networks.
+- **Acceptance:** all ACC criteria; a rehearsal with at least two gates. Then the free-event pilot.
+
+## P11 Event operations and communications
+
+- **Objective:** run the event and keep people informed.
+- **Scope:** sessions, zones, rosters, SMS and WhatsApp, reminders, campaigns, promotion codes, partners, invitation-only and approval-based registration.
+- **Exclusions:** partner lead sales, marketing automation.
+- **Dependencies:** GAP-015, C-08, messaging providers.
+- **Testing:** consent, opt-out, cost limits, duplicate messages.
+- **Acceptance:** no marketing message goes out without recorded consent. Most of this phase is after the MVP and may move behind P13 (D-204).
+
+## P12 Analytics, finance and subscriptions
+
+- **Objective:** insight and platform revenue.
+- **Scope:** dashboard, reports, expenses, profitability, plans, subscriptions, invoices.
+- **Exclusions:** predictive analytics.
+- **Dependencies:** D-202, D-226, C-05.
+- **Testing:** every report total against the ledger; plan changes and failed renewals.
+- **Acceptance:** FIN-G; each figure has a published definition.
+
+## P13 Comprehensive QA, UAT and production readiness
+
+- **Objective:** evidence that the product is ready.
+- **Scope:** full regression, load, penetration test, accessibility audit, recovery drill, UAT, runbooks, legal documents.
+- **Exclusions:** new features.
+- **Dependencies:** external testers, pilot organizers, production budget.
+- **Acceptance:** [UAT_ACCEPTANCE_CRITERIA](../08-quality-assurance/UAT_ACCEPTANCE_CRITERIA.md); no open critical or high defects.
+
+## P14 Controlled commercial launch
+
+- **Objective:** serve a limited group of paying organizers well.
+- **Scope:** production release, approved organizers, monitoring, support, daily reconciliation.
+- **Exclusions:** open sign-up until controls are proven.
+- **Dependencies:** compliance items closed or formally accepted; D-202; D-208.
+- **Acceptance:** agreed period with no S1 incident and all payments reconciled.
+
+## P15 Post-launch enhancements and global expansion
+
+- **Objective:** grow on evidence.
+- **Candidates:** agency workspaces, recurring events, transfers, more markets and languages, white label, public API, offline admission study, AI assistance.
+- **Acceptance:** each candidate gets its own plan, case and approval.

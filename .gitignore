@@ -1,0 +1,44 @@
+# Secrets and environment files (never commit; see SECURITY.md)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Rust
+/target/
+**/target/
+
+# Node / Vite
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+
+# Data dumps and logs
+*.log
+*.dump
+*.sql.gz
+/backups/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md

@@ -1,0 +1,104 @@
+# Decision log
+
+**Status:** Current on 2026-12-12.
+
+D-001 to D-099 are confirmed by the product owner. D-101 to D-120 are technical or process recommendations. D-201 onwards are product, commercial, legal or operational decisions. Unused numbers are not missing entries. A decision keeps its number when its status changes.
+
+## Confirmed
+
+Source: Development Prompt 001, received 2026-12-12.
+
+| ID | Decision | Section |
+|---|---|---|
+| D-001 | Core stack: React, Vite, TypeScript, Rust, PostgreSQL, Git, GitHub, Railway. No substitution without approval | §4 |
+| D-002 | Product name Tick'Events, wordmark tick'events, identifier tickevents. Replaces "EventAxis" in early mockups | §3 |
+| D-003 | Slogan "Create. Connect. Experience."; brand promise "Making Every Event Count." | §3 |
+| D-004 | One repository and one connected product with several experiences | §3, §6 |
+| D-005 | Outfit is the default font | §8 |
+| D-006 | Mobile first; WCAG 2.2 AA target; light and dark themes | §7, §8 |
+| D-007 | Orders, payments, tickets, attendees and admissions are separate records | §10 |
+| D-008 | Registration QR codes are distinct from admission QR codes | §10 |
+| D-009 | No binary floating point for money | §13 |
+| D-010 | Payment success needs verified backend evidence; providers sit behind one interface | §10 |
+| D-011 | Phases P00 to P15 are the planning baseline | §16 |
+| D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
+| D-013 | Logo concept: ticket shape with checkmark. Final artwork still to be supplied | §8 |
+| D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+
+## Needed to start Phase 01
+
+| ID | Question | Recommendation | Status |
+|---|---|---|---|
+| D-101 | Backend architecture and HTTP framework | Modular monolith with Axum and Tokio. Keeps stock, money and admission in simple transactions | Awaiting approval |
+| D-102 | Database library | SQLx. Plain checked SQL suits row-level security and locking | Awaiting approval |
+| D-104 | Repository layout | `apps/`, `backend/`, `tests/`, as in [APPLICATION_STRUCTURE](../04-architecture/APPLICATION_STRUCTURE.md) | Awaiting approval |
+| D-105 | Number of frontend apps | One web app; scanner separate from P10 | Awaiting approval |
+| D-106 | Node version and package manager | Node.js 24 LTS and npm workspaces | Awaiting approval |
+| D-115 | API contract | OpenAPI generated from Rust, types generated for TypeScript | Awaiting approval |
+| D-117 | Git workflow | One permanent branch, short-lived branches, squash merges | Awaiting approval |
+| D-116 | Roadmap adjustments | Accept the eight listed in the [roadmap](../07-development/DEVELOPMENT_ROADMAP.md#recommended-sequencing-adjustments) | Awaiting approval; needed by P03 |
+
+## Technical recommendations for later phases
+
+| ID | Question | Recommendation | Needed by | Status |
+|---|---|---|---|---|
+| D-103 | Tenant isolation | Shared tables with `tenant_id`, forced row-level security, unprivileged role | P03 | Proposed |
+| D-107 | PostgreSQL version | Newest stable major that Railway supports | P01-M3 | Proposed |
+| D-108 | Brand palette | Confirm the P001 palette over the two brand boards | P02 | Awaiting approval |
+| D-109 | Derived and dark colours | Accept the accessible values in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md) | P02 | Proposed |
+| D-110 | Styling approach | Tailwind CSS over CSS variables | P02 | Proposed |
+| D-111 | Sessions | Server-side sessions in secure cookies | P03 | Proposed |
+| D-112 | Background jobs | PostgreSQL queue with outbox; no Redis at first | P03 | Proposed |
+| D-113 | Live updates | Server-Sent Events | P10 | Proposed |
+| D-114 | Admission credential format | Random value, encrypted at rest with a lookup hash | P08 | Proposed |
+| D-120 | Public pages for search and sharing | Backend adds page details to the HTML document | P07 | Proposed |
+
+## Product, commercial, legal and operational
+
+| ID | Question | Recommendation | Owner | Needed by | Status |
+|---|---|---|---|---|---|
+| D-201 | Who holds ticket money, and what organizer checks apply? | Licensed provider with split settlement; fallback is the organizer's own account. Take legal advice now | Management, counsel | P09; start now | Open |
+| D-202 | Production pricing | None until research and tax advice | Management | Paid pilot | Open |
+| D-203 | Hosting region and data transfer | Amsterdam, after latency tests and legal advice | Owner, counsel | First staging; real data | Open |
+| D-204 | MVP boundary | Accept [MVP_SCOPE](../01-product/MVP_SCOPE.md) | Owner | P05 | Awaiting approval |
+| D-205 | Controller and processor roles | Organizer controls attendee data; SyncScore processes it | Counsel | P05 | Open |
+| D-206 | GitHub plan | A paid plan, if not already held, so branch rules can be enforced on a private repository | Owner | P01-M7 | Open |
+| D-207 | Refund rules, fee return and approval thresholds | None yet; needs policy | Management | P08 policy, P09 build | Open |
+| D-208 | Name, domain and social handles | Run trademark and domain checks before spending on branding | Management | Public branding | Open |
+| D-209 | Who pays the platform fee by default? | Organizer's choice; default open | Management | P09 | Open |
+| D-210 | Default personal data on passes | Name shown, phone masked, nationality off | Owner | P08 | Proposed |
+| D-212 | Event states | Store decisions, calculate time and stock labels | Owner | P06 | Proposed |
+| D-214 | Repository ownership | The repository is under a personal account. Consider moving it to a SyncScore organization | Owner | Before more contributors join | Open |
+| D-215 | Retention periods | Periods in [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md) | Counsel | P08 | Open |
+| D-216 | Email, SMS and WhatsApp providers | Evaluate email in P03, others in P11 | Owner | P03, P11 | Open |
+| D-217 | Staff access to tenant data | Time-limited, with a reason, visible to the tenant; no signing in as a customer | Owner | P04 | Proposed |
+| D-218 | Ticket hold and late payment | 15 minutes; late payment issues if stock remains, otherwise refunds | Owner | P08 | Proposed |
+| D-219 | Rounding of fees | None yet; ask the accountant | Management | P09 | Open |
+| D-221 | Public reference numbers | Scope or randomize, so competitors cannot read sales volume | Owner | P06 | Proposed |
+| D-222 | Currencies per event | One per event in the MVP | Owner | P06 | Proposed |
+| D-223 | Who approves events? | Approval inside the tenant, optional; SyncScore reviews risk separately | Owner | P06 | Proposed |
+| D-224 | Merging duplicate attendees | None yet | Owner | P08 | Open |
+| D-225 | Cash and at-gate sales | None yet; affects the ledger and fees | Management | P08 | Open |
+| D-226 | Failed subscription payment | Never block admission at a live event | Management | P12 | Proposed |
+| D-227 | Effect of suspending a tenant | Stop sales, keep existing passes working, review payouts | Management, counsel | P04 | Proposed |
+| D-228 | Private event access | Unguessable link, optional code | Owner | P07 | Proposed |
+| D-229 | Attendee sign-in | Personal link plus one-time code; no password to buy | Owner | P08 | Proposed |
+| D-230 | What supervisors can override | Hours, gate and already used only | Owner | P10 | Proposed |
+| D-231 | Default roles and second approver for solo owners | Matrix in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | Owner | P03 | Proposed |
+| D-232 | Recovery targets | Values in [BACKUP_AND_RECOVERY](../09-infrastructure/BACKUP_AND_RECOVERY.md) | Owner | First pilot | Proposed |
+
+## Conflicts found in source material
+
+| Topic | Sources | Handling |
+|---|---|---|
+| Colours | P001 §8; IMG-15; IMG-16 all differ | P001 used; confirm in D-108 |
+| Primary font | P001 and IMG-19: Outfit; IMG-15: Poppins | Outfit (D-005) |
+| Line under the logo | Three different lines | P001 slogan (D-003) |
+| Roadmap | 7 phases (IMG-12); 15 steps (IMG-20); 16 phases (P001) | P001 (D-011) |
+| Creation steps | Eight and five, both in IMG-06 | Mapped to Advanced and Quick |
+| Product name | EventAxis and Tick'Events | Tick'Events (D-002) |
+| Phone number on the pass | Full in IMG-15; masked in IMG-07, IMG-18 and P001 | Masked by default (D-210) |
+
+## Adding a decision
+
+Record the question, options considered, recommendation, owner, date and source of approval. Significant architecture decisions also get an [ADR](../adr/README.md) when approved.
