@@ -1,0 +1,41 @@
+{
+  "name": "tickevents",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "tests/e2e"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "db:start": "node scripts/local-db.mjs start",
+    "db:stop": "node scripts/local-db.mjs stop",
+    "db:reset": "node scripts/local-db.mjs reset",
+    "db:migrate": "node --env-file=.env scripts/backend.mjs run -- migrate",
+    "dev:api": "node --env-file=.env scripts/backend.mjs run -- api",
+    "dev:web": "npm run dev -w @tickevents/web",
+    "api:generate": "node scripts/backend.mjs openapi && npm run api:types -w @tickevents/web",
+    "lint": "eslint . && prettier --check . && npm run types --workspaces",
+    "format": "prettier --write . && cargo fmt --manifest-path backend/Cargo.toml --all",
+    "build": "npm run build -w @tickevents/web",
+    "test": "npm run test -w @tickevents/web",
+    "test:backend": "node --env-file=.env scripts/backend.mjs test",
+    "test:e2e": "node --env-file=.env scripts/e2e.mjs",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

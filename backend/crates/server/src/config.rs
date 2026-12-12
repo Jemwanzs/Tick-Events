@@ -1,0 +1,294 @@
+//! Typed configuration from environment variables. Startup stops with a list of
+//! every problem. Messages name variables and never repeat their values.
+
+use std::{fmt, num::NonZeroU32, str::FromStr};
+
+use axum::http::HeaderValue;
+use secrecy::SecretString;
+use thiserror::Error;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Environment {
+    Development,
+    Staging,
+    Production,
+}
+
+impl Environment {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Development => "development",
+            Self::Staging => "staging",
+            Self::Production => "production",
+        }
+    }
+}
+
+impl fmt::Display for Environment {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl FromStr for Environment {
+    type Err = ();
+
+    fn from_str(text: &str) -> Result<Self, ()> {
+        match text {
+            "development" => Ok(Self::Development),
+            "staging" => Ok(Self::Staging),
+            "production" => Ok(Self::Production),
+            _ => Err(()),
+        }
+    }
+}
+
+#[derive(Debug, Error, PartialEq, Eq)]
+#[error("Invalid configuration:\n  {}", .0.join("\n  "))]
+pub struct ConfigError(pub Vec<String>);
+
+#[derive(Debug)]
+pub struct ApiConfig {
+    pub environment: Environment,
+    pub port: u16,
+    pub database_url: SecretString,
+    pub max_connections: NonZeroU32,
+    pub log_level: String,
+    pub allowed_origins: Vec<HeaderValue>,
+}
+
+#[derive(Debug)]
+pub struct MigrateConfig {
+    pub environment: Environment,
+    pub database_url: SecretString,
+    pub log_level: String,
+}
+
+impl ApiConfig {
+    pub fn from_env() -> Result<Self, ConfigError> {
+        Self::read(|name| std::env::var(name).ok())
+    }
+
+    pub fn read(lookup: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
+        let mut reader = Reader::new(lookup);
+        let environment = reader.parsed("APP_ENV", None, "development, staging or production");
+        let port = reader.parsed("PORT", Some("8080"), "a port number");
+        let database_url = reader.postgres_url("DATABASE_URL");
+        let max_connections = reader.parsed(
+            "DATABASE_MAX_CONNECTIONS",
+            Some("10"),
+            "a whole number above zero",
+        );
+        let log_level = reader.log_level();
+        let allowed_origins = reader.origins("ALLOWED_ORIGINS");
+        match (
+            environment,
+            port,
+            database_url,
+            max_connections,
+            log_level,
+            allowed_origins,
+        ) {
+            (
+                Some(environment),
+                Some(port),
+                Some(database_url),
+                Some(max_connections),
+                Some(log_level),
+                Some(allowed_origins),
+            ) => Ok(Self {
+                environment,
+                port,
+                database_url,
+                max_connections,
+                log_level,
+                allowed_origins,
+            }),
+            _ => Err(ConfigError(reader.problems)),
+        }
+    }
+}
+
+impl MigrateConfig {
+    pub fn from_env() -> Result<Self, ConfigError> {
+        Self::read(|name| std::env::var(name).ok())
+    }
+
+    pub fn read(lookup: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
+        let mut reader = Reader::new(lookup);
+        let environment = reader.parsed("APP_ENV", None, "development, staging or production");
+        let database_url = reader.postgres_url("MIGRATION_DATABASE_URL");
+        let log_level = reader.log_level();
+        match (environment, database_url, log_level) {
+            (Some(environment), Some(database_url), Some(log_level)) => Ok(Self {
+                environment,
+                database_url,
+                log_level,
+            }),
+            _ => Err(ConfigError(reader.problems)),
+        }
+    }
+}
+
+struct Reader<L> {
+    lookup: L,
+    problems: Vec<String>,
+}
+
+impl<L: Fn(&str) -> Option<String>> Reader<L> {
+    fn new(lookup: L) -> Self {
+        Self {
+            lookup,
+            problems: Vec::new(),
+        }
+    }
+
+    /// Treats blank values as missing, because hosts often create them.
+    fn optional(&self, name: &str) -> Option<String> {
+        (self.lookup)(name)
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty())
+    }
+
+    fn required(&mut self, name: &str) -> Option<String> {
+        let value = self.optional(name);
+        if value.is_none() {
+            self.problems.push(format!("{name} is missing"));
+        }
+        value
+    }
+
+    fn parsed<T: FromStr>(
+        &mut self,
+        name: &str,
+        default: Option<&str>,
+        expected: &str,
+    ) -> Option<T> {
+        let text = match default {
+            Some(default) => self.optional(name).unwrap_or_else(|| default.to_owned()),
+            None => self.required(name)?,
+        };
+        let value = text.parse().ok();
+        if value.is_none() {
+            self.problems.push(format!("{name} must be {expected}"));
+        }
+        value
+    }
+
+    fn postgres_url(&mut self, name: &str) -> Option<SecretString> {
+        let url = self.required(name)?;
+        if url.starts_with("postgres://") || url.starts_with("postgresql://") {
+            return Some(url.into());
+        }
+        self.problems
+            .push(format!("{name} must start with postgres://"));
+        None
+    }
+
+    fn log_level(&mut self) -> Option<String> {
+        let level = self
+            .optional("LOG_LEVEL")
+            .unwrap_or_else(|| "info".to_owned());
+        if ["error", "warn", "info", "debug", "trace"].contains(&level.as_str()) {
+            return Some(level);
+        }
+        self.problems
+            .push("LOG_LEVEL must be error, warn, info, debug or trace".to_owned());
+        None
+    }
+
+    fn origins(&mut self, name: &str) -> Option<Vec<HeaderValue>> {
+        let text = self.optional(name).unwrap_or_default();
+        let origins: Option<Vec<_>> = text
+            .split(',')
+            .map(str::trim)
+            .filter(|origin| !origin.is_empty())
+            .map(|origin| {
+                let host = origin
+                    .strip_prefix("https://")
+                    .or_else(|| origin.strip_prefix("http://"))?;
+                let plain = !host.is_empty() && !host.contains(['/', '*']);
+                plain.then(|| HeaderValue::from_str(origin).ok()).flatten()
+            })
+            .collect();
+        if origins.is_none() {
+            self.problems.push(format!(
+                "{name} must be a comma-separated list such as https://example.com, without paths or wildcards"
+            ));
+        }
+        origins
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const URL: &str = "postgres://app:do-not-print@localhost/db";
+
+    fn read(pairs: &[(&str, &str)]) -> Result<ApiConfig, ConfigError> {
+        ApiConfig::read(|name| {
+            pairs
+                .iter()
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| (*value).to_owned())
+        })
+    }
+
+    #[test]
+    fn uses_defaults_for_optional_values() {
+        let config = read(&[("APP_ENV", "development"), ("DATABASE_URL", URL)]).unwrap();
+        assert_eq!(config.port, 8080);
+        assert_eq!(config.max_connections.get(), 10);
+        assert_eq!(config.log_level, "info");
+        assert!(config.allowed_origins.is_empty());
+    }
+
+    #[test]
+    fn reports_every_problem_at_once() {
+        let ConfigError(problems) = read(&[
+            ("PORT", "http"),
+            ("DATABASE_MAX_CONNECTIONS", "0"),
+            ("LOG_LEVEL", "loud"),
+        ])
+        .unwrap_err();
+        assert_eq!(problems.len(), 5, "{problems:?}");
+    }
+
+    #[test]
+    fn treats_blank_as_missing() {
+        let error = read(&[("APP_ENV", " "), ("DATABASE_URL", URL)]).unwrap_err();
+        assert_eq!(error, ConfigError(vec!["APP_ENV is missing".to_owned()]));
+    }
+
+    #[test]
+    fn never_prints_secrets() {
+        let config = read(&[("APP_ENV", "staging"), ("DATABASE_URL", URL)]).unwrap();
+        assert!(!format!("{config:?}").contains("do-not-print"));
+
+        let error = read(&[
+            ("APP_ENV", "staging"),
+            ("DATABASE_URL", "mysql://u:do-not-print@h/d"),
+        ])
+        .unwrap_err();
+        assert!(!error.to_string().contains("do-not-print"));
+    }
+
+    #[test]
+    fn rejects_unsafe_origins() {
+        for origin in [
+            "*",
+            "https://*.example.com",
+            "https://example.com/path",
+            "example.com",
+            "https://",
+        ] {
+            let result = read(&[
+                ("APP_ENV", "staging"),
+                ("DATABASE_URL", URL),
+                ("ALLOWED_ORIGINS", origin),
+            ]);
+            assert!(result.is_err(), "{origin}");
+        }
+    }
+}

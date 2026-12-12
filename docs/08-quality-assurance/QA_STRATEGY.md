@@ -1,6 +1,6 @@
 # QA strategy
 
-**Status:** Proposed. Quality gates are Approved and live in [DEFINITION_OF_DONE](../07-development/DEFINITION_OF_DONE.md). No tests exist yet.
+**Status:** Proposed. Quality gates are Approved and live in [DEFINITION_OF_DONE](../07-development/DEFINITION_OF_DONE.md). Tests exist for the Phase 01 foundation.
 
 ## Approach
 

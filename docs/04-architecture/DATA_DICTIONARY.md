@@ -1,6 +1,6 @@
 # Data dictionary
 
-**Status:** Conceptual. No tables exist. Column-level definitions are added with each migration.
+**Status:** Conceptual. The only table is `system_info`: one row with the product identifier and creation time, used to prove connectivity. Column-level definitions are added with each migration.
 
 ## Entities
 

@@ -1,0 +1,45 @@
+/* Readable defaults from the browser's own light and dark colours.
+   Phase 02 replaces this file with the design system. */
+:root {
+  color-scheme: light dark;
+  color: CanvasText;
+  background: Canvas;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  box-sizing: border-box;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding: 1.5rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* Inherits the text colour. Browsers' default dark-mode link colours vary in contrast. */
+a {
+  color: inherit;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0 0 1rem;
+}
+
+button {
+  min-block-size: 2.75rem;
+  padding-inline: 1.25rem;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid;
+  outline-offset: 2px;
+}

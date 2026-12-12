@@ -14,7 +14,7 @@
 
 ## Versions observed on 2026-12-12
 
-Read from crates.io, the npm registry and nodejs.org. They are a snapshot for planning, not pinned choices. Phase 01 pins exact versions in lockfiles after a compatibility check.
+Read from crates.io, the npm registry and nodejs.org. They are a snapshot for planning, not pinned choices. Exact versions in use are in the lockfiles.
 
 | Item | Version | Licence |
 |---|---|---|
@@ -24,17 +24,17 @@ Read from crates.io, the npm registry and nodejs.org. They are a snapshot for pl
 | Node.js LTS lines | 24.24.0, 26.15.0 | |
 | Rust, installed locally | 1.96.1 | |
 
-TypeScript 7 is a recent major version. Confirm that the linter and code generators support it before pinning; otherwise pin the last compatible 5.x or 6.x release.
+**TypeScript is pinned to 5.9.3.** On 2026-12-12, typescript-eslint required a version below 6.1 and openapi-typescript required 5.x. Move to 7 when both support it.
 
 ## Supporting libraries for Phase 01
 
-Approval of the [Phase 01 plan](../07-development/PHASE_01_PLAN.md) would approve these.
+Approved with the [Phase 01 plan](../07-development/PHASE_01_PLAN.md) (D-015) and in use.
 
 | Need | Recommended | Seen version, licence | Reason | Alternative |
 |---|---|---|---|---|
 | HTTP framework | Axum with Tokio (D-101) | 0.8.9, MIT | Maintained with Tokio; uses the shared Tower middleware | Actix Web |
 | Database access and migrations | SQLx (D-102) | 0.9.1, MIT or Apache-2.0 | Plain SQL checked at compile time; suits row-level security and careful locking | Diesel, SeaORM |
-| HTTP middleware | tower-http | 0.7.1, MIT | Tracing, limits, headers | Hand-written |
+| HTTP middleware | tower-http | 0.7.1, MIT | Body limit, cross-origin rules, panic handling | Hand-written |
 | API description | utoipa, OpenAPI (D-115) | 6.0.0, MIT or Apache-2.0 | Contract is generated from Rust types | Hand-written OpenAPI |
 | TypeScript API types | openapi-typescript | 7.13.0, MIT | Types only; no runtime code | orval |
 | Logging | tracing | 0.1.44, MIT | Standard for Tokio services | |
@@ -45,7 +45,9 @@ Approval of the [Phase 01 plan](../07-development/PHASE_01_PLAN.md) would approv
 | Browser tests | Playwright | 1.66.0, Apache-2.0 | Chromium, WebKit and Firefox | Cypress |
 | Accessibility tests | axe-core for Playwright | 4.14.1, MPL-2.0 | Development tool only, not shipped | |
 
-Before pinning, confirm that the chosen Axum, tower-http and utoipa versions work together. These libraries release major versions separately.
+Axum, tower-http, utoipa and SQLx compile and pass tests together at these versions.
+
+Small supporting libraries added in Phase 01: secrecy (hides secrets in logs), time, uuid, serde, proptest (generated tests), Testing Library, jsdom, ESLint and Prettier. SQLx uses the operating system's certificates, because its bundled list has a licence outside the [dependency policy](../07-development/DEPENDENCY_POLICY.md).
 
 ## Evaluate in later phases
 

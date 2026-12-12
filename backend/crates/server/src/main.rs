@@ -1,0 +1,113 @@
+use std::{error::Error, io::Write, net::Ipv4Addr, process::ExitCode, sync::Arc};
+
+use tickevents_core::{clock::SystemClock, id::TimeOrderedIds};
+use tickevents_server::{
+    config::{ApiConfig, Environment, MigrateConfig},
+    db,
+    http::{self, AppState},
+    telemetry,
+};
+use tokio::net::TcpListener;
+
+const USAGE: &str = "Usage: tickevents <command>
+
+Commands:
+  api       Serve HTTP requests
+  migrate   Apply pending database migrations
+  openapi   Print the OpenAPI document
+";
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    let command = std::env::args().nth(1);
+    let result = match command.as_deref() {
+        Some("api") => api().await,
+        Some("migrate") => migrate().await,
+        Some("openapi") => openapi(),
+        _ => Err(USAGE.into()),
+    };
+    match result {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            // Logging may not be set up yet, so write to stderr directly.
+            let _ = writeln!(std::io::stderr(), "{error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+async fn api() -> Result<(), Box<dyn Error>> {
+    let config = ApiConfig::from_env()?;
+    telemetry::init(config.environment, &config.log_level)?;
+
+    let pool = db::connect(&config.database_url, config.max_connections).await?;
+    db::ensure_unprivileged(&pool).await?;
+
+    // A developer's API is not offered to the rest of their network.
+    let address = match config.environment {
+        Environment::Development => Ipv4Addr::LOCALHOST,
+        Environment::Staging | Environment::Production => Ipv4Addr::UNSPECIFIED,
+    };
+    let listener = TcpListener::bind((address, config.port)).await?;
+    tracing::info!(port = config.port, environment = %config.environment, "api listening");
+
+    let state = AppState {
+        pool: pool.clone(),
+        environment: config.environment,
+        ids: Arc::new(TimeOrderedIds(SystemClock)),
+    };
+    axum::serve(listener, http::router(state, &config.allowed_origins))
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
+
+    pool.close().await;
+    tracing::info!("api stopped");
+    Ok(())
+}
+
+async fn migrate() -> Result<(), Box<dyn Error>> {
+    let config = MigrateConfig::from_env()?;
+    telemetry::init(config.environment, &config.log_level)?;
+    db::migrate(&config.database_url).await?;
+    tracing::info!(
+        schema_version = db::expected_schema_version(),
+        "migrations applied"
+    );
+    Ok(())
+}
+
+fn openapi() -> Result<(), Box<dyn Error>> {
+    writeln!(std::io::stdout(), "{}", http::openapi_json()?)?;
+    Ok(())
+}
+
+async fn shutdown_signal() {
+    let interrupt = async {
+        if let Err(error) = tokio::signal::ctrl_c().await {
+            tracing::error!(%error, "cannot listen for the interrupt signal");
+            std::future::pending::<()>().await;
+        }
+    };
+
+    #[cfg(unix)]
+    let terminate = async {
+        use tokio::signal::unix::{SignalKind, signal};
+        match signal(SignalKind::terminate()) {
+            Ok(mut stream) => {
+                stream.recv().await;
+            }
+            Err(error) => {
+                tracing::error!(%error, "cannot listen for the terminate signal");
+                std::future::pending::<()>().await;
+            }
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        () = interrupt => {}
+        () = terminate => {}
+    }
+    tracing::info!("shutdown requested");
+}

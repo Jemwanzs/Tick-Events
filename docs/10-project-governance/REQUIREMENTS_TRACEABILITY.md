@@ -1,6 +1,6 @@
 # Requirements traceability
 
-**Status:** Current on 2026-12-12. 91 requirements are tracked. None is implemented or verified.
+**Status:** Current on 2026-12-12. 91 requirements are tracked. None is Verified yet: Phase 01 items await the first CI run and approval.
 
 Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md). This matrix links each one to its specification, acceptance criteria and evidence.
 
@@ -72,7 +72,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FIN-001 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-6 | Planned | – |
 | FIN-002 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-1 | Planned | – |
 | FIN-003 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-2, PAY-3 | Planned | – |
-| FIN-004 | MVP | P01 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-B, FIN-F | Planned | – |
+| FIN-004 | MVP | P01 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-B, FIN-F | Under testing | [money.rs](../../backend/crates/core/src/money.rs) |
 | FIN-005 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-A | Planned | – |
 | FIN-006 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-D | Planned | – |
 | FIN-007 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | – | Planned | – |
@@ -86,9 +86,9 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | SEC-006 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-6 | Planned | – |
 | SEC-007 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
 | SEC-008 | MVP | P05 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-8 | Planned | – |
-| SEC-009 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
-| SEC-010 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-3 | Planned | – |
-| SEC-011 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-4 | Planned | – |
+| SEC-009 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | TLS support in place; applies from first hosting |
+| SEC-010 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-3 | Under testing | Configuration tests; secret scan clean |
+| SEC-011 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-4 | Under testing | [ci.yml](../../.github/workflows/ci.yml); scans run locally |
 | SEC-012 | MVP | P09 | [Roles](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | – | Planned | – |
 | SEC-013 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | TKT-6 | Planned | – |
 | SEC-014 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-1, ACC-2 | Planned | – |
@@ -98,12 +98,12 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | NFR-ACC-001 | MVP | P02 | [Accessibility](../03-brand-and-design/ACCESSIBILITY.md) | A11Y-1 to A11Y-14 | Planned | – |
 | NFR-THM-001 | MVP | P02 | [Design system](../03-brand-and-design/DESIGN_SYSTEM.md) | – | Planned | – |
 | NFR-TOK-001 | MVP | P02 | [Design tokens](../03-brand-and-design/DESIGN_TOKENS.md) | – | Planned | – |
-| NFR-GLB-001 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | Planned | – |
-| NFR-GLB-002 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | Planned | – |
+| NFR-GLB-001 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | In progress | Money and time types hold no default market |
+| NFR-GLB-002 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | In progress | UTC clock; event timezones come in P06 |
 | NFR-GLB-003 | MVP | P02 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | Planned | – |
 | NFR-PWA-001 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
 | NFR-PRF-001 | MVP | P13 | [QA strategy](../08-quality-assurance/QA_STRATEGY.md) | – | Planned | – |
-| NFR-ENV-001 | MVP | P01 | [Environments](../09-infrastructure/ENVIRONMENT_STRATEGY.md) | – | Planned | – |
+| NFR-ENV-001 | MVP | P01 | [Environments](../09-infrastructure/ENVIRONMENT_STRATEGY.md) | – | In progress | Environment setting; only development exists |
 | NFR-DOC-001 | MVP | P00 | [Definition of done](../07-development/DEFINITION_OF_DONE.md) | – | In progress | – |
 
 ## Source register

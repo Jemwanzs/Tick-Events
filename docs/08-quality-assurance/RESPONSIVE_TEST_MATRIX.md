@@ -49,4 +49,4 @@ Needed before P10 (DEP-008): a low-cost Android phone, a mid-range Android phone
 
 | Date | Commit | Screen | Widths | Theme | Tester | Result | Defects |
 |---|---|---|---|---|---|---|---|
-| – | – | No screens exist yet | – | – | – | – | – |
+| 2026-12-12 | Phase 01 branch | Home, system status, not found (developer skeleton) | 320, 1280 | Both | Automated, Chromium | Pass: no overflow, no axe violations | None open |

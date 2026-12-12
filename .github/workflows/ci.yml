@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  SQLX_OFFLINE: 'true'
+
+# Actions are pinned to commits. The comment shows the release.
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: backend
+      - name: Start PostgreSQL
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait
+      - name: Format
+        run: cargo fmt --all --check
+        working-directory: backend
+      - name: Lint
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        working-directory: backend
+      - name: Migrate
+        run: node --env-file=.env scripts/backend.mjs run -- migrate
+      - name: Check queries against the real schema
+        run: SQLX_OFFLINE=false cargo check --locked --workspace
+        working-directory: backend
+        env:
+          DATABASE_URL: postgres://tickevents_app:local-only@127.0.0.1:5433/tickevents
+      - name: Test
+        run: node --env-file=.env scripts/backend.mjs test
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:docs
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: backend
+      - run: npm ci
+      - name: Check that generated API files are current
+        run: |
+          npm run api:generate
+          git diff --exit-code -- backend/openapi.json apps/web/src/shared/api/schema.ts
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: tests/e2e
+      - name: Start PostgreSQL
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-test-report
+          path: |
+            tests/e2e/playwright-report
+            tests/e2e/test-results
+          retention-days: 7
+
+  supply-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Scan history for secrets
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check
+          tar -xzf "${archive}" -C "${RUNNER_TEMP}" gitleaks
+          "${RUNNER_TEMP}/gitleaks" git --redact --no-banner .
+      - name: Rust advisories, licences and sources
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: cargo-deny@0.22.3
+      - run: cargo deny --locked check
+        working-directory: backend
+      - run: npm audit --audit-level=high
+      - run: npm run check:licenses
+
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start PostgreSQL
+        run: |
+          cp .env.example .env
+          docker compose up -d --wait
+      - run: docker build -t tickevents-backend backend
+      - name: Run as the image's own user, then stop cleanly
+        run: |
+          test "$(docker inspect -f '{{.Config.User}}' tickevents-backend)" = nonroot
+          docker run --rm --network host --env-file .env tickevents-backend migrate
+          docker run -d --name api --network host --env-file .env tickevents-backend
+          curl -sSf --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health/ready
+          docker stop --time 10 api
+          docker logs api
+          test "$(docker inspect -f '{{.State.ExitCode}}' api)" = 0

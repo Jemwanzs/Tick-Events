@@ -1,0 +1,9 @@
+# Documentation tables are aligned by hand for reading.
+*.md
+backend/
+dist/
+playwright-report/
+test-results/
+.local/
+package-lock.json
+apps/web/src/shared/api/schema.ts

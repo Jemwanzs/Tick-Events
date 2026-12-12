@@ -1,6 +1,6 @@
 # Application structure
 
-**Status:** Proposed (D-104, D-105). Created in Phase 01, after approval.
+**Status:** Approved (D-104, D-105). Phase 01 created everything except the parts marked for later.
 
 ## Repository layout
 
@@ -16,12 +16,16 @@ Tick-Events/
 │   └── scanner/              Scanner PWA (added in Phase 10)
 ├── backend/
 │   ├── Cargo.toml            Workspace
+│   ├── database/             Login and database setup for a new server
+│   ├── .sqlx/                Committed query checks
+│   ├── openapi.json          Generated API contract
 │   ├── crates/
-│   │   ├── server/           Binary: `api`, `worker` and `migrate` commands
-│   │   ├── core/             Errors, IDs, money, time, config, database helpers
+│   │   ├── server/           Binary: `api`, `migrate`, `openapi`; `worker` from P03
+│   │   ├── core/             Money, time and identifiers
 │   │   └── <module>/         identity, tenancy, events… (added by phase)
 │   └── migrations/
 ├── packages/                 Shared frontend code, when a second app needs it
+├── scripts/                  Development and checking commands
 ├── tests/e2e/                Playwright
 ├── docs/  assets/
 ├── .github/workflows/
@@ -50,7 +54,7 @@ crates/events/src/
 └── model.rs      Domain types and states
 ```
 
-Phase 01 needs only `server` and `core`. Add a crate when its module starts.
+Phase 01 has only `server` and `core`; configuration, database access and error handling live in `server` until a second crate needs them. Add a crate when its module starts.
 
 ## Feature shape in the frontend
 

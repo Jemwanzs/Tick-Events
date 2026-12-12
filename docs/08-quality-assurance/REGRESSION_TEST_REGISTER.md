@@ -1,6 +1,6 @@
 # Regression test register
 
-**Status:** Structure ready. No automated tests exist yet.
+**Status:** Current. Phase 01 checks are active.
 
 This lists behaviours that must never break. Once verified, each stays in the suite permanently. Removing one needs product owner approval.
 
@@ -8,7 +8,7 @@ This lists behaviours that must never break. Once verified, each stays in the su
 
 | ID | Behaviour | Criteria | Active from | State |
 |---|---|---|---|---|
-| REG-01 | Browser, API and database stay connected | P01-A2 | P01 | Planned |
+| REG-01 | Browser, API and database stay connected | P01-A2 | P01 | Active locally; CI not run yet |
 | REG-02 | Tenant isolation holds for every table and endpoint | TEN-1 to TEN-7 | P03 | Planned |
 | REG-03 | Revoked access stops at once | S-5 | P03 | Planned |
 | REG-04 | Audit and ledger records cannot be altered | S-6, FIN-E | P03, P09 | Planned |

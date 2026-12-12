@@ -13,7 +13,7 @@ This is a private SyncScore Limited repository. Contributions come from authoriz
 1. Branch from `main`, named as described in the [Git workflow](docs/07-development/GIT_WORKFLOW.md).
 2. Keep the change to one concern.
 3. Add or update tests and documentation in the same change.
-4. Run all local checks. Phase 01 adds the commands.
+4. Run all local checks. The commands are in the [README](README.md#run-it-locally).
 5. Open a pull request that names the requirement IDs, says what was tested and lists what was not.
 
 A change merges when it meets the [definition of done](docs/07-development/DEFINITION_OF_DONE.md).

@@ -1,6 +1,6 @@
 # Phase 01 plan: full-stack foundation
 
-**Status:** Awaiting approval. No Phase 01 work has started.
+**Status:** Approved 2026-12-12 (D-015). Progress is in [PROJECT_STATUS](../10-project-governance/PROJECT_STATUS.md).
 
 ## Objective
 

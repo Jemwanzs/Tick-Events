@@ -1,0 +1,8 @@
+//! One test program, so shared helpers are compiled once.
+
+// Clippy exempts test functions from this rule, but not their helpers.
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
+mod common;
+mod database;
+mod http;
