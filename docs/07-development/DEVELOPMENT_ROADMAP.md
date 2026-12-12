@@ -8,7 +8,7 @@
 |---|---|---|---|
 | P00 | Project planning and initialization | – | Verified; approved 2026-12-12 |
 | P01 | Full-stack foundation | P00 | Under testing |
-| P02 | Brand identity and responsive design system | P01 | Planned |
+| P02 | Brand identity, responsive design system and application experience | P01 | Awaiting approval |
 | P03 | Authentication, tenancy and security | P01, P02 | Planned |
 | P04 | Platform owner console foundation | P03 | Planned |
 | P05 | Organizer onboarding and workspace | P03 | Planned |
@@ -59,10 +59,10 @@ The sections below add what is specific.
 
 ## P02 Brand identity and responsive design system
 
-- **Objective:** one accessible set of components for all experiences.
+- **Objective:** one accessible set of components for all experiences. Full detail in [PHASE_02_PLAN](PHASE_02_PLAN.md), which awaits approval.
 - **Scope:** tokens, themes, Outfit, core components, organizer and public layouts, translation setup, component gallery.
 - **Exclusions:** business screens with real or invented data; a substitute logo.
-- **Dependencies:** D-108, D-109, D-110; logo files (GAP-001). Can proceed with a text placeholder.
+- **Dependencies:** D-109, D-110, D-233; logo files (GAP-001). Can proceed with the provisional mark.
 - **Security:** theme and language storage holds no personal data; content security policy stays strict.
 - **Testing:** component tests, visual checks at all widths in both themes, automated accessibility and contrast.
 - **Acceptance:** every component passes keyboard, contrast and 320px checks; no raw colours in components.

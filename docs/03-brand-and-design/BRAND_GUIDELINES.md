@@ -35,10 +35,11 @@ Selected concept (P001 §8):
 - Lowercase wordmark with a highlighted apostrophe.
 - Clean uppercase slogan beneath.
 
-**Open (GAP-001):** no production logo file has been supplied. The two [brand boards](../../assets/brand/README.md) show the concept inside flattened images and differ in detail. Until an approved file arrives:
+**Open (GAP-001, D-233):** no production logo file has been supplied. The [brand boards](../../assets/brand/README.md) show the concept inside flattened images and differ in detail, and an alternative "TE" monogram was also sent. Until the choice is confirmed and an approved file arrives:
 
-- Do not trace, redraw or generate a logo and present it as approved.
-- Use the product name set in Outfit as a plain text placeholder, and label it as a placeholder in code.
+- Use the provisional mark in `assets/brand/provisional/`, through the `Logo` component only. It is labelled provisional in code (TD-001).
+- Never present it as approved, and do not print or publish it.
+- The slogan is shown as text near the logo, because it is unreadable beneath the wordmark at header size.
 
 Clear space, minimum size, single-colour and reversed versions should come with the approved artwork.
 

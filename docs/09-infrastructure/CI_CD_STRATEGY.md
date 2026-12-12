@@ -1,6 +1,6 @@
 # CI/CD strategy
 
-**Status:** Automated build, test and deployment are Approved (P001 §4). The pull request pipeline is written in [ci.yml](../../.github/workflows/ci.yml) and passes a syntax check. **It has not run on GitHub yet.** Deployment steps are Proposed.
+**Status:** Automated build, test and deployment are Approved (P001 §4). The pull request pipeline is written in [ci.yml](../../.github/workflows/ci.yml) and passes a syntax check. **No result has been seen yet**: the workflow starts when a pull request is opened. Deployment steps are Proposed.
 
 ## On every pull request (P01)
 
@@ -14,7 +14,7 @@
 | Supply chain | Secrets, vulnerabilities, licences |
 | Documentation | Relative links resolve |
 
-A further job builds the container, runs it without root rights and checks that it stops cleanly. Jobs run in parallel. All run on every change for now; skip unrelated ones only if time or cost requires it. Aim for under ten minutes.
+A further job builds the backend container, runs it without root rights and checks that it stops cleanly. It does not build the web image yet (GAP-021). Jobs run in parallel. All run on every change for now; skip unrelated ones only if time or cost requires it. Aim for under ten minutes.
 
 ## After merge to `main`
 

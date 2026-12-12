@@ -68,6 +68,25 @@ Most leaks happen here, so each has a designed route:
 - Logs carry the tenant ID, never attendee details.
 - Requests for another tenant's record return 404, not 403, so its existence is not revealed.
 
+## Levels below and above the tenant
+
+| Level | Design |
+|---|---|
+| Platform owner | SyncScore staff are not members of tenants. They use the platform role, with a reason and an audit record |
+| Agency | An agency is a tenant. Each client has its own workspace, also a tenant, and agency staff hold memberships in it. A client's data is never mixed with the agency's |
+| Event | A membership can be limited to named events. This is checked after the tenant, and narrows access only |
+| Settings, branding and money | Ordinary tenant-owned rows under the same policies. Branding never changes the platform's own identity |
+
+The active tenant is never taken from a header alone. The address names a workspace, and the backend confirms the signed-in person's membership on every request.
+
+## What exists today
+
+| Prepared | Not implemented |
+|---|---|
+| Separate migration and application logins; the application refuses a privileged login; tests prove it cannot change the schema | Tenants, memberships, sign-in, `tenant_id`, policies, cross-tenant tests, platform and public roles |
+
+No tenant isolation is claimed until TEN-1 to TEN-7 pass in P03.
+
 ## Acceptance criteria
 
 - **TEN-1** An automated test lists all tables and fails if a tenant table lacks row-level security, forced security, a policy or `tenant_id`.

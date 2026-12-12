@@ -1,59 +1,68 @@
 # Project status
 
-**Updated:** 2026-12-12
+**Updated:** 2026-12-13
 
 | Item | State |
 |---|---|
-| Current phase | P01 Full-stack foundation |
-| Phase status | Under testing: complete locally; hosted CI and container not yet run |
+| Current phase | P01 Full-stack foundation, extended by P002 |
+| Phase status | Under testing. Built and tested locally; **not complete**, because hosted CI results and both containers are unproven |
 | Last completed milestone | P00, approved 2026-12-12 (D-015) |
-| Current milestone | P01-M7, waiting for permission to push the branch |
+| Current milestone | P01-M7 and M8, waiting for a pull request and CI result |
 | Approved scope | [PHASE_01_PLAN](../07-development/PHASE_01_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
-| Remote repository | `main` holds Phase 00. Branch `feat/p01-foundation` is local only |
-| **Next action** | **Owner approves pushing the branch. CI then runs, and any fault it finds is fixed before Phase 01 is approved** |
+| Remote repository | `main` holds Phase 00. `feat/p01-foundation` is pushed. `feat/p01-brand-foundation` (P002 work) is local only |
+| **Next action** | **Owner opens the pull request for `feat/p01-foundation` and approves pushing `feat/p01-brand-foundation`** |
 
 ## Decisions needed now
 
-1. Push `feat/p01-foundation` and open a pull request, so that CI can run.
-2. Start legal advice on ticket money and data transfer (D-201, D-203).
-3. Before Phase 02: confirm the colour palette (D-108) and supply logo files (GAP-001).
+1. Open the first pull request, so that CI runs, and share its result (GAP-022).
+2. Approve pushing `feat/p01-brand-foundation`.
+3. Allow the CI change that builds and checks the web image (GAP-021).
+4. Choose the logo: brown ticket or "TE" monogram (D-233), and supply production files (GAP-001).
+5. Start legal advice on ticket money and data transfer (D-201, D-203).
 
-Everything else is in the [decision log](DECISION_LOG.md).
+Everything else is in the [decision log](DECISION_LOG.md). Phase 02 waits for approval of its [plan](../07-development/PHASE_02_PLAN.md).
 
 ## Phase 01 acceptance
 
 | Criterion | Result | Evidence |
 |---|---|---|
-| P01-A1 README leads to a working status page | Pass, with a limit | Followed in a fresh clone. Same computer, with compiled code reused; not a clean machine |
+| P01-A1 README leads to a working status page | Pass, with a limit | Followed in a fresh clone on 2026-12-12, on the same computer. Not repeated since |
 | P01-A2 Browser, API and PostgreSQL connected | Pass | Browser test reads a value that exists only in the database |
-| P01-A3 Readiness fails without the database; liveness does not | Pass | Database stopped under a running API: live 200, ready 503, then recovery |
+| P01-A3 Readiness fails without the database; liveness does not | Pass | Rust tests, and a browser test that cuts the real connection and restores it |
 | P01-A4 Application login cannot change the schema or bypass rules | Pass | Nine forbidden statements refused; privileged logins refused at startup |
-| P01-A5 All CI checks run and block on failure | **Not yet met** | Six deliberate faults and a planted secret were caught locally. The workflow has not run on GitHub |
+| P01-A5 All CI checks run and block on failure | **Not yet met** | Caught deliberate faults locally. No result seen from GitHub |
 | P01-A6 Generated API types match the backend | Pass | Regenerated without differences |
 | P01-A7 No floating-point money | Pass | Generated tests; lint rule forbids floating-point arithmetic |
 | P01-A8 No critical or high finding | Pass | cargo-deny, npm audit and gitleaks are clean |
 | P01-A9 No business feature, paid service or deployment | Pass | Reviewed |
 | P01-A10 Documentation matches what was built | Pass | Updated on this branch |
+| P01-A11 Screen shows the real connection state | Pass | Both kinds of outage and recovery tested against real services; a normal build has no such code |
+| P01-A12 Brand baseline applied | Pass, provisional | Palette, Outfit and themes in place. The logo is not approved artwork (TD-001) |
+| P01-A13 All nine widths, both themes | Pass | [Results log](../08-quality-assurance/RESPONSIVE_TEST_MATRIX.md#results-log) |
+| P01-A14 Railway preparation documented | Pass, untested | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md). The web image has never been built |
 
 ## Testing
 
-Run on 2026-12-12 on Windows, with Node.js 24.24.0, Rust 1.96.1 and PostgreSQL 17.5.
+Run on 2026-12-13 on Windows, with Node.js 24.24.0, Rust 1.96.1 and PostgreSQL 17.5.
 
 | Check | Result |
 |---|---|
-| Rust tests | 32 passed |
-| Frontend tests | 7 passed |
-| Browser tests, Chromium | 5 passed |
-| Format, lint, types | Pass |
-| Documentation links | 379 resolve |
-| Firefox and WebKit | Not run; CI only |
-| Container build, non-root run, clean stop on Linux | Not run; Docker unavailable here |
+| Rust tests | 34 passed |
+| Frontend tests | 33 passed |
+| Browser tests | 84 passed: 28 each in Chromium, Firefox and WebKit |
+| Format, lint, types, release-style web build | Pass |
+| Secrets, vulnerabilities, licences | Pass |
+| Documentation links | All resolve |
+| GitHub Actions | Result not seen |
+| Both container images | Not built; Docker unavailable here |
+| Web server configuration (Caddyfile) | **Never run** |
 | Docker database setup | Not run; same reason |
+| Screen reader, real phones, real Safari | Not done |
 
 ## Defects
 
-None open. Found and fixed during the phase: low link contrast in dark mode, and a development API reachable from the local network.
+None open. BUG-001 was found and fixed. Also fixed before commit: enlarged text widened the page at 320 px.
 
 ## Security concerns
 
@@ -63,7 +72,7 @@ None open. Found and fixed during the phase: low link contrast in dark mode, and
 
 ## Dependencies
 
-Most urgent: legal adviser, payment providers, logo files. See the [dependency register](DEPENDENCY_REGISTER.md).
+Most urgent: legal adviser, logo choice and files, payment providers. See the [dependency register](DEPENDENCY_REGISTER.md).
 
 ## Pending work
 

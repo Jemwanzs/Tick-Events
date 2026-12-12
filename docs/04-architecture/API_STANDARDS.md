@@ -78,4 +78,7 @@ Additive changes stay in `v1`. Breaking changes need a new version and a notice 
 | `GET /health/live` | The process is running |
 | `GET /health/ready` | The database is reachable and the schema is current |
 
-Neither shows versions, host names or error details to the public.
+| `GET /api/v1/status` | Public: the service can handle requests. Answers `{"status":"available"}`, or 503 with the usual error body |
+| `GET /api/v1/system/status` | Developer detail, read from the database. Does not exist in production |
+
+The first three show no versions, host names or causes to the public. Causes go to the log, under the request ID. The health addresses are for the host only; the web server does not pass them on. The OpenAPI document is a file in the repository and is not served.

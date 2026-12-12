@@ -6,7 +6,7 @@ Tick'Events is a multi-tenant event management, ticketing and access control pla
 
 ## Status
 
-**Phase 01: full-stack foundation.** The repository runs a connected skeleton: web app, API and database. It has no product features yet. The current position is in [PROJECT_STATUS.md](docs/10-project-governance/PROJECT_STATUS.md).
+**Phase 01: full-stack foundation.** The repository runs a connected skeleton: a branded web page, API and database. It has no product features yet, and the logo is provisional. The current position is in [PROJECT_STATUS.md](docs/10-project-governance/PROJECT_STATUS.md).
 
 ## Where to start
 
@@ -26,14 +26,14 @@ You need [Node.js 24](https://nodejs.org), [Rust through rustup](https://rustup.
 
 ```sh
 npm ci
-cp .env.example .env
+cp .env.example .env    # PowerShell accepts this too
 npm run db:start        # or: docker compose up -d --wait
 npm run db:migrate
 npm run dev:api         # leave running
 npm run dev:web         # in a second terminal
 ```
 
-Open <http://127.0.0.1:5173/system-status>. It should say that the API and database are connected. The first build takes several minutes, because rustup installs the pinned Rust version and all dependencies compile.
+Open <http://127.0.0.1:5173>. The "Development foundation" panel should show Frontend, Backend and Database as connected. It checks the real services every ten seconds. The first build takes several minutes, because rustup installs the pinned Rust version and all dependencies compile.
 
 Before the first browser test, run `npx playwright install chromium` in `tests/e2e`.
 
@@ -49,7 +49,23 @@ Before the first browser test, run `npx playwright install chromium` in `tests/e
 | `npm run test:e2e` | Browser tests; builds everything and needs the database |
 | `npm run lint`, `npm run format` | Checks or fixes style |
 | `npm run api:generate` | Regenerates `openapi.json` and the TypeScript types after an API change |
+| `npm run brand:icons` | Redraws the app icons after the master in `assets/brand` changes |
 | `npm run check:docs`, `check:licenses` | Checks links and npm licences |
+
+### Stop, restart and fix
+
+Press Ctrl+C in each terminal to stop the API and web app. `npm run db:stop` stops the database and keeps its data. Start again with `db:start`, `dev:api` and `dev:web`.
+
+| Problem | Do this |
+|---|---|
+| "Backend: Unavailable" | Check the API terminal. Is it running, and on port 8080? |
+| "Database: Unavailable" | Run `npm run db:start`, then `npm run db:migrate` |
+| The API lists missing settings and stops | Compare your `.env` with `.env.example` |
+| The API refuses its database login | `DATABASE_URL` must use `tickevents_app`, not an administrator |
+| A port is already in use | Stop the other program. The ports are 5173, 8080 and 5433 |
+| PostgreSQL does not start | Read `.local/postgres.log` |
+| "PostgreSQL programs not found" | Install PostgreSQL 17, or set `PG_BIN` to its `bin` folder |
+| The disk is full | Delete `backend/target`. It rebuilds in a few minutes |
 
 ## Core technology
 

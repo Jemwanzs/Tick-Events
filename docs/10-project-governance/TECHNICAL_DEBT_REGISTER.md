@@ -1,14 +1,14 @@
 # Technical debt register
 
-**Status:** Current on 2026-12-12.
+**Status:** Current on 2026-12-13.
 
 Debt is a shortcut taken knowingly, with a plan to remove it. It is not a place for defects, missing requirements or unapproved work.
 
 | ID | Phase | Shortcut | Why accepted | Risk while it stays | Remove by | Approved by | Status |
 |---|---|---|---|---|---|---|---|
-| – | – | None accepted | – | – | – | – | – |
+| TD-001 | P01 | The logo, browser icon and app icons are a provisional drawing of the supplied concept | P002 §13 asks for brand integration, and no production artwork exists (GAP-001) | It could be mistaken for approved artwork | P02, when artwork arrives | P002 §13 permits provisional assets | Open |
 
-Phase 01 deliberately has browser-default styling and one small message file. Both are in its approved plan and are replaced in P02, so they are not recorded as debt.
+Phase 01 deliberately has one small stylesheet and one message file. P02 replaces both, so they are not recorded as debt.
 
 ## Rules
 

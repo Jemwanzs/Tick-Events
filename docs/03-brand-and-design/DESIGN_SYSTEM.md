@@ -1,6 +1,6 @@
 # Design system
 
-**Status:** Proposed structure. Built in Phase 02. Values are in [DESIGN_TOKENS](DESIGN_TOKENS.md).
+**Status:** Proposed structure. Built in Phase 02; see [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md). Phase 01 has only a page frame, logo, theme select, loading message and service-unavailable message. Values are in [DESIGN_TOKENS](DESIGN_TOKENS.md).
 
 ## Layers
 
@@ -30,7 +30,7 @@ Default, hover, focus-visible, active, disabled, loading, error, empty, read-onl
 
 ## Themes
 
-- Light and dark follow the system setting, with a user override saved to the account.
+- Light and dark follow the system setting, with a user override. It is saved in the browser now, and to the account from P03.
 - The chosen theme applies before first paint, to avoid a flash.
 - The theme is separate from organizer event branding. Public event pages combine the visitor's theme with the organizer's accent colour, after a contrast check.
 

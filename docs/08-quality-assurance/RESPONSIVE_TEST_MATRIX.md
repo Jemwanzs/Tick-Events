@@ -39,6 +39,8 @@ Also test landscape phones at 740 × 360 for checkout, the pass and the scanner.
 | Samsung Internet | Current version |
 | In-app browsers such as WhatsApp and Instagram | Event page and checkout |
 
+Safari's Tab key skips links by default, on every site; Option+Tab reaches them. The automated WebKit test therefore focuses links directly. Check the full Tab order by hand in real Safari.
+
 In-app browsers matter because event links are often shared in chats, and they sometimes block payment redirects or downloads.
 
 ## Physical devices
@@ -49,4 +51,6 @@ Needed before P10 (DEP-008): a low-cost Android phone, a mid-range Android phone
 
 | Date | Commit | Screen | Widths | Theme | Tester | Result | Defects |
 |---|---|---|---|---|---|---|---|
+| 2026-12-13 | P002 branch | Foundation home, system status, not found | All nine widths, and 740 × 360 | Both | Automated: Chromium, Firefox and WebKit | Pass: no overflow, no clipping, no axe violations, controls at least 44 px high. 200% text fits at 320 | None open |
+| 2026-12-13 | P002 branch | Foundation home, system status | 320, 390, 768, 1280 | Mixed | By eye, screenshots | Pass | None open |
 | 2026-12-12 | Phase 01 branch | Home, system status, not found (developer skeleton) | 320, 1280 | Both | Automated, Chromium | Pass: no overflow, no axe violations | None open |

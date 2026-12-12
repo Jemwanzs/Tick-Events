@@ -2,6 +2,32 @@
 
 Newest session first. Replace details that are out of date; keep a short history.
 
+## Session 003: 2026-12-13, Phase 01 under P002
+
+**Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.
+
+**Done**
+
+- Pushed `feat/p01-foundation` (approved, D-016).
+- On `feat/p01-brand-foundation`: foundation screen, themes, tokens, provisional logo and icons, public status endpoint, configurable limits, better failure handling, web server and container files, Railway preparation, PWA strategy and Phase 02 plan.
+- Results are in [PROJECT_STATUS](PROJECT_STATUS.md#phase-01-acceptance).
+
+**Not done, and why**
+
+- CI has not been seen to pass. A pull request starts it, and GitHub's command-line tool is not installed here (GAP-022).
+- CI does not build the web image, and the Caddyfile has never run. The session's permission settings refused both the CI change and a local trial of Caddy (GAP-021).
+- `.railway/railway.ts` is not written. It needs a package and a real project.
+
+**What the next session must know**
+
+1. Stack the pull requests: `feat/p01-foundation` first, then `feat/p01-brand-foundation`.
+2. Two logo directions exist (D-233). Do not replace the ticket before the owner decides.
+3. Browser tests build the web app twice: `dist` is the normal build, `.local/web-diagnostics` has connection details.
+4. The full three-browser run takes 8 to 15 minutes here. `CI=1` turns on Firefox and WebKit; without it only Chromium runs.
+5. First-load JavaScript is about 109 KB compressed, against a proposed 150 KB budget.
+
+**Next step:** owner decisions listed in [PROJECT_STATUS](PROJECT_STATUS.md#decisions-needed-now). Do not start Phase 02.
+
 ## Session 002: 2026-12-12, Phase 01
 
 **Goal:** build the approved full-stack foundation.

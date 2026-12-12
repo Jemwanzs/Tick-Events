@@ -1,10 +1,10 @@
 # Bug register
 
-**Status:** Current. No application code exists, so no software defects are recorded. Documentation gaps belong in the [gap register](../10-project-governance/GAP_REGISTER.md).
+**Status:** Current on 2026-12-13. No defect is open. Documentation gaps belong in the [gap register](../10-project-governance/GAP_REGISTER.md).
 
 | ID | Found | Phase | Summary | Severity | Status | Owner | Fixed in | Regression test |
 |---|---|---|---|---|---|---|---|---|
-| – | – | – | None | – | – | – | – | – |
+| BUG-001 | 2026-12-13 | P01 | `npm run db:start` never returns on Windows when its output is piped, because the database server keeps the stream open | Low; developers only | Verified | Engineering | 8516500 | None automated. Checked by hand through a pipe |
 
 ## Recording a bug
 
