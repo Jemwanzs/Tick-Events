@@ -8,7 +8,11 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use serde_json::Value;
-use tickevents_server::{config::Environment, db};
+use std::time::Duration;
+use tickevents_server::{
+    config::{Environment, RequestLimits},
+    db,
+};
 use tower::ServiceExt;
 
 async fn send(app: Router, request: Request<Body>) -> (StatusCode, HeaderMap, Value) {
@@ -48,6 +52,45 @@ async fn status_does_not_exist_in_production() {
     let (status, _, body) = get(app, "/api/v1/system/status").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(body["code"], "NOT_FOUND");
+    database.drop().await;
+}
+
+#[tokio::test]
+async fn public_status_says_only_whether_the_service_works() {
+    let database = TestDatabase::migrated().await;
+    let app = database.app(Environment::Production);
+    let (status, _, body) = get(app.clone(), "/api/v1/status").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, serde_json::json!({ "status": "available" }));
+
+    database.drop().await;
+    let (status, _, body) = get(app, "/api/v1/status").await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["code"], "UNAVAILABLE");
+    assert!(!body.to_string().to_lowercase().contains("database"));
+}
+
+#[tokio::test]
+async fn configured_limits_are_enforced() {
+    let database = TestDatabase::migrated().await;
+    // Too short for any database round trip.
+    let limits = RequestLimits {
+        time: Duration::from_nanos(1),
+        body_bytes: 8,
+    };
+    let app = database.app_with_limits(Environment::Staging, limits);
+
+    let (status, headers, body) = get(app.clone(), "/health/ready").await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["code"], "TIMEOUT");
+    assert!(headers.contains_key("x-request-id"));
+
+    let mut oversized = Request::get("/health/live")
+        .body(Body::from("more than eight bytes"))
+        .unwrap();
+    oversized.headers_mut().insert("content-length", 21.into());
+    let (status, _, _) = send(app, oversized).await;
+    assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
     database.drop().await;
 }
 

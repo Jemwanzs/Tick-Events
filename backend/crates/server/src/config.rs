@@ -1,7 +1,12 @@
 //! Typed configuration from environment variables. Startup stops with a list of
 //! every problem. Messages name variables and never repeat their values.
 
-use std::{fmt, num::NonZeroU32, str::FromStr};
+use std::{
+    fmt,
+    num::{NonZeroU32, NonZeroUsize},
+    str::FromStr,
+    time::Duration,
+};
 
 use axum::http::HeaderValue;
 use secrecy::SecretString;
@@ -53,8 +58,17 @@ pub struct ApiConfig {
     pub port: u16,
     pub database_url: SecretString,
     pub max_connections: NonZeroU32,
+    pub database_wait: Duration,
     pub log_level: String,
     pub allowed_origins: Vec<HeaderValue>,
+    pub limits: RequestLimits,
+}
+
+/// Bounds on every request, so that one caller cannot exhaust the server.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RequestLimits {
+    pub time: Duration,
+    pub body_bytes: usize,
 }
 
 #[derive(Debug)]
@@ -79,30 +93,48 @@ impl ApiConfig {
             Some("10"),
             "a whole number above zero",
         );
+        let database_wait = reader.seconds("DATABASE_CONNECT_TIMEOUT_SECONDS", "3");
         let log_level = reader.log_level();
         let allowed_origins = reader.origins("ALLOWED_ORIGINS");
+        let time = reader.seconds("REQUEST_TIMEOUT_SECONDS", "15");
+        let body_bytes = reader.parsed::<NonZeroUsize>(
+            "REQUEST_MAX_BODY_BYTES",
+            Some("65536"),
+            "a whole number above zero",
+        );
         match (
             environment,
             port,
             database_url,
             max_connections,
+            database_wait,
             log_level,
             allowed_origins,
+            time,
+            body_bytes,
         ) {
             (
                 Some(environment),
                 Some(port),
                 Some(database_url),
                 Some(max_connections),
+                Some(database_wait),
                 Some(log_level),
                 Some(allowed_origins),
+                Some(time),
+                Some(body_bytes),
             ) => Ok(Self {
                 environment,
                 port,
                 database_url,
                 max_connections,
+                database_wait,
                 log_level,
                 allowed_origins,
+                limits: RequestLimits {
+                    time,
+                    body_bytes: body_bytes.get(),
+                },
             }),
             _ => Err(ConfigError(reader.problems)),
         }
@@ -175,6 +207,11 @@ impl<L: Fn(&str) -> Option<String>> Reader<L> {
         value
     }
 
+    fn seconds(&mut self, name: &str, default: &str) -> Option<Duration> {
+        self.parsed::<NonZeroU32>(name, Some(default), "a whole number of seconds above zero")
+            .map(|seconds| Duration::from_secs(seconds.get().into()))
+    }
+
     fn postgres_url(&mut self, name: &str) -> Option<SecretString> {
         let url = self.required(name)?;
         if url.starts_with("postgres://") || url.starts_with("postgresql://") {
@@ -240,6 +277,9 @@ mod tests {
         let config = read(&[("APP_ENV", "development"), ("DATABASE_URL", URL)]).unwrap();
         assert_eq!(config.port, 8080);
         assert_eq!(config.max_connections.get(), 10);
+        assert_eq!(config.database_wait, Duration::from_secs(3));
+        assert_eq!(config.limits.time, Duration::from_secs(15));
+        assert_eq!(config.limits.body_bytes, 64 * 1024);
         assert_eq!(config.log_level, "info");
         assert!(config.allowed_origins.is_empty());
     }
@@ -249,10 +289,13 @@ mod tests {
         let ConfigError(problems) = read(&[
             ("PORT", "http"),
             ("DATABASE_MAX_CONNECTIONS", "0"),
+            ("DATABASE_CONNECT_TIMEOUT_SECONDS", "0"),
+            ("REQUEST_TIMEOUT_SECONDS", "soon"),
+            ("REQUEST_MAX_BODY_BYTES", "-1"),
             ("LOG_LEVEL", "loud"),
         ])
         .unwrap_err();
-        assert_eq!(problems.len(), 5, "{problems:?}");
+        assert_eq!(problems.len(), 8, "{problems:?}");
     }
 
     #[test]

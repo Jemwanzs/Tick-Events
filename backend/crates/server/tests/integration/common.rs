@@ -1,13 +1,13 @@
 //! Creates one real, migrated database per test and drops it afterwards.
 
-use std::{env, str::FromStr, sync::Arc};
+use std::{env, str::FromStr, sync::Arc, time::Duration};
 
 use axum::Router;
 use secrecy::SecretString;
 use sqlx::{Connection, PgConnection, PgPool, postgres::PgConnectOptions};
 use tickevents_core::{clock::SystemClock, id::TimeOrderedIds};
 use tickevents_server::{
-    config::Environment,
+    config::{Environment, RequestLimits},
     db,
     http::{AppState, router},
 };
@@ -53,7 +53,9 @@ impl TestDatabase {
         let app_url: SecretString = with_database(&setting("DATABASE_URL"), &name).into();
         Self {
             migrator_url: with_database(&setting("MIGRATION_DATABASE_URL"), &name),
-            pool: db::connect(&app_url, 5.try_into().unwrap()).await.unwrap(),
+            pool: db::connect(&app_url, 5.try_into().unwrap(), Duration::from_secs(3))
+                .await
+                .unwrap(),
             admin_url,
             name,
         }
@@ -78,12 +80,20 @@ impl TestDatabase {
     }
 
     pub fn app(&self, environment: Environment) -> Router {
+        let limits = RequestLimits {
+            time: Duration::from_secs(15),
+            body_bytes: 64 * 1024,
+        };
+        self.app_with_limits(environment, limits)
+    }
+
+    pub fn app_with_limits(&self, environment: Environment, limits: RequestLimits) -> Router {
         let state = AppState {
             pool: self.pool.clone(),
             environment,
             ids: Arc::new(TimeOrderedIds(SystemClock)),
         };
-        router(state, &["https://allowed.example".parse().unwrap()])
+        router(state, &["https://allowed.example".parse().unwrap()], limits)
     }
 
     pub async fn drop(self) {

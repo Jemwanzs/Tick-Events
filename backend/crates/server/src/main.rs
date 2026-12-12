@@ -40,7 +40,12 @@ async fn api() -> Result<(), Box<dyn Error>> {
     let config = ApiConfig::from_env()?;
     telemetry::init(config.environment, &config.log_level)?;
 
-    let pool = db::connect(&config.database_url, config.max_connections).await?;
+    let pool = db::connect(
+        &config.database_url,
+        config.max_connections,
+        config.database_wait,
+    )
+    .await?;
     db::ensure_unprivileged(&pool).await?;
 
     // A developer's API is not offered to the rest of their network.
@@ -56,9 +61,12 @@ async fn api() -> Result<(), Box<dyn Error>> {
         environment: config.environment,
         ids: Arc::new(TimeOrderedIds(SystemClock)),
     };
-    axum::serve(listener, http::router(state, &config.allowed_origins))
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    axum::serve(
+        listener,
+        http::router(state, &config.allowed_origins, config.limits),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await?;
 
     pool.close().await;
     tracing::info!("api stopped");

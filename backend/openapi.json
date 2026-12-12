@@ -10,13 +10,42 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/status": {
+      "get": {
+        "tags": [
+          "status"
+        ],
+        "summary": "The service can handle requests.",
+        "operationId": "service_status",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceStatus"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/system/status": {
       "get": {
         "tags": [
           "system"
         ],
         "summary": "Live values from the database. Not available in production.",
-        "operationId": "status",
+        "operationId": "system_status",
         "responses": {
           "200": {
             "content": {
@@ -140,6 +169,18 @@
           "title": {
             "type": "string",
             "description": "Short description for developers. Clients translate `code` instead."
+          }
+        }
+      },
+      "ServiceStatus": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "available"
           }
         }
       },

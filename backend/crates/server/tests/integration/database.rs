@@ -4,6 +4,8 @@ use crate::common::TestDatabase;
 use secrecy::SecretString;
 use tickevents_server::db::{self, DbError};
 
+const WAIT: std::time::Duration = std::time::Duration::from_secs(3);
+
 #[tokio::test]
 async fn migrations_apply_once_and_can_be_repeated() {
     let database = TestDatabase::empty().await;
@@ -54,7 +56,9 @@ async fn only_the_application_login_passes_the_startup_check() {
     db::ensure_unprivileged(&database.pool).await.unwrap();
 
     for url in [database.migrator_url(), database.admin_url()] {
-        let pool = db::connect(&url, 1.try_into().unwrap()).await.unwrap();
+        let pool = db::connect(&url, 1.try_into().unwrap(), WAIT)
+            .await
+            .unwrap();
         let result = db::ensure_unprivileged(&pool).await;
         assert!(matches!(result, Err(DbError::PrivilegedRole)), "{result:?}");
         pool.close().await;
@@ -65,6 +69,8 @@ async fn only_the_application_login_passes_the_startup_check() {
 #[tokio::test]
 async fn a_bad_address_is_reported_without_repeating_it() {
     let url: SecretString = "postgres://user:do-not-print@localhost:notaport/db".into();
-    let error = db::connect(&url, 1.try_into().unwrap()).await.unwrap_err();
+    let error = db::connect(&url, 1.try_into().unwrap(), WAIT)
+        .await
+        .unwrap_err();
     assert!(!format!("{error} {error:?}").contains("do-not-print"));
 }
