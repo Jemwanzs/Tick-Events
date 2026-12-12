@@ -46,7 +46,18 @@ function isRunning() {
 }
 
 function launch() {
-  run('pg_ctl', ['start', '-w', '-D', data, '-l', log, '-o', `-p ${PORT} -h 127.0.0.1`]);
+  // The server keeps whatever output streams it is given. Sharing ours would hang
+  // any command that reads from this script, such as a pipe. Errors go to the log.
+  const options = `-p ${PORT} -h 127.0.0.1`;
+  try {
+    execFileSync(
+      path.join(bin, `pg_ctl${exe}`),
+      ['start', '-w', '-D', data, '-l', log, '-o', options],
+      { stdio: 'ignore' },
+    );
+  } catch {
+    throw new Error(`PostgreSQL did not start. See ${log}`);
+  }
 }
 
 function start() {
