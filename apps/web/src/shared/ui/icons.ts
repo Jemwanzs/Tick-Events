@@ -10,6 +10,32 @@
  */
 export type { LucideIcon as Icon } from 'lucide-react';
 export {
+  Activity,
+  Building2,
+  CalendarDays,
+  ChartColumn,
+  CircleHelp,
+  ClipboardList,
+  CreditCard,
+  Handshake,
+  LayoutDashboard,
+  Mail,
+  Megaphone,
+  NotebookPen,
+  Palette,
+  Plug,
+  Receipt,
+  ScanLine,
+  ScrollText,
+  Settings,
+  Shield,
+  Store,
+  Ticket,
+  UserCog,
+  Users,
+  Wallet,
+} from 'lucide-react';
+export {
   ArrowDown,
   ArrowRight,
   ArrowUp,

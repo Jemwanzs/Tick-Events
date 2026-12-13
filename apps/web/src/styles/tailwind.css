@@ -24,6 +24,8 @@
   --color-action-text: var(--color-action-text);
   --color-danger-bg: var(--color-danger-bg);
   --color-danger-text: var(--color-danger-text);
+  --color-action-hover: var(--color-action-hover);
+  --color-danger-hover: var(--color-danger-hover);
   --color-focus: var(--color-focus);
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);

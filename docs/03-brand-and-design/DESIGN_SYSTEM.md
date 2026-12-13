@@ -66,7 +66,7 @@ Code is in `apps/web/src/shared/forms/`. React Hook Form holds values; Valibot s
 - A failed submit shows "There is a problem" with a link to each field and moves focus there, so screen readers read the list.
 - Messages say how to put the mistake right.
 
-**Not yet built:** combobox (with the organizer navigation in P02-M7, where a long list first needs one) and file upload (with storage, which has no decision yet). Until P02-M8, the formatting locale comes from the browser (`shared/locale.ts`).
+**Not yet built:** combobox (GAP-026: navigation did not need one; the time-zone list, about 400 entries, is the first candidate) and file upload (with storage, which has no decision yet). Until P02-M8, the formatting locale comes from the browser (`shared/locale.ts`).
 
 ## Feedback (P02-M5)
 
@@ -84,6 +84,23 @@ Code is in `apps/web/src/shared/forms/`. React Hook Form holds values; Valibot s
 Dialogs are full screen below 40rem and centred above, as RESPONSIVE_DESIGN requires; side panels are full width on phones. Tones always pair colour with an icon and a bar. Motion stops when reduced motion is asked for; an unknown-length progress bar then shows as a still, faded full bar, so it never looks part-done. Dialogs use React Aria and load only with screens that use them; the toast region is on every page, so it is listening before the first message.
 
 A toast never carries the only copy of something that needs action. Put errors next to their cause.
+
+## Layouts and navigation (P02-M7)
+
+Code is in `apps/web/src/shared/layout/`. Menus take their items as data and list only what is built and allowed: no dead links. Hiding an item is a convenience; the backend decides what a person may do.
+
+| Layout | Below 40rem | 40 to 60rem | Above 60rem |
+|---|---|---|---|
+| Public site (`PublicHeader`) | Top bar; links behind a Menu button (`aria-expanded`; Escape closes and returns focus) | Same | Links in the bar |
+| Organizer workspace (`AppShell variant="workspace"`) | Bottom bar of four destinations plus More, which opens every group in a side panel | Icon rail: icon over a short label | Grouped sidebar |
+| Owner console (`AppShell variant="console"`) | Dark top bar with the logo and a Menu button | Dark icon rail | Dark sidebar |
+
+- The current page is marked with `aria-current="page"`, a bar and bold text, not colour alone.
+- After navigation, focus moves to the main content, as a full page load would.
+- The workspace name is always in the header.
+- The bottom bar sits above the safe area, and the page is padded so the bar never covers its end.
+- The real public site has no menu yet, because no public pages exist.
+- Developer builds show each layout, with the proposed module lists as sample menus, at `/preview/public`, `/preview/workspace` and `/preview/console`.
 
 ## Icons
 
