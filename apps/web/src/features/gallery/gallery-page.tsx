@@ -5,6 +5,7 @@ import { Page } from '../../shared/page';
 import { GalleryActions } from './gallery-actions';
 import { GalleryFeedback } from './gallery-feedback';
 import { GalleryForm } from './gallery-form';
+import { GalleryRegister } from './gallery-register';
 import './gallery.css';
 
 const text = messages.gallery;
@@ -103,6 +104,8 @@ export function GalleryPage(): ReactNode {
       <GalleryForm />
 
       <GalleryFeedback />
+
+      <GalleryRegister />
     </Page>
   );
 }
