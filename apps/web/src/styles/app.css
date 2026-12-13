@@ -337,6 +337,221 @@ main:focus {
   color: var(--color-text);
 }
 
+/* Forms. Labels sit above controls; errors sit between label and control, so a
+   phone keyboard never covers them. Each error has an icon as well as colour. */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-label {
+  padding: 0;
+  font-weight: 600;
+}
+
+.field-sublabel {
+  font: var(--type-small);
+  font-weight: 600;
+}
+
+.field-optional,
+.field-description {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.field-description {
+  font: var(--type-small);
+}
+
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.field-error-icon {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.125rem;
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: var(--target-size);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* Invalid controls get a thicker border, not only a colour change. */
+.input[aria-invalid='true'],
+.select[aria-invalid='true'] {
+  border-color: var(--color-error);
+  box-shadow: inset 0 0 0 1px var(--color-error);
+}
+
+.input-group {
+  display: flex;
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.input-group .input {
+  flex: 1;
+  min-inline-size: 0;
+  border-radius: 0;
+}
+
+.input-affix {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-input);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.input-affix:first-child {
+  border-inline-end: 0;
+  border-start-start-radius: var(--radius-control);
+  border-end-start-radius: var(--radius-control);
+}
+
+.input-affix:last-child {
+  border-inline-start: 0;
+  border-start-end-radius: var(--radius-control);
+  border-end-end-radius: var(--radius-control);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.choice-list {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* The whole row is the target, at least 44px high. */
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--target-size);
+}
+
+.check-field label {
+  cursor: pointer;
+}
+
+.checkbox,
+.radio {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin: 0;
+  accent-color: var(--color-action-bg);
+  cursor: pointer;
+}
+
+.switch {
+  flex: none;
+  position: relative;
+  inline-size: 3rem;
+  block-size: 1.75rem;
+  margin: 0;
+  border: 2px solid var(--color-border-input);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+/* The knob moves as well as changing colour. */
+.switch::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0.125rem;
+  inset-inline-start: 0.125rem;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 50%;
+  background: var(--color-border-input);
+  transition: transform var(--motion-fast);
+}
+
+.switch:checked {
+  border-color: var(--color-action-bg);
+  background: var(--color-action-bg);
+}
+
+.switch:checked::before {
+  background: var(--color-action-text);
+  transform: translateX(1.25rem);
+}
+
+.switch:dir(rtl):checked::before {
+  transform: translateX(-1.25rem);
+}
+
+.error-summary {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.error-summary ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-6);
+}
+
+.error-summary a {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+.code-block {
+  max-inline-size: 100%;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font: var(--type-small);
+  font-family: ui-monospace, monospace;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Content */
 .stack {
   display: grid;
@@ -459,6 +674,10 @@ code {
 }
 
 @media (min-width: 40rem) {
+  .field-row {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+
   .container {
     padding-inline: max(var(--space-8), env(safe-area-inset-left))
       max(var(--space-8), env(safe-area-inset-right));

@@ -6,12 +6,12 @@
 |---|---|
 | Current phase | P02 Brand identity, design system and application experience |
 | Phase status | P01: complete and approved (D-018). P02: in progress |
-| Last completed milestone | P02-M2 complete tokens, merged 2026-12-13 (pull request #4) |
-| Current milestone | P02-M3 buttons, links, menus and icons: Implemented, in review |
+| Last completed milestone | P02-M3 buttons, links, menus and icons, merged 2026-12-13 (pull request #5) |
+| Current milestone | P02-M4 forms: Implemented, in review |
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **P02-M4 forms, after P02-M3 (#5) is merged** |
+| **Next action** | **Owner reviews P02-M4 (D-123 time rule, D-124 phone library); then GAP-025 and P02-M5** |
 
 ## Decisions needed now
 
