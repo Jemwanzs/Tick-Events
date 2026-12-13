@@ -821,6 +821,231 @@ main:focus {
   color: var(--color-text-muted);
 }
 
+/* Status badges: text and a shape, never colour alone. */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.125rem var(--space-2);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-pill);
+  font: var(--type-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge-icon {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.status-badge[data-tone='neutral'] {
+  color: var(--color-text-muted);
+}
+
+.status-badge[data-tone='info'] {
+  color: var(--color-info);
+}
+
+.status-badge[data-tone='success'] {
+  color: var(--color-success);
+}
+
+.status-badge[data-tone='warning'] {
+  color: var(--color-warning);
+}
+
+.status-badge[data-tone='error'] {
+  color: var(--color-error);
+}
+
+/* Registers (RSP-8): cards on phones, a table from 40rem. */
+.register-cards {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.register-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.register-card-title {
+  font-weight: 600;
+}
+
+.register-card-facts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.register-card-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.register-card-facts dt {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.register-card-facts dd {
+  min-inline-size: 0;
+}
+
+.register {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.register-tools {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.register-hint {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+/* The only place a page may scroll sideways. */
+.register-scroll {
+  inline-size: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow-x: auto;
+}
+
+.register-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.register-table th,
+.register-table td {
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.register-table thead th {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.register-table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+/* Long text wraps inside its cell instead of widening the table without limit. */
+.register-table td,
+.register-table tbody th {
+  min-inline-size: 8rem;
+  max-inline-size: 20rem;
+  overflow-wrap: anywhere;
+}
+
+.register-table [data-align='end'] {
+  text-align: end;
+}
+
+.register-table tbody th {
+  font-weight: 600;
+}
+
+/* The identifier stays in view while the rest scrolls. */
+.register-table tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--color-surface);
+}
+
+.register-details-cell,
+.register-action-cell {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+.register-details td {
+  background: var(--color-bg);
+}
+
+.register-details[hidden] {
+  display: none;
+}
+
+.register-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--target-size);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.register-sort-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.menu-check {
+  display: inline-flex;
+  inline-size: 1.25rem;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.filter-bar > .field {
+  flex: 1 1 12rem;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  inline-size: 100%;
+}
+
+.pagination-status {
+  color: var(--color-text-muted);
+}
+
+.pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 /* Content */
 .stack {
   display: grid;

@@ -1,6 +1,6 @@
 # Phase 02 plan: brand identity, design system and application experience
 
-**Status:** Approved 2026-12-13 (D-018). P02-M1 merged to `main` (pull request #3; D-121 approved). P02-M2 merged (pull request #4): complete tokens; the logo stays as approved until vector and light versions arrive (GAP-001). P02-M3 merged (pull request #5). P02-M4 merged (pull request #7; D-123 and D-124 approved): form fields, error summary, and money, phone and time fields that assume no country. Combobox and file upload are deferred to P02-M7 and the storage decision. P02-M5 in review: dialog, confirmation, side panel, toasts, inline alert, progress, skeleton and empty state.
+**Status:** Approved 2026-12-13 (D-018). P02-M1 merged to `main` (pull request #3; D-121 approved). P02-M2 merged (pull request #4): complete tokens; the logo stays as approved until vector and light versions arrive (GAP-001). P02-M3 merged (pull request #5). P02-M4 merged (pull request #7; D-123 and D-124 approved): form fields, error summary, and money, phone and time fields that assume no country. Combobox and file upload are deferred to P02-M7 and the storage decision. P02-M5 merged (pull request #9). P02-M6 in review: data register, status badges, filters and pagination, checked with long names and the largest amount at 320, 768 and 1280 px.
 
 ## Objective
 

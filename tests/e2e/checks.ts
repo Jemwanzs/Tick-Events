@@ -17,12 +17,16 @@ export async function expectFits(page: Page): Promise<void> {
     if (extra > 0) found.push(`the page scrolls sideways by ${String(extra)}px`);
     for (const element of document.querySelectorAll('#root *')) {
       if (element.closest('.skip-link, .visually-hidden, svg')) continue;
+      // A register's scroll area is the one place allowed to scroll sideways
+      // (DESIGN_SYSTEM). The area itself is still checked.
+      if (element.parentElement?.closest('.register-scroll')) continue;
       const box = element.getBoundingClientRect();
       const name = `${element.tagName.toLowerCase()}.${element.className}`;
       if (box.width > 0 && (box.left < -0.5 || box.right > width + 0.5)) {
         found.push(`${name} passes the edge`);
       }
-      if (element.tagName !== 'SELECT' && element.scrollWidth > element.clientWidth + 1) {
+      const scrolls = element.tagName === 'SELECT' || element.classList.contains('register-scroll');
+      if (!scrolls && element.scrollWidth > element.clientWidth + 1) {
         if (getComputedStyle(element).display !== 'inline') found.push(`${name} overflows`);
       }
     }

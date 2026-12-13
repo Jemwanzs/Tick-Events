@@ -114,3 +114,14 @@ Every action keeps the 44px target, the focus ring, and a cue other than colour 
 | Wide | Full table with sorting, filters and column selection |
 
 Horizontal scrolling is allowed only inside the table container, with a visible cue and a fixed first column. The container must be reachable by keyboard.
+
+**Built in P02-M6** (`apps/web/src/shared/register/`):
+
+| Component | Notes |
+|---|---|
+| `DataRegister` | Columns declare a `role` (identifier, status, value) and `priority`. Below 40rem: a card list showing the identifier, status, value and the row's action. To 60rem: identifier, status, value and priority columns, plus a "Details for …" button per row (`aria-expanded`) that shows the rest. Above: every column, a "Columns" menu (React Aria; the identifier cannot be hidden) and sortable headers with `aria-sort`. The scroll area is a labelled region with `tabindex="0"`; when the table is wider than it, a sentence says so and describes the region. Long text wraps inside cells of 8 to 20rem. Only one layout is in the page at a time |
+| `StatusBadge` | Text plus an icon whose shape differs by tone; labels come from the caller |
+| `FilterBar` | Inline from 40rem; below, a "Filters (n)" button opens a full-height side panel |
+| `Pagination` | "Showing 6 to 10 of 12" (announced politely), "Page 2 of 3", Previous and Next |
+
+The register never sorts, filters or pages data itself: the caller does, usually through the API. Amounts in different currencies are not sorted against each other.

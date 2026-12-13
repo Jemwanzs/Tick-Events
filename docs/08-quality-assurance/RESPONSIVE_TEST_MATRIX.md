@@ -51,6 +51,7 @@ Needed before P10 (DEP-008): a low-cost Android phone, a mid-range Android phone
 
 | Date | Commit | Screen | Widths | Theme | Tester | Result | Defects |
 |---|---|---|---|---|---|---|---|
+| 2026-12-13 | P02-M6 branch | Gallery register: long names, the largest amount, 0, 2 and 3 decimal currencies | 320, 768, 1280 | Both | Automated: Chromium, Firefox and WebKit | Pass (RSP-8): cards at 320, priority columns with details at 768, full table at 1280; sideways scrolling only inside the labelled, focusable table area; no axe violations; controls at least 44 px high | None open |
 | 2026-12-13 | P002 branch | Foundation home, system status, not found | All nine widths, and 740 × 360 | Both | Automated: Chromium, Firefox and WebKit | Pass: no overflow, no clipping, no axe violations, controls at least 44 px high. 200% text fits at 320 | None open |
 | 2026-12-13 | P002 branch | Foundation home, system status | 320, 390, 768, 1280 | Mixed | By eye, screenshots | Pass | None open |
 | 2026-12-12 | Phase 01 branch | Home, system status, not found (developer skeleton) | 320, 1280 | Both | Automated, Chromium | Pass: no overflow, no axe violations | None open |
