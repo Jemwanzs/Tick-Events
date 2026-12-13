@@ -59,6 +59,8 @@ export const messages = {
     colours: 'Colours',
     type: 'Type scale',
     typeSample: 'Create. Connect. Experience.',
+    shapes: 'Corners and elevation',
+    numericSample: 'Tabular figures: 1,234.50 · 98,765.00 · 10:45',
     components: 'Components',
     sampleNotice: 'Sample content, for checking behaviour only.',
     openDialog: 'Open sample dialog',

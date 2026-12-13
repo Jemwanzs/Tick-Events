@@ -30,11 +30,16 @@ function contrast(one: string, two: string, theme: 'light' | 'dark'): number {
 
 const text = ['text', 'text-muted', 'link', 'success', 'warning', 'error', 'info'];
 const pairs = [
-  ...text.flatMap((name) => [[name, 'bg', 4.5] as const, [name, 'surface', 4.5] as const]),
+  ...text.flatMap((name) => [
+    [name, 'bg', 4.5] as const,
+    [name, 'surface', 4.5] as const,
+    [name, 'surface-raised', 4.5] as const,
+  ]),
   ['action-text', 'action-bg', 4.5] as const,
   ...['border-input', 'focus'].flatMap((name) => [
     [name, 'bg', 3] as const,
     [name, 'surface', 3] as const,
+    [name, 'surface-raised', 3] as const,
   ]),
 ];
 

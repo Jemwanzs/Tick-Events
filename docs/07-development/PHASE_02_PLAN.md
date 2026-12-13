@@ -1,6 +1,6 @@
 # Phase 02 plan: brand identity, design system and application experience
 
-**Status:** Approved 2026-12-13 (D-018). P02-M1 implemented on `feat/p02-design-system`, awaiting D-121.
+**Status:** Approved 2026-12-13 (D-018). P02-M1 implemented on `feat/p02-design-system`, awaiting D-121. P02-M2 implemented on `feat/p02-m2-tokens`: complete tokens; the logo stays as approved until vector and light versions arrive (GAP-001).
 
 ## Objective
 
