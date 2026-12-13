@@ -168,9 +168,20 @@ jobs:
           policy="$(grep -o "default-src 'none'[^\"]*" apps/web/Caddyfile)"
           grep -F "$policy" apps/web/vite.config.ts
           curl -sSfI "$web/" | grep -F "$policy"
-      - name: Show web server logs after a failure
+      - name: Show server logs after a failure
         if: failure()
-        run: docker logs web
+        run: |
+          # A container exists only if the job got that far. Its own errors
+          # still show, because only the existence check is silenced.
+          for name in api web; do
+            if docker container inspect "$name" > /dev/null 2>&1; then
+              echo "::group::$name logs"
+              docker logs "$name"
+              echo "::endgroup::"
+            else
+              echo "The $name container was not started."
+            fi
+          done
       - name: Stop cleanly
         run: |
           docker stop --time 10 web
