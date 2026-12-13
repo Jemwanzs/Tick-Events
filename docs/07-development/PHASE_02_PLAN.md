@@ -1,6 +1,6 @@
 # Phase 02 plan: brand identity, design system and application experience
 
-**Status:** Approved 2026-12-13 (D-018). P02-M1 implemented on `feat/p02-design-system`, awaiting D-121.
+**Status:** Approved 2026-12-13 (D-018). P02-M1 implemented in pull request #3; D-121 approved.
 
 ## Objective
 

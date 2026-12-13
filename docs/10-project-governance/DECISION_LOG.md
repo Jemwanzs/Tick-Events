@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-022 | D-121 approved. The five CI checks are added as required on `main`. Claude may squash-merge pull request #3 once satisfied; other merges stay with the owner (D-020) | Owner message, 2026-12-13 |
 | D-021 | **Frontend libraries:** React Aria Components, React Intl, React Hook Form with Valibot, and Tailwind CSS. Building blocks and forms load only on the screens that use them. See [ADR 0004](../adr/0004-frontend-libraries.md) | Owner message, 2026-12-13 |
 | D-020 | **Standing push policy:** Claude may push working branches and open pull requests in Tick-Events without asking each time. Only the owner merges into `main`. Force-push, deleting branches, deploying and spending still need approval each time | Owner message, 2026-12-13 |
 | D-019 | The owner made the repository public. Its code and documents can be read by anyone; it stays proprietary, with no licence granted. Checks and branch rules are free on public repositories | Owner message, 2026-12-13 |
@@ -61,7 +62,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-118 | How the web app is served | A small web service running Caddy serves the files and passes `/api` to the backend privately. One origin, and the API needs no public address. Revisit with D-120. Files are prepared; nothing is deployed | First staging | Proposed |
 | D-119 | Where the migration login's secret lives | Railway gives a pre-deploy command the same variables as its service, so the running API would hold it too. Prefer a separate migration service | First staging | Proposed |
 | D-120 | Public pages for search and sharing | Backend adds page details to the HTML document | P07 | Proposed |
-| D-121 | Inline styles from React Aria | The content security policy blocked two fixed stylesheets that React Aria adds: instant taps on phones, and no background scrolling under a dialog on iPhones. Allow exactly those two by hash in `style-src`. `'unsafe-inline'` stays forbidden; a changed text fails the browser tests. In effect on `feat/p02-design-system` only | Before merging P02-M1 | Proposed |
+| D-121 | Inline styles from React Aria | The content security policy blocked two fixed stylesheets that React Aria adds: instant taps on phones, and no background scrolling under a dialog on iPhones. Allow exactly those two by hash in `style-src`. `'unsafe-inline'` stays forbidden; a changed text fails the browser tests. | Before merging P02-M1 | Approved 2026-12-13 (D-022) |
 
 ## Product, commercial, legal and operational
 
