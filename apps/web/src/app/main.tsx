@@ -7,6 +7,7 @@ import { routes } from './routes';
 import '@fontsource-variable/outfit/index.css';
 import '../styles/tokens.css';
 import '../styles/app.css';
+import '../styles/tailwind.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('The page has no root element');

@@ -5,21 +5,19 @@
 | Item | State |
 |---|---|
 | Current phase | P01 Full-stack foundation, extended by P002 |
-| Phase status | Under testing. The foundation passed CI and is on `main`. The P002 work has not run in CI yet |
-| Last completed milestone | P00, approved 2026-12-12 (D-015) |
-| Current milestone | P01-M8, waiting for the checks on the second pull request |
-| Approved scope | [PHASE_01_PLAN](../07-development/PHASE_01_PLAN.md) |
+| Phase status | P01: complete and approved (D-018). P02: in progress |
+| Last completed milestone | P01, approved 2026-12-13 (D-018) |
+| Current milestone | P02-M1 in pull request #3; P02-M2 in pull request #4 |
+| Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
-| Remote repository | `main` holds Phase 00 and the Phase 01 foundation (pull request 1). `feat/p01-brand-foundation` (P002 work) is pushed |
-| **Next action** | **Owner opens the pull request for `feat/p01-brand-foundation` and reports the check results** |
+| Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
+| **Next action** | **Merge #3, then bring #4 up to date; P02-M3** |
 
 ## Decisions needed now
 
-1. Open the pull request for `feat/p01-brand-foundation` and report its checks (GAP-022).
-2. Decide how to protect `main` (D-206, GAP-017). Until then, merge only when checks are green.
-3. Approve Phase 01 once the checks pass, then the [Phase 02 plan](../07-development/PHASE_02_PLAN.md).
-4. Supply vector, light and single-colour versions of the logo (GAP-001).
-5. Start legal advice on ticket money and data transfer (D-201, D-203).
+1. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
+2. Supply vector, light and single-colour versions of the logo (GAP-001).
+3. Start legal advice on ticket money and data transfer (D-201, D-203).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 
@@ -31,7 +29,7 @@ Everything else is in the [decision log](DECISION_LOG.md).
 | P01-A2 Browser, API and PostgreSQL connected | Pass | Browser test reads a value that exists only in the database |
 | P01-A3 Readiness fails without the database; liveness does not | Pass | Rust tests, and a browser test that cuts the real connection and restores it |
 | P01-A4 Application login cannot change the schema or bypass rules | Pass | Nine forbidden statements refused; privileged logins refused at startup |
-| P01-A5 All CI checks run and block on failure | **Partly met** | All five jobs passed on GitHub on 2026-12-13 (run 2). A failed run is shown as red but does not stop a merge (GAP-017) |
+| P01-A5 All CI checks run and block on failure | Pass | All five jobs pass on `main`, and since 2026-12-13 they are required before a merge |
 | P01-A6 Generated API types match the backend | Pass | Regenerated without differences |
 | P01-A7 No floating-point money | Pass | Generated tests; lint rule forbids floating-point arithmetic |
 | P01-A8 No critical or high finding | Pass | cargo-deny, npm audit and gitleaks are clean |
@@ -40,7 +38,7 @@ Everything else is in the [decision log](DECISION_LOG.md).
 | P01-A11 Screen shows the real connection state | Pass | Both kinds of outage and recovery tested against real services; a normal build has no such code |
 | P01-A12 Brand baseline applied | Pass | Approved logo (D-017), palette, Outfit and themes |
 | P01-A13 All nine widths, both themes | Pass | [Results log](../08-quality-assurance/RESPONSIVE_TEST_MATRIX.md#results-log) |
-| P01-A14 Railway preparation documented | Pass, untested | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md). The web image has not been seen to build |
+| P01-A14 Railway preparation documented | Pass | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md). Both images build and run in CI; nothing tried on Railway |
 
 ## Testing
 
@@ -54,10 +52,10 @@ Run on 2026-12-13 on Windows, with Node.js 24.24.0, Rust 1.96.1 and PostgreSQL 1
 | Format, lint, types, release-style web build | Pass |
 | Secrets, vulnerabilities, licences | Pass |
 | Documentation links | All resolve |
-| GitHub Actions | Foundation: all five jobs passed (run 2, as reported by the owner). P002 work: not run yet |
-| Container images | Backend: built, run without root rights and stopped cleanly in CI. Web: not built yet |
-| Web server configuration (Caddyfile) | **Never run** |
-| Docker database setup | Works in CI |
+| GitHub Actions | All five jobs passed on `main` (run 5, attempt 2). Attempt 1 failed while starting the database container, before any project code ran; cause not seen (GAP-022) |
+| Container images | Both built, run without root rights and stopped cleanly in CI |
+| Web server configuration (Caddyfile) | Routing, caching, 404 and security headers checked in CI |
+| Docker database setup | Works in CI and on the development machine |
 | Screen reader, real phones, real Safari | Not done |
 
 ## Defects
@@ -67,7 +65,7 @@ None open. BUG-001 was found and fixed. Also fixed before commit: enlarged text 
 ## Security concerns
 
 - No security contact yet (GAP-013).
-- Branch protection state unknown (GAP-017).
+- The repository is public (R-019), and the owner's email is in its history (GAP-023).
 - Overseas hosting of personal data needs legal advice before any pilot (D-203).
 
 ## Dependencies

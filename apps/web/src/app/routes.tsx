@@ -15,6 +15,13 @@ const developerPages: RouteObject[] = __DIAGNOSTICS__
           return { Component: page.SystemStatusPage };
         },
       },
+      {
+        path: 'gallery',
+        lazy: async () => {
+          const page = await import('../features/gallery/gallery-page');
+          return { Component: page.GalleryPage };
+        },
+      },
     ]
   : [];
 

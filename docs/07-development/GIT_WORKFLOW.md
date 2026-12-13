@@ -38,7 +38,9 @@ With one developer, an independent approval may not be possible. CI must still p
 
 For `main`: require a pull request, passing checks, resolved conversations and linear history; block force-push and deletion. Also enable secret scanning, push protection and dependency alerts where available.
 
-**Plan limit:** the repository is private. GitHub's documentation offers rulesets on private repositories only with a paid plan. If the account is on the free plan, these rules cannot be enforced, only followed. Upgrading is D-206.
+**Plan limit:** none while the repository is public (D-019): rulesets are free there. On the free plan a private repository cannot enforce them.
+
+To add the rules: **Settings → Rules → Rulesets → New branch ruleset**, target the default branch, then turn on "Require a pull request before merging", "Require status checks to pass" with `backend`, `frontend`, `browser`, `supply-chain` and `container`, and "Block force pushes". In force since 2026-12-13.
 
 ## Never without authorization
 

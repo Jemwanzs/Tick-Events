@@ -24,6 +24,11 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-022 | D-121 approved. The five CI checks are added as required on `main`. Claude may squash-merge pull request #3 once satisfied; other merges stay with the owner (D-020) | Owner message, 2026-12-13 |
+| D-021 | **Frontend libraries:** React Aria Components, React Intl, React Hook Form with Valibot, and Tailwind CSS. Building blocks and forms load only on the screens that use them. See [ADR 0004](../adr/0004-frontend-libraries.md) | Owner message, 2026-12-13 |
+| D-020 | **Standing push policy:** Claude may push working branches and open pull requests in Tick-Events without asking each time. Only the owner merges into `main`. Force-push, deleting branches, deploying and spending still need approval each time | Owner message, 2026-12-13 |
+| D-019 | The owner made the repository public. Its code and documents can be read by anyone; it stays proprietary, with no licence granted. Checks and branch rules are free on public repositories | Owner message, 2026-12-13 |
+| D-018 | Phase 01 approved as complete once the CI run on `main` after pull request 2 is confirmed green. Phase 02 approved to start under [its plan](../07-development/PHASE_02_PLAN.md). Covers D-109, D-110 and D-234. Other new libraries still need approval | Owner reply, 2026-12-13 |
 | D-017 | **Logo:** the "TE" monogram with the Tick'Events wordmark (IMG-25, the same file as IMG-24). Replaces the ticket with checkmark in D-013 and settles D-233. Also approved: pushing `feat/p01-brand-foundation` with fixes for its checks, and the CI check of the web image | Owner message, 2026-12-13 |
 | D-016 | Phase 01 continues under Development Prompt 002 (P002), which adds a branded foundation screen, themes, a public status endpoint and deployment files. Pushing `feat/p01-foundation`, with fixes for its checks, is approved. Later work is not pushed without a new approval | Owner message, 2026-12-13 |
 | D-015 | Phase 00 approved; first push to `main` approved; Phase 01 approved to start. Covers D-101, D-102, D-104, D-105, D-106, D-115 and D-117 | Owner reply, 2026-12-12 |
@@ -48,8 +53,8 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-103 | Tenant isolation | Shared tables with `tenant_id`, forced row-level security, unprivileged role | P03 | Proposed |
 | D-107 | PostgreSQL version | PostgreSQL 17 for Phase 01, because it is the version available to test against locally. Check what Railway offers and reconsider a newer major before the first staging database | First staging | Proposed |
 | D-108 | Brand palette | The P001 palette, over the brand boards | P02 | Approved 2026-12-13 as the initial baseline (P002 §13) |
-| D-109 | Derived and dark colours | Accept the accessible values in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md). In use on the foundation screen | P02 | Proposed |
-| D-110 | Styling approach | Tailwind CSS over CSS variables | P02 | Proposed |
+| D-109 | Derived and dark colours | Accept the accessible values in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md). In use on the foundation screen | P02 | Approved 2026-12-13 (D-018) |
+| D-110 | Styling approach | Tailwind CSS over CSS variables | P02 | Approved 2026-12-13 (D-018) |
 | D-111 | Sessions | Server-side sessions in secure cookies | P03 | Proposed |
 | D-112 | Background jobs | PostgreSQL queue with outbox; no Redis at first | P03 | Proposed |
 | D-113 | Live updates | Server-Sent Events | P10 | Proposed |
@@ -57,19 +62,20 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-118 | How the web app is served | A small web service running Caddy serves the files and passes `/api` to the backend privately. One origin, and the API needs no public address. Revisit with D-120. Files are prepared; nothing is deployed | First staging | Proposed |
 | D-119 | Where the migration login's secret lives | Railway gives a pre-deploy command the same variables as its service, so the running API would hold it too. Prefer a separate migration service | First staging | Proposed |
 | D-120 | Public pages for search and sharing | Backend adds page details to the HTML document | P07 | Proposed |
+| D-121 | Inline styles from React Aria | The content security policy blocked two fixed stylesheets that React Aria adds: instant taps on phones, and no background scrolling under a dialog on iPhones. Allow exactly those two by hash in `style-src`. `'unsafe-inline'` stays forbidden; a changed text fails the browser tests. | Before merging P02-M1 | Approved 2026-12-13 (D-022) |
 
 ## Product, commercial, legal and operational
 
 | ID | Question | Recommendation | Owner | Needed by | Status |
 |---|---|---|---|---|---|
 | D-233 | **Which logo?** P002 §13 and IMG-21 specify the brown ticket with a checkmark. IMG-23 and IMG-24, sent with the same message, show an orange and pink "TE" monogram | Ticket was recommended; the owner chose the monogram | Owner | P02 | Approved 2026-12-13: "TE" monogram (D-017) |
-| D-234 | Should the interface colours follow the new logo? | Keep the brown and cream palette (D-108) for the interface, and use orange and pink only in the logo. Check in P02 whether a small accent helps | Owner | P02 | Proposed |
+| D-234 | Should the interface colours follow the new logo? | Keep the brown and cream palette (D-108) for the interface, and use orange and pink only in the logo. Check in P02 whether a small accent helps | Owner | P02 | Approved 2026-12-13 (D-018) |
 | D-201 | Who holds ticket money, and what organizer checks apply? | Licensed provider with split settlement; fallback is the organizer's own account. Take legal advice now | Management, counsel | P09; start now | Open |
 | D-202 | Production pricing | None until research and tax advice | Management | Paid pilot | Open |
 | D-203 | Hosting region and data transfer | Amsterdam, after latency tests and legal advice | Owner, counsel | First staging; real data | Open |
 | D-204 | MVP boundary | Accept [MVP_SCOPE](../01-product/MVP_SCOPE.md) | Owner | P05 | Awaiting approval |
 | D-205 | Controller and processor roles | Organizer controls attendee data; SyncScore processes it | Counsel | P05 | Open |
-| D-206 | GitHub plan | A paid plan, if not already held, so branch rules can be enforced on a private repository | Owner | P01-M7 | Open |
+| D-206 | GitHub plan | No longer needed for branch rules while the repository is public (D-019). Revisit if it becomes private again | Owner | P01-M7 | Closed |
 | D-207 | Refund rules, fee return and approval thresholds | None yet; needs policy | Management | P08 policy, P09 build | Open |
 | D-208 | Name, domain and social handles | Run trademark and domain checks before spending on branding | Management | Public branding | Open |
 | D-209 | Who pays the platform fee by default? | Organizer's choice; default open | Management | P09 | Open |

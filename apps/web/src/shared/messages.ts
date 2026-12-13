@@ -52,4 +52,18 @@ export const messages = {
     schemaVersion: 'Database schema version',
     databaseTime: 'Database time (UTC)',
   },
+  gallery: {
+    title: 'Component gallery',
+    introduction:
+      'Tokens and components for developers. Developer builds only; visitors never see this page.',
+    colours: 'Colours',
+    type: 'Type scale',
+    typeSample: 'Create. Connect. Experience.',
+    components: 'Components',
+    sampleNotice: 'Sample content, for checking behaviour only.',
+    openDialog: 'Open sample dialog',
+    dialogTitle: 'Sample dialog',
+    dialogBody: 'Focus stays inside until the dialog closes, then returns to the button.',
+    close: 'Close',
+  },
 } as const;

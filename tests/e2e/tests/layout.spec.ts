@@ -33,7 +33,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       });
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width, height });
-      for (const path of ['/', '/system-status', '/missing']) {
+      for (const path of ['/', '/system-status', '/gallery', '/missing']) {
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         if (path === '/') {
@@ -129,13 +129,15 @@ test('works with a keyboard alone', async ({ page, browserName }) => {
   await expect(page.getByRole('main')).toBeFocused();
 });
 
-test('a normal build shows no connection details', async ({ page }) => {
+test('a normal build has no connection details or gallery', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
   await page.goto('http://127.0.0.1:4174/');
   await expect(page.getByRole('heading', { name: 'Great experiences start here.' })).toBeVisible();
   await expect(page.getByText('PostgreSQL')).toHaveCount(0);
   await page.goto('http://127.0.0.1:4174/system-status');
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await page.goto('http://127.0.0.1:4174/gallery');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   expect(requests.filter((path) => path.startsWith('/api'))).toEqual([]);
 });

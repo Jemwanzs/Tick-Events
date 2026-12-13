@@ -19,7 +19,7 @@
     "dev:api": "node --env-file=.env scripts/backend.mjs run -- api",
     "dev:web": "npm run dev -w @tickevents/web",
     "api:generate": "node scripts/backend.mjs openapi && npm run api:types -w @tickevents/web",
-    "lint": "eslint . && prettier --check . && npm run types --workspaces",
+    "lint": "eslint . && prettier --check . && npm run check:colours && npm run types --workspaces",
     "format": "prettier --write . && cargo fmt --manifest-path backend/Cargo.toml --all",
     "build": "npm run build -w @tickevents/web",
     "test": "npm run test -w @tickevents/web",
@@ -27,7 +27,9 @@
     "test:e2e": "node --env-file=.env scripts/e2e.mjs",
     "brand:images": "node scripts/brand-images.mjs",
     "check:docs": "node scripts/check-docs.mjs",
-    "check:licenses": "node scripts/check-licenses.mjs"
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "check:size": "node scripts/check-size.mjs",
+    "check:colours": "node --test scripts/check-colours.test.mjs && node scripts/check-colours.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -22,3 +22,4 @@
 | R-016 | Documentation drifts from the code | Medium | Medium | Same-change updates; link checks in CI | Any mismatch | Engineering | Open |
 | R-018 | The web server's content security policy and the one used in tests are two copies that could drift apart | Medium | Low | CI compares them | Either file changes | Engineering | Open |
 | R-017 | Local tools block Phase 01 | Medium | High | Local database no longer needs Docker. Update Node, free disk space | Any build failure | Owner | Open |
+| R-019 | A public repository shows the security design, open risks and legal questions | Medium | Medium | Never commit secrets or personal data; secret scan in CI; keep exploitable detail out of documents | Any sensitive finding | Owner | Open |

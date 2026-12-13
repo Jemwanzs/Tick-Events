@@ -1,6 +1,6 @@
 # Design tokens
 
-**Status:** The brand palette is Approved as the initial baseline (D-108). Derived and dark-theme values are Proposed (D-109). Phase 01 implements the colour, type and spacing tokens that its screens use, in [tokens.css](../../apps/web/src/styles/tokens.css).
+**Status:** The brand palette is Approved as the initial baseline (D-108). Derived and dark-theme values are Approved (D-109, D-018). Phase 01 implements the colour, type and spacing tokens that its screens use, in [tokens.css](../../apps/web/src/styles/tokens.css).
 
 ## Brand palette
 
@@ -85,4 +85,4 @@ A system font scaled to Outfit's measurements stands in while Outfit loads, so t
 
 [tokens.css](../../apps/web/src/styles/tokens.css) is the one source in code. Each colour is written once, as `light-dark(light, dark)`. Dots in the names above become hyphens, as in `--color-text-muted`. An automated test recalculates contrast for every text, focus and input pair.
 
-Phase 02 adds typed constants if components need them, and a lint rule that rejects raw colours in components. Tenant and event colours will override a small set of these variables inside their own section of a page, never at the root.
+`npm run lint` rejects raw colours anywhere in the web app outside `tokens.css`, including Tailwind values such as `text-[#ff0000]`. Tailwind classes are built only from these tokens ([tailwind.css](../../apps/web/src/styles/tailwind.css)): `bg-surface`, `text-text-muted`, `p-4`, `rounded-card`. Tailwind's own colours and reset are not included, so `bg-red-500` does nothing. Developer builds show every token at `/gallery`. Tenant and event colours will override a small set of these variables inside their own section of a page, never at the root.
