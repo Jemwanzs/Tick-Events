@@ -9,13 +9,13 @@
 | Last completed milestone | P02-M7 layouts and navigation, merged 2026-12-14 (pull request #11) |
 | Current milestone | P02-M8 translation: Implemented, in review |
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) with its [P003 amendment](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003); prompts in the [prompt register](PROMPT_REGISTER.md) |
-| Deployment | The owner's Railway project deploys `main` to one web service with no address, running the development server (GAP-029, GAP-030). Correction proposed (D-126) |
+| Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). No public address, no API or database yet. Deployments do not yet wait for CI (GAP-030) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner merges P02-M8 (#12) and the P003 records; decides D-126 (Railway) and D-235 (artwork). Then P02-M9 revised brand colours** |
+| **Next action** | **Owner merges P02-M8 (#12) and the P003 records; turns on "Wait for CI" on Railway and answers D-235 (artwork). Then P02-M9 revised brand colours** |
 
 ## Decisions needed now
 
-1. Approve the Railway correction (D-126): serve the tested web image, wait for CI, choose the region. Until then every merge deploys the development server.
+1. Turn on "Wait for CI" for the web service in the Railway dashboard (GAP-030). The rest of D-126 is applied.
 2. Say whether new artwork came with P003 (D-235). If not, the approved TE logo stays the reference.
 3. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
 4. Supply vector, light and single-colour versions of the logo (GAP-001).

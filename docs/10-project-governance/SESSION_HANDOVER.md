@@ -37,9 +37,9 @@ Newest session first. Replace details that are out of date; keep a short history
 - P02-M8 on `feat/p02-m8-translation`: React Intl; text in `shared/i18n/en.json` and `en.developer.json`; `t()` and `td()`; lint against literal text; pseudo-language `?locale=en-XA`; `check:developer-text` (GAP-024 closed). First-load JavaScript is 122.4 KB.
 
 - Development Prompt 003 received (D-024) and recorded: [prompt register](PROMPT_REGISTER.md), Phase 02 amendment with milestones P02-M9 to M13, D-125, D-126, D-235, GAP-029, GAP-030, R-020. On branch `docs/p003-roadmap`.
-- Railway inspected read-only: one web service deploying `main` with the development server, no address, us-west2, no CI wait. Nothing changed.
+- Railway inspected: one web service deploying `main` with the development server, no address, us-west2, no CI wait. With the owner's approval (D-126) it now builds `apps/web/Dockerfile` in Amsterdam with `API_UPSTREAM` set. "Wait for CI" must be turned on in the dashboard (GAP-030).
 
-**Next step:** owner merges #12 and the P003 records and decides D-126 and D-235; then P02-M9, the revised brand colours. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
+**Next step:** owner merges #12 and the P003 records, turns on "Wait for CI", and answers D-235; then P02-M9, the revised brand colours. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

@@ -6,7 +6,7 @@ Platform facts below come from Railway's documentation, read on 2026-12-12 and 2
 
 ## Current Railway project
 
-Inspected read-only on 2026-12-14 through Railway's tools. Nothing was changed.
+Inspected read-only on 2026-12-14 through Railway's tools. The correction below was approved (D-126) and applied the same day; the table shows the state before it, and the changes after it.
 
 | Item | Now | This design |
 |---|---|---|
@@ -23,12 +23,14 @@ Inspected read-only on 2026-12-14 through Railway's tools. Nothing was changed.
 
 The development server is the wrong thing to run (GAP-029): it includes the developer pages, sends none of the security headers, and listens only on 127.0.0.1:5173, so it probably cannot serve traffic even with an address. It has no address, so nothing is exposed today. Do not generate a domain for it as it is.
 
-**Proposed correction (D-126, needs approval):**
+**Correction (D-126), approved and applied 2026-12-14:**
 
-1. Set the builder to the Dockerfile at `apps/web/Dockerfile`, with the repository root as the build context. Remove the custom build and start commands.
-2. Turn on "wait for CI", so a deployment starts only after the required checks pass on `main`.
-3. Choose the region (D-203) and create a staging environment before adding `api` and `postgres`.
-4. Until `api` exists, `/api` requests fail at the web server. The public status page and the home page work without it.
+1. Done: the builder is the Dockerfile at `apps/web/Dockerfile`, built from the repository root; the custom build and start commands are removed; health check `/`; rebuilds when `apps/web/**`, `package.json` or `package-lock.json` change.
+2. Done: region Amsterdam (`europe-west4-drams3a`), one replica, as D-203 recommends.
+3. Done: `API_UPSTREAM` is `api.railway.internal:8080`, the name the future `api` service will have.
+4. **Owner to do:** turn on "Wait for CI" in the service's source settings. Railway's tools cannot set it (GAP-030).
+5. Still to approve: a staging environment, then `api` and `postgres`.
+6. Until `api` exists, `/api` requests fail at the web server. The public status page and the home page work without it.
 
 ## Custom domains
 
