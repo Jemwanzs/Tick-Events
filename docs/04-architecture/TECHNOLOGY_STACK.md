@@ -51,7 +51,7 @@ Small supporting libraries added in Phase 01: secrecy (hides secrets in logs), t
 
 Added under P002: `@fontsource-variable/outfit` 5.3.1 (OFL-1.1), the Outfit font files, served from our own site. Styling is plain CSS with variables, so it does not decide D-110.
 
-Approved for Phase 02 (D-021, [ADR 0004](../adr/0004-frontend-libraries.md)): Tailwind CSS 4 over our tokens, React Aria Components, React Intl, and React Hook Form with Valibot. Each is installed in the milestone that first uses it. Installed in P02-M1: Tailwind CSS 4.3.5 with `@tailwindcss/vite` (build only), React Aria Components 1.23.0.
+Approved for Phase 02 (D-021, [ADR 0004](../adr/0004-frontend-libraries.md)): Tailwind CSS 4 over our tokens, React Aria Components, React Intl, and React Hook Form with Valibot. Each is installed in the milestone that first uses it. Installed in P02-M1: Tailwind CSS 4.3.5 with `@tailwindcss/vite` (build only), React Aria Components 1.23.0. Installed in P02-M3: Lucide icons, `lucide-react` 1.91.0 (ISC), as a small runtime library under the [dependency policy](../07-development/DEPENDENCY_POLICY.md) (D-122). Each icon is its own module, and lint allows imports only through `shared/ui/icons.ts`.
 
 **Proposed, not in use:** Caddy 2.11 (Apache-2.0) as the production web server (D-118). It is configuration and a container base image, not application code. The alternative is serving the files from the Rust API.
 

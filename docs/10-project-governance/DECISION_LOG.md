@@ -63,6 +63,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-119 | Where the migration login's secret lives | Railway gives a pre-deploy command the same variables as its service, so the running API would hold it too. Prefer a separate migration service | First staging | Proposed |
 | D-120 | Public pages for search and sharing | Backend adds page details to the HTML document | P07 | Proposed |
 | D-121 | Inline styles from React Aria | The content security policy blocked two fixed stylesheets that React Aria adds: instant taps on phones, and no background scrolling under a dialog on iPhones. Allow exactly those two by hash in `style-src`. `'unsafe-inline'` stays forbidden; a changed text fails the browser tests. | Before merging P02-M1 | Approved 2026-12-13 (D-022) |
+| D-122 | Icon set | Lucide (`lucide-react`, ISC): one consistent line set of 24px icons with a 2px stroke, matching the icons already drawn by hand. Each icon is a separate module, so a page ships only the icons it uses. A small runtime library, so the reviewer approves it with the checklist in the pull request. The alternative was drawing our own set | Merging P02-M3 | Proposed; approved by the reviewer when pull request P02-M3 is merged |
 
 ## Product, commercial, legal and operational
 

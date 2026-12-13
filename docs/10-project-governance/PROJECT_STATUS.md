@@ -4,14 +4,14 @@
 
 | Item | State |
 |---|---|
-| Current phase | P01 Full-stack foundation, extended by P002 |
+| Current phase | P02 Brand identity, design system and application experience |
 | Phase status | P01: complete and approved (D-018). P02: in progress |
-| Last completed milestone | P01, approved 2026-12-13 (D-018) |
-| Current milestone | P02-M1 in pull request #3; P02-M2 in pull request #4 |
+| Last completed milestone | P02-M2 complete tokens, merged 2026-12-13 (pull request #4) |
+| Current milestone | P02-M3 buttons, links, menus and icons: Implemented, in review |
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Merge #3, then bring #4 up to date; P02-M3** |
+| **Next action** | **Owner reviews and merges P02-M3 (approves D-122, the icon set); then P02-M4 forms** |
 
 ## Decisions needed now
 

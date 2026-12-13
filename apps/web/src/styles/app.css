@@ -165,6 +165,177 @@ main:focus {
   cursor: pointer;
 }
 
+/* Buttons. Variant colours come from data-variant; every variant keeps the 44px
+   target, a visible focus ring and a non-colour cue for its state. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: var(--target-size);
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid transparent;
+  background: var(--color-action-bg);
+  color: var(--color-action-text);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition:
+    background-color var(--motion-fast),
+    opacity var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.button[data-variant='secondary'] {
+  border-color: var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.button[data-variant='quiet'] {
+  background: transparent;
+  color: var(--color-link);
+}
+
+.button[data-variant='danger'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.button:hover {
+  opacity: 0.9;
+}
+
+.button[data-variant='secondary']:hover,
+.button[data-variant='quiet']:hover {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+  opacity: 1;
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+/* Pending is busy, not unavailable: full strength, with a spinner. */
+.button[data-pending] {
+  cursor: progress;
+  opacity: 1;
+}
+
+.button-icon {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.button-spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.icon-button {
+  padding: 0;
+  inline-size: var(--target-size);
+}
+
+.button-with-reason {
+  display: inline-grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+
+.button-reason {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+/* Links */
+.text-link {
+  display: inline;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.text-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.link-icon {
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  margin-inline-start: 0.25em;
+  vertical-align: -0.125em;
+}
+
+/* Menus (React Aria). Items are full-height targets. */
+.menu-popover {
+  min-inline-size: 12rem;
+  max-inline-size: calc(100vw - var(--space-8));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-2);
+  overflow: auto;
+}
+
+.menu {
+  display: grid;
+  padding: var(--space-1);
+  outline: none;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  cursor: pointer;
+  outline: none;
+}
+
+.menu-item[data-focused] {
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+
+.menu-item[data-focus-visible] {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+.menu-item[data-danger] {
+  color: var(--color-error);
+}
+
+.menu-item[data-disabled] {
+  cursor: not-allowed;
+  color: var(--color-text-muted);
+}
+
+.select {
+  min-block-size: var(--target-size);
+  border-radius: var(--radius-control);
+  font: inherit;
+  cursor: pointer;
+}
+
 .button {
   padding: var(--space-2) var(--space-6);
   border: 1px solid transparent;

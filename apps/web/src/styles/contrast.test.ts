@@ -36,6 +36,8 @@ const pairs = [
     [name, 'surface-raised', 4.5] as const,
   ]),
   ['action-text', 'action-bg', 4.5] as const,
+  ['danger-text', 'danger-bg', 4.5] as const,
+  // Quiet and secondary buttons put link or text colour on a surface: covered above.
   ...['border-input', 'focus'].flatMap((name) => [
     [name, 'bg', 3] as const,
     [name, 'surface', 3] as const,
