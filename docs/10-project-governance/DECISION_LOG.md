@@ -65,6 +65,8 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-120 | Public pages for search and sharing | Backend adds page details to the HTML document | P07 | Proposed |
 | D-121 | Inline styles from React Aria | The content security policy blocked two fixed stylesheets that React Aria adds: instant taps on phones, and no background scrolling under a dialog on iPhones. Allow exactly those two by hash in `style-src`. `'unsafe-inline'` stays forbidden; a changed text fails the browser tests. | Before merging P02-M1 | Approved 2026-12-13 (D-022) |
 | D-122 | Icon set | Lucide (`lucide-react`, ISC): one consistent line set of 24px icons with a 2px stroke, matching the icons already drawn by hand. Each icon is a separate module, so a page ships only the icons it uses. A small runtime library, so the reviewer approves it with the checklist in the pull request. The alternative was drawing our own set | Merging P02-M3 | Approved 2026-12-13 (D-023) |
+| D-123 | Event times the clocks skip or repeat | When daylight saving starts, some local times never happen; when it ends, some happen twice. Forms refuse both and ask for another time, rather than guessing which one was meant. Checked with Europe/London and America/New_York | Merging P02-M4 | Proposed |
+| D-124 | Phone number checking | `libphonenumber-js` 1.13.18 (MIT) with its smaller metadata: reads numbers for every country and stores E.164, as GLOBALIZATION requires. Adds 28.4 KB compressed to screens with a phone field, and nothing to others. Its smaller metadata checks length and leading digits, not every number range. A small runtime library, so the reviewer approves it with the checklist in the pull request | Merging P02-M4 | Proposed |
 
 ## Product, commercial, legal and operational
 

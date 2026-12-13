@@ -12,6 +12,7 @@ export type { LucideIcon as Icon } from 'lucide-react';
 export {
   ArrowRight,
   ChevronDown,
+  CircleAlert,
   CircleCheck,
   CircleMinus,
   CircleX,

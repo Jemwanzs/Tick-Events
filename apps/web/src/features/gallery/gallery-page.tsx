@@ -4,6 +4,7 @@ import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from 'rea
 import { messages } from '../../shared/messages';
 import { Page } from '../../shared/page';
 import { GalleryActions } from './gallery-actions';
+import { GalleryForm } from './gallery-form';
 import './gallery.css';
 
 const text = messages.gallery;
@@ -98,6 +99,8 @@ export function GalleryPage(): ReactNode {
       </section>
 
       <GalleryActions />
+
+      <GalleryForm />
 
       <section className="grid w-full gap-4" aria-labelledby="gallery-components">
         <h2 id="gallery-components">{text.components}</h2>

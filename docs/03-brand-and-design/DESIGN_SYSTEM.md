@@ -45,6 +45,29 @@ Every status uses text plus an icon or shape, never colour alone. Labels come fr
 - Do not depend on colour alone to separate series.
 - Label axes with the currency and units.
 
+## Forms (P02-M4)
+
+Code is in `apps/web/src/shared/forms/`. React Hook Form holds values; Valibot schemas check them and turn what was typed into what is stored. The backend checks again and decides.
+
+| Field | Stores | Notes |
+|---|---|---|
+| `TextField` | Text | `type`, `autoComplete` and `inputMode` set per use |
+| `SelectField` | A value from a list | Native `<select>` |
+| `CheckboxField` | true or false | `isSwitch` gives `role="switch"` for settings that apply at once |
+| `RadioGroupField` | One value | Fieldset and legend; arrow keys move between choices |
+| `MoneyField` | Whole minor units, through `moneyAmount` | Currency is required, never assumed. Reads the user's locale ("1.234,50" in German) by moving the decimal point in the text, never by floating-point arithmetic. Decimal places come from the currency (0 for UGX, 3 for KWD), and a test checks they match the backend's table |
+| `PhoneField` | E.164, through `phoneNumber` | Country list in the user's language with calling codes; no default country. A number starting with + needs no country |
+| `EventTimeField` | Local date and time, IANA zone and UTC instant, through `eventTime` | Times the clocks skip or repeat are refused with a reason (D-123) |
+
+**Errors.**
+
+- A field is checked when it is left, then on each change until it is right.
+- Errors sit between the label and the control, with an icon as well as colour, and the control is described by them.
+- A failed submit shows "There is a problem" with a link to each field and moves focus there, so screen readers read the list.
+- Messages say how to put the mistake right.
+
+**Not yet built:** combobox (with the organizer navigation in P02-M7, where a long list first needs one) and file upload (with storage, which has no decision yet). Until P02-M8, the formatting locale comes from the browser (`shared/locale.ts`).
+
 ## Icons
 
 Lucide line icons (D-122): 24px grid, 2px stroke, round ends. Import them only from `apps/web/src/shared/ui/icons.ts`, which lists the approved set; add an icon there when a screen needs it. Icons are hidden from screen readers by default. An icon that carries meaning sits next to visible text or inside a named control.

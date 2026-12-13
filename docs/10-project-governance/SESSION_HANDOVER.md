@@ -26,7 +26,10 @@ Newest session first. Replace details that are out of date; keep a short history
 2. Import icons only from `shared/ui/icons.ts`. Menus and dialogs use React Aria and must stay out of the home page's first load.
 3. First-load JavaScript is 106.3 KB of 150 KB.
 
-**Next step:** P02-M4 forms, after P02-M3 is merged.
+- P02-M3 merged (#5) and the CI log fix merged (#6). Four merged branches deleted from GitHub.
+- P02-M4 on `feat/p02-m4-forms`: fields, error summary, money, phone and event-time fields.
+
+**Next step:** owner review of P02-M4; then the hardcoded-market search (GAP-025) and P02-M5.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

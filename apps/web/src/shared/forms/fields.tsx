@@ -1,0 +1,399 @@
+import { useMemo, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useFormContext } from 'react-hook-form';
+
+import { messages } from '../messages';
+import { CircleAlert } from '../ui/icons';
+import { useFieldId } from './form';
+import { timeZones } from './event-time';
+import { currencySymbol, formatMoneyInput, parseMoney } from './money';
+import { phoneCountries } from './phone';
+
+const text = messages.forms;
+
+/** Ids that tie a control to its description and error. */
+function useDescribedBy(name: string, hasDescription: boolean, hasError: boolean) {
+  const id = useFieldId(name);
+  const describedBy = [hasDescription && `${id}-description`, hasError && `${id}-error`]
+    .filter(Boolean)
+    .join(' ');
+  return { id, describedBy: describedBy || undefined };
+}
+
+function useFieldError(name: string): string | undefined {
+  const {
+    formState: { errors },
+  } = useFormContext();
+  const message = errors[name]?.message;
+  return typeof message === 'string' ? message : undefined;
+}
+
+function Description({ id, children }: { id: string; children?: ReactNode }): ReactNode {
+  if (!children) return null;
+  return (
+    <p id={`${id}-description`} className="field-description">
+      {children}
+    </p>
+  );
+}
+
+/** Shown above the control, so it is not covered by a phone keyboard. Icon and text, not colour alone. */
+function ErrorMessage({ id, message }: { id: string; message: string | undefined }): ReactNode {
+  if (!message) return null;
+  return (
+    <p id={`${id}-error`} className="field-error">
+      <CircleAlert className="field-error-icon" />
+      {message}
+    </p>
+  );
+}
+
+interface CommonProps {
+  name: string;
+  label: string;
+  description?: ReactNode;
+  isOptional?: boolean | undefined;
+}
+
+function Label({
+  htmlFor,
+  label,
+  isOptional,
+}: {
+  htmlFor: string;
+  label: string;
+  isOptional?: boolean | undefined;
+}) {
+  return (
+    <label className="field-label" htmlFor={htmlFor}>
+      {label}
+      {isOptional && <span className="field-optional"> {text.optional}</span>}
+    </label>
+  );
+}
+
+export function TextField({
+  name,
+  label,
+  description,
+  isOptional,
+  type = 'text',
+  autoComplete,
+  inputMode,
+}: CommonProps & {
+  type?: 'text' | 'email' | 'url' | 'search';
+  autoComplete?: string;
+  inputMode?: InputHTMLAttributes<HTMLInputElement>['inputMode'];
+}): ReactNode {
+  const { register } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  return (
+    <div className="field">
+      <Label htmlFor={id} label={label} isOptional={isOptional} />
+      <Description id={id}>{description}</Description>
+      <ErrorMessage id={id} message={error} />
+      <input
+        {...register(name)}
+        id={id}
+        className="input"
+        type={type}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      />
+    </div>
+  );
+}
+
+export interface Option {
+  value: string;
+  label: string;
+}
+
+export function SelectField({
+  name,
+  label,
+  description,
+  isOptional,
+  options,
+  placeholder,
+}: CommonProps & { options: readonly Option[]; placeholder?: string }): ReactNode {
+  const { register } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  return (
+    <div className="field">
+      <Label htmlFor={id} label={label} isOptional={isOptional} />
+      <Description id={id}>{description}</Description>
+      <ErrorMessage id={id} message={error} />
+      <select
+        {...register(name)}
+        id={id}
+        className="select"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      >
+        {placeholder !== undefined && <option value="">{placeholder}</option>}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** A checkbox, or a switch for a setting that takes effect as a whole (isSwitch). */
+export function CheckboxField({
+  name,
+  label,
+  description,
+  isSwitch = false,
+}: Omit<CommonProps, 'isOptional'> & { isSwitch?: boolean }): ReactNode {
+  const { register } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  return (
+    <div className="field">
+      <ErrorMessage id={id} message={error} />
+      <div className="check-field" data-switch={isSwitch || undefined}>
+        <input
+          {...register(name)}
+          id={id}
+          type="checkbox"
+          role={isSwitch ? 'switch' : undefined}
+          className={isSwitch ? 'switch' : 'checkbox'}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+        />
+        <label htmlFor={id}>{label}</label>
+      </div>
+      <Description id={id}>{description}</Description>
+    </div>
+  );
+}
+
+export function RadioGroupField({
+  name,
+  label,
+  description,
+  options,
+}: Omit<CommonProps, 'isOptional'> & { options: readonly Option[] }): ReactNode {
+  const { register } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  return (
+    <fieldset className="field fieldset" aria-describedby={describedBy}>
+      <legend className="field-label">{label}</legend>
+      <Description id={id}>{description}</Description>
+      <ErrorMessage id={id} message={error} />
+      <div className="choice-list">
+        {options.map((option, index) => (
+          <div key={option.value} className="check-field">
+            <input
+              {...register(name)}
+              // The summary links to the first choice.
+              id={index === 0 ? id : `${id}-${option.value}`}
+              type="radio"
+              className="radio"
+              value={option.value}
+              aria-invalid={error ? true : undefined}
+            />
+            <label htmlFor={index === 0 ? id : `${id}-${option.value}`}>{option.label}</label>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/**
+ * An amount in a given currency. The value stays as the typed text; the schema
+ * turns it into minor units (moneyAmount). Leaving the field tidies a valid
+ * amount into the locale's format.
+ */
+export function MoneyField({
+  name,
+  label,
+  description,
+  isOptional,
+  currency,
+  locale,
+}: CommonProps & { currency: string; locale: string }): ReactNode {
+  const { register, getValues, setValue } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  const symbol = currencySymbol(currency, locale);
+  return (
+    <div className="field">
+      <Label htmlFor={id} label={label} isOptional={isOptional} />
+      <Description id={id}>{description}</Description>
+      <ErrorMessage id={id} message={error} />
+      <div className="input-group">
+        <span className="input-affix" aria-hidden="true">
+          {symbol}
+        </span>
+        <input
+          {...register(name, {
+            onBlur: () => {
+              const parsed = parseMoney(String(getValues(name)), currency, locale);
+              if (parsed.ok) {
+                setValue(name, formatMoneyInput(parsed.minor, currency, locale), {
+                  shouldValidate: true,
+                });
+              }
+            },
+          })}
+          id={id}
+          className="input"
+          inputMode="decimal"
+          autoComplete="off"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={[describedBy, `${id}-currency`].filter(Boolean).join(' ')}
+        />
+        <span id={`${id}-currency`} className="input-affix">
+          {currency}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export interface PhoneValue {
+  country: string;
+  number: string;
+}
+
+/** A country and a number. The schema stores it in E.164 form (phoneNumber). */
+export function PhoneField({
+  name,
+  label,
+  description,
+  isOptional,
+  locale,
+}: CommonProps & { locale: string }): ReactNode {
+  const { register } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  const countries = useMemo(() => phoneCountries(locale), [locale]);
+  return (
+    <fieldset className="field fieldset">
+      <legend className="field-label">
+        {label}
+        {isOptional && <span className="field-optional"> {text.optional}</span>}
+      </legend>
+      <Description id={id}>{description}</Description>
+      <ErrorMessage id={id} message={error} />
+      <div className="field-row">
+        <div className="field">
+          <label className="field-sublabel" htmlFor={id}>
+            {text.country}
+          </label>
+          <select
+            {...register(`${name}.country`)}
+            id={id}
+            className="select"
+            autoComplete="tel-country-code"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+          >
+            <option value="">{text.chooseCountry}</option>
+            {countries.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.name} (+{country.callingCode})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label className="field-sublabel" htmlFor={`${id}-number`}>
+            {text.phoneNumber}
+          </label>
+          <input
+            {...register(`${name}.number`)}
+            id={`${id}-number`}
+            className="input"
+            type="tel"
+            autoComplete="tel"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+          />
+        </div>
+      </div>
+    </fieldset>
+  );
+}
+
+export interface EventTimeInput {
+  date: string;
+  time: string;
+  timeZone: string;
+}
+
+/** A date, a time and the IANA zone they belong to. The schema adds the instant (eventTime). */
+export function EventTimeField({
+  name,
+  label,
+  description,
+}: Omit<CommonProps, 'isOptional'>): ReactNode {
+  const { register } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  const zones = useMemo(() => timeZones(), []);
+  return (
+    <fieldset className="field fieldset">
+      <legend className="field-label">{label}</legend>
+      <Description id={id}>{description}</Description>
+      <ErrorMessage id={id} message={error} />
+      <div className="field-row">
+        <div className="field">
+          <label className="field-sublabel" htmlFor={id}>
+            {text.date}
+          </label>
+          <input
+            {...register(`${name}.date`)}
+            id={id}
+            className="input"
+            type="date"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+          />
+        </div>
+        <div className="field">
+          <label className="field-sublabel" htmlFor={`${id}-time`}>
+            {text.time}
+          </label>
+          <input
+            {...register(`${name}.time`)}
+            id={`${id}-time`}
+            className="input"
+            type="time"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+          />
+        </div>
+        <div className="field">
+          <label className="field-sublabel" htmlFor={`${id}-zone`}>
+            {text.timeZone}
+          </label>
+          <select
+            {...register(`${name}.timeZone`)}
+            id={`${id}-zone`}
+            className="select"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+          >
+            <option value="">{text.chooseTimeZone}</option>
+            {zones.map((zone) => (
+              <option key={zone} value={zone}>
+                {zone.replaceAll('_', ' ')}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </fieldset>
+  );
+}
