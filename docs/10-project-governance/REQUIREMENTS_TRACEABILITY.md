@@ -108,7 +108,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 
 ## Source register
 
-P001 is Development Prompt 001, received 2026-12-12. P002 is Development Prompt 002, received 2026-12-13. § numbers are their sections. IMG numbers are the supplied images, in order; IMG-21 onwards came with P002. IMG-15, 16, 21, 23 and 24 are stored in the [asset folder](../../assets/brand/README.md). The others are screenshots that were transcribed into these documents and not stored.
+P001 is Development Prompt 001, received 2026-12-12. P002 is Development Prompt 002, received 2026-12-13. P003 is Development Prompt 003, received 2026-12-14; its sections are mapped in the [prompt register](PROMPT_REGISTER.md#p003-section-map). § numbers are their sections. IMG numbers are the supplied images, in order; IMG-21 onwards came with P002. IMG-15, 16, 21, 23 and 24 are stored in the [asset folder](../../assets/brand/README.md). The others are screenshots that were transcribed into these documents and not stored.
 
 | ID | Content |
 |---|---|

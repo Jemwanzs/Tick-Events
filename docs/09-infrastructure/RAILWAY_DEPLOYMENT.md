@@ -1,8 +1,46 @@
 # Railway deployment design
 
-**Status:** Railway is Approved as the host (P001 §4). This design is Proposed. **No Railway project or service has been created.** Creating one needs approval.
+**Status:** Railway is Approved as the host (P001 §4). This design is Proposed. **The owner created a Railway project on 2026-12-13 and linked it to the repository** (D-024); its current set-up is below and differs from this design (D-126). Changing it, or adding services, needs approval.
 
 Platform facts below come from Railway's documentation, read on 2026-12-12 and 2026-12-13. Recheck them before acting.
+
+## Current Railway project
+
+Inspected read-only on 2026-12-14 through Railway's tools. Nothing was changed.
+
+| Item | Now | This design |
+|---|---|---|
+| Environments | `production` only | Staging first, then production |
+| Services | One: `@tickevents/web` | `web`, `api`, `postgres`, later `worker` |
+| Source | Repository branch `main`; rebuilds when `apps/web/**` changes | Same branch |
+| Build | Railpack, `npm run build --workspace=@tickevents/web` | `apps/web/Dockerfile` |
+| Start | `npm run dev --workspace=@tickevents/web`: the Vite development server | Caddy from the web image |
+| Waits for CI | No: every merge deploys at once (GAP-030) | Yes |
+| Region | us-west2 (California) | Decided with D-203 before a database exists |
+| Address | None, public or custom | One public address on `web` |
+| Variables | None | See the table below |
+| Deployments | One per merge since 2026-12-13; the latest, for pull request #11, succeeded | — |
+
+The development server is the wrong thing to run (GAP-029): it includes the developer pages, sends none of the security headers, and listens only on 127.0.0.1:5173, so it probably cannot serve traffic even with an address. It has no address, so nothing is exposed today. Do not generate a domain for it as it is.
+
+**Proposed correction (D-126, needs approval):**
+
+1. Set the builder to the Dockerfile at `apps/web/Dockerfile`, with the repository root as the build context. Remove the custom build and start commands.
+2. Turn on "wait for CI", so a deployment starts only after the required checks pass on `main`.
+3. Choose the region (D-203) and create a staging environment before adding `api` and `postgres`.
+4. Until `api` exists, `/api` requests fail at the web server. The public status page and the home page work without it.
+
+## Custom domains
+
+Domains are to come. The app is ready for them: Caddy answers on any host name, there is no base URL in the build (the browser and API share one address), CORS stays closed, and HSTS is sent without `includeSubDomains`, so other subdomains are not affected.
+
+When a domain arrives:
+
+1. Add it to the `web` service in Railway. Railway gives a DNS target and issues the certificate itself.
+2. Create the DNS records Railway shows. A root domain (no `www`) needs a DNS provider that can point the root at a name (CNAME flattening or ALIAS); otherwise use `www` and redirect the root at the DNS provider.
+3. Wait until Railway shows the domain as verified and the certificate as issued, then run the checks under "Checking a deployment" below against the new address.
+4. Record the domain in [ENVIRONMENT_STRATEGY](ENVIRONMENT_STRATEGY.md) and the [dependency register](../10-project-governance/DEPENDENCY_REGISTER.md). Only after it has worked for a while, consider `includeSubDomains` and HSTS preload; both are hard to undo.
+5. The site sends `noindex` until launch. Remove it only with the owner's approval.
 
 ## Proposed services
 

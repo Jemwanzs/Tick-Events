@@ -23,3 +23,4 @@
 | R-018 | The web server's content security policy and the one used in tests are two copies that could drift apart | Medium | Low | CI compares them | Either file changes | Engineering | Open |
 | R-017 | Local tools block Phase 01 | Medium | High | Local database no longer needs Docker. Update Node, free disk space | Any build failure | Owner | Open |
 | R-019 | A public repository shows the security design, open risks and legal questions | Medium | Medium | Never commit secrets or personal data; secret scan in CI; keep exploitable detail out of documents | Any sensitive finding | Owner | Open |
+| R-020 | Every merge to `main` deploys to Railway at once | Medium | Medium | Wait for CI before deploying; serve the tested web image; keep developer pages out of normal builds (`check:developer-text`) | A failed or unexpected deployment | Owner | Open |
