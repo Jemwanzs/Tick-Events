@@ -4,7 +4,7 @@ Each topic has one authoritative document. Other documents link to it instead of
 
 ## How to read these documents
 
-Every document opens with a status line. **Approved** means the product owner stated it in Development Prompt 001. **Proposed** means it is a recommendation that still needs a decision. Status words are defined in [PROJECT_STATUS](10-project-governance/PROJECT_STATUS.md).
+Every document opens with a status line. **Approved** means the product owner stated it in a development prompt or approved it in the decision log. **Proposed** means it is a recommendation that still needs a decision. Status words are defined in [PROJECT_STATUS](10-project-governance/PROJECT_STATUS.md).
 
 Identifiers used throughout:
 
@@ -19,7 +19,8 @@ Identifiers used throughout:
 | DEP | External dependencies | [DEPENDENCY_REGISTER](10-project-governance/DEPENDENCY_REGISTER.md) |
 | T | Threats | [THREAT_MODEL](06-security-and-compliance/THREAT_MODEL.md) |
 | C | Compliance items | [COMPLIANCE_REGISTER](06-security-and-compliance/COMPLIANCE_REGISTER.md) |
-| P001 §n, IMG-nn | Source material | [REQUIREMENTS_TRACEABILITY](10-project-governance/REQUIREMENTS_TRACEABILITY.md) |
+| TD | Accepted technical debt | [TECHNICAL_DEBT_REGISTER](10-project-governance/TECHNICAL_DEBT_REGISTER.md) |
+| P001 §n, P002 §n, IMG-nn | Source material | [REQUIREMENTS_TRACEABILITY](10-project-governance/REQUIREMENTS_TRACEABILITY.md) |
 
 ## 01 Product
 
@@ -67,6 +68,7 @@ Identifiers used throughout:
 | [API_STANDARDS](04-architecture/API_STANDARDS.md) | API conventions |
 | [MULTI_TENANCY](04-architecture/MULTI_TENANCY.md) | Tenant isolation |
 | [INTEGRATION_ARCHITECTURE](04-architecture/INTEGRATION_ARCHITECTURE.md) | External providers and webhooks |
+| [PWA_STRATEGY](04-architecture/PWA_STRATEGY.md) | Installable apps, service worker rules, camera |
 | [GLOBALIZATION](04-architecture/GLOBALIZATION.md) | Currency, locale, time, market rules |
 
 ## 05 Functional modules
@@ -89,7 +91,8 @@ Start at the [module documentation guide](05-functional-modules/README.md), whic
 | Document | Authoritative for |
 |---|---|
 | [DEVELOPMENT_ROADMAP](07-development/DEVELOPMENT_ROADMAP.md) | Phases, dependencies, sequencing |
-| [PHASE_01_PLAN](07-development/PHASE_01_PLAN.md) | Next phase, awaiting approval |
+| [PHASE_01_PLAN](07-development/PHASE_01_PLAN.md) | Current phase |
+| [PHASE_02_PLAN](07-development/PHASE_02_PLAN.md) | Next phase, awaiting approval |
 | [ENGINEERING_STANDARDS](07-development/ENGINEERING_STANDARDS.md) | Code standards |
 | [DEVELOPMENT_WORKFLOW](07-development/DEVELOPMENT_WORKFLOW.md) | The 16-step workflow |
 | [GIT_WORKFLOW](07-development/GIT_WORKFLOW.md) | Branches, commits, protection |

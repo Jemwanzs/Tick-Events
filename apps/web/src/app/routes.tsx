@@ -1,14 +1,13 @@
 import type { RouteObject } from 'react-router';
 
+import { HomePage } from '../features/home/home-page';
 import { NotFoundPage } from '../shared/not-found-page';
-import { ErrorPage, HomePage, LoadingPage } from './pages';
+import { Loading } from '../shared/ui/feedback';
+import { ErrorPage } from './error-page';
+import { Layout } from './layout';
 
-export const routes: RouteObject[] = [
-  {
-    errorElement: <ErrorPage />,
-    hydrateFallbackElement: <LoadingPage />,
-    children: [
-      { index: true, element: <HomePage /> },
+const developerPages: RouteObject[] = __DIAGNOSTICS__
+  ? [
       {
         path: 'system-status',
         lazy: async () => {
@@ -16,7 +15,24 @@ export const routes: RouteObject[] = [
           return { Component: page.SystemStatusPage };
         },
       },
-      { path: '*', element: <NotFoundPage /> },
+    ]
+  : [];
+
+export const routes: RouteObject[] = [
+  {
+    element: <Layout />,
+    errorElement: <ErrorPage />,
+    hydrateFallbackElement: <Loading />,
+    children: [
+      {
+        // Keeps the header and footer when a single page fails.
+        errorElement: <ErrorPage />,
+        children: [
+          { index: true, element: <HomePage /> },
+          ...developerPages,
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ];

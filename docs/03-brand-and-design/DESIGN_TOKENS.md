@@ -1,6 +1,6 @@
 # Design tokens
 
-**Status:** Brand palette as given in P001 §8, where it is titled "proposed"; confirmation is D-108. Derived and dark-theme values are Proposed (D-109). Implementation is planned for Phase 02.
+**Status:** The brand palette is Approved as the initial baseline (D-108). Derived and dark-theme values are Proposed (D-109). Phase 01 implements the colour, type and spacing tokens that its screens use, in [tokens.css](../../apps/web/src/styles/tokens.css).
 
 ## Brand palette
 
@@ -51,6 +51,7 @@ Components use these names, never the brand values.
 | `color.border.input` | #9A7355 | #A07C62 |
 | `color.action.bg` / `.text` | #39271E / #FFFAF3 | #B88760 / #2A1C15 |
 | `color.focus` | #795039 | #F5EBDD |
+| `color.header` / `.focus` | #2A1C15 / #F5EBDD | The same |
 | `color.success` | #2F6B3C | #8CCB98 |
 | `color.warning` | #8A5A00 | #E8B95A |
 | `color.error` | #A8321F | #F2A092 |
@@ -70,7 +71,7 @@ Measured on the surfaces above, every light status colour is at least 5.03:1 and
 | `type.small` | 0.875rem / 1.45 | 400 |
 | `type.numeric` | Inherits size, tabular figures if the font supports them | 500 |
 
-Form inputs use at least 1rem, so that iOS does not zoom on focus. Self-host the font. Outfit's character coverage must be checked before adding languages (GAP-012).
+A system font scaled to Outfit's measurements stands in while Outfit loads, so text does not jump. Form inputs use at least 1rem, so that iOS does not zoom on focus. The font is served from our own site. Outfit's character coverage must be checked before adding languages (GAP-012).
 
 ## Other scales (Proposed)
 
@@ -82,4 +83,6 @@ Form inputs use at least 1rem, so that iOS does not zoom on focus. Self-host the
 
 ## Management
 
-Tokens have one source, exported as CSS custom properties and typed constants. A lint rule rejects raw colours in components. An automated test recalculates contrast for every approved pair.
+[tokens.css](../../apps/web/src/styles/tokens.css) is the one source in code. Each colour is written once, as `light-dark(light, dark)`. Dots in the names above become hyphens, as in `--color-text-muted`. An automated test recalculates contrast for every text, focus and input pair.
+
+Phase 02 adds typed constants if components need them, and a lint rule that rejects raw colours in components. Tenant and event colours will override a small set of these variables inside their own section of a page, never at the root.

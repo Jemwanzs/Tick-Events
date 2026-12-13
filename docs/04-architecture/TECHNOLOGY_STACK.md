@@ -49,10 +49,15 @@ Axum, tower-http, utoipa and SQLx compile and pass tests together at these versi
 
 Small supporting libraries added in Phase 01: secrecy (hides secrets in logs), time, uuid, serde, proptest (generated tests), Testing Library, jsdom, ESLint and Prettier. SQLx uses the operating system's certificates, because its bundled list has a licence outside the [dependency policy](../07-development/DEPENDENCY_POLICY.md).
 
+Added under P002: `@fontsource-variable/outfit` 5.3.1 (OFL-1.1), the Outfit font files, served from our own site. Styling is plain CSS with variables, so it does not decide D-110.
+
+**Proposed, not in use:** Caddy 2.11 (Apache-2.0) as the production web server (D-118). It is configuration and a container base image, not application code. The alternative is serving the files from the Rust API.
+
 ## Evaluate in later phases
 
 | Need | Candidate | Phase | Points to settle |
 |---|---|---|---|
+| Infrastructure definition | `railway` package (MIT) with `.railway/railway.ts` | Staging | Replaces Railway's older `railway.json` |
 | Styling | Tailwind CSS 4 over CSS variables (D-110) | P02 | Versus CSS Modules |
 | Accessible primitives | Radix UI | P02 | Component coverage |
 | Translation | i18next | P02 | Bundle size, plural rules |

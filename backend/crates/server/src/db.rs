@@ -27,11 +27,12 @@ pub enum DbError {
     PrivilegedRole,
 }
 
-/// A short wait, so that requests fail clearly while the database is unavailable.
-fn pool_options(max_connections: u32) -> PgPoolOptions {
+/// `wait` limits how long a request waits for a connection. Keep it short, so
+/// that requests fail clearly while the database is unavailable.
+fn pool_options(max_connections: u32, wait: Duration) -> PgPoolOptions {
     PgPoolOptions::new()
         .max_connections(max_connections)
-        .acquire_timeout(Duration::from_secs(3))
+        .acquire_timeout(wait)
 }
 
 fn connect_options(url: &SecretString) -> Result<PgConnectOptions, DbError> {
@@ -41,8 +42,12 @@ fn connect_options(url: &SecretString) -> Result<PgConnectOptions, DbError> {
         .map_err(|_| DbError::InvalidUrl)
 }
 
-pub async fn connect(url: &SecretString, max_connections: NonZeroU32) -> Result<PgPool, DbError> {
-    Ok(pool_options(max_connections.get())
+pub async fn connect(
+    url: &SecretString,
+    max_connections: NonZeroU32,
+    wait: Duration,
+) -> Result<PgPool, DbError> {
+    Ok(pool_options(max_connections.get(), wait)
         .connect_with(connect_options(url)?)
         .await?)
 }
@@ -50,7 +55,9 @@ pub async fn connect(url: &SecretString, max_connections: NonZeroU32) -> Result<
 pub async fn migrate(url: &SecretString) -> Result<(), DbError> {
     // A blocked migration gives up instead of holding live traffic behind it.
     let options = connect_options(url)?.options([("lock_timeout", "10s")]);
-    let pool = pool_options(1).connect_with(options).await?;
+    let pool = pool_options(1, Duration::from_secs(10))
+        .connect_with(options)
+        .await?;
     let result = MIGRATOR.run(&pool).await;
     pool.close().await;
     Ok(result?)

@@ -43,7 +43,7 @@ Discipline keeps the option to split later:
 |---|---|---|---|
 | `api` | Serves requests | P01 | Stateless; can run several replicas |
 | `worker` | Background jobs | P03 | Same image, different command |
-| Web app | React build | P01 | Served as static files |
+| Web app | React build | P01 | Files served by Caddy, which also passes `/api` to the backend (D-118, Proposed) |
 | Scanner PWA | Gate application | P10 | Own service worker scope and small bundle |
 | PostgreSQL | System of record | P01 | |
 | Object storage | Uploads, generated files | P05 | Private by default |

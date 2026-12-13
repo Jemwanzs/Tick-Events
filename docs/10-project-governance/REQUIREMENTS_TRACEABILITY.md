@@ -1,6 +1,6 @@
 # Requirements traceability
 
-**Status:** Current on 2026-12-12. 91 requirements are tracked. None is Verified yet: Phase 01 items await the first CI run and approval.
+**Status:** Current on 2026-12-13. 91 requirements are tracked. None is Verified yet: Phase 01 items await the first CI run and approval.
 
 Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md). This matrix links each one to its specification, acceptance criteria and evidence.
 
@@ -94,10 +94,10 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | SEC-014 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-1, ACC-2 | Planned | – |
 | SEC-015 | MVP | P08, P13 | [Data privacy](../06-security-and-compliance/DATA_PRIVACY.md) | – | Planned | – |
 | SEC-016 | MVP | P13 | [Backup and recovery](../09-infrastructure/BACKUP_AND_RECOVERY.md) | – | Planned | – |
-| NFR-RSP-001 | MVP | P02 | [Responsive design](../03-brand-and-design/RESPONSIVE_DESIGN.md) | RSP-1 to RSP-10 | Planned | – |
-| NFR-ACC-001 | MVP | P02 | [Accessibility](../03-brand-and-design/ACCESSIBILITY.md) | A11Y-1 to A11Y-14 | Planned | – |
-| NFR-THM-001 | MVP | P02 | [Design system](../03-brand-and-design/DESIGN_SYSTEM.md) | – | Planned | – |
-| NFR-TOK-001 | MVP | P02 | [Design tokens](../03-brand-and-design/DESIGN_TOKENS.md) | – | Planned | – |
+| NFR-RSP-001 | MVP | P02 | [Responsive design](../03-brand-and-design/RESPONSIVE_DESIGN.md) | RSP-1 to RSP-10 | In progress | Foundation screens only; [results](../08-quality-assurance/RESPONSIVE_TEST_MATRIX.md#results-log) |
+| NFR-ACC-001 | MVP | P02 | [Accessibility](../03-brand-and-design/ACCESSIBILITY.md) | A11Y-1 to A11Y-14 | In progress | Foundation screens only; automated checks and keyboard test |
+| NFR-THM-001 | MVP | P02 | [Design system](../03-brand-and-design/DESIGN_SYSTEM.md) | – | In progress | Light, dark and system themes, remembered in the browser |
+| NFR-TOK-001 | MVP | P02 | [Design tokens](../03-brand-and-design/DESIGN_TOKENS.md) | – | In progress | [tokens.css](../../apps/web/src/styles/tokens.css) and its contrast test |
 | NFR-GLB-001 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | In progress | Money and time types hold no default market |
 | NFR-GLB-002 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | In progress | UTC clock; event timezones come in P06 |
 | NFR-GLB-003 | MVP | P02 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | Planned | – |
@@ -108,7 +108,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 
 ## Source register
 
-P001 is Development Prompt 001, received 2026-12-12; § numbers are its sections. IMG numbers are the images supplied with it, in order. IMG-15 and IMG-16 are stored in the [asset folder](../../assets/brand/README.md). The others are screenshots that were transcribed into these documents and not stored.
+P001 is Development Prompt 001, received 2026-12-12. P002 is Development Prompt 002, received 2026-12-13. § numbers are their sections. IMG numbers are the supplied images, in order; IMG-21 onwards came with P002. IMG-15, 16, 21, 23 and 24 are stored in the [asset folder](../../assets/brand/README.md). The others are screenshots that were transcribed into these documents and not stored.
 
 | ID | Content |
 |---|---|
@@ -132,5 +132,10 @@ P001 is Development Prompt 001, received 2026-12-12; § numbers are its sections
 | IMG-18 | Attendee pass, Tick'Events version |
 | IMG-19 | Technology stack |
 | IMG-20 | Fifteen-step development journey |
+| IMG-21 | P002 summary board with logo versions and icon sizes |
+| IMG-22 | Illustrative foundation screen and phase list |
+| IMG-23 | "TE" monogram |
+| IMG-24 | "TE" monogram with wordmark, for dark backgrounds |
+| IMG-25 | The same file as IMG-24, sent again as the approved logo |
 
-Where sources disagree, P001 takes precedence. Conflicts are listed in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).
+Where sources disagree, the newer prompt's text takes precedence, then the older prompt, then images. Conflicts are listed in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).

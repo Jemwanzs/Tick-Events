@@ -26,7 +26,27 @@ A pilot with real attendees is production in every way that matters: security, b
 
 ## Configuration
 
-Read from environment variables. Names and safe examples live in `.env.example`; the first set is in [PHASE_01_PLAN](../07-development/PHASE_01_PLAN.md#environment-variables). Business settings such as fees and market rules live in the database with a history, not in environment variables.
+Read from environment variables. [.env.example](../../.env.example) holds names and safe examples.
+
+| Variable | Service | Required | Development | Staging and production |
+|---|---|---|---|---|
+| `APP_ENV` | API, migrate | Yes | `development` | `staging` or `production` |
+| `PORT` | API, web | No | 8080 | Set by Railway |
+| `DATABASE_URL` | API | Yes | Local login | Secret: the `tickevents_app` login |
+| `MIGRATION_DATABASE_URL` | Migrate | Yes | Local login | Secret: the `tickevents_migrator` login |
+| `DATABASE_MAX_CONNECTIONS` | API | No | 10 | Set from the database's own limit |
+| `DATABASE_CONNECT_TIMEOUT_SECONDS` | API | No | 3 | 3 |
+| `REQUEST_TIMEOUT_SECONDS` | API | No | 15 | 15 |
+| `REQUEST_MAX_BODY_BYTES` | API | No | 65536 | 65536 until uploads exist |
+| `LOG_LEVEL` | API, migrate | No | `info` | `info` |
+| `ALLOWED_ORIGINS` | API | No | Empty | Empty while the web service passes on `/api` |
+| `API_UPSTREAM` | Web | Yes | Not used | The API's private address |
+| `WEB_DIAGNOSTICS` | Web build | No | On in the development server | Never set |
+| `TEST_ADMIN_DATABASE_URL` | Tests | Tests only | Local administrator | Never set |
+
+`APP_ENV` also decides behaviour: development listens only on this computer, writes readable logs and sends no HTTPS-only header. Automated tests create and drop their own databases, so they never touch development data.
+
+**Differences from the examples in P002 §11:** `PORT` replaces `APP_PORT` because Railway sets that name. `LOG_LEVEL` replaces `RUST_LOG` so a typing mistake is reported. There is no `VITE_API_BASE_URL`: browser and API share one address, so a build holds no server address and works in every environment. Anything named `VITE_…` is public, and the project has none. Business settings such as fees and market rules live in the database with a history, not in environment variables.
 
 ## Pull request previews
 

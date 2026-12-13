@@ -14,7 +14,6 @@ use tracing::Instrument;
 use super::{AppState, request_id};
 use crate::{config::Environment, error::ApiError};
 
-const TIME_LIMIT: Duration = Duration::from_secs(15);
 const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
 /// Assigns the request ID and writes one log line per request. Logs the route
@@ -75,8 +74,12 @@ pub(super) async fn security_headers(
     response
 }
 
-pub(super) async fn time_limit(request: Request, next: Next) -> Response {
-    tokio::time::timeout(TIME_LIMIT, next.run(request))
+pub(super) async fn time_limit(
+    State(limit): State<Duration>,
+    request: Request,
+    next: Next,
+) -> Response {
+    tokio::time::timeout(limit, next.run(request))
         .await
         .unwrap_or_else(|_| ApiError::Timeout.into_response())
 }

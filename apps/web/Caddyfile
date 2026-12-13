@@ -1,0 +1,58 @@
+# Serves the built web app and passes /api to the backend over the private network.
+# The browser sees one origin, so cookies stay first-party and no cross-origin
+# access is needed. PORT and API_UPSTREAM come from the environment.
+{
+	admin off
+	persist_config off
+	auto_https off
+	log {
+		format json
+	}
+}
+
+:{$PORT:8080} {
+	encode zstd gzip
+
+	handle /api/* {
+		# The API sets its own headers, limits and request IDs.
+		reverse_proxy {$API_UPSTREAM} {
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 20s
+			}
+		}
+	}
+
+	handle {
+		root * {$WEB_ROOT:/srv}
+
+		# Keep the policy equal to the one in vite.config.ts, which the browser tests use.
+		header {
+			Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			Strict-Transport-Security "max-age=31536000"
+			X-Content-Type-Options "nosniff"
+			X-Frame-Options "DENY"
+			-Server
+		}
+
+		# File names in /assets contain a hash, so a copy never goes out of date.
+		# Anything else is checked again, so that a release is seen at once.
+		@hashed {
+			path /assets/*
+			file
+		}
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@other not path /assets/*
+		header @other Cache-Control "no-cache"
+
+		# A missing asset is an error. Any other address belongs to the app's router.
+		@page {
+			not path /assets/* /icons/*
+			not file
+		}
+		rewrite @page /index.html
+		file_server
+	}
+}

@@ -5,7 +5,7 @@ use serde::Serialize;
 use time::OffsetDateTime;
 use utoipa::ToSchema;
 
-use super::AppState;
+use super::{AppState, health::ensure_ready};
 use crate::{
     db,
     error::{ApiError, Problem},
@@ -26,6 +26,7 @@ pub(super) struct SystemStatus {
 #[utoipa::path(
     get,
     path = "/api/v1/system/status",
+    operation_id = "system_status",
     responses(
         (status = 200, body = SystemStatus),
         (status = 404, body = Problem, content_type = "application/problem+json"),
@@ -33,6 +34,7 @@ pub(super) struct SystemStatus {
     )
 )]
 pub(super) async fn status(State(state): State<AppState>) -> Result<Json<SystemStatus>, ApiError> {
+    ensure_ready(&state.pool).await?;
     let row = sqlx::query!(r#"SELECT product, now() AS "database_time!" FROM system_info"#)
         .fetch_one(&state.pool)
         .await?;

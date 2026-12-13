@@ -23,6 +23,7 @@ An ADR keeps the context and consequences of a significant technical decision. T
 | 0004 | Tenant isolation | D-103 | Before P03 |
 | 0005 | Sessions | D-111 | Before P03 |
 | 0006 | Background jobs and outbox | D-112 | Before P03 |
+| – | Web server and single address | D-118 | Before first staging |
 | 0007 | Public page rendering | D-120 | Before P07 |
 | 0008 | Admission credentials | D-114 | Before P08 |
 | 0009 | Ledger and funds flow | D-201 | Before P09 |

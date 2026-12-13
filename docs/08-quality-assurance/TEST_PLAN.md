@@ -11,6 +11,8 @@
 | Scenario | Criteria | Phase |
 |---|---|---|
 | Browser shows live database data; a stopped API shows an error | P01-A2 | P01 |
+| A database outage and an API outage are told apart, and the page recovers by itself | P01-A3 | P01 |
+| A normal web build contains no connection details | P01-A11 | P01 |
 | Application database role cannot alter the schema | P01-A4 | P01 |
 | Money calculations stay exact across currencies | FIN-004 | P01 |
 | Components at all widths, in both themes, by keyboard | RSP, A11Y | P02 |

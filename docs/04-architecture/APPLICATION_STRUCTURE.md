@@ -8,11 +8,14 @@
 Tick-Events/
 ├── apps/
 │   ├── web/                  React app: public, attendee, organizer, console
-│   │   └── src/
-│   │       ├── app/          Entry, router, providers
-│   │       ├── features/     One folder per product feature
-│   │       ├── shared/       API client, i18n, money, time, UI
-│   │       └── styles/       Tokens and global styles
+│   │   ├── public/           Manifest, generated icons, theme script
+│   │   ├── src/
+│   │   │   ├── app/          Entry, routes, page frame, error page
+│   │   │   ├── features/     One folder per product feature
+│   │   │   ├── shared/       API client, text, page parts; shared/ui for components
+│   │   │   └── styles/       Design tokens and global styles
+│   │   ├── Caddyfile         Production web server
+│   │   └── Dockerfile
 │   └── scanner/              Scanner PWA (added in Phase 10)
 ├── backend/
 │   ├── Cargo.toml            Workspace
@@ -27,11 +30,25 @@ Tick-Events/
 ├── packages/                 Shared frontend code, when a second app needs it
 ├── scripts/                  Development and checking commands
 ├── tests/e2e/                Playwright
-├── docs/  assets/
+├── docs/
+├── assets/brand/             Master brand files; a script makes the web versions
 ├── .github/workflows/
 ├── compose.yaml              Local PostgreSQL
 └── package.json              npm workspaces
 ```
+
+## Compared with the structure proposed in P002 §4
+
+P002 asks for an evaluation and allows existing conventions. The responsibilities are the same; some names differ.
+
+| P002 | Here | Reason |
+|---|---|---|
+| `frontend/` | `apps/web/` | Approved in D-104. The scanner becomes a second frontend in P10, as `apps/scanner/` |
+| `components/`, `layouts/`, `hooks/`, `pages/`, `services/`, `utils/` | `app/`, `features/`, `shared/` | Code that changes together stays together. A folder per kind spreads one feature over six places |
+| `backend/src/…` | `backend/crates/server/src/`, `crates/core/` | Separate crates let the compiler enforce module boundaries |
+| `domain/`, `modules/`, `services/` | One crate per module, from P03 | Would be empty now |
+| `infrastructure/` | `Dockerfile` and `Caddyfile` beside the app they run | Would hold nothing else |
+| `frontend/public/brand/` | `assets/brand/logo/`, scaled by `npm run brand:images` | One set of masters, and a documented process for web copies |
 
 Empty folders are not created in advance. `packages/` appears when the scanner needs the design system.
 

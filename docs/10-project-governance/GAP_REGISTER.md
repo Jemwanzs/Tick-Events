@@ -1,10 +1,10 @@
 # Gap register
 
-**Status:** Current on 2026-12-12. Gaps are missing facts, assets or access. Choices to be made are in the [decision log](DECISION_LOG.md).
+**Status:** Current on 2026-12-13. Gaps are missing facts, assets or access. Choices to be made are in the [decision log](DECISION_LOG.md).
 
 | ID | Gap | Effect | Needed by | Owner | Status |
 |---|---|---|---|---|---|
-| GAP-001 | No approved logo files. Only flattened brand boards were supplied | Text placeholder until supplied | P02 | Owner | Open |
+| GAP-001 | The approved logo exists only as two pictures (PNG) for dark backgrounds. Missing: vector files, a version for light backgrounds, a single-colour version | Logo needs a dark surface; printing and large sizes are limited | P02 | Owner | Open |
 | GAP-002 | No SyncScore Limited logo file | Endorsement is text only | P07 | Owner | Open |
 | GAP-003 | No licensed default images; mockup photos have no recorded licence | Templates cannot ship with photos | P07 | Owner | Open |
 | GAP-004 | The earlier concept document was seen only as screenshots. Its sections run to at least 40, and most were not supplied | Requirements may be missing from this baseline | Before P05 | Owner | Open |
@@ -15,12 +15,14 @@
 | GAP-009 | No market or competitor research | Pricing and MVP rest on assumption | Before P05 | Management | Open |
 | GAP-010 | No user research | Personas and journeys are assumptions | Before P05 | Owner | Open |
 | GAP-011 | Team, budget and dates unknown | No schedule can be committed | P01 approval | Owner | Open |
-| GAP-012 | Outfit's coverage of languages and tabular figures not checked | Possible fallback fonts | P02 | Engineering | Open |
+| GAP-012 | The Outfit files in use cover Latin and extended Latin only. Its digits have different widths, and a tabular option has not been checked | Fallback fonts for other scripts; figures may not line up in tables | P02 | Engineering | Open |
 | GAP-013 | No security contact or incident contacts | Reports may be missed | First pilot | Owner | Open |
 | GAP-014 | No licence or ownership wording approved by counsel | README holds a plain statement only | Before outside contributors | Management | Open |
 | GAP-015 | Partner, sponsor and exhibitor requirements too thin | Portal cannot be specified | P11 | Owner | Open |
 | GAP-016 | Host's encryption at rest and data processing terms not reviewed | Security and privacy claims unproven | First staging | Engineering, counsel | Open |
-| GAP-017 | GitHub plan and repository settings not visible from this environment | Branch protection state unknown | P01-M7 | Owner | Open |
-| GAP-018 | Docker Desktop's engine would not start on the development machine | The container and Docker database setup are untested here. `npm run db:start` replaces Docker for local work | First CI run | Owner | Open |
+| GAP-017 | GitHub plan not known. Pull request 1 could be merged while its checks were red, so `main` does not appear to be protected | A failing change could be merged by mistake | Before P02 | Owner | Open |
+| GAP-018 | Docker Desktop's engine would not start on the development machine | `npm run db:start` replaces Docker for local work. CI has proven the backend image and the Docker database setup | When convenient | Owner | Open |
 | GAP-019 | The development machine still has Node.js 22.16.0. Phase 01 was tested with a portable Node.js 24.24.0 | Commands may fail until version 24 is installed | Now | Owner | Open |
-| GAP-020 | The development disk is 98% full, with about 13 GB free | Builds will fail when it fills; may also affect Docker | Now | Owner | Open |
+| GAP-021 | The web image and [Caddyfile](../../apps/web/Caddyfile) have never been built or run. CI now builds and checks them, but this branch has not run there yet | The web service may fail on first use | Before staging | Engineering | Open |
+| GAP-022 | CI results on GitHub cannot be read from the development environment, because GitHub's command-line tool is not installed or signed in | The owner must report the result, or sign in the tool | Now | Owner | Open |
+| GAP-020 | The development disk is 98% full, with about 10 GB free | Builds will fail when it fills; may also affect Docker | Now | Owner | Open |

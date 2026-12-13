@@ -16,6 +16,8 @@
 | States | `text` with a check constraint, easier to change than a database enum |
 | Custom form answers | `jsonb`, validated against a stored form version |
 | Deletion | State change or anonymization for business records; no silent hard deletes |
+| Constraint and index names | `<table>_<columns>_<kind>`, with kind `pkey`, `fkey`, `key`, `check` or `idx`, as PostgreSQL itself does |
+| Foreign keys | Always declared and indexed. `ON DELETE RESTRICT` unless a child row has no meaning alone |
 | Audit columns | `created_at`, `updated_at`; who did what goes to the audit log |
 
 Human-readable numbers such as `EVT-KE-000128` reveal volume if they are sequential per platform. Scope them per tenant, or randomize them (D-221).
@@ -61,7 +63,7 @@ Append-only, balanced entries. The application role has no `UPDATE` or `DELETE` 
 ## Migrations
 
 0. A new server is prepared once with [bootstrap.sql](../../backend/database/bootstrap.sql), run by an administrator. It creates the logins and the database. Each migration then grants the application login only what it needs.
-1. Forward-only, versioned files in `backend/migrations/`. A merged migration is never edited.
+1. Forward-only, versioned files in `backend/migrations/`, named `NNNN_short_description.sql` and numbered without gaps. If two branches take one number, the later merge renumbers. A merged migration is never edited.
 2. Run by a dedicated role as a pre-deploy step. A failure stops the release.
 3. Compatible with the version already running: add first, backfill, switch, then remove in a later release.
 4. Large index builds use `CONCURRENTLY`, in their own migration outside a transaction.
@@ -74,6 +76,11 @@ Append-only, balanced entries. The application role has no `UPDATE` or `DELETE` 
 Tenant tables index `tenant_id` first. Add other indexes for real queries and confirm them with `EXPLAIN`. Admission and audit tables grow fastest. Consider partitioning by time after measurement, not before.
 
 ## Connection handling
+
+- One pool per process. `DATABASE_MAX_CONNECTIONS` limits its size and `DATABASE_CONNECT_TIMEOUT_SECONDS` limits the wait for a connection, so requests fail clearly during an outage.
+- The pool reconnects by itself. Nothing needs a restart after an outage.
+- Outside development, the address must include `sslmode=verify-full` unless the traffic stays on the host's encrypted private network.
+- A business operation uses one transaction, opened in the service layer. Never call an outside service while a transaction is open. Retry only errors that PostgreSQL marks as safe to retry.
 
 Tenant context is set per transaction, which works with transaction-mode connection pooling. Test SQLx prepared statements before placing a pooler in between.
 

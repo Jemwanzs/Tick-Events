@@ -1,10 +1,10 @@
 # Dependency register
 
-**Status:** Current on 2026-12-12. Covers people, services and equipment outside the code. Software libraries are in [TECHNOLOGY_STACK](../04-architecture/TECHNOLOGY_STACK.md).
+**Status:** Current on 2026-12-13. Covers people, services and equipment outside the code. Software libraries are in [TECHNOLOGY_STACK](../04-architecture/TECHNOLOGY_STACK.md).
 
 | ID | Dependency | Needed for | Lead time | Cost | State |
 |---|---|---|---|---|---|
-| DEP-001 | GitHub repository `Jemwanzs/Tick-Events` | Everything | None | Plan unknown | Reachable, private, empty |
+| DEP-001 | GitHub repository `Jemwanzs/Tick-Events` | Everything | None | Plan unknown | Reachable, private, in use |
 | DEP-002 | Railway account and plan | Staging, production | Short | Yes; needs approval | CLI installed locally; nothing provisioned |
 | DEP-003 | Email provider | P03 | Days; domain setup needed | Likely | Not evaluated |
 | DEP-004 | M-Pesa business account and developer access | P09 | Unknown; start early | Transaction fees | Not started |
@@ -13,7 +13,7 @@
 | DEP-007 | Accountant or tax adviser | P09 | Start before P08 | Yes | Not engaged |
 | DEP-008 | Physical test phones and one 2D scanner | P10 | Days | Yes | Not listed |
 | DEP-009 | Domain name | P03 email, public pages | Short | Yes | Not registered by this project |
-| DEP-010 | Approved logo and brand files | P02 | Owner | Unknown | Awaited |
+| DEP-010 | Logo in vector form, and light and single-colour versions | P02 | Owner | Unknown | Pictures received and approved; the rest awaited |
 | DEP-011 | SMS and WhatsApp providers and sender approval | P11 | Unknown | Per message | Not evaluated |
 | DEP-012 | Pilot organizers | After P10 | Start by P06 | None | Not identified |
 | DEP-013 | Penetration tester and accessibility auditor | P13 | Book by P11 | Yes | Not engaged |

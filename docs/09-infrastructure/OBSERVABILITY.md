@@ -2,6 +2,8 @@
 
 **Status:** Proposed. Structured logs start in P01; the rest grows with each phase. No tool has been chosen beyond the host's own logs and metrics.
 
+**In place now:** JSON logs outside development, levels set by `LOG_LEVEL`, one line per request with ID, route, status and duration, start, stop and migration events, the cause of every failed readiness check, and health endpoints. Addresses, headers and bodies are not logged.
+
 ## Signals
 
 | Signal | Content | From |

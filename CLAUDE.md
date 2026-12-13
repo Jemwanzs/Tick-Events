@@ -10,7 +10,7 @@ Standing instructions for every Claude Code session. Detail lives in `docs/`; th
 
 ## Product
 
-- Official name **Tick'Events**; wordmark **tick'events**; technical identifier `tickevents`; repository `Tick-Events`. Use the punctuation-free form in code, URLs, packages and database names.
+- Official name **Tick'Events**; technical identifier `tickevents`; repository `Tick-Events`. Use the punctuation-free form in code, URLs, packages and database names.
 - Owner: SyncScore Limited. Slogan: "Create. Connect. Experience." Brand promise: "Making Every Event Count."
 - "EventAxis" in early mockups is a superseded working name. Never use it.
 
@@ -38,7 +38,7 @@ React, Vite, TypeScript, Rust, PostgreSQL, Git and GitHub, Railway. Do not subst
 **Interface**
 - Build from 320px upwards. Verify at the widths in the [responsive test matrix](docs/08-quality-assurance/RESPONSIVE_TEST_MATRIX.md), in light and dark modes.
 - Target WCAG 2.2 AA. Take colours from [design tokens](docs/03-brand-and-design/DESIGN_TOKENS.md), never hardcoded hex values.
-- Default font is Outfit. Do not draw a substitute logo and present it as the approved one.
+- Default font is Outfit. The approved logo is the "TE" monogram in `assets/brand/logo/` (D-017). Use it through the `Logo` component, on dark surfaces only. Never redraw or recolour it.
 
 **Global readiness**
 - Never hardcode Kenya, KES, +254 or East Africa Time. Store UTC instants and the event's IANA timezone. User-facing text goes through i18n.
@@ -80,6 +80,7 @@ npm run lint && npm test                 # frontend
 npm run test:backend                     # Rust, needs the database
 npm run test:e2e                         # browser, needs the database
 npm run api:generate                     # after any API change; commit the result
+npm run brand:images                     # after changing a logo master; commit the result
 npm run check:docs && npm run check:licenses
 ```
 
