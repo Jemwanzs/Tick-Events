@@ -1,6 +1,6 @@
 # Decision log
 
-**Status:** Current on 2026-12-13.
+**Status:** Current on 2026-12-14.
 
 D-001 to D-099 are confirmed by the product owner. D-101 to D-120 are technical or process recommendations. D-201 onwards are product, commercial, legal or operational decisions. Unused numbers are not missing entries. A decision keeps its number when its status changes.
 
@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-024 | Development Prompt 003 (P003) extends Phase 02 ([amendment](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003)). The brand has evolved: interface colours follow the TE logo's pink, magenta, orange and gold palette with near-black and ivory, superseding D-234. The P003 §5 values are a proposed baseline, subject to contrast tests and final approval (D-125). The checkmark identity stays retired (D-017). The owner has created a Railway project that deploys `main` (D-126) | Owner message, 2026-12-14 |
 | D-022 | D-121 approved. The five CI checks are added as required on `main`. Claude may squash-merge pull request #3 once satisfied; other merges stay with the owner (D-020) | Owner message, 2026-12-13 |
 | D-023 | All pending approvals granted: the Lucide icon set (D-122); Claude may merge pull requests #5 (P02-M3) and #6 (CI log step) once their checks pass, and delete branches already merged. Other merges stay with the owner (D-020) | Owner message, 2026-12-13: "all approval granted; fix any issue or gap" |
 | D-021 | **Frontend libraries:** React Aria Components, React Intl, React Hook Form with Valibot, and Tailwind CSS. Building blocks and forms load only on the screens that use them. See [ADR 0004](../adr/0004-frontend-libraries.md) | Owner message, 2026-12-13 |
@@ -67,13 +68,16 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-122 | Icon set | Lucide (`lucide-react`, ISC): one consistent line set of 24px icons with a 2px stroke, matching the icons already drawn by hand. Each icon is a separate module, so a page ships only the icons it uses. A small runtime library, so the reviewer approves it with the checklist in the pull request. The alternative was drawing our own set | Merging P02-M3 | Approved 2026-12-13 (D-023) |
 | D-123 | Event times the clocks skip or repeat | When daylight saving starts, some local times never happen; when it ends, some happen twice. Forms refuse both and ask for another time, rather than guessing which one was meant. Checked with Europe/London and America/New_York | Merging P02-M4 | Approved 2026-12-13: owner merged pull request #7 |
 | D-124 | Phone number checking | `libphonenumber-js` 1.13.18 (MIT) with its smaller metadata: reads numbers for every country and stores E.164, as GLOBALIZATION requires. Adds 28.4 KB compressed to screens with a phone field, and nothing to others. Its smaller metadata checks length and leading digits, not every number range. A small runtime library, so the reviewer approves it with the checklist in the pull request | Merging P02-M4 | Approved 2026-12-13: owner merged pull request #7 |
+| D-125 | Revised palette values | Use the P003 §5 colours as brand colours; derive accessible shades for text, actions and focus where a value fails 4.5:1 (or 3:1 for large text and controls); keep separate semantic success, warning, error and information colours. Values proposed in P02-M9 with contrast results | P02-M9 | Proposed |
+| D-126 | Railway web service set-up. Today it runs the Vite development server (`npm run dev`), deploys every push to `main` without waiting for CI, and runs in us-west2 | Build from `apps/web/Dockerfile` (Caddy, the tested image), turn on "wait for CI", and choose the region before any database exists (D-203). Add `api` and `postgres` only with the staging approval in [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) | Now | Approved 2026-12-14 (owner: "approve"). Applied the same day, except "wait for CI", which Railway's tools cannot set: the owner turns it on in the dashboard |
 
 ## Product, commercial, legal and operational
 
 | ID | Question | Recommendation | Owner | Needed by | Status |
 |---|---|---|---|---|---|
 | D-233 | **Which logo?** P002 §13 and IMG-21 specify the brown ticket with a checkmark. IMG-23 and IMG-24, sent with the same message, show an orange and pink "TE" monogram | Ticket was recommended; the owner chose the monogram | Owner | P02 | Approved 2026-12-13: "TE" monogram (D-017) |
-| D-234 | Should the interface colours follow the new logo? | Keep the brown and cream palette (D-108) for the interface, and use orange and pink only in the logo. Check in P02 whether a small accent helps | Owner | P02 | Approved 2026-12-13 (D-018) |
+| D-234 | Should the interface colours follow the new logo? | Keep the brown and cream palette (D-108) for the interface, and use orange and pink only in the logo. Check in P02 whether a small accent helps | Owner | P02 | Superseded by D-024 on 2026-12-14 |
+| D-235 | Which artwork is "the latest supplied artwork" of P003 §3? No new file came with P003 | Treat the approved TE master (D-017, IMG-25) as the reference until the owner sends another | Owner | P02-M9 | Open |
 | D-201 | Who holds ticket money, and what organizer checks apply? | Licensed provider with split settlement; fallback is the organizer's own account. Take legal advice now | Management, counsel | P09; start now | Open |
 | D-202 | Production pricing | None until research and tax advice | Management | Paid pilot | Open |
 | D-203 | Hosting region and data transfer | Amsterdam, after latency tests and legal advice | Owner, counsel | First staging; real data | Open |
@@ -108,7 +112,7 @@ Source: Development Prompt 001, received 2026-12-12.
 
 | Topic | Sources | Handling |
 |---|---|---|
-| Colours | P001 §8; IMG-15; IMG-16 all differ | P001, confirmed by P002 (D-108) |
+| Colours | P001 §8; IMG-15; IMG-16 all differ; P003 §5 revises them | P003 (D-024), values proposed (D-125). Before that, P001, confirmed by P002 (D-108) |
 | Logo | Ticket with checkmark (P001, P002, IMG-21); "TE" monogram (IMG-23, IMG-24) | "TE" monogram (D-017) |
 | Folder names | `frontend/` in P002 §4; `apps/web` approved in D-104 | Kept `apps/web`; P002 allows existing conventions |
 | First migration | "Create tenants table" as an example in IMG-21; P002 §7 requires approval for business tables | No tenants table until P03 |

@@ -5,19 +5,21 @@
 | Item | State |
 |---|---|
 | Current phase | P02 Brand identity, design system and application experience |
-| Phase status | P01: complete and approved (D-018). P02: in progress |
+| Phase status | P01: complete and approved (D-018). P02: in progress, extended by Development Prompt 003 (D-024) |
 | Last completed milestone | P02-M7 layouts and navigation, merged 2026-12-14 (pull request #11) |
 | Current milestone | P02-M8 translation: Implemented, in review |
-| Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) |
-| Deployment | Nothing deployed or provisioned |
+| Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) with its [P003 amendment](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003); prompts in the [prompt register](PROMPT_REGISTER.md) |
+| Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). No public address, no API or database yet. Deployments do not yet wait for CI (GAP-030) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner reviews and merges P02-M8; then P02-M9 documentation and the Phase 02 completion report** |
+| **Next action** | **Owner merges P02-M8 (#12) and the P003 records; turns on "Wait for CI" on Railway and answers D-235 (artwork). Then P02-M9 revised brand colours** |
 
 ## Decisions needed now
 
-1. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
-2. Supply vector, light and single-colour versions of the logo (GAP-001).
-3. Start legal advice on ticket money and data transfer (D-201, D-203).
+1. Turn on "Wait for CI" for the web service in the Railway dashboard (GAP-030). The rest of D-126 is applied.
+2. Say whether new artwork came with P003 (D-235). If not, the approved TE logo stays the reference.
+3. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
+4. Supply vector, light and single-colour versions of the logo (GAP-001).
+5. Start legal advice on ticket money and data transfer (D-201, D-203).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 
