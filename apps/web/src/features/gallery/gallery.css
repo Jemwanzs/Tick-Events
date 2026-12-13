@@ -16,6 +16,10 @@
   font: var(--type-h2);
 }
 
+.gallery-type-h3 {
+  font: var(--type-h3);
+}
+
 .gallery-type-body {
   font: var(--type-body);
 }

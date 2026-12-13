@@ -11,6 +11,7 @@ const text = messages.gallery;
 const colours = [
   ['bg', 'bg-bg'],
   ['surface', 'bg-surface'],
+  ['surface-raised', 'bg-surface-raised'],
   ['text', 'bg-text'],
   ['text-muted', 'bg-text-muted'],
   ['link', 'bg-link'],
@@ -30,8 +31,17 @@ const typeScale = [
   ['display', 'type-display'],
   ['h1', 'type-h1'],
   ['h2', 'type-h2'],
+  ['h3', 'type-h3'],
   ['body', 'type-body'],
   ['small', 'type-small'],
+] as const;
+
+const shapes = [
+  ['--radius-control', 'rounded-control'],
+  ['--radius-card', 'rounded-card'],
+  ['--radius-pill', 'rounded-pill'],
+  ['--shadow-1', 'rounded-card shadow-1'],
+  ['--shadow-2', 'rounded-card shadow-2'],
 ] as const;
 
 /**
@@ -70,13 +80,29 @@ export function GalleryPage(): ReactNode {
         </ul>
       </section>
 
+      <section className="grid w-full gap-4" aria-labelledby="gallery-shapes">
+        <h2 id="gallery-shapes">{text.shapes}</h2>
+        <ul className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+          {shapes.map(([name, className]) => (
+            <li key={name} className="grid gap-2">
+              <span
+                className={`${className} gallery-swatch border border-border bg-surface-raised`}
+                aria-hidden="true"
+              />
+              <code>{name}</code>
+            </li>
+          ))}
+        </ul>
+        <p className="numeric">{text.numericSample}</p>
+      </section>
+
       <section className="grid w-full gap-4" aria-labelledby="gallery-components">
         <h2 id="gallery-components">{text.components}</h2>
         <p className="measure text-text-muted">{text.sampleNotice}</p>
         <DialogTrigger>
           <Button className="button">{text.openDialog}</Button>
           <ModalOverlay className="gallery-overlay" isDismissable>
-            <Modal className="gallery-modal card">
+            <Modal className="gallery-modal card bg-surface-raised shadow-2">
               <Dialog className="stack">
                 {({ close }) => (
                   <>

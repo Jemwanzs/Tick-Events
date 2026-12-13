@@ -1,6 +1,6 @@
 # Design tokens
 
-**Status:** The brand palette is Approved as the initial baseline (D-108). Derived and dark-theme values are Approved (D-109, D-018). Phase 01 implements the colour, type and spacing tokens that its screens use, in [tokens.css](../../apps/web/src/styles/tokens.css).
+**Status:** The brand palette is Approved as the initial baseline (D-108). Derived and dark-theme values are Approved (D-109, D-018). Every token below is implemented in [tokens.css](../../apps/web/src/styles/tokens.css) (P02-M2). The type, spacing, radius, elevation and motion values are working values from the approved Phase 02 plan; they can still be tuned.
 
 ## Brand palette
 
@@ -35,7 +35,7 @@ Calculated with the WCAG relative luminance formula on 2026-12-12. Text needs 4.
 4. Sand borders are decorative only. Input outlines need a darker border.
 5. Signature is not visible enough on espresso (2.04:1). Do not use it in dark mode for text, icons or focus.
 
-## Semantic tokens (Proposed)
+## Semantic tokens (Approved, D-109)
 
 Components use these names, never the brand values.
 
@@ -59,7 +59,7 @@ Components use these names, never the brand values.
 
 Measured on the surfaces above, every light status colour is at least 5.03:1 and every dark one at least 5.85:1. Input borders are at least 3.18:1. Links also need an underline or another cue besides colour.
 
-## Typography (Proposed scale)
+## Typography
 
 | Token | Size / line height | Weight |
 |---|---|---|
@@ -69,20 +69,24 @@ Measured on the surfaces above, every light status colour is at least 5.03:1 and
 | `type.h3` | 1.125rem / 1.4 | 600 |
 | `type.body` | 1rem / 1.5 | 400 |
 | `type.small` | 0.875rem / 1.45 | 400 |
-| `type.numeric` | Inherits size, tabular figures if the font supports them | 500 |
+| `type.numeric` | Inherits size, tabular figures; the `numeric` class | 500 |
 
 A system font scaled to Outfit's measurements stands in while Outfit loads, so text does not jump. Form inputs use at least 1rem, so that iOS does not zoom on focus. The font is served from our own site. Outfit's character coverage must be checked before adding languages (GAP-012).
 
-## Other scales (Proposed)
+## Other scales
 
 - **Spacing:** 4, 8, 12, 16, 24, 32, 48, 64 px, expressed in rem.
-- **Radius:** 6 for inputs, 10 for cards, full for pills.
-- **Elevation:** two levels. Prefer borders over shadows.
-- **Motion:** 120 ms and 200 ms; no essential motion; honour reduced-motion settings.
+- **Radius:** 6 for inputs, 10 for cards, full for pills (`--radius-control`, `--radius-card`, `--radius-pill`).
+- **Elevation:** two levels, `--shadow-1` and `--shadow-2`, for layers that float above the page. Prefer borders. Floating layers use `color.surface.raised`.
+- **Motion:** 120 ms and 200 ms (`--motion-fast`, `--motion-base`); no essential motion; reduced-motion settings turn it off.
 - **Target size:** 44 × 44 px by default. WCAG 2.2 AA requires at least 24 × 24 px, with exceptions.
 
 ## Management
 
 [tokens.css](../../apps/web/src/styles/tokens.css) is the one source in code. Each colour is written once, as `light-dark(light, dark)`. Dots in the names above become hyphens, as in `--color-text-muted`. An automated test recalculates contrast for every text, focus and input pair.
 
-`npm run lint` rejects raw colours anywhere in the web app outside `tokens.css`, including Tailwind values such as `text-[#ff0000]`. Tailwind classes are built only from these tokens ([tailwind.css](../../apps/web/src/styles/tailwind.css)): `bg-surface`, `text-text-muted`, `p-4`, `rounded-card`. Tailwind's own colours and reset are not included, so `bg-red-500` does nothing. Developer builds show every token at `/gallery`. Tenant and event colours will override a small set of these variables inside their own section of a page, never at the root.
+`npm run lint` rejects raw colours anywhere in the web app outside `tokens.css`, including Tailwind values such as `text-[#ff0000]`. Tailwind classes are built only from these tokens ([tailwind.css](../../apps/web/src/styles/tailwind.css)): `bg-surface`, `text-text-muted`, `p-4`, `rounded-card`. Tailwind's own colours and reset are not included, so `bg-red-500` does nothing. Developer builds show every token at `/gallery`.
+
+Component styles in `app.css` sit in a lower cascade layer than Tailwind utilities, so a utility class on an element can adjust a component's style.
+
+The theme select in the header stays a native `<select>`. It is accessible on every platform, and a React Aria select would add about 25 KB to every page (ADR 0004). Tenant and event colours will override a small set of these variables inside their own section of a page, never at the root.

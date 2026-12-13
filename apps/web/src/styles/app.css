@@ -20,6 +20,7 @@ body {
 
 h1,
 h2,
+h3,
 p,
 dl,
 dd,
@@ -35,6 +36,16 @@ h1 {
 
 h2 {
   font: var(--type-h2);
+}
+
+h3 {
+  font: var(--type-h3);
+}
+
+/* Amounts, times and counts line up in columns. */
+.numeric {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 
 a {
