@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { applyTheme, currentTheme, isTheme, themes } from './theme';
 
 export function ThemeSelect(): ReactNode {
@@ -8,7 +8,7 @@ export function ThemeSelect(): ReactNode {
   return (
     <select
       className="select"
-      aria-label={messages.theme.label}
+      aria-label={t('theme.label')}
       value={theme}
       onChange={(event) => {
         const { value } = event.target;
@@ -19,7 +19,7 @@ export function ThemeSelect(): ReactNode {
     >
       {themes.map((option) => (
         <option key={option} value={option}>
-          {messages.theme[option]}
+          {t(`theme.${option}`)}
         </option>
       ))}
     </select>

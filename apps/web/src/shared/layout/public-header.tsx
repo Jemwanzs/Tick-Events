@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { Logo } from '../ui/logo';
 import { Menu, X } from '../ui/icons';
 import { ThemeSelect } from '../ui/theme-select';
@@ -44,7 +44,7 @@ export function PublicHeader({ links }: { links: readonly NavItem[] }): ReactNod
           <Logo />
         </Link>
         {links.length > 0 && (
-          <nav className="public-nav-wide" aria-label={messages.navigation.main}>
+          <nav className="public-nav-wide" aria-label={t('navigation.main')}>
             {list('public-nav-links')}
           </nav>
         )}
@@ -57,7 +57,7 @@ export function PublicHeader({ links }: { links: readonly NavItem[] }): ReactNod
               data-variant="quiet"
               aria-expanded={isOpen}
               aria-controls={menuId}
-              aria-label={messages.navigation.menu}
+              aria-label={t('navigation.menu')}
               onClick={() => {
                 setOpen(!isOpen);
               }}
@@ -74,7 +74,7 @@ export function PublicHeader({ links }: { links: readonly NavItem[] }): ReactNod
         <nav
           id={menuId}
           className="public-nav-narrow container"
-          aria-label={messages.navigation.main}
+          aria-label={t('navigation.main')}
           hidden={!isOpen}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {

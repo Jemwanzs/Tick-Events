@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { Button } from '../ui/button';
 import { ChevronLeft, ChevronRight } from '../ui/icons';
-
-const text = messages.register;
 
 /**
  * Previous and next, with where you are in words. Page numbers alone would not
@@ -15,24 +13,21 @@ export function Pagination({
   page,
   pageSize,
   total,
-  locale,
   onPageChange,
 }: {
   /** Counted from 1. */
   page: number;
   pageSize: number;
   total: number;
-  locale: string;
   onPageChange: (page: number) => void;
 }): ReactNode {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, total);
-  const number = new Intl.NumberFormat(locale);
   return (
-    <nav className="pagination" aria-label={text.pagination}>
+    <nav className="pagination" aria-label={t('register.pagination')}>
       <p className="pagination-status" aria-live="polite">
-        {text.showing(number.format(first), number.format(last), number.format(total))}
+        {t('register.showing', { first, last, total })}
       </p>
       <div className="pagination-controls">
         <Button
@@ -43,9 +38,9 @@ export function Pagination({
             onPageChange(page - 1);
           }}
         >
-          {text.previous}
+          {t('register.previous')}
         </Button>
-        <span className="numeric">{text.pageOf(number.format(page), number.format(pages))}</span>
+        <span className="numeric">{t('register.pageOf', { page, pages })}</span>
         <Button
           variant="secondary"
           isDisabled={page >= pages}
@@ -53,7 +48,7 @@ export function Pagination({
             onPageChange(page + 1);
           }}
         >
-          {text.next}
+          {t('register.next')}
           <ChevronRight className="button-icon" />
         </Button>
       </div>

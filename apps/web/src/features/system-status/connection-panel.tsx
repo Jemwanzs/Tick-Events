@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { messages } from '../../shared/messages';
+import { td } from '../../shared/i18n/developer';
 import { ServiceUnavailable } from '../../shared/ui/feedback';
 import { CircleCheck, CircleMinus, CircleX, Clock, type Icon } from '../../shared/ui/icons';
 import { summary, useConnection, type CheckState } from './use-connection';
-
-const text = messages.systemStatus;
 
 // The shape differs by state as well as the colour.
 const icons: Record<CheckState, Icon> = {
@@ -26,7 +24,7 @@ function Check({ name, detail, state }: { name: string; detail: string; state: C
       </span>
       <span className="state" data-state={state}>
         <StateIcon />
-        {text.states[state]}
+        {td(`systemStatus.states.${state}`)}
       </span>
     </li>
   );
@@ -39,21 +37,21 @@ export default function ConnectionPanel(): ReactNode {
   return (
     <section className="card" aria-labelledby="connection-heading">
       <div className="stack">
-        <h2 id="connection-heading">{text.panelTitle}</h2>
+        <h2 id="connection-heading">{td('systemStatus.panelTitle')}</h2>
         {/* Always present, so that screen readers announce each change. */}
-        <p role="status">{text[result]}</p>
+        <p role="status">{td(`systemStatus.${result}`)}</p>
       </div>
       <ul className="check-list">
         {/* This code is running, so the frontend works. */}
-        <Check name={text.frontend} detail="React · Vite · TypeScript" state="ok" />
-        <Check name={text.backend} detail="Rust API" state={connection.backend} />
-        <Check name={text.database} detail="PostgreSQL" state={connection.database} />
+        <Check name={td('systemStatus.frontend')} detail="React · Vite · TypeScript" state="ok" />
+        <Check name={td('systemStatus.backend')} detail="Rust API" state={connection.backend} />
+        <Check name={td('systemStatus.database')} detail="PostgreSQL" state={connection.database} />
       </ul>
       {result === 'failed' && (
         <ServiceUnavailable reference={connection.reference} onRetry={connection.retry} />
       )}
       <p className="muted">
-        <Link to="/system-status">{text.details}</Link>
+        <Link to="/system-status">{td('systemStatus.details')}</Link>
       </p>
     </section>
   );

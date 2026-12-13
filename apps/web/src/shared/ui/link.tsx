@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { ExternalLink, type Icon } from './icons';
 import type { ButtonVariant } from './button';
 
@@ -35,7 +35,7 @@ export function ExternalTextLink({
         <>
           {/* A text node, so the space survives name calculation. */}{' '}
           <ExternalLink className="link-icon" />
-          <span className="visually-hidden">{messages.actions.opensInNewTab}</span>
+          <span className="visually-hidden">{t('actions.opensInNewTab')}</span>
         </>
       )}
     </a>

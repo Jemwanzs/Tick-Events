@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 
-import { messages } from '../messages';
+import { currentLocale, t } from '../i18n';
 import { resolveEventTime, type EventTime } from './event-time';
 import { parseMoney } from './money';
 import { parsePhone } from './phone';
@@ -10,7 +10,13 @@ import { parsePhone } from './phone';
  * the stored one, with a message that says how to put a mistake right.
  */
 
-const problems = messages.forms.problems;
+/**
+ * A field label inside a sentence: "Enter the ticket price". Right for English;
+ * a language that capitalises nouns needs another rule (GAP-027).
+ */
+function inSentence(label: string): string {
+  return label.toLocaleLowerCase(currentLocale());
+}
 
 /** Text to whole minor units. Messages name the field, for the error summary. */
 export function moneyAmount(currency: string, locale: string, label: string) {
@@ -19,7 +25,12 @@ export function moneyAmount(currency: string, locale: string, label: string) {
     v.rawTransform<string, number>(({ dataset, addIssue, NEVER }) => {
       const parsed = parseMoney(dataset.value, currency, locale);
       if (parsed.ok) return parsed.minor;
-      addIssue({ message: problems.money[parsed.problem](label, currency) });
+      addIssue({
+        message: t(`forms.problems.money.${parsed.problem}`, {
+          label: inSentence(label),
+          currency,
+        }),
+      });
       return NEVER;
     }),
   );
@@ -32,7 +43,9 @@ export function phoneNumber(label: string) {
     v.rawTransform<{ country: string; number: string }, string>(({ dataset, addIssue, NEVER }) => {
       const parsed = parsePhone(dataset.value.number, dataset.value.country);
       if (parsed.ok) return parsed.e164;
-      addIssue({ message: problems.phone[parsed.problem](label) });
+      addIssue({
+        message: t(`forms.problems.phone.${parsed.problem}`, { label: inSentence(label) }),
+      });
       return NEVER;
     }),
   );
@@ -47,7 +60,12 @@ export function eventTime(label: string) {
         const { date, time, timeZone } = dataset.value;
         const resolved = resolveEventTime(date, time, timeZone);
         if (resolved.ok) return resolved.value;
-        addIssue({ message: problems.time[resolved.problem](label, timeZone) });
+        addIssue({
+          message: t(`forms.problems.time.${resolved.problem}`, {
+            label: inSentence(label),
+            zone: timeZone,
+          }),
+        });
         return NEVER;
       },
     ),
@@ -60,6 +78,6 @@ export function requiredText(message: string, maxLength = 200) {
     v.string(),
     v.trim(),
     v.nonEmpty(message),
-    v.maxLength(maxLength, messages.forms.problems.tooLong(maxLength)),
+    v.maxLength(maxLength, t('forms.problems.tooLong', { max: maxLength })),
   );
 }

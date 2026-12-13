@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 
-import { messages } from '../../shared/messages';
+import { t } from '../../shared/i18n';
 import { Main } from '../../shared/page';
 
 const ConnectionPanel = __DIAGNOSTICS__
@@ -9,15 +9,14 @@ const ConnectionPanel = __DIAGNOSTICS__
 
 /** A temporary foundation screen. The public home page is designed in Phase 07. */
 export function HomePage(): ReactNode {
-  const text = messages.home;
   return (
-    <Main title={messages.product}>
+    <Main title={t('product')}>
       <div className="home">
         <div className="stack measure">
-          <p className="eyebrow">{messages.slogan}</p>
-          <h1>{text.title}</h1>
-          <p className="lead">{text.introduction}</p>
-          <p className="muted">{text.notice}</p>
+          <p className="eyebrow">{t('slogan')}</p>
+          <h1>{t('home.title')}</h1>
+          <p className="lead">{t('home.introduction')}</p>
+          <p className="muted">{t('home.notice')}</p>
         </div>
         {ConnectionPanel && (
           <Suspense fallback={null}>

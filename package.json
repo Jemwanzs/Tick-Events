@@ -29,6 +29,7 @@
     "check:docs": "node scripts/check-docs.mjs",
     "check:licenses": "node scripts/check-licenses.mjs",
     "check:size": "node scripts/check-size.mjs",
+    "check:developer-text": "node scripts/check-developer-text.mjs",
     "check:colours": "node --test scripts/check-colours.test.mjs && node scripts/check-colours.mjs",
     "check:market": "node --test scripts/check-market.test.mjs && node scripts/check-market.mjs"
   },

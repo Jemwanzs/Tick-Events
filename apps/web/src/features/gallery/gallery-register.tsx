@@ -1,8 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 
 import { formatMoney } from '../../shared/forms/money';
-import { userLocale } from '../../shared/locale';
-import { messages } from '../../shared/messages';
+import { currentLocale, t } from '../../shared/i18n';
+import { td } from '../../shared/i18n/developer';
 import { DataRegister, type Column, type Sort } from '../../shared/register/data-register';
 import { FilterBar } from '../../shared/register/filter-bar';
 import { Pagination } from '../../shared/register/pagination';
@@ -11,8 +11,6 @@ import { Inbox } from '../../shared/ui/icons';
 import { EmptyState } from '../../shared/ui/status';
 import { StatusBadge, type StatusTone } from '../../shared/ui/status-badge';
 import { showToast } from '../../shared/ui/toast';
-
-const text = messages.gallery;
 
 type OrderState = 'draft' | 'awaiting_payment' | 'confirmed' | 'expired' | 'cancelled';
 
@@ -29,11 +27,11 @@ interface SampleOrder {
 
 // Order states from DATA_DICTIONARY (Proposed). Tones are for this sample.
 const states: Record<OrderState, { label: string; tone: StatusTone }> = {
-  draft: { label: text.stateDraft, tone: 'neutral' },
-  awaiting_payment: { label: text.stateAwaiting, tone: 'warning' },
-  confirmed: { label: text.stateConfirmed, tone: 'success' },
-  expired: { label: text.stateExpired, tone: 'neutral' },
-  cancelled: { label: text.stateCancelled, tone: 'error' },
+  draft: { label: td('gallery.stateDraft'), tone: 'neutral' },
+  awaiting_payment: { label: td('gallery.stateAwaiting'), tone: 'warning' },
+  confirmed: { label: td('gallery.stateConfirmed'), tone: 'success' },
+  expired: { label: td('gallery.stateExpired'), tone: 'neutral' },
+  cancelled: { label: td('gallery.stateCancelled'), tone: 'error' },
 };
 
 // Sample rows that test the layout: a very long name, the largest amount the
@@ -129,7 +127,7 @@ const PAGE_SIZE = 5;
 
 /** A register with filters, sorting and pages, over sample orders. */
 export function GalleryRegister(): ReactNode {
-  const locale = userLocale();
+  const locale = currentLocale();
   const [search, setSearch] = useState('');
   const [state, setState] = useState('');
   const [sort, setSort] = useState<Sort>({ column: 'reference', direction: 'ascending' });
@@ -141,16 +139,22 @@ export function GalleryRegister(): ReactNode {
     return [
       {
         id: 'reference',
-        header: text.reference,
+        header: td('gallery.reference'),
         role: 'identifier',
         sortable: true,
         cell: (row) => row.reference,
       },
-      { id: 'buyer', header: text.buyer, priority: true, sortable: true, cell: (row) => row.buyer },
-      { id: 'event', header: text.event, cell: (row) => row.event },
+      {
+        id: 'buyer',
+        header: td('gallery.buyer'),
+        priority: true,
+        sortable: true,
+        cell: (row) => row.buyer,
+      },
+      { id: 'event', header: td('gallery.event'), cell: (row) => row.event },
       {
         id: 'state',
-        header: text.status,
+        header: td('gallery.status'),
         role: 'status',
         cell: (row) => (
           <StatusBadge tone={states[row.state].tone}>{states[row.state].label}</StatusBadge>
@@ -158,7 +162,7 @@ export function GalleryRegister(): ReactNode {
       },
       {
         id: 'amount',
-        header: text.amount,
+        header: td('gallery.amount'),
         role: 'value',
         align: 'end',
         cell: (row) => (
@@ -167,14 +171,14 @@ export function GalleryRegister(): ReactNode {
       },
       {
         id: 'tickets',
-        header: text.ticketCount,
+        header: td('gallery.ticketCount'),
         align: 'end',
         sortable: true,
         cell: (row) => <span className="numeric">{count.format(row.tickets)}</span>,
       },
       {
         id: 'created',
-        header: text.created,
+        header: td('gallery.created'),
         sortable: true,
         cell: (row) => dates.format(new Date(row.created)),
       },
@@ -211,13 +215,13 @@ export function GalleryRegister(): ReactNode {
 
   return (
     <section className="grid w-full gap-4" aria-labelledby="gallery-register">
-      <h2 id="gallery-register">{text.registers}</h2>
-      <p className="measure text-text-muted">{text.registerNotice}</p>
+      <h2 id="gallery-register">{td('gallery.registers')}</h2>
+      <p className="measure text-text-muted">{td('gallery.registerNotice')}</p>
 
       <FilterBar activeCount={active} onClear={clear}>
         <div className="field">
           <label className="field-label" htmlFor="gallery-search">
-            {text.search}
+            {td('gallery.search')}
           </label>
           <input
             id="gallery-search"
@@ -232,7 +236,7 @@ export function GalleryRegister(): ReactNode {
         </div>
         <div className="field">
           <label className="field-label" htmlFor="gallery-state">
-            {text.status}
+            {td('gallery.status')}
           </label>
           <select
             id="gallery-state"
@@ -243,7 +247,7 @@ export function GalleryRegister(): ReactNode {
               setPage(1);
             }}
           >
-            <option value="">{text.anyStatus}</option>
+            <option value="">{td('gallery.anyStatus')}</option>
             {Object.entries(states).map(([value, { label }]) => (
               <option key={value} value={value}>
                 {label}
@@ -254,7 +258,7 @@ export function GalleryRegister(): ReactNode {
       </FilterBar>
 
       <DataRegister
-        label={text.sampleOrders}
+        label={td('gallery.sampleOrders')}
         rows={pageRows}
         rowKey={(row) => row.reference}
         rowLabel={(row) => row.reference}
@@ -267,21 +271,21 @@ export function GalleryRegister(): ReactNode {
         action={(row) => (
           <Button
             variant="secondary"
-            aria-label={text.openOrder(row.reference)}
+            aria-label={td('gallery.openOrder', { reference: row.reference })}
             onClick={() => {
-              showToast(text.wouldOpen(row.reference));
+              showToast(td('gallery.wouldOpen', { reference: row.reference }));
             }}
           >
-            {text.open}
+            {td('gallery.open')}
           </Button>
         )}
         empty={
           <EmptyState
             icon={Inbox}
-            title={text.noMatches}
+            title={td('gallery.noMatches')}
             action={
               <Button variant="secondary" onClick={clear}>
-                {messages.register.clearFilters}
+                {t('register.clearFilters')}
               </Button>
             }
           />
@@ -293,7 +297,6 @@ export function GalleryRegister(): ReactNode {
           page={page}
           pageSize={PAGE_SIZE}
           total={filtered.length}
-          locale={locale}
           onPageChange={setPage}
         />
       )}
