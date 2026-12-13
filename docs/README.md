@@ -129,6 +129,7 @@ Start at the [module documentation guide](05-functional-modules/README.md), whic
 | [PROJECT_STATUS](10-project-governance/PROJECT_STATUS.md) | Where the project stands |
 | [SESSION_HANDOVER](10-project-governance/SESSION_HANDOVER.md) | What the next session needs |
 | [DECISION_LOG](10-project-governance/DECISION_LOG.md) | Decisions made and pending |
+| [PROMPT_REGISTER](10-project-governance/PROMPT_REGISTER.md) | Development prompts by reference, and where each section is handled |
 | [RISK_REGISTER](10-project-governance/RISK_REGISTER.md) | Risks |
 | [GAP_REGISTER](10-project-governance/GAP_REGISTER.md) | Missing information |
 | [DEPENDENCY_REGISTER](10-project-governance/DEPENDENCY_REGISTER.md) | External dependencies |
