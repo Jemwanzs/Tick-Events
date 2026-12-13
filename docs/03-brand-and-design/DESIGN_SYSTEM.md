@@ -68,6 +68,23 @@ Code is in `apps/web/src/shared/forms/`. React Hook Form holds values; Valibot s
 
 **Not yet built:** combobox (with the organizer navigation in P02-M7, where a long list first needs one) and file upload (with storage, which has no decision yet). Until P02-M8, the formatting locale comes from the browser (`shared/locale.ts`).
 
+## Feedback (P02-M5)
+
+| Component | Use | Screen reader | Keyboard and focus |
+|---|---|---|---|
+| `Dialog` | A short task over the page | A dialog named by its title | Focus moves in and cannot leave; Escape, the close button or a click outside closes it; focus returns to the opener |
+| `ConfirmDialog` | Before an action that cannot be undone | An alert dialog | Focus starts on Cancel; a click outside does nothing and keeps focus inside |
+| `Drawer` | Filters, details or a longer task beside the page | A dialog | As `Dialog`; comes from the end edge |
+| `showToast` | A short confirmation after an action | Polite live region; errors use an assertive one | Has a dismiss button; at most three; stays 6 seconds plus reading time, and pauses while the pointer or focus is on it |
+| `InlineAlert` | A message about this page or section, next to its cause | Silent on page load; with `announce`, a status, or an alert for errors | Not focusable |
+| `ProgressBar` | Known or unknown amount of work | A progress bar whose value is stated in words ("30%", "3 of 8 files") | Not focusable |
+| `Skeleton` | Shapes while content loads | One "Loading…" status | Hidden shapes |
+| `EmptyState` | A list or page with nothing yet | Heading and text | The next step, if any, is a normal button |
+
+Dialogs are full screen below 40rem and centred above, as RESPONSIVE_DESIGN requires; side panels are full width on phones. Tones always pair colour with an icon and a bar. Motion stops when reduced motion is asked for; an unknown-length progress bar then shows as a still, faded full bar, so it never looks part-done. Dialogs use React Aria and load only with screens that use them; the toast region is on every page, so it is listening before the first message.
+
+A toast never carries the only copy of something that needs action. Put errors next to their cause.
+
 ## Icons
 
 Lucide line icons (D-122): 24px grid, 2px stroke, round ends. Import them only from `apps/web/src/shared/ui/icons.ts`, which lists the approved set; add an icon there when a screen needs it. Icons are hidden from screen readers by default. An icon that carries meaning sits next to visible text or inside a named control.

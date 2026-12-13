@@ -27,20 +27,3 @@
 .gallery-type-small {
   font: var(--type-small);
 }
-
-/* The sample dialog. Phase 02-M5 replaces this with the library's dialog. */
-.gallery-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  padding: var(--space-4);
-  background: color-mix(in srgb, var(--color-text) 45%, transparent);
-}
-
-.gallery-modal {
-  max-inline-size: 28rem;
-  max-block-size: 100%;
-  overflow: auto;
-}

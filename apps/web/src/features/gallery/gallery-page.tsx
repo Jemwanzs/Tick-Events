@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { Button, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from 'react-aria-components';
 
 import { messages } from '../../shared/messages';
 import { Page } from '../../shared/page';
 import { GalleryActions } from './gallery-actions';
+import { GalleryFeedback } from './gallery-feedback';
 import { GalleryForm } from './gallery-form';
 import './gallery.css';
 
@@ -102,28 +102,7 @@ export function GalleryPage(): ReactNode {
 
       <GalleryForm />
 
-      <section className="grid w-full gap-4" aria-labelledby="gallery-components">
-        <h2 id="gallery-components">{text.components}</h2>
-        <p className="measure text-text-muted">{text.sampleNotice}</p>
-        <DialogTrigger>
-          <Button className="button">{text.openDialog}</Button>
-          <ModalOverlay className="gallery-overlay" isDismissable>
-            <Modal className="gallery-modal card bg-surface-raised shadow-2">
-              <Dialog className="stack">
-                {({ close }) => (
-                  <>
-                    <Heading slot="title">{text.dialogTitle}</Heading>
-                    <p>{text.dialogBody}</p>
-                    <Button className="button" onPress={close}>
-                      {text.close}
-                    </Button>
-                  </>
-                )}
-              </Dialog>
-            </Modal>
-          </ModalOverlay>
-        </DialogTrigger>
-      </section>
+      <GalleryFeedback />
     </Page>
   );
 }

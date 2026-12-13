@@ -552,6 +552,275 @@ main:focus {
   overflow-wrap: anywhere;
 }
 
+/* Dialogs and side panels (React Aria). Full screen on phones, so nothing is
+   cut off and the keyboard has room; centred from 40rem. */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+}
+
+.modal,
+.drawer {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-block-size: 100dvh;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  outline: none;
+}
+
+.modal-dialog {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  flex: 1;
+  outline: none;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.modal-title {
+  font: var(--type-h2);
+}
+
+.modal-compact .modal-title {
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.modal-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  flex: 1;
+  padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+}
+
+.drawer-overlay {
+  justify-content: flex-end;
+}
+
+.modal[data-entering],
+.drawer[data-entering] {
+  animation: modal-in var(--motion-base) ease-out;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
+
+/* Toasts: bottom of the screen, above the safe area; at most three. */
+.toast-region {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 30;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.toast-list {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: min(100%, 26rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline-start: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-2);
+  pointer-events: auto;
+}
+
+.toast-message {
+  flex: 1;
+  padding-block: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.toast-icon,
+.inline-alert-icon {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.toast[data-tone='success'],
+.inline-alert[data-tone='success'] {
+  border-inline-start-color: var(--color-success);
+  --tone: var(--color-success);
+}
+
+.toast[data-tone='info'],
+.inline-alert[data-tone='info'] {
+  border-inline-start-color: var(--color-info);
+  --tone: var(--color-info);
+}
+
+.toast[data-tone='error'],
+.inline-alert[data-tone='error'] {
+  border-inline-start-color: var(--color-error);
+  --tone: var(--color-error);
+}
+
+.inline-alert[data-tone='warning'] {
+  border-inline-start-color: var(--color-warning);
+  --tone: var(--color-warning);
+}
+
+.toast-icon,
+.inline-alert-icon {
+  color: var(--tone);
+}
+
+/* Inline alerts: icon, title and colour bar, so the tone is never colour alone. */
+.inline-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.inline-alert-icon {
+  margin-block-start: 0.125rem;
+}
+
+.inline-alert-text {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.inline-alert-title {
+  font-weight: 600;
+}
+
+/* Progress */
+.progress {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.progress-track {
+  position: relative;
+  block-size: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  overflow: hidden;
+}
+
+.progress-fill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--color-action-bg);
+  transition: inline-size var(--motion-base);
+}
+
+/* The fill moves between the ends and never leaves the track. */
+.progress-track[data-indeterminate] .progress-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 40%;
+  animation: progress-slide 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes progress-slide {
+  to {
+    inset-inline-start: 60%;
+  }
+}
+
+/* Skeleton */
+.skeleton-lines {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skeleton-line {
+  display: block;
+  block-size: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-border);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.skeleton-line:last-child {
+  inline-size: 60%;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Empty state */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  border: 1px dashed var(--color-border-input);
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+
+.empty-state-icon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  color: var(--color-text-muted);
+}
+
 /* Content */
 .stack {
   display: grid;
@@ -674,6 +943,33 @@ code {
 }
 
 @media (min-width: 40rem) {
+  .modal-overlay {
+    align-items: center;
+    padding: var(--space-6);
+  }
+
+  .modal {
+    max-inline-size: 32rem;
+    max-block-size: calc(100dvh - var(--space-12));
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-2);
+  }
+
+  .drawer-overlay {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .drawer {
+    max-inline-size: 26rem;
+    max-block-size: none;
+    box-shadow: var(--shadow-2);
+  }
+
+  .toast-region {
+    justify-items: end;
+  }
+
   .field-row {
     grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   }
@@ -709,5 +1005,11 @@ code {
   * {
     transition: none !important;
     animation: none !important;
+  }
+
+  /* A still bar of unknown length must not look like 40% done. */
+  .progress-track[data-indeterminate] .progress-fill {
+    inline-size: 100%;
+    opacity: 0.4;
   }
 }
