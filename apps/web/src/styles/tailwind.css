@@ -22,6 +22,8 @@
   --color-border-input: var(--color-border-input);
   --color-action-bg: var(--color-action-bg);
   --color-action-text: var(--color-action-text);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-danger-text: var(--color-danger-text);
   --color-focus: var(--color-focus);
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);

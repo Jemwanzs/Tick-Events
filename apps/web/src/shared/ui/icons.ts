@@ -1,0 +1,29 @@
+/**
+ * The approved icon set: Lucide line icons, 24 × 24 with a 2px stroke.
+ * Import icons from here, never from lucide-react directly (lint enforces it),
+ * so the set stays small and consistent. Each icon is its own module, so only the
+ * icons a screen imports are shipped with it.
+ *
+ * Icons are decorative by default: Lucide marks them aria-hidden. An icon that
+ * carries meaning on its own sits next to visible text, or inside a control that
+ * has an accessible name (see IconButton).
+ */
+export type { LucideIcon as Icon } from 'lucide-react';
+export {
+  ArrowRight,
+  ChevronDown,
+  CircleCheck,
+  CircleMinus,
+  CircleX,
+  Clock,
+  Copy,
+  Ellipsis,
+  ExternalLink,
+  LoaderCircle,
+  Menu,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';

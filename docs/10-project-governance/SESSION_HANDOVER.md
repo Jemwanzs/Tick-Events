@@ -2,6 +2,32 @@
 
 Newest session first. Replace details that are out of date; keep a short history.
 
+## Session 004: 2026-12-13, Phase 02
+
+**Goal:** finish Phase 01, then build Phase 02 milestones under the standing push policy (D-020).
+
+**Done**
+
+- Phase 01 approved (D-018). `main` requires a pull request and the five CI checks (D-022).
+- P02-M1 merged (#3): Tailwind over tokens, React Aria, the gallery, colour and size checks; D-121 allows React Aria's two fixed stylesheets.
+- P02-M2 merged (#4): complete tokens.
+- P02-M3 on `feat/p02-m3-actions`: `Button`, `IconButton`, `TextLink`, `ExternalTextLink`, `ButtonLink`, `ActionMenu`, danger tokens, Lucide icons (D-122, approved by D-023).
+
+**Not done, and why**
+
+- The CI log step printed "No such container: web" when a job failed early. Fixed in pull request #6.
+- The first CI run of P02-M3 failed in Firefox: a leftover button rule gave icon buttons side padding, so they overflowed. Chromium did not report it; a size check now does.
+- The merged branch `feat/p02-design-system` is still on GitHub; deleting it needs approval.
+- No screen reader, phone or real Safari check; browser tests stand in for them.
+
+**What the next session must know**
+
+1. Claude may push branches and open pull requests; only the owner merges (D-020).
+2. Import icons only from `shared/ui/icons.ts`. Menus and dialogs use React Aria and must stay out of the home page's first load.
+3. First-load JavaScript is 106.3 KB of 150 KB.
+
+**Next step:** P02-M4 forms, after P02-M3 is merged.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

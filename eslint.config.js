@@ -33,6 +33,17 @@ export default defineConfig(
     files: ['apps/web/src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
+    rules: {
+      // One small, consistent icon set: see shared/ui/icons.ts.
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: 'lucide-react', message: 'Import icons from shared/ui/icons.' }] },
+      ],
+    },
+  },
+  {
+    files: ['apps/web/src/shared/ui/icons.ts'],
+    rules: { 'no-restricted-imports': 'off' },
   },
   prettier,
 );

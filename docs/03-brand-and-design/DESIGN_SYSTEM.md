@@ -47,7 +47,23 @@ Every status uses text plus an icon or shape, never colour alone. Labels come fr
 
 ## Icons
 
-One consistent line-icon set, chosen in Phase 02 under the [dependency policy](../07-development/DEPENDENCY_POLICY.md). Icons that carry meaning have a text alternative.
+Lucide line icons (D-122): 24px grid, 2px stroke, round ends. Import them only from `apps/web/src/shared/ui/icons.ts`, which lists the approved set; add an icon there when a screen needs it. Icons are hidden from screen readers by default. An icon that carries meaning sits next to visible text or inside a named control.
+
+## Actions (P02-M3)
+
+| Component | Use | Keyboard | Accessible name | Notes |
+|---|---|---|---|---|
+| `Button` | Does something on this page. Variants: primary, secondary, quiet, danger | Tab, Enter, Space | Its text | Native `<button>`, so pages with only buttons load no building-block library. `type="button"` unless set |
+| `Button` pending | Work under way | Stays focused | The pending label, for example "Saving…" | `aria-disabled`; presses and form submission are ignored; spinner is still when motion is reduced |
+| `Button` disabled | Unavailable for an obvious reason | Leaves the tab order | Its text | Native `disabled` |
+| `Button` with `disabledReason` | Unavailable for a reason the user needs | Stays in the tab order | Its text, described by the reason | The reason is visible beside the button |
+| `IconButton` | A compact action | Tab, Enter, Space | `label`, required | 44 × 44px square |
+| `TextLink` | Goes to another page in the app | Tab, Enter | Its text | Underlined |
+| `ExternalTextLink` | Goes to another site | Tab, Enter | Its text, plus "(opens in a new tab)" when it does | `rel="noopener noreferrer"`; same tab unless asked |
+| `ButtonLink` | A main call to action that navigates | Tab, Enter | Its text | Looks like a button, behaves like a link |
+| `ActionMenu` | A list of actions behind a button | Enter, Space or Down opens; arrows move; Enter chooses; Escape closes; focus returns to the button | `label`; icon-only triggers use it as the name | React Aria; loads only with screens that use it. Unavailable items are announced and skipped. Destructive items use the danger colour and say what they do |
+
+Every action keeps the 44px target, the focus ring, and a cue other than colour for its state. The gallery shows all of them, in both themes.
 
 ## Data registers
 

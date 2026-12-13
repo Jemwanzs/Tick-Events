@@ -35,6 +35,7 @@ export async function expectFits(page: Page): Promise<void> {
 export async function expectTouchTargets(page: Page): Promise<void> {
   for (const control of await page.locator('button, select, header a').all()) {
     const box = await control.boundingBox();
-    if (box) expect(box.height, await control.innerText()).toBeGreaterThanOrEqual(44);
+    // Firefox places boxes at fractions of a pixel: 43.9999px is a 44px box.
+    if (box) expect(box.height, await control.innerText()).toBeGreaterThanOrEqual(44 - 0.01);
   }
 }

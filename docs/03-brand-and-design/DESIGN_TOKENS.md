@@ -51,13 +51,14 @@ Components use these names, never the brand values.
 | `color.border.input` | #9A7355 | #A07C62 |
 | `color.action.bg` / `.text` | #39271E / #FFFAF3 | #B88760 / #2A1C15 |
 | `color.focus` | #795039 | #F5EBDD |
+| `color.danger.bg` / `.text` | #A8321F / #FFFAF3 | #F2A092 / #2A1C15 |
 | `color.header` / `.focus` | #2A1C15 / #F5EBDD | The same |
 | `color.success` | #2F6B3C | #8CCB98 |
 | `color.warning` | #8A5A00 | #E8B95A |
 | `color.error` | #A8321F | #F2A092 |
 | `color.info` | #2B5C8A | #9CC4EA |
 
-Measured on the surfaces above, every light status colour is at least 5.03:1 and every dark one at least 5.85:1. Input borders are at least 3.18:1. Links also need an underline or another cue besides colour.
+Measured on the surfaces above, every light status colour is at least 5.03:1 and every dark one at least 5.85:1. Input borders are at least 3.18:1. Links also need an underline or another cue besides colour. The danger pair repeats the error and action-text values under its own name, so the contrast test checks destructive buttons directly.
 
 ## Typography
 

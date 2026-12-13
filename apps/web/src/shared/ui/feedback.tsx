@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { messages } from '../messages';
+import { Button } from './button';
 
 export function Loading(): ReactNode {
   return <p role="status">{messages.loading}</p>;
@@ -22,9 +23,7 @@ export function ServiceUnavailable({
           {messages.unavailable.reference}: <code>{reference}</code>
         </p>
       )}
-      <button type="button" className="button" onClick={onRetry}>
-        {messages.unavailable.tryAgain}
-      </button>
+      <Button onClick={onRetry}>{messages.unavailable.tryAgain}</Button>
     </div>
   );
 }
