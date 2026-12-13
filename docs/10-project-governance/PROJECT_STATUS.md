@@ -5,20 +5,21 @@
 | Item | State |
 |---|---|
 | Current phase | P01 Full-stack foundation, extended by P002 |
-| Phase status | P01: complete and approved (D-018). All five CI jobs passed on `main`. P02: approved, not started |
+| Phase status | P01: complete and approved (D-018). P02: in progress |
 | Last completed milestone | P01, approved 2026-12-13 (D-018) |
-| Current milestone | P02-M1, not started |
+| Current milestone | P02-M1 implemented on `feat/p02-design-system`; merge waits for D-121 |
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
 | Remote repository | Public since 2026-12-13 (D-019). `main` holds Phases 00 and 01 and is not protected (GAP-017) |
-| **Next action** | **P02-M1: library evaluation for approval** |
+| **Next action** | **Owner decides D-121, then merges P02-M1** |
 
 ## Decisions needed now
 
-1. Add branch rules to `main` (GAP-017). Steps are in [GIT_WORKFLOW](../07-development/GIT_WORKFLOW.md#recommended-github-settings).
-2. Make your GitHub email private (GAP-023).
-3. Supply vector, light and single-colour versions of the logo (GAP-001).
-4. Start legal advice on ticket money and data transfer (D-201, D-203).
+1. Allow React Aria's two fixed stylesheets in the content security policy (D-121).
+2. Add branch rules to `main` (GAP-017). Steps are in [GIT_WORKFLOW](../07-development/GIT_WORKFLOW.md#recommended-github-settings).
+3. Make your GitHub email private (GAP-023).
+4. Supply vector, light and single-colour versions of the logo (GAP-001).
+5. Start legal advice on ticket money and data transfer (D-201, D-203).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 

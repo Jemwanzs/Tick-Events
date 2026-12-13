@@ -27,3 +27,4 @@
 | GAP-022 | CI logs cannot be read from the development environment. Run and job results can, since the repository is public; logs need GitHub sign-in | The owner sends error lines, or signs in GitHub's command-line tool | Now | Owner | Open |
 | GAP-020 | The development disk is 98% full, with about 10 GB free | Builds will fail when it fills; may also affect Docker | Now | Owner | Open |
 | GAP-023 | The owner's personal email address is in the public commit history | It can be read and collected by anyone | Now | Owner | Open |
+| GAP-024 | All interface text is in one file, so the public build also carries the text of developer pages (connection details, gallery), though not their code | Harmless text, but visitors can download it | P02-M8, with translation | Engineering | Open |

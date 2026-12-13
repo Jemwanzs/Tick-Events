@@ -43,7 +43,7 @@ Before the first browser test, run `npx playwright install chromium` in `tests/e
 | `docker compose up -d --wait` | The same database through Docker. Use one or the other |
 | `npm run db:migrate` | Applies migrations |
 | `npm run dev:api` | API on port 8080 |
-| `npm run dev:web` | Web app on port 5173 |
+| `npm run dev:web` | Web app on port 5173; `/gallery` shows tokens and components |
 | `npm run test:backend` | Rust tests; needs the database |
 | `npm test` | Frontend unit tests |
 | `npm run test:e2e` | Browser tests; builds everything and needs the database |
@@ -51,6 +51,7 @@ Before the first browser test, run `npx playwright install chromium` in `tests/e
 | `npm run api:generate` | Regenerates `openapi.json` and the TypeScript types after an API change |
 | `npm run brand:images` | Remakes the web logo and icons after a master in `assets/brand/logo` changes |
 | `npm run check:docs`, `check:licenses` | Checks links and npm licences |
+| `npm run check:size` | After a build: first-load JavaScript within its 150 KB budget |
 
 ### Stop, restart and fix
 

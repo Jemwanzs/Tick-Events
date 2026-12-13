@@ -54,6 +54,7 @@ Building blocks and forms load only on the screens that use them. Translation lo
 - Every page grows by about 14 KB for translation, to roughly 123 KB.
 - A screen that opens a dialog pays for it the first time it does so. Each such chunk is measured.
 - Tailwind's reset and default colours are left out, so the existing styles and the token rule still hold.
+- Found in P02-M1: React Aria adds two small fixed stylesheets, which our content security policy blocked. D-121 proposes allowing exactly those two by hash.
 
 ## Security, tenancy and money
 
