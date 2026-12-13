@@ -40,7 +40,7 @@ For `main`: require a pull request, passing checks, resolved conversations and l
 
 **Plan limit:** none while the repository is public (D-019): rulesets are free there. On the free plan a private repository cannot enforce them.
 
-To add the rules: **Settings → Rules → Rulesets → New branch ruleset**, target the default branch, then turn on "Require a pull request before merging", "Require status checks to pass" with `backend`, `frontend`, `browser`, `supply-chain` and `container`, and "Block force pushes". Not yet done (GAP-017).
+To add the rules: **Settings → Rules → Rulesets → New branch ruleset**, target the default branch, then turn on "Require a pull request before merging", "Require status checks to pass" with `backend`, `frontend`, `browser`, `supply-chain` and `container`, and "Block force pushes". In force since 2026-12-13.
 
 ## Never without authorization
 

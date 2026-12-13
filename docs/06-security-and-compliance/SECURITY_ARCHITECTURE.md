@@ -24,7 +24,7 @@ Backend only, deny by default, checked against membership, permission and resour
 - Validate type, length and range of all input. Reject unknown fields.
 - Use parameterized SQL only. Build no SQL from user text.
 - Rely on React's output escaping. Clean any organizer rich text in the backend with an allow-list.
-- Set a strict content security policy, frame protection, `nosniff`, a referrer policy and HSTS. No inline script or style, except two fixed React Aria stylesheets allowed by hash (D-121).
+- Set a strict content security policy, frame protection, `nosniff`, a referrer policy and HSTS. No inline script or style, except two fixed React Aria stylesheets allowed by hash (D-121, approved).
 - Protect cookie-authenticated changes against cross-site request forgery.
 - Allow only known origins for cross-origin requests.
 - Never fetch a user-supplied address from the server without an allow-list and blocking of internal networks.

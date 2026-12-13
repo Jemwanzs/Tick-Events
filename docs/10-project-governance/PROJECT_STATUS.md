@@ -7,19 +7,17 @@
 | Current phase | P01 Full-stack foundation, extended by P002 |
 | Phase status | P01: complete and approved (D-018). P02: in progress |
 | Last completed milestone | P01, approved 2026-12-13 (D-018) |
-| Current milestone | P02-M1 implemented on `feat/p02-design-system`; merge waits for D-121 |
+| Current milestone | P02-M1 in pull request #3; P02-M2 in pull request #4 |
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
-| Remote repository | Public since 2026-12-13 (D-019). `main` holds Phases 00 and 01 and is not protected (GAP-017) |
-| **Next action** | **Owner decides D-121, then merges P02-M1** |
+| Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
+| **Next action** | **Merge #3, then bring #4 up to date; P02-M3** |
 
 ## Decisions needed now
 
-1. Allow React Aria's two fixed stylesheets in the content security policy (D-121).
-2. Add branch rules to `main` (GAP-017). Steps are in [GIT_WORKFLOW](../07-development/GIT_WORKFLOW.md#recommended-github-settings).
-3. Make your GitHub email private (GAP-023).
-4. Supply vector, light and single-colour versions of the logo (GAP-001).
-5. Start legal advice on ticket money and data transfer (D-201, D-203).
+1. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
+2. Supply vector, light and single-colour versions of the logo (GAP-001).
+3. Start legal advice on ticket money and data transfer (D-201, D-203).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 
@@ -31,7 +29,7 @@ Everything else is in the [decision log](DECISION_LOG.md).
 | P01-A2 Browser, API and PostgreSQL connected | Pass | Browser test reads a value that exists only in the database |
 | P01-A3 Readiness fails without the database; liveness does not | Pass | Rust tests, and a browser test that cuts the real connection and restores it |
 | P01-A4 Application login cannot change the schema or bypass rules | Pass | Nine forbidden statements refused; privileged logins refused at startup |
-| P01-A5 All CI checks run and block on failure | **Partly met** | All five jobs pass on `main`. A failed run does not yet stop a merge, because `main` has no branch rules (GAP-017) |
+| P01-A5 All CI checks run and block on failure | Pass | All five jobs pass on `main`, and since 2026-12-13 they are required before a merge |
 | P01-A6 Generated API types match the backend | Pass | Regenerated without differences |
 | P01-A7 No floating-point money | Pass | Generated tests; lint rule forbids floating-point arithmetic |
 | P01-A8 No critical or high finding | Pass | cargo-deny, npm audit and gitleaks are clean |
@@ -67,7 +65,6 @@ None open. BUG-001 was found and fixed. Also fixed before commit: enlarged text 
 ## Security concerns
 
 - No security contact yet (GAP-013).
-- `main` is not protected (GAP-017).
 - The repository is public (R-019), and the owner's email is in its history (GAP-023).
 - Overseas hosting of personal data needs legal advice before any pilot (D-203).
 

@@ -20,11 +20,11 @@
 | GAP-014 | No licence or ownership wording approved by counsel | README holds a plain statement only | Before outside contributors | Management | Open |
 | GAP-015 | Partner, sponsor and exhibitor requirements too thin | Portal cannot be specified | P11 | Owner | Open |
 | GAP-016 | Host's encryption at rest and data processing terms not reviewed | Security and privacy claims unproven | First staging | Engineering, counsel | Open |
-| GAP-017 | `main` has no branch rules: GitHub reports it as unprotected, with no rulesets. A failing change can be merged | A failing change could be merged by mistake | Before P02 merges | Owner | Open |
+| GAP-017 | `main` had no enforced branch rules | Ruleset active since 2026-12-13: pull request required, five CI checks required (from GitHub Actions only), no deletion or force-push. Verified through the GitHub API | Done | Owner | Closed |
 | GAP-018 | Docker Desktop's engine would not start on the development machine | Fixed by the owner on 2026-12-13. The Docker database setup now also starts here | Done | Owner | Closed |
 | GAP-019 | The development machine still has Node.js 22.16.0. Phase 01 was tested with a portable Node.js 24.24.0 | Commands may fail until version 24 is installed | Now | Owner | Open |
 | GAP-021 | The web image and [Caddyfile](../../apps/web/Caddyfile) had never been built or run | Built, run and checked in CI on pull request 2 and on `main` (run 5, attempt 2) | Done | Engineering | Closed |
-| GAP-022 | CI logs cannot be read from the development environment. Run and job results can, since the repository is public; logs need GitHub sign-in | The owner sends error lines, or signs in GitHub's command-line tool | Now | Owner | Open |
+| GAP-022 | CI logs could not be read from the development environment | GitHub CLI installed and signed in on 2026-12-13 | Done | Owner | Closed |
 | GAP-020 | The development disk is 98% full, with about 10 GB free | Builds will fail when it fills; may also affect Docker | Now | Owner | Open |
 | GAP-023 | The owner's personal email address is in the public commit history | It can be read and collected by anyone | Now | Owner | Open |
 | GAP-024 | All interface text is in one file, so the public build also carries the text of developer pages (connection details, gallery), though not their code | Harmless text, but visitors can download it | P02-M8, with translation | Engineering | Open |
