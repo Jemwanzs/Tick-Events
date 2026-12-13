@@ -23,6 +23,6 @@
 | GAP-017 | GitHub plan not known. Pull request 1 could be merged while its checks were red, so `main` does not appear to be protected | A failing change could be merged by mistake | Before P02 | Owner | Open |
 | GAP-018 | Docker Desktop's engine would not start on the development machine | `npm run db:start` replaces Docker for local work. CI has proven the backend image and the Docker database setup | When convenient | Owner | Open |
 | GAP-019 | The development machine still has Node.js 22.16.0. Phase 01 was tested with a portable Node.js 24.24.0 | Commands may fail until version 24 is installed | Now | Owner | Open |
-| GAP-021 | The web image and [Caddyfile](../../apps/web/Caddyfile) have never been built or run. CI now builds and checks them, but this branch has not run there yet | The web service may fail on first use | Before staging | Engineering | Open |
+| GAP-021 | The web image and [Caddyfile](../../apps/web/Caddyfile) have never been built or run. CI now builds and checks them, but the result for pull request 2 is not confirmed | The web service may fail on first use | Before staging | Engineering | Open |
 | GAP-022 | CI results on GitHub cannot be read from the development environment, because GitHub's command-line tool is not installed or signed in | The owner must report the result, or sign in the tool | Now | Owner | Open |
 | GAP-020 | The development disk is 98% full, with about 10 GB free | Builds will fail when it fills; may also affect Docker | Now | Owner | Open |

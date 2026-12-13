@@ -5,19 +5,19 @@
 | Item | State |
 |---|---|
 | Current phase | P01 Full-stack foundation, extended by P002 |
-| Phase status | Under testing. The foundation passed CI and is on `main`. The P002 work has not run in CI yet |
+| Phase status | P01: merged to `main`; approved as complete once its last CI run is confirmed green (D-018). P02: approved to start |
 | Last completed milestone | P00, approved 2026-12-12 (D-015) |
-| Current milestone | P01-M8, waiting for the checks on the second pull request |
-| Approved scope | [PHASE_01_PLAN](../07-development/PHASE_01_PLAN.md) |
+| Current milestone | P02-M1, not started |
+| Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
-| Remote repository | `main` holds Phase 00 and the Phase 01 foundation (pull request 1). `feat/p01-brand-foundation` (P002 work) is pushed |
-| **Next action** | **Owner opens the pull request for `feat/p01-brand-foundation` and reports the check results** |
+| Remote repository | `main` holds Phases 00 and 01 (pull requests 1 and 2) |
+| **Next action** | **Owner reports the newest CI run on `main`**; then P02-M1 |
 
 ## Decisions needed now
 
-1. Open the pull request for `feat/p01-brand-foundation` and report its checks (GAP-022).
+1. Report the newest CI run on `main` (GAP-022).
 2. Decide how to protect `main` (D-206, GAP-017). Until then, merge only when checks are green.
-3. Approve Phase 01 once the checks pass, then the [Phase 02 plan](../07-development/PHASE_02_PLAN.md).
+3. Decide whether to allow a standing push policy for working branches.
 4. Supply vector, light and single-colour versions of the logo (GAP-001).
 5. Start legal advice on ticket money and data transfer (D-201, D-203).
 
@@ -54,8 +54,8 @@ Run on 2026-12-13 on Windows, with Node.js 24.24.0, Rust 1.96.1 and PostgreSQL 1
 | Format, lint, types, release-style web build | Pass |
 | Secrets, vulnerabilities, licences | Pass |
 | Documentation links | All resolve |
-| GitHub Actions | Foundation: all five jobs passed (run 2, as reported by the owner). P002 work: not run yet |
-| Container images | Backend: built, run without root rights and stopped cleanly in CI. Web: not built yet |
+| GitHub Actions | Pull request 1: all five jobs passed (run 2, as reported by the owner). Pull request 2: result not confirmed |
+| Container images | Backend: built, run without root rights and stopped cleanly in CI. Web: result not confirmed |
 | Web server configuration (Caddyfile) | **Never run** |
 | Docker database setup | Works in CI |
 | Screen reader, real phones, real Safari | Not done |

@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-018 | Phase 01 approved as complete once the CI run on `main` after pull request 2 is confirmed green. Phase 02 approved to start under [its plan](../07-development/PHASE_02_PLAN.md). Covers D-109, D-110 and D-234. Other new libraries still need approval | Owner reply, 2026-12-13 |
 | D-017 | **Logo:** the "TE" monogram with the Tick'Events wordmark (IMG-25, the same file as IMG-24). Replaces the ticket with checkmark in D-013 and settles D-233. Also approved: pushing `feat/p01-brand-foundation` with fixes for its checks, and the CI check of the web image | Owner message, 2026-12-13 |
 | D-016 | Phase 01 continues under Development Prompt 002 (P002), which adds a branded foundation screen, themes, a public status endpoint and deployment files. Pushing `feat/p01-foundation`, with fixes for its checks, is approved. Later work is not pushed without a new approval | Owner message, 2026-12-13 |
 | D-015 | Phase 00 approved; first push to `main` approved; Phase 01 approved to start. Covers D-101, D-102, D-104, D-105, D-106, D-115 and D-117 | Owner reply, 2026-12-12 |
@@ -48,8 +49,8 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-103 | Tenant isolation | Shared tables with `tenant_id`, forced row-level security, unprivileged role | P03 | Proposed |
 | D-107 | PostgreSQL version | PostgreSQL 17 for Phase 01, because it is the version available to test against locally. Check what Railway offers and reconsider a newer major before the first staging database | First staging | Proposed |
 | D-108 | Brand palette | The P001 palette, over the brand boards | P02 | Approved 2026-12-13 as the initial baseline (P002 §13) |
-| D-109 | Derived and dark colours | Accept the accessible values in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md). In use on the foundation screen | P02 | Proposed |
-| D-110 | Styling approach | Tailwind CSS over CSS variables | P02 | Proposed |
+| D-109 | Derived and dark colours | Accept the accessible values in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md). In use on the foundation screen | P02 | Approved 2026-12-13 (D-018) |
+| D-110 | Styling approach | Tailwind CSS over CSS variables | P02 | Approved 2026-12-13 (D-018) |
 | D-111 | Sessions | Server-side sessions in secure cookies | P03 | Proposed |
 | D-112 | Background jobs | PostgreSQL queue with outbox; no Redis at first | P03 | Proposed |
 | D-113 | Live updates | Server-Sent Events | P10 | Proposed |
@@ -63,7 +64,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | ID | Question | Recommendation | Owner | Needed by | Status |
 |---|---|---|---|---|---|
 | D-233 | **Which logo?** P002 §13 and IMG-21 specify the brown ticket with a checkmark. IMG-23 and IMG-24, sent with the same message, show an orange and pink "TE" monogram | Ticket was recommended; the owner chose the monogram | Owner | P02 | Approved 2026-12-13: "TE" monogram (D-017) |
-| D-234 | Should the interface colours follow the new logo? | Keep the brown and cream palette (D-108) for the interface, and use orange and pink only in the logo. Check in P02 whether a small accent helps | Owner | P02 | Proposed |
+| D-234 | Should the interface colours follow the new logo? | Keep the brown and cream palette (D-108) for the interface, and use orange and pink only in the logo. Check in P02 whether a small accent helps | Owner | P02 | Approved 2026-12-13 (D-018) |
 | D-201 | Who holds ticket money, and what organizer checks apply? | Licensed provider with split settlement; fallback is the organizer's own account. Take legal advice now | Management, counsel | P09; start now | Open |
 | D-202 | Production pricing | None until research and tax advice | Management | Paid pilot | Open |
 | D-203 | Hosting region and data transfer | Amsterdam, after latency tests and legal advice | Owner, counsel | First staging; real data | Open |

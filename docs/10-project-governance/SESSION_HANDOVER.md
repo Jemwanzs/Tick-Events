@@ -16,18 +16,18 @@ Newest session first. Replace details that are out of date; keep a short history
 **Not done, and why**
 
 - CI results must come from the owner, because GitHub's command-line tool is not installed here (GAP-022). The first run never started, because the account's Actions allowance was blocked by billing. Run 2 passed all five jobs, and pull request 1 was merged.
-- The web image and Caddyfile have not been seen to work. CI checks them on the second pull request (GAP-021).
+- The web image and Caddyfile have not been seen to work. CI checks them, but the result for pull request 2, now merged, is not confirmed (GAP-021).
 - `.railway/railway.ts` is not written. It needs a package and a real project.
 
 **What the next session must know**
 
 1. If all CI jobs fail within seconds, check GitHub billing first.
-2. The logo has white lettering, so the header is dark in both themes. The interface palette stays brown and cream (D-234, Proposed).
+2. The logo has white lettering, so the header is dark in both themes. The interface palette stays brown and cream (D-234).
 3. Browser tests build the web app twice: `dist` is the normal build, `.local/web-diagnostics` has connection details.
 4. The full three-browser run takes 8 to 15 minutes here. `CI=1` turns on Firefox and WebKit; without it only Chromium runs.
 5. First-load JavaScript is about 109 KB compressed, against a proposed 150 KB budget.
 
-**Next step:** owner decisions listed in [PROJECT_STATUS](PROJECT_STATUS.md#decisions-needed-now). Do not start Phase 02.
+**Next step:** owner decisions listed in [PROJECT_STATUS](PROJECT_STATUS.md#decisions-needed-now). Phase 02 is approved (D-018); confirm the CI run on `main` before building on it.
 
 ## Session 002: 2026-12-12, Phase 01
 

@@ -1,6 +1,6 @@
 # Phase 02 plan: brand identity, design system and application experience
 
-**Status:** Awaiting approval. Nothing here has started.
+**Status:** Approved 2026-12-13 (D-018). Nothing here has started.
 
 ## Objective
 
@@ -16,10 +16,10 @@ One accessible set of components and page layouts that every later phase uses, p
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| D-234 | Should interface colours follow the new logo? | Keep brown and cream; logo colours stay in the logo |
+| D-234 | Should interface colours follow the new logo? | Approved: keep brown and cream; logo colours stay in the logo |
 | GAP-001 | Vector logo, and light and single-colour versions | Owner supplies them; otherwise the logo stays on dark surfaces |
-| D-109 | Derived and dark colours | Accept |
-| D-110 | Styling approach | Tailwind CSS over the existing CSS variables |
+| D-109 | Derived and dark colours | Approved |
+| D-110 | Styling approach | Approved: Tailwind CSS over the existing CSS variables |
 | New libraries | Accessible primitives, translation, forms | Evaluate in M1 and submit for approval before use |
 
 ## Milestones

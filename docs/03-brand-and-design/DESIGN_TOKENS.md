@@ -1,6 +1,6 @@
 # Design tokens
 
-**Status:** The brand palette is Approved as the initial baseline (D-108). Derived and dark-theme values are Proposed (D-109). Phase 01 implements the colour, type and spacing tokens that its screens use, in [tokens.css](../../apps/web/src/styles/tokens.css).
+**Status:** The brand palette is Approved as the initial baseline (D-108). Derived and dark-theme values are Approved (D-109, D-018). Phase 01 implements the colour, type and spacing tokens that its screens use, in [tokens.css](../../apps/web/src/styles/tokens.css).
 
 ## Brand palette
 
