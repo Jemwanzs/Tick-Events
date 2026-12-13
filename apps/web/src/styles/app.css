@@ -330,26 +330,6 @@ main:focus {
 }
 
 .select {
-  min-block-size: var(--target-size);
-  border-radius: var(--radius-control);
-  font: inherit;
-  cursor: pointer;
-}
-
-.button {
-  padding: var(--space-2) var(--space-6);
-  border: 1px solid transparent;
-  background: var(--color-action-bg);
-  color: var(--color-action-text);
-  font-weight: 600;
-  transition: opacity var(--motion-fast);
-}
-
-.button:hover {
-  opacity: 0.9;
-}
-
-.select {
   max-inline-size: 100%;
   padding: var(--space-2);
   border: 1px solid var(--color-border-input);

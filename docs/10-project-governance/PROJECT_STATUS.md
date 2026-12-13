@@ -11,7 +11,7 @@
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner reviews and merges P02-M3 (approves D-122, the icon set); then P02-M4 forms** |
+| **Next action** | **P02-M4 forms, after P02-M3 (#5) is merged** |
 
 ## Decisions needed now
 

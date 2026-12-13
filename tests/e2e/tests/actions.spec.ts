@@ -28,7 +28,11 @@ test('buttons explain what screen readers need to know', async ({ page }) => {
 
   // Icon buttons are named by their label, not their picture.
   for (const name of ['Edit', 'Copy', 'Remove', 'More actions']) {
-    await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+    const button = page.getByRole('button', { name, exact: true });
+    await expect(button).toBeVisible();
+    // Square 44px targets. Chromium did not report the overflow when they were wider.
+    const box = await button.boundingBox();
+    expect(box?.width, name).toBeCloseTo(box?.height ?? 0, 1);
   }
 
   // Unavailable for a reason: still reachable, and the reason is read with it.

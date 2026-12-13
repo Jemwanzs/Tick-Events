@@ -11,11 +11,12 @@ Newest session first. Replace details that are out of date; keep a short history
 - Phase 01 approved (D-018). `main` requires a pull request and the five CI checks (D-022).
 - P02-M1 merged (#3): Tailwind over tokens, React Aria, the gallery, colour and size checks; D-121 allows React Aria's two fixed stylesheets.
 - P02-M2 merged (#4): complete tokens.
-- P02-M3 on `feat/p02-m3-actions`: `Button`, `IconButton`, `TextLink`, `ExternalTextLink`, `ButtonLink`, `ActionMenu`, danger tokens, Lucide icons (D-122, Proposed until the merge).
+- P02-M3 on `feat/p02-m3-actions`: `Button`, `IconButton`, `TextLink`, `ExternalTextLink`, `ButtonLink`, `ActionMenu`, danger tokens, Lucide icons (D-122, approved by D-023).
 
 **Not done, and why**
 
-- The CI log step still prints "No such container: web". A fix is stashed on `fix/ci-container-logs`; the edit was blocked and needs the owner.
+- The CI log step printed "No such container: web" when a job failed early. Fixed in pull request #6.
+- The first CI run of P02-M3 failed in Firefox: a leftover button rule gave icon buttons side padding, so they overflowed. Chromium did not report it; a size check now does.
 - The merged branch `feat/p02-design-system` is still on GitHub; deleting it needs approval.
 - No screen reader, phone or real Safari check; browser tests stand in for them.
 
