@@ -40,6 +40,6 @@ Legal entity and tax position; payment providers; data protection registration a
 
 ## Verification
 
-- A search in CI for hardcoded `KES`, `+254` and `Africa/Nairobi` outside configuration, seeds and tests.
+- A search in CI for hardcoded `KES`, `+254` and `Africa/Nairobi` outside configuration, seeds and tests: `npm run check:market`, part of `npm run lint`. Comments may name them. An exception is listed in `scripts/check-market.mjs` with its reason; the only one is the ISO 4217 table in `money.rs`.
 - End-to-end tests for a second market with a zero-decimal currency and a timezone that observes daylight saving.
 - A pseudo-language with longer text, and a right-to-left layout check.
