@@ -1,0 +1,42 @@
+/* Gallery only. Loaded with the gallery, never by the public site. */
+.gallery-swatch {
+  display: block;
+  block-size: var(--space-12);
+}
+
+.gallery-type-display {
+  font: var(--type-display);
+}
+
+.gallery-type-h1 {
+  font: var(--type-h1);
+}
+
+.gallery-type-h2 {
+  font: var(--type-h2);
+}
+
+.gallery-type-body {
+  font: var(--type-body);
+}
+
+.gallery-type-small {
+  font: var(--type-small);
+}
+
+/* The sample dialog. Phase 02-M5 replaces this with the library's dialog. */
+.gallery-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--color-text) 45%, transparent);
+}
+
+.gallery-modal {
+  max-inline-size: 28rem;
+  max-block-size: 100%;
+  overflow: auto;
+}
