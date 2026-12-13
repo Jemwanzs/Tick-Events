@@ -4,6 +4,7 @@ import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { messages } from '../shared/messages';
 import { Logo } from '../shared/ui/logo';
 import { ThemeSelect } from '../shared/ui/theme-select';
+import { ToastRegion } from '../shared/ui/toast';
 
 /** Header and footer around every page. */
 export function Layout(): ReactNode {
@@ -36,6 +37,7 @@ export function Layout(): ReactNode {
           <p>{messages.ownership}</p>
         </div>
       </footer>
+      <ToastRegion />
       <ScrollRestoration />
     </div>
   );

@@ -24,12 +24,14 @@ Newest session first. Replace details that are out of date; keep a short history
 
 1. Claude may push branches and open pull requests; only the owner merges (D-020).
 2. Import icons only from `shared/ui/icons.ts`. Menus and dialogs use React Aria and must stay out of the home page's first load.
-3. First-load JavaScript is 106.3 KB of 150 KB.
+3. First-load JavaScript is 109.6 KB of 150 KB after P02-M5 (the toast region is on every page).
+4. Safari does not focus a clicked button. Browser tests that check focus return open dialogs by keyboard.
 
 - P02-M3 merged (#5) and the CI log fix merged (#6). Four merged branches deleted from GitHub.
-- P02-M4 on `feat/p02-m4-forms`: fields, error summary, money, phone and event-time fields.
+- P02-M4 merged (#7; D-123 and D-124 approved). The market-value check merged (#8; GAP-025 closed).
+- P02-M5 on `feat/p02-m5-feedback`: dialogs, side panel, toasts, inline alert, progress, skeleton, empty state.
 
-**Next step:** owner review of P02-M4; then the hardcoded-market search (GAP-025) and P02-M5.
+**Next step:** owner review of P02-M5; then P02-M6 data register.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
