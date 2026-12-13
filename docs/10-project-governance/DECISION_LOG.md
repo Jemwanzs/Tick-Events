@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-019 | The owner made the repository public. Its code and documents can be read by anyone; it stays proprietary, with no licence granted. Checks and branch rules are free on public repositories | Owner message, 2026-12-13 |
 | D-018 | Phase 01 approved as complete once the CI run on `main` after pull request 2 is confirmed green. Phase 02 approved to start under [its plan](../07-development/PHASE_02_PLAN.md). Covers D-109, D-110 and D-234. Other new libraries still need approval | Owner reply, 2026-12-13 |
 | D-017 | **Logo:** the "TE" monogram with the Tick'Events wordmark (IMG-25, the same file as IMG-24). Replaces the ticket with checkmark in D-013 and settles D-233. Also approved: pushing `feat/p01-brand-foundation` with fixes for its checks, and the CI check of the web image | Owner message, 2026-12-13 |
 | D-016 | Phase 01 continues under Development Prompt 002 (P002), which adds a branded foundation screen, themes, a public status endpoint and deployment files. Pushing `feat/p01-foundation`, with fixes for its checks, is approved. Later work is not pushed without a new approval | Owner message, 2026-12-13 |
@@ -70,7 +71,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-203 | Hosting region and data transfer | Amsterdam, after latency tests and legal advice | Owner, counsel | First staging; real data | Open |
 | D-204 | MVP boundary | Accept [MVP_SCOPE](../01-product/MVP_SCOPE.md) | Owner | P05 | Awaiting approval |
 | D-205 | Controller and processor roles | Organizer controls attendee data; SyncScore processes it | Counsel | P05 | Open |
-| D-206 | GitHub plan | A paid plan, if not already held, so branch rules can be enforced on a private repository | Owner | P01-M7 | Open |
+| D-206 | GitHub plan | No longer needed for branch rules while the repository is public (D-019). Revisit if it becomes private again | Owner | P01-M7 | Closed |
 | D-207 | Refund rules, fee return and approval thresholds | None yet; needs policy | Management | P08 policy, P09 build | Open |
 | D-208 | Name, domain and social handles | Run trademark and domain checks before spending on branding | Management | Public branding | Open |
 | D-209 | Who pays the platform fee by default? | Organizer's choice; default open | Management | P09 | Open |

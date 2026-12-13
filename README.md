@@ -73,4 +73,4 @@ React, Vite and TypeScript on the frontend; Rust on the backend; PostgreSQL for 
 
 ## Ownership
 
-Copyright SyncScore Limited. All rights reserved. This is a private, proprietary repository and no open-source licence is granted. Formal licence wording is awaiting legal review (GAP-014 in the [gap register](docs/10-project-governance/GAP_REGISTER.md)).
+Copyright SyncScore Limited. All rights reserved. The repository is publicly visible, but the code is proprietary and no open-source licence is granted. Formal licence wording is awaiting legal review (GAP-014 in the [gap register](docs/10-project-governance/GAP_REGISTER.md)).
