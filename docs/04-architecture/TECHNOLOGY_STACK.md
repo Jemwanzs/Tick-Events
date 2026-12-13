@@ -51,6 +51,8 @@ Small supporting libraries added in Phase 01: secrecy (hides secrets in logs), t
 
 Added under P002: `@fontsource-variable/outfit` 5.3.1 (OFL-1.1), the Outfit font files, served from our own site. Styling is plain CSS with variables, so it does not decide D-110.
 
+Approved for Phase 02 (D-021, [ADR 0004](../adr/0004-frontend-libraries.md)): Tailwind CSS 4 over our tokens, React Aria Components, React Intl, and React Hook Form with Valibot. Each is installed in the milestone that first uses it.
+
 **Proposed, not in use:** Caddy 2.11 (Apache-2.0) as the production web server (D-118). It is configuration and a container base image, not application code. The alternative is serving the files from the Rust API.
 
 ## Evaluate in later phases
@@ -58,10 +60,6 @@ Added under P002: `@fontsource-variable/outfit` 5.3.1 (OFL-1.1), the Outfit font
 | Need | Candidate | Phase | Points to settle |
 |---|---|---|---|
 | Infrastructure definition | `railway` package (MIT) with `.railway/railway.ts` | Staging | Replaces Railway's older `railway.json` |
-| Styling | Tailwind CSS 4 over CSS variables (D-110) | P02 | Versus CSS Modules |
-| Accessible primitives | Radix UI | P02 | Component coverage |
-| Translation | i18next | P02 | Bundle size, plural rules |
-| Forms and validation | React Hook Form, Zod | P02 | Keep backend validation authoritative |
 | Password hashing | argon2 | P03 | Cost parameters tuned on the host |
 | Sessions | Server-side opaque sessions (D-111) | P03 | Library or small module |
 | Background jobs | PostgreSQL queue (D-112) | P03 | apalis or a small module |
