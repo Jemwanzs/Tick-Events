@@ -17,9 +17,8 @@
 
 1. Add branch rules to `main` (GAP-017). Steps are in [GIT_WORKFLOW](../07-development/GIT_WORKFLOW.md#recommended-github-settings).
 2. Make your GitHub email private (GAP-023).
-3. Decide whether to allow a standing push policy for working branches.
-4. Supply vector, light and single-colour versions of the logo (GAP-001).
-5. Start legal advice on ticket money and data transfer (D-201, D-203).
+3. Supply vector, light and single-colour versions of the logo (GAP-001).
+4. Start legal advice on ticket money and data transfer (D-201, D-203).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 

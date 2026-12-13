@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-020 | **Standing push policy:** Claude may push working branches and open pull requests in Tick-Events without asking each time. Only the owner merges into `main`. Force-push, deleting branches, deploying and spending still need approval each time | Owner message, 2026-12-13 |
 | D-019 | The owner made the repository public. Its code and documents can be read by anyone; it stays proprietary, with no licence granted. Checks and branch rules are free on public repositories | Owner message, 2026-12-13 |
 | D-018 | Phase 01 approved as complete once the CI run on `main` after pull request 2 is confirmed green. Phase 02 approved to start under [its plan](../07-development/PHASE_02_PLAN.md). Covers D-109, D-110 and D-234. Other new libraries still need approval | Owner reply, 2026-12-13 |
 | D-017 | **Logo:** the "TE" monogram with the Tick'Events wordmark (IMG-25, the same file as IMG-24). Replaces the ticket with checkmark in D-013 and settles D-233. Also approved: pushing `feat/p01-brand-foundation` with fixes for its checks, and the CI check of the web image | Owner message, 2026-12-13 |
