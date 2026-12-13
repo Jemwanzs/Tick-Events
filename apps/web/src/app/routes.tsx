@@ -25,6 +25,24 @@ const developerPages: RouteObject[] = __DIAGNOSTICS__
     ]
   : [];
 
+// Developer previews of the layouts, outside the public frame. Not in normal builds.
+const layoutPreviews: RouteObject[] = __DIAGNOSTICS__
+  ? (
+      [
+        ['preview/public/:section?', 'PublicPreview'],
+        ['preview/workspace/:section?', 'WorkspacePreview'],
+        ['preview/console/:section?', 'ConsolePreview'],
+      ] as const
+    ).map(([path, name]) => ({
+      path,
+      errorElement: <ErrorPage />,
+      lazy: async () => {
+        const previews = await import('../features/gallery/layout-previews');
+        return { Component: previews[name] };
+      },
+    }))
+  : [];
+
 export const routes: RouteObject[] = [
   {
     element: <Layout />,
@@ -42,4 +60,6 @@ export const routes: RouteObject[] = [
       },
     ],
   },
+  // More specific than the catch-all above, so they match first wherever they are listed.
+  ...layoutPreviews,
 ];

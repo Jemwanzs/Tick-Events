@@ -50,6 +50,20 @@ export const messages = {
       },
     },
   },
+  navigation: {
+    main: 'Main',
+    menu: 'Menu',
+    more: 'More',
+  },
+  previews: {
+    notice:
+      'A sample page in a layout preview. The menu shows proposed modules; none is built yet. Developer builds only.',
+    unknown: 'Sample page',
+    workspaceName: 'Sample Events Co.',
+    workspaceTitle: 'Organizer workspace preview',
+    consoleName: 'Platform console',
+    consoleTitle: 'Platform console preview',
+  },
   register: {
     scrollHint: 'This table is wider than the screen. Scroll sideways to see every column.',
     details: 'Details',
@@ -153,6 +167,10 @@ export const messages = {
     importing: 'Importing attendees',
     advance: 'Advance by 10%',
     preparing: 'Preparing the report',
+    layouts: 'Layouts',
+    publicPreview: 'Public site preview',
+    workspacePreview: 'Organizer workspace preview',
+    consolePreview: 'Platform console preview',
     registers: 'Registers',
     registerNotice:
       'Sample orders with deliberately long names and the largest allowed amount. Cards on phones, priority columns on tablets, a full table on desktops.',

@@ -29,3 +29,4 @@
 | GAP-023 | The owner's personal email address is in the public commit history | It can be read and collected by anyone | Now | Owner | Open |
 | GAP-024 | All interface text is in one file, so the public build also carries the text of developer pages (connection details, gallery), though not their code | Harmless text, but visitors can download it | P02-M8, with translation | Engineering | Open |
 | GAP-025 | GLOBALIZATION promises a CI search for hardcoded `KES`, `+254` and `Africa/Nairobi`; it does not exist | A market default could slip into code unnoticed | Next pull request after P02-M4 | Engineering | Closed 2026-12-13: `npm run check:market` (pull request #8) |
+| GAP-026 | No combobox. The time-zone field is a native list of about 400 entries, which is slow to search on a phone | Choosing a zone is tedious, though it works by keyboard and touch | When a screen with a time-zone field is built (event setup, P05) | Engineering | Open |

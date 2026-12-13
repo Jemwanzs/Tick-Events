@@ -114,7 +114,7 @@ main:focus {
   outline-color: var(--color-header-focus);
 }
 
-.site-header .container {
+.site-header-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1046,6 +1046,254 @@ main:focus {
   gap: var(--space-3);
 }
 
+/* Public navigation: links in the bar from 60rem, a menu below. */
+.site-header-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.public-nav-wide {
+  display: none;
+}
+
+.public-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+}
+
+.public-nav-link,
+.public-nav-stack a {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-header-focus);
+  text-decoration: none;
+}
+
+/* The current page is marked with a bar and weight, not colour alone. */
+.public-nav-link[aria-current='page'],
+.public-nav-stack a[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.header-menu-button {
+  color: var(--color-header-focus);
+}
+
+.public-nav-narrow {
+  padding-block: 0 var(--space-3);
+}
+
+.public-nav-narrow[hidden] {
+  display: none;
+}
+
+.public-nav-stack {
+  display: grid;
+  list-style: none;
+}
+
+/* Signed-in areas. One grid; the sidebar, rail and bottom bar take turns. */
+.app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-block-size: 100dvh;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 3.5rem;
+  padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) var(--space-2)
+    max(var(--space-4), env(safe-area-inset-left));
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.app-title {
+  /* On a narrow phone the name takes its own line rather than being squeezed. */
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.app-header-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.app-header-logo .logo {
+  inline-size: min(8rem, 36vw);
+}
+
+/* The console is dark, with the logo, so it never looks like a customer's workspace. */
+.app-shell[data-variant='console'] .app-header,
+.app-shell[data-variant='console'] .app-sidebar {
+  border-color: var(--color-header);
+  background: var(--color-header);
+  color: var(--color-header-focus);
+}
+
+.app-shell[data-variant='console'] .app-header :focus-visible,
+.app-shell[data-variant='console'] .app-sidebar :focus-visible {
+  outline-color: var(--color-header-focus);
+}
+
+.app-shell[data-variant='console'] .nav-link,
+.app-shell[data-variant='console'] .nav-group-label,
+.app-shell[data-variant='console'] .app-header .button {
+  color: var(--color-header-focus);
+}
+
+.app-main {
+  min-inline-size: 0;
+  padding: var(--space-6) max(var(--space-4), env(safe-area-inset-right)) var(--space-12)
+    max(var(--space-4), env(safe-area-inset-left));
+  overflow-wrap: anywhere;
+}
+
+.app-main:focus {
+  outline: none;
+}
+
+/* Room for the bottom bar, so it never covers the end of the page. */
+.app-main[data-bottom-bar] {
+  padding-block-end: calc(4.5rem + env(safe-area-inset-bottom) + var(--space-6));
+}
+
+.app-sidebar {
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+  overflow-y: auto;
+}
+
+.nav-groups {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-3);
+}
+
+.nav-group ul {
+  display: grid;
+  gap: var(--space-1);
+  list-style: none;
+}
+
+.nav-group-label {
+  padding: 0 var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font: var(--type-small);
+  font-weight: 600;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: color-mix(in srgb, currentcolor 8%, transparent);
+}
+
+/* The current page: a bar at the start edge and bold text, not colour alone. */
+.nav-link[aria-current='page'] {
+  box-shadow: inset 4px 0 0 currentcolor;
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+  font-weight: 700;
+}
+
+.nav-link:dir(rtl)[aria-current='page'] {
+  box-shadow: inset -4px 0 0 currentcolor;
+}
+
+.nav-link-icon,
+.bottom-bar-icon {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+/* Icon rail: icon over a short label, which may wrap. */
+.app-sidebar[data-rail] .nav-groups {
+  padding: var(--space-2);
+}
+
+.app-sidebar[data-rail] .nav-link {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  inline-size: 6.5rem;
+  padding: var(--space-2) var(--space-1);
+  font: var(--type-small);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.app-sidebar[data-rail] .nav-link[aria-current='page'] {
+  box-shadow: inset 0 -3px 0 currentcolor;
+}
+
+/* Phone bottom bar for the workspace. */
+.bottom-bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 10;
+  padding-block-end: env(safe-area-inset-bottom);
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.bottom-bar ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+}
+
+.bottom-bar-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: var(--type-small);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.bottom-bar-link[aria-current='page'] {
+  box-shadow: inset 0 3px 0 currentcolor;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
 /* Content */
 .stack {
   display: grid;
@@ -1168,6 +1416,14 @@ code {
 }
 
 @media (min-width: 40rem) {
+  .app-shell {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .app-header {
+    grid-column: 1 / -1;
+  }
+
   .modal-overlay {
     align-items: center;
     padding: var(--space-6);
@@ -1215,6 +1471,20 @@ code {
 
 /* Two columns once both have a comfortable line length. */
 @media (min-width: 60rem) {
+  .public-nav-wide {
+    display: block;
+    flex: 1;
+  }
+
+  .header-menu-button,
+  .public-nav-narrow {
+    display: none;
+  }
+
+  .app-sidebar {
+    inline-size: 16rem;
+  }
+
   .home {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     align-items: center;

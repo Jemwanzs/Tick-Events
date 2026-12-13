@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { messages } from '../../shared/messages';
 import { Page } from '../../shared/page';
+import { TextLink } from '../../shared/ui/link';
 import { GalleryActions } from './gallery-actions';
 import { GalleryFeedback } from './gallery-feedback';
 import { GalleryForm } from './gallery-form';
@@ -55,6 +56,21 @@ export function GalleryPage(): ReactNode {
   return (
     <Page title={text.title}>
       <p className="measure">{text.introduction}</p>
+
+      <section className="grid w-full gap-3" aria-labelledby="gallery-layouts">
+        <h2 id="gallery-layouts">{text.layouts}</h2>
+        <ul className="grid gap-2">
+          <li>
+            <TextLink to="/preview/public">{text.publicPreview}</TextLink>
+          </li>
+          <li>
+            <TextLink to="/preview/workspace">{text.workspacePreview}</TextLink>
+          </li>
+          <li>
+            <TextLink to="/preview/console">{text.consolePreview}</TextLink>
+          </li>
+        </ul>
+      </section>
 
       <section className="grid w-full gap-4" aria-labelledby="gallery-colours">
         <h2 id="gallery-colours">{text.colours}</h2>

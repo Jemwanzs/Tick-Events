@@ -1,37 +1,32 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import type { ReactNode } from 'react';
+import { Outlet, ScrollRestoration } from 'react-router';
 
 import { messages } from '../shared/messages';
-import { Logo } from '../shared/ui/logo';
-import { ThemeSelect } from '../shared/ui/theme-select';
+import { useFocusMainOnNavigate, type NavItem } from '../shared/layout/nav';
+import { PublicHeader } from '../shared/layout/public-header';
 import { ToastRegion } from '../shared/ui/toast';
 
-/** Header and footer around every page. */
-export function Layout(): ReactNode {
-  const { pathname } = useLocation();
-  const shown = useRef(pathname);
+// Public pages get links here as they are built. None exist yet, so the header
+// has no menu: a link to an unbuilt page would be a dead control.
+const publicLinks: readonly NavItem[] = [];
 
-  // A browser moves focus on a page load. Do the same when the router changes page.
-  useEffect(() => {
-    if (shown.current === pathname) return;
-    shown.current = pathname;
-    document.getElementById('main')?.focus({ preventScroll: true });
-  }, [pathname]);
-
+/** Header and footer around every public page. */
+export function Layout({
+  links = publicLinks,
+  children,
+}: {
+  links?: readonly NavItem[];
+  /** In place of the matched route, for previews. */
+  children?: ReactNode;
+}): ReactNode {
+  useFocusMainOnNavigate();
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
         {messages.skipToContent}
       </a>
-      <header className="site-header">
-        <div className="container">
-          <Link to="/" className="logo-link">
-            <Logo />
-          </Link>
-          <ThemeSelect />
-        </div>
-      </header>
-      <Outlet />
+      <PublicHeader links={links} />
+      {children ?? <Outlet />}
       <footer className="site-footer">
         <div className="container">
           <p>{messages.ownership}</p>

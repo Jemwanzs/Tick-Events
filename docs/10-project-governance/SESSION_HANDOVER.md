@@ -30,9 +30,10 @@ Newest session first. Replace details that are out of date; keep a short history
 - P02-M3 merged (#5) and the CI log fix merged (#6). Four merged branches deleted from GitHub.
 - P02-M4 merged (#7; D-123 and D-124 approved). The market-value check merged (#8; GAP-025 closed).
 - P02-M5 merged (#9): dialogs, side panel, toasts, inline alert, progress, skeleton, empty state.
-- P02-M6 on `feat/p02-m6-data-register`: register, status badges, filters, pagination.
+- P02-M6 merged (#10): register, status badges, filters, pagination.
+- P02-M7 on `feat/p02-m7-layouts`: public header, workspace and console shells, developer previews.
 
-**Next step:** owner review of P02-M6; then P02-M7 layouts and navigation.
+**Next step:** owner review of P02-M7; then P02-M8 translation (React Intl), which also closes GAP-024.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
