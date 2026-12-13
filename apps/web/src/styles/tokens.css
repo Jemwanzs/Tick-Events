@@ -15,11 +15,15 @@
   --color-border-input: light-dark(#9a7355, #a07c62);
   --color-action-bg: light-dark(#39271e, #b88760);
   --color-action-text: light-dark(#fffaf3, #2a1c15);
+  /* Hover backgrounds that keep the text at least as readable. Fading the
+     button instead dropped dark-mode contrast below 4.5:1. */
+  --color-action-hover: light-dark(#57402f, #c99a74);
   --color-focus: light-dark(#795039, #f5ebdd);
   /* Destructive actions. Same values as error and action-text, named for the job
      so the contrast test checks the pair. */
   --color-danger-bg: light-dark(#a8321f, #f2a092);
   --color-danger-text: light-dark(#fffaf3, #2a1c15);
+  --color-danger-hover: light-dark(#8f2a1a, #f6b5aa);
   --color-success: light-dark(#2f6b3c, #8ccb98);
   --color-warning: light-dark(#8a5a00, #e8b95a);
   --color-error: light-dark(#a8321f, #f2a092);

@@ -204,13 +204,16 @@ main:focus {
 }
 
 .button:hover {
-  opacity: 0.9;
+  background: var(--color-action-hover);
+}
+
+.button[data-variant='danger']:hover {
+  background: var(--color-danger-hover);
 }
 
 .button[data-variant='secondary']:hover,
 .button[data-variant='quiet']:hover {
   background: color-mix(in srgb, var(--color-text) 8%, transparent);
-  opacity: 1;
 }
 
 .button:active {

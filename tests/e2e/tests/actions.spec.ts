@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 import { expectAccessible, expectFits, expectTouchTargets } from '../checks.ts';
@@ -14,6 +15,25 @@ for (const theme of ['light', 'dark'] as const) {
     await openGallery(page);
     await expectAccessible(page);
     await expectTouchTargets(page);
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`hovered buttons keep their contrast in ${theme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await openGallery(page);
+    // A faded hover once dropped dark-mode contrast to 4.49:1.
+    for (const name of ['Save changes', 'Preview', 'Cancel', 'Delete draft']) {
+      const button = page.getByRole('button', { name, exact: true }).first();
+      await button.hover();
+      const result = await new AxeBuilder({ page })
+        .include(
+          await button.evaluate((node) => `#${(node.id ||= `hover-${crypto.randomUUID()}`)}`),
+        )
+        .withRules(['color-contrast'])
+        .analyze();
+      expect(result.violations, name).toEqual([]);
+    }
   });
 }
 
