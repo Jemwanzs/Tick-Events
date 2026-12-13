@@ -195,9 +195,7 @@ export function GalleryRegister(): ReactNode {
     const collator = new Intl.Collator(locale, { numeric: true });
     rows.sort((one, two) => {
       const order =
-        key === 'tickets'
-          ? one.tickets - two.tickets
-          : collator.compare(one[key], two[key]);
+        key === 'tickets' ? one.tickets - two.tickets : collator.compare(one[key], two[key]);
       return sort.direction === 'ascending' ? order : -order;
     });
     return rows;
