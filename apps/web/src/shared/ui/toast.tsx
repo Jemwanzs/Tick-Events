@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { IconButton } from './button';
 import { CircleAlert, CircleCheck, Info, X, type Icon } from './icons';
 
@@ -103,7 +103,7 @@ export function ToastRegion(): ReactNode {
             <ToneIcon className="toast-icon" />
             <p className="toast-message">{toast.message}</p>
             <IconButton
-              label={messages.actions.dismiss}
+              label={t('actions.dismiss')}
               icon={X}
               onClick={() => {
                 dismissToast(toast.id);
@@ -117,7 +117,7 @@ export function ToastRegion(): ReactNode {
     <section
       ref={element}
       className="toast-region"
-      aria-label={messages.notifications}
+      aria-label={t('notifications')}
       onPointerEnter={() => {
         setHovered(true);
       }}

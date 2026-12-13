@@ -11,7 +11,7 @@ import {
 } from 'react-hook-form';
 import * as v from 'valibot';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 
 /**
  * Forms: React Hook Form keeps the values, Valibot checks them (D-021). Checking
@@ -128,7 +128,7 @@ function ErrorSummary(): ReactNode {
       aria-labelledby={`${prefix}-summary-title`}
       role="group"
     >
-      <h2 id={`${prefix}-summary-title`}>{messages.forms.summaryTitle}</h2>
+      <h2 id={`${prefix}-summary-title`}>{t('forms.summaryTitle')}</h2>
       <ul>
         {entries.map(([name, message]) => (
           <li key={name}>

@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-import { messages } from './messages';
+import { t } from './i18n';
 import { Page } from './page';
 
 export function NotFoundPage(): ReactNode {
   return (
-    <Page title={messages.notFound.title}>
-      <p>{messages.notFound.body}</p>
+    <Page title={t('notFound.title')}>
+      <p>{t('notFound.body')}</p>
       <p>
-        <Link to="/">{messages.goHome}</Link>
+        <Link to="/">{t('goHome')}</Link>
       </p>
     </Page>
   );

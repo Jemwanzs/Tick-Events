@@ -83,6 +83,7 @@ npm run api:generate                     # after any API change; commit the resu
 npm run brand:images                     # after changing a logo master; commit the result
 npm run check:docs && npm run check:licenses
 npm run build && npm run check:size        # first-load JavaScript budget
+npm run check:developer-text               # after a normal build: no developer text
 ```
 
 In `backend/`: `cargo fmt --all` and `cargo clippy --workspace --all-targets -- -D warnings`. After changing a checked SQL query, set `DATABASE_URL` and run `cargo sqlx prepare --workspace`, then commit `.sqlx/`. Never edit a merged migration.

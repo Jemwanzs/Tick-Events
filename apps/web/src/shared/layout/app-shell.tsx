@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { Drawer } from '../ui/dialog';
 import { Ellipsis, Menu } from '../ui/icons';
 import { Logo } from '../ui/logo';
@@ -9,8 +9,6 @@ import { ThemeSelect } from '../ui/theme-select';
 import { ToastRegion } from '../ui/toast';
 import { useWidthClass } from '../ui/use-media';
 import { useFocusMainOnNavigate, type NavGroup, type NavItem } from './nav';
-
-const text = messages.navigation;
 
 /**
  * The frame for signed-in areas (PHASE_02_PLAN, Navigation).
@@ -47,7 +45,7 @@ export function AppShell({
   return (
     <div className="app-shell" data-variant={variant} data-width={width}>
       <a className="skip-link" href="#main">
-        {messages.skipToContent}
+        {t('skipToContent')}
       </a>
       <header className="app-header">
         {variant === 'console' ? (
@@ -63,7 +61,7 @@ export function AppShell({
               type="button"
               className="button icon-button"
               data-variant="quiet"
-              aria-label={text.menu}
+              aria-label={t('navigation.menu')}
               onClick={() => {
                 setMenuOpen(true);
               }}
@@ -105,7 +103,7 @@ export function AppShell({
                 }}
               >
                 <Ellipsis className="bottom-bar-icon" />
-                <span>{text.more}</span>
+                <span>{t('navigation.more')}</span>
               </button>
             </li>
           </ul>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { messages } from '../../shared/messages';
+import { td } from '../../shared/i18n/developer';
 import { Page } from '../../shared/page';
 import { TextLink } from '../../shared/ui/link';
 import { GalleryActions } from './gallery-actions';
@@ -8,8 +8,6 @@ import { GalleryFeedback } from './gallery-feedback';
 import { GalleryForm } from './gallery-form';
 import { GalleryRegister } from './gallery-register';
 import './gallery.css';
-
-const text = messages.gallery;
 
 // Full class names, so that Tailwind finds them in this file.
 const colours = [
@@ -54,26 +52,26 @@ const shapes = [
  */
 export function GalleryPage(): ReactNode {
   return (
-    <Page title={text.title}>
-      <p className="measure">{text.introduction}</p>
+    <Page title={td('gallery.title')}>
+      <p className="measure">{td('gallery.introduction')}</p>
 
       <section className="grid w-full gap-3" aria-labelledby="gallery-layouts">
-        <h2 id="gallery-layouts">{text.layouts}</h2>
+        <h2 id="gallery-layouts">{td('gallery.layouts')}</h2>
         <ul className="grid gap-2">
           <li>
-            <TextLink to="/preview/public">{text.publicPreview}</TextLink>
+            <TextLink to="/preview/public">{td('gallery.publicPreview')}</TextLink>
           </li>
           <li>
-            <TextLink to="/preview/workspace">{text.workspacePreview}</TextLink>
+            <TextLink to="/preview/workspace">{td('gallery.workspacePreview')}</TextLink>
           </li>
           <li>
-            <TextLink to="/preview/console">{text.consolePreview}</TextLink>
+            <TextLink to="/preview/console">{td('gallery.consolePreview')}</TextLink>
           </li>
         </ul>
       </section>
 
       <section className="grid w-full gap-4" aria-labelledby="gallery-colours">
-        <h2 id="gallery-colours">{text.colours}</h2>
+        <h2 id="gallery-colours">{td('gallery.colours')}</h2>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {colours.map(([name, className]) => (
             <li key={name} className="grid gap-2">
@@ -81,26 +79,26 @@ export function GalleryPage(): ReactNode {
                 className={`${className} gallery-swatch rounded-control border border-border`}
                 aria-hidden="true"
               />
-              <code>--color-{name}</code>
+              <code>{`--color-${name}`}</code>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="grid w-full gap-4" aria-labelledby="gallery-type">
-        <h2 id="gallery-type">{text.type}</h2>
+        <h2 id="gallery-type">{td('gallery.type')}</h2>
         <ul className="grid gap-4">
           {typeScale.map(([name, className]) => (
             <li key={name} className="grid gap-1">
-              <code className="text-text-muted">--type-{name}</code>
-              <span className={`gallery-${className}`}>{text.typeSample}</span>
+              <code className="text-text-muted">{`--type-${name}`}</code>
+              <span className={`gallery-${className}`}>{td('gallery.typeSample')}</span>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="grid w-full gap-4" aria-labelledby="gallery-shapes">
-        <h2 id="gallery-shapes">{text.shapes}</h2>
+        <h2 id="gallery-shapes">{td('gallery.shapes')}</h2>
         <ul className="grid grid-cols-2 gap-6 sm:grid-cols-4">
           {shapes.map(([name, className]) => (
             <li key={name} className="grid gap-2">
@@ -112,7 +110,7 @@ export function GalleryPage(): ReactNode {
             </li>
           ))}
         </ul>
-        <p className="numeric">{text.numericSample}</p>
+        <p className="numeric">{td('gallery.numericSample')}</p>
       </section>
 
       <GalleryActions />

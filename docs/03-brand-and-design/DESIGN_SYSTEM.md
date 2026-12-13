@@ -102,6 +102,16 @@ Code is in `apps/web/src/shared/layout/`. Menus take their items as data and lis
 - The real public site has no menu yet, because no public pages exist.
 - Developer builds show each layout, with the proposed module lists as sample menus, at `/preview/public`, `/preview/workspace` and `/preview/console`.
 
+## Text (P02-M8)
+
+Every word a person reads or hears comes from the catalogues in `apps/web/src/shared/i18n/`, through `t()`. See [GLOBALIZATION](../04-architecture/GLOBALIZATION.md#interface-text).
+
+- Write messages whole, with placeholders: `Showing {first, number} to {last, number} of {total, number}`, never pieces joined in code.
+- Counts use plural forms: `{max, plural, one {# character} other {# characters}}`.
+- Markup inside a message uses tags, such as `Reference: <code>{reference}</code>`, shown with `tRich()`.
+- Content from people (event names, buyer names) is data, not interface text.
+- Layouts must allow text 40% longer than English. Check with `?locale=en-XA` in a developer build.
+
 ## Icons
 
 Lucide line icons (D-122): 24px grid, 2px stroke, round ends. Import them only from `apps/web/src/shared/ui/icons.ts`, which lists the approved set; add an icon there when a screen needs it. Icons are hidden from screen readers by default. An icon that carries meaning sits next to visible text or inside a named control.

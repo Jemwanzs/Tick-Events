@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 
-import { messages } from './messages';
+import { t } from './i18n';
 
 /** The landmark, main heading and browser title that every page needs. */
 export function Page({ title, children }: { title: string; children: ReactNode }): ReactNode {
   return (
-    <Main title={`${title} | ${messages.product}`}>
+    <Main title={t('page.title', { page: title, product: t('product') })}>
       <div className="stack">
         <h1>{title}</h1>
         {children}

@@ -1,14 +1,12 @@
 import { useMemo, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { CircleAlert } from '../ui/icons';
 import { useFieldId } from './form';
 import { timeZones } from './event-time';
 import { currencySymbol, formatMoneyInput, parseMoney } from './money';
 import { phoneCountries } from './phone';
-
-const text = messages.forms;
 
 /** Ids that tie a control to its description and error. */
 function useDescribedBy(name: string, hasDescription: boolean, hasError: boolean) {
@@ -66,7 +64,7 @@ function Label({
   return (
     <label className="field-label" htmlFor={htmlFor}>
       {label}
-      {isOptional && <span className="field-optional"> {text.optional}</span>}
+      {isOptional && <span className="field-optional"> {t('forms.optional')}</span>}
     </label>
   );
 }
@@ -282,14 +280,14 @@ export function PhoneField({
     <fieldset className="field fieldset">
       <legend className="field-label">
         {label}
-        {isOptional && <span className="field-optional"> {text.optional}</span>}
+        {isOptional && <span className="field-optional"> {t('forms.optional')}</span>}
       </legend>
       <Description id={id}>{description}</Description>
       <ErrorMessage id={id} message={error} />
       <div className="field-row">
         <div className="field">
           <label className="field-sublabel" htmlFor={id}>
-            {text.country}
+            {t('forms.country')}
           </label>
           <select
             {...register(`${name}.country`)}
@@ -299,7 +297,7 @@ export function PhoneField({
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
           >
-            <option value="">{text.chooseCountry}</option>
+            <option value="">{t('forms.chooseCountry')}</option>
             {countries.map((country) => (
               <option key={country.code} value={country.code}>
                 {country.name} (+{country.callingCode})
@@ -309,7 +307,7 @@ export function PhoneField({
         </div>
         <div className="field">
           <label className="field-sublabel" htmlFor={`${id}-number`}>
-            {text.phoneNumber}
+            {t('forms.phoneNumber')}
           </label>
           <input
             {...register(`${name}.number`)}
@@ -350,7 +348,7 @@ export function EventTimeField({
       <div className="field-row">
         <div className="field">
           <label className="field-sublabel" htmlFor={id}>
-            {text.date}
+            {t('forms.date')}
           </label>
           <input
             {...register(`${name}.date`)}
@@ -363,7 +361,7 @@ export function EventTimeField({
         </div>
         <div className="field">
           <label className="field-sublabel" htmlFor={`${id}-time`}>
-            {text.time}
+            {t('forms.time')}
           </label>
           <input
             {...register(`${name}.time`)}
@@ -376,7 +374,7 @@ export function EventTimeField({
         </div>
         <div className="field">
           <label className="field-sublabel" htmlFor={`${id}-zone`}>
-            {text.timeZone}
+            {t('forms.timeZone')}
           </label>
           <select
             {...register(`${name}.timeZone`)}
@@ -385,7 +383,7 @@ export function EventTimeField({
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
           >
-            <option value="">{text.chooseTimeZone}</option>
+            <option value="">{t('forms.chooseTimeZone')}</option>
             {zones.map((zone) => (
               <option key={zone} value={zone}>
                 {zone.replaceAll('_', ' ')}

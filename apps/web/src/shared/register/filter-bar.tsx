@@ -1,12 +1,10 @@
 import { useState, type ReactNode } from 'react';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { Button } from '../ui/button';
 import { Drawer } from '../ui/dialog';
 import { SlidersHorizontal } from '../ui/icons';
 import { useWidthClass } from '../ui/use-media';
-
-const text = messages.register;
 
 /**
  * Filters for a register. Inline from 40rem; on phones, behind a button that
@@ -24,15 +22,16 @@ export function FilterBar({
 }): ReactNode {
   const width = useWidthClass();
   const [isOpen, setOpen] = useState(false);
-  const label = activeCount > 0 ? text.filtersActive(activeCount) : text.filters;
+  const label =
+    activeCount > 0 ? t('register.filtersActive', { count: activeCount }) : t('register.filters');
 
   if (width !== 'narrow') {
     return (
-      <div className="filter-bar" role="group" aria-label={text.filters}>
+      <div className="filter-bar" role="group" aria-label={t('register.filters')}>
         {children}
         {activeCount > 0 && (
           <Button variant="quiet" onClick={onClear}>
-            {text.clearFilters}
+            {t('register.clearFilters')}
           </Button>
         )}
       </div>
@@ -49,15 +48,15 @@ export function FilterBar({
       >
         {label}
       </Button>
-      <Drawer title={text.filters} isOpen={isOpen} onOpenChange={setOpen}>
+      <Drawer title={t('register.filters')} isOpen={isOpen} onOpenChange={setOpen}>
         {(close) => (
           <div className="grid gap-4">
             {children}
             <div className="flex flex-wrap gap-3">
-              <Button onClick={close}>{text.showResults}</Button>
+              <Button onClick={close}>{t('register.showResults')}</Button>
               {activeCount > 0 && (
                 <Button variant="quiet" onClick={onClear}>
-                  {text.clearFilters}
+                  {t('register.clearFilters')}
                 </Button>
               )}
             </div>

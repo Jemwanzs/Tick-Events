@@ -8,7 +8,7 @@ import {
   type Selection,
 } from 'react-aria-components';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import {
   ArrowDown,
   ArrowUp,
@@ -20,8 +20,6 @@ import {
 } from '../ui/icons';
 import { Skeleton } from '../ui/status';
 import { useWidthClass } from '../ui/use-media';
-
-const text = messages.register;
 
 export interface Column<T> {
   id: string;
@@ -154,7 +152,7 @@ function Table<T>({
       )}
       {overflows && (
         <p id={hintId} className="register-hint">
-          {text.scrollHint}
+          {t('register.scrollHint')}
         </p>
       )}
       <div
@@ -180,12 +178,12 @@ function Table<T>({
               ))}
               {tucked.length > 0 && (
                 <th scope="col">
-                  <span className="visually-hidden">{text.details}</span>
+                  <span className="visually-hidden">{t('register.details')}</span>
                 </th>
               )}
               {action && (
                 <th scope="col">
-                  <span className="visually-hidden">{text.action}</span>
+                  <span className="visually-hidden">{t('register.action')}</span>
                 </th>
               )}
             </tr>
@@ -217,7 +215,7 @@ function Table<T>({
                           data-variant="quiet"
                           aria-expanded={isOpen}
                           aria-controls={detailsId}
-                          aria-label={text.detailsFor(rowLabel(row))}
+                          aria-label={t('register.detailsFor', { name: rowLabel(row) })}
                           onClick={() => {
                             const next = new Set(open);
                             if (isOpen) next.delete(key);
@@ -315,12 +313,12 @@ function ColumnMenu<T>({
     <MenuTrigger>
       <AriaButton className="button" data-variant="secondary">
         <Columns3 className="button-icon" />
-        {text.columns}
+        {t('register.columns')}
       </AriaButton>
       <Popover className="menu-popover" placement="bottom end" offset={4}>
         <Menu
           className="menu"
-          aria-label={text.columns}
+          aria-label={t('register.columns')}
           selectionMode="multiple"
           selectedKeys={selected}
           onSelectionChange={(keys: Selection) => {

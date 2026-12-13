@@ -1,18 +1,16 @@
 import { useState, type ReactNode } from 'react';
 
-import { messages } from '../../shared/messages';
+import { td } from '../../shared/i18n/developer';
 import { Button, IconButton } from '../../shared/ui/button';
 import { ArrowRight, Copy, Ellipsis, Pencil, Plus, Trash2 } from '../../shared/ui/icons';
 import { ButtonLink, ExternalTextLink, TextLink } from '../../shared/ui/link';
 import { ActionMenu, type MenuAction } from '../../shared/ui/menu';
 
-const text = messages.gallery;
-
 const menuActions: readonly MenuAction[] = [
-  { id: 'duplicate', label: text.duplicate, icon: Copy },
-  { id: 'rename', label: text.rename, icon: Pencil },
-  { id: 'archive', label: text.archive, isDisabled: true },
-  { id: 'delete', label: text.deleteEvent, icon: Trash2, isDanger: true },
+  { id: 'duplicate', label: td('gallery.duplicate'), icon: Copy },
+  { id: 'rename', label: td('gallery.rename'), icon: Pencil },
+  { id: 'archive', label: td('gallery.archive'), isDisabled: true },
+  { id: 'delete', label: td('gallery.deleteEvent'), icon: Trash2, isDanger: true },
 ];
 
 /** Buttons, links and menus in every state. Sample content only. */
@@ -25,25 +23,25 @@ export function GalleryActions(): ReactNode {
 
   return (
     <section className="grid w-full gap-6" aria-labelledby="gallery-actions">
-      <h2 id="gallery-actions">{text.actions}</h2>
+      <h2 id="gallery-actions">{td('gallery.actions')}</h2>
 
       <div className="grid gap-3">
-        <h3>{text.variants}</h3>
+        <h3>{td('gallery.variants')}</h3>
         <div className="flex flex-wrap items-start gap-3">
-          <Button>{text.primary}</Button>
-          <Button variant="secondary">{text.secondary}</Button>
-          <Button variant="quiet">{text.quiet}</Button>
+          <Button>{td('gallery.primary')}</Button>
+          <Button variant="secondary">{td('gallery.secondary')}</Button>
+          <Button variant="quiet">{td('gallery.quiet')}</Button>
           <Button variant="danger" icon={Trash2}>
-            {text.danger}
+            {td('gallery.danger')}
           </Button>
           <Button variant="secondary" icon={Plus}>
-            {text.withIcon}
+            {td('gallery.withIcon')}
           </Button>
         </div>
       </div>
 
       <div className="grid gap-3">
-        <h3>{text.states}</h3>
+        <h3>{td('gallery.states')}</h3>
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -52,49 +50,51 @@ export function GalleryActions(): ReactNode {
               setPending(event.target.checked);
             }}
           />
-          {text.showPending}
+          {td('gallery.showPending')}
         </label>
         <div className="flex flex-wrap items-start gap-3">
-          <Button isPending={pending} pendingLabel={text.saving}>
-            {text.primary}
+          <Button isPending={pending} pendingLabel={td('gallery.saving')}>
+            {td('gallery.primary')}
           </Button>
-          <Button isDisabled>{text.disabledObvious}</Button>
-          <Button disabledReason={text.disabledReason}>{text.disabledWithReason}</Button>
+          <Button isDisabled>{td('gallery.disabledObvious')}</Button>
+          <Button disabledReason={td('gallery.disabledReason')}>
+            {td('gallery.disabledWithReason')}
+          </Button>
         </div>
       </div>
 
       <div className="grid gap-3">
-        <h3>{text.iconButtons}</h3>
+        <h3>{td('gallery.iconButtons')}</h3>
         <div className="flex flex-wrap gap-3">
-          <IconButton label={text.edit} icon={Pencil} />
-          <IconButton label={text.copy} icon={Copy} variant="secondary" />
-          <IconButton label={text.remove} icon={Trash2} variant="danger" />
+          <IconButton label={td('gallery.edit')} icon={Pencil} />
+          <IconButton label={td('gallery.copy')} icon={Copy} variant="secondary" />
+          <IconButton label={td('gallery.remove')} icon={Trash2} variant="danger" />
         </div>
       </div>
 
       <div className="grid gap-3">
-        <h3>{text.links}</h3>
+        <h3>{td('gallery.links')}</h3>
         <p>
-          <TextLink to="/">{text.internalLink}</TextLink>
+          <TextLink to="/">{td('gallery.internalLink')}</TextLink>
         </p>
         <p>
           <ExternalTextLink href="https://www.w3.org/TR/WCAG22/" newTab>
-            {text.externalLink}
+            {td('gallery.externalLink')}
           </ExternalTextLink>
         </p>
         <div>
           <ButtonLink to="/" variant="secondary" icon={ArrowRight}>
-            {text.buttonLink}
+            {td('gallery.buttonLink')}
           </ButtonLink>
         </div>
       </div>
 
       <div className="grid gap-3">
-        <h3>{text.menus}</h3>
+        <h3>{td('gallery.menus')}</h3>
         <div className="flex flex-wrap gap-3">
-          <ActionMenu label={text.menuLabel} actions={menuActions} onAction={choose} />
+          <ActionMenu label={td('gallery.menuLabel')} actions={menuActions} onAction={choose} />
           <ActionMenu
-            label={text.moreActions}
+            label={td('gallery.moreActions')}
             icon={Ellipsis}
             hideLabel
             actions={menuActions}
@@ -102,7 +102,7 @@ export function GalleryActions(): ReactNode {
           />
         </div>
         <p role="status">
-          {text.chosen}: {chosen ?? text.nothingChosen}
+          {td('gallery.chosen')}: {chosen ?? td('gallery.nothingChosen')}
         </p>
       </div>
     </section>

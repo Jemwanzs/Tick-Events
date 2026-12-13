@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 
-import { messages } from '../shared/messages';
+import { t } from '../shared/i18n';
 import { useFocusMainOnNavigate, type NavItem } from '../shared/layout/nav';
 import { PublicHeader } from '../shared/layout/public-header';
 import { ToastRegion } from '../shared/ui/toast';
@@ -23,13 +23,13 @@ export function Layout({
   return (
     <div className="shell">
       <a className="skip-link" href="#main">
-        {messages.skipToContent}
+        {t('skipToContent')}
       </a>
       <PublicHeader links={links} />
       {children ?? <Outlet />}
       <footer className="site-footer">
         <div className="container">
-          <p>{messages.ownership}</p>
+          <p>{t('ownership')}</p>
         </div>
       </footer>
       <ToastRegion />

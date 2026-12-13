@@ -52,6 +52,7 @@ Before the first browser test, run `npx playwright install chromium` in `tests/e
 | `npm run brand:images` | Remakes the web logo and icons after a master in `assets/brand/logo` changes |
 | `npm run check:docs`, `check:licenses` | Checks links and npm licences |
 | `npm run check:size` | After a build: first-load JavaScript within its 150 KB budget |
+| `npm run check:developer-text` | After a normal build: none of the developer pages' text is shipped |
 
 ### Stop, restart and fix
 

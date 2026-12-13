@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
 
-import { messages } from '../../shared/messages';
+import { td } from '../../shared/i18n/developer';
 import { NotFoundPage } from '../../shared/not-found-page';
 import { Page } from '../../shared/page';
 import { ServiceUnavailable } from '../../shared/ui/feedback';
 import { summary, useConnection } from './use-connection';
-
-const text = messages.systemStatus;
 
 /** Developer check. The API does not offer it in production, so neither do we. */
 export function SystemStatusPage(): ReactNode {
@@ -16,25 +14,25 @@ export function SystemStatusPage(): ReactNode {
   const result = summary(connection);
   const { values } = connection;
   return (
-    <Page title={text.title}>
+    <Page title={td('systemStatus.title')}>
       {/* Always present, so that screen readers announce each change. */}
-      <p role="status">{text[result]}</p>
+      <p role="status">{td(`systemStatus.${result}`)}</p>
       {values && (
         <dl className="card facts measure">
           <div>
-            <dt>{text.product}</dt>
+            <dt>{td('systemStatus.product')}</dt>
             <dd>{values.product}</dd>
           </div>
           <div>
-            <dt>{text.environment}</dt>
+            <dt>{td('systemStatus.environment')}</dt>
             <dd>{values.environment}</dd>
           </div>
           <div>
-            <dt>{text.schemaVersion}</dt>
+            <dt>{td('systemStatus.schemaVersion')}</dt>
             <dd>{values.schemaVersion}</dd>
           </div>
           <div>
-            <dt>{text.databaseTime}</dt>
+            <dt>{td('systemStatus.databaseTime')}</dt>
             <dd>
               <time dateTime={values.databaseTime}>{values.databaseTime}</time>
             </dd>

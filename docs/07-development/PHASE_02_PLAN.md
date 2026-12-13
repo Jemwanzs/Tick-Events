@@ -1,6 +1,6 @@
 # Phase 02 plan: brand identity, design system and application experience
 
-**Status:** Approved 2026-12-13 (D-018). P02-M1 merged to `main` (pull request #3; D-121 approved). P02-M2 merged (pull request #4): complete tokens; the logo stays as approved until vector and light versions arrive (GAP-001). P02-M3 merged (pull request #5). P02-M4 merged (pull request #7; D-123 and D-124 approved): form fields, error summary, and money, phone and time fields that assume no country. Combobox and file upload are deferred to P02-M7 and the storage decision. P02-M5 merged (pull request #9). P02-M6 merged (pull request #10). P02-M7 in review: public, workspace and console layouts, previewed with sample menus in developer builds.
+**Status:** Approved 2026-12-13 (D-018). P02-M1 merged to `main` (pull request #3; D-121 approved). P02-M2 merged (pull request #4): complete tokens; the logo stays as approved until vector and light versions arrive (GAP-001). P02-M3 merged (pull request #5). P02-M4 merged (pull request #7; D-123 and D-124 approved): form fields, error summary, and money, phone and time fields that assume no country. Combobox and file upload are deferred to P02-M7 and the storage decision. P02-M5 merged (pull request #9). P02-M6 merged (pull request #10). P02-M7 merged (pull request #11): public, workspace and console layouts, previewed with sample menus in developer builds. P02-M8 in review: translation with React Intl, text in catalogues, a pseudo-language for text 40% longer.
 
 ## Objective
 
@@ -51,7 +51,7 @@ Hiding a menu item is a convenience. The backend decides what a person may do.
 - Component tests for behaviour and states.
 - Browser tests of the gallery in three browsers, all matrix widths, both themes, with automated accessibility checks.
 - By hand: keyboard in real Safari, one screen reader on desktop and one on a phone, 200% text, high-contrast mode.
-- First-load JavaScript at or below 150 KB compressed. It is about 109 KB now, so each library is measured before it is accepted.
+- First-load JavaScript at or below 150 KB compressed. It is about 122 KB after P02-M8, so each library is measured before it is accepted.
 
 ## Acceptance criteria
 

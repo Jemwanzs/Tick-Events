@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, type Icon } from './icons';
 
 export type AlertTone = 'info' | 'success' | 'warning' | 'error';
@@ -97,7 +97,7 @@ export function ProgressBar({
  */
 export function Skeleton({
   lines = 3,
-  label = messages.loading,
+  label = t('loading'),
 }: {
   lines?: number;
   label?: string;

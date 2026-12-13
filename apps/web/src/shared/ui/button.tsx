@@ -1,6 +1,6 @@
 import { useId, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { LoaderCircle, type Icon } from './icons';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
@@ -32,7 +32,7 @@ export function Button({
   variant = 'primary',
   icon: Icon,
   isPending = false,
-  pendingLabel = messages.actions.working,
+  pendingLabel = t('actions.working'),
   isDisabled = false,
   disabledReason,
   type = 'button',

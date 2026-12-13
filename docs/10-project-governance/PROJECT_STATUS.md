@@ -1,17 +1,17 @@
 # Project status
 
-**Updated:** 2026-12-13
+**Updated:** 2026-12-14
 
 | Item | State |
 |---|---|
 | Current phase | P02 Brand identity, design system and application experience |
 | Phase status | P01: complete and approved (D-018). P02: in progress |
-| Last completed milestone | P02-M6 data register, merged 2026-12-13 (pull request #10) |
-| Current milestone | P02-M7 layouts and navigation: Implemented, in review |
+| Last completed milestone | P02-M7 layouts and navigation, merged 2026-12-14 (pull request #11) |
+| Current milestone | P02-M8 translation: Implemented, in review |
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) |
 | Deployment | Nothing deployed or provisioned |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner reviews and merges P02-M7; then P02-M8 translation** |
+| **Next action** | **Owner reviews and merges P02-M8; then P02-M9 documentation and the Phase 02 completion report** |
 
 ## Decisions needed now
 

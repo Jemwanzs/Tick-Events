@@ -1,13 +1,11 @@
 import { useState, type ReactNode } from 'react';
 
-import { messages } from '../../shared/messages';
+import { td } from '../../shared/i18n/developer';
 import { Button } from '../../shared/ui/button';
 import { ConfirmDialog, Dialog, Drawer } from '../../shared/ui/dialog';
 import { Inbox, Plus } from '../../shared/ui/icons';
 import { EmptyState, InlineAlert, ProgressBar, Skeleton } from '../../shared/ui/status';
 import { showToast } from '../../shared/ui/toast';
-
-const text = messages.gallery;
 
 /** Dialogs, side panel, toasts and status patterns. Sample content only. */
 export function GalleryFeedback(): ReactNode {
@@ -20,18 +18,18 @@ export function GalleryFeedback(): ReactNode {
 
   return (
     <section className="grid w-full gap-6" aria-labelledby="gallery-components">
-      <h2 id="gallery-components">{text.components}</h2>
-      <p className="measure text-text-muted">{text.sampleNotice}</p>
+      <h2 id="gallery-components">{td('gallery.components')}</h2>
+      <p className="measure text-text-muted">{td('gallery.sampleNotice')}</p>
 
       <div className="grid gap-3">
-        <h3>{text.overlays}</h3>
+        <h3>{td('gallery.overlays')}</h3>
         <div className="flex flex-wrap gap-3">
           <Button
             onClick={() => {
               setOpen('dialog');
             }}
           >
-            {text.openDialog}
+            {td('gallery.openDialog')}
           </Button>
           <Button
             variant="danger"
@@ -39,7 +37,7 @@ export function GalleryFeedback(): ReactNode {
               setOpen('confirm');
             }}
           >
-            {text.openConfirm}
+            {td('gallery.openConfirm')}
           </Button>
           <Button
             variant="secondary"
@@ -47,66 +45,66 @@ export function GalleryFeedback(): ReactNode {
               setOpen('drawer');
             }}
           >
-            {text.openDrawer}
+            {td('gallery.openDrawer')}
           </Button>
         </div>
-        {deleted && <InlineAlert tone="success" title={text.draftDeleted} announce />}
-        <Dialog title={text.dialogTitle} isOpen={open === 'dialog'} onOpenChange={close}>
-          <p>{text.dialogBody}</p>
+        {deleted && <InlineAlert tone="success" title={td('gallery.draftDeleted')} announce />}
+        <Dialog title={td('gallery.dialogTitle')} isOpen={open === 'dialog'} onOpenChange={close}>
+          <p>{td('gallery.dialogBody')}</p>
         </Dialog>
         <ConfirmDialog
-          title={text.confirmTitle}
-          confirmLabel={text.danger}
+          title={td('gallery.confirmTitle')}
+          confirmLabel={td('gallery.danger')}
           isOpen={open === 'confirm'}
           onOpenChange={close}
           onConfirm={() => {
             setDeleted(true);
           }}
         >
-          <p>{text.confirmBody}</p>
+          <p>{td('gallery.confirmBody')}</p>
         </ConfirmDialog>
-        <Drawer title={text.drawerTitle} isOpen={open === 'drawer'} onOpenChange={close}>
-          <p>{text.drawerBody}</p>
+        <Drawer title={td('gallery.drawerTitle')} isOpen={open === 'drawer'} onOpenChange={close}>
+          <p>{td('gallery.drawerBody')}</p>
         </Drawer>
       </div>
 
       <div className="grid gap-3">
-        <h3>{text.toasts}</h3>
+        <h3>{td('gallery.toasts')}</h3>
         <div className="flex flex-wrap gap-3">
           <Button
             variant="secondary"
             onClick={() => {
-              showToast(text.toastSaved, 'success');
+              showToast(td('gallery.toastSaved'), 'success');
             }}
           >
-            {text.showSuccess}
+            {td('gallery.showSuccess')}
           </Button>
           <Button
             variant="secondary"
             onClick={() => {
-              showToast(text.toastFailed, 'error');
+              showToast(td('gallery.toastFailed'), 'error');
             }}
           >
-            {text.showError}
+            {td('gallery.showError')}
           </Button>
         </div>
       </div>
 
       <div className="grid gap-3">
-        <h3>{text.alerts}</h3>
-        <InlineAlert tone="info" title={text.alertInfo} />
-        <InlineAlert tone="success" title={text.alertSuccess} />
-        <InlineAlert tone="warning" title={text.alertWarning}>
-          {text.alertWarningBody}
+        <h3>{td('gallery.alerts')}</h3>
+        <InlineAlert tone="info" title={td('gallery.alertInfo')} />
+        <InlineAlert tone="success" title={td('gallery.alertSuccess')} />
+        <InlineAlert tone="warning" title={td('gallery.alertWarning')}>
+          {td('gallery.alertWarningBody')}
         </InlineAlert>
-        <InlineAlert tone="error" title={text.alertError}>
-          {text.alertErrorBody}
+        <InlineAlert tone="error" title={td('gallery.alertError')}>
+          {td('gallery.alertErrorBody')}
         </InlineAlert>
       </div>
 
       <div className="grid gap-3">
-        <h3>{text.progress}</h3>
-        <ProgressBar label={text.importing} value={progress} max={100} />
+        <h3>{td('gallery.progress')}</h3>
+        <ProgressBar label={td('gallery.importing')} value={progress} max={100} />
         <div>
           <Button
             variant="secondary"
@@ -114,25 +112,25 @@ export function GalleryFeedback(): ReactNode {
               setProgress((value) => (value >= 100 ? 0 : value + 10));
             }}
           >
-            {text.advance}
+            {td('gallery.advance')}
           </Button>
         </div>
-        <ProgressBar label={text.preparing} />
+        <ProgressBar label={td('gallery.preparing')} />
         <Skeleton lines={3} />
       </div>
 
       <div className="grid gap-3">
-        <h3>{text.emptyStates}</h3>
+        <h3>{td('gallery.emptyStates')}</h3>
         <EmptyState
           icon={Inbox}
-          title={text.emptyTitle}
+          title={td('gallery.emptyTitle')}
           action={
             <Button icon={Plus} variant="secondary">
-              {text.withIcon}
+              {td('gallery.withIcon')}
             </Button>
           }
         >
-          <p>{text.emptyBody}</p>
+          <p>{td('gallery.emptyBody')}</p>
         </EmptyState>
       </div>
     </section>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 
-import { messages } from '../messages';
+import { t } from '../i18n';
 import { Button, IconButton, type ButtonVariant } from './button';
 import { X } from './icons';
 
@@ -33,7 +33,7 @@ function Header({ title, close }: { title: string; close: () => void }): ReactNo
       <Heading slot="title" className="modal-title">
         {title}
       </Heading>
-      <IconButton label={messages.actions.close} icon={X} onClick={close} />
+      <IconButton label={t('actions.close')} icon={X} onClick={close} />
     </div>
   );
 }
@@ -107,7 +107,7 @@ export function ConfirmDialog({
               </div>
               <div className="modal-actions">
                 <Button variant="secondary" onClick={close} autoFocus>
-                  {messages.actions.cancel}
+                  {t('actions.cancel')}
                 </Button>
                 <Button
                   variant={confirmVariant}
