@@ -51,7 +51,7 @@
 
 		# A missing asset is an error. Any other address belongs to the app's router.
 		@page {
-			not path /assets/* /icons/*
+			not path /assets/* /icons/* /social/* /favicon.ico
 			not file
 		}
 		rewrite @page /index.html

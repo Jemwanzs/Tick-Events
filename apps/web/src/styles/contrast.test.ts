@@ -5,10 +5,16 @@ import { expect, test } from 'vitest';
 // Recalculates WCAG contrast from the real token file, so that a colour change
 // cannot quietly make text unreadable.
 const css = readFileSync('src/styles/tokens.css', 'utf8');
+// A token is either light-dark(light, dark) or one colour for both themes.
 const tokens = new Map(
-  [...css.matchAll(/--color-([\w-]+): light-dark\((#\w{6}), (#\w{6})\)/g)].map(
-    ([, name, light, dark]) => [name, { light, dark }],
-  ),
+  [
+    ...css.matchAll(
+      /--color-([\w-]+): (?:light-dark\((#[\da-f]{6}), (#[\da-f]{6})\)|(#[\da-f]{6}));/g,
+    ),
+  ].map(([, name = '', light, dark, both]) => [
+    name,
+    { light: light ?? both ?? '', dark: dark ?? both ?? '' },
+  ]),
 );
 
 function luminance(hex: string): number {
@@ -39,8 +45,11 @@ const pairs = [
   ['action-text', 'action-hover', 4.5] as const,
   ['danger-text', 'danger-hover', 4.5] as const,
   ['danger-text', 'danger-bg', 4.5] as const,
+  // Header links and the console's sidebar.
+  ['header-focus', 'header', 4.5] as const,
   // Quiet and secondary buttons put link or text colour on a surface: covered above.
-  ...['border-input', 'focus'].flatMap((name) => [
+  // Filled buttons must also stand out from the page behind them.
+  ...['border-input', 'focus', 'action-bg'].flatMap((name) => [
     [name, 'bg', 3] as const,
     [name, 'surface', 3] as const,
     [name, 'surface-raised', 3] as const,
@@ -50,4 +59,12 @@ const pairs = [
 test.each(pairs)('%s on %s reaches %s:1 in both themes', (one, two, minimum) => {
   expect(contrast(one, two, 'light')).toBeGreaterThanOrEqual(minimum);
   expect(contrast(one, two, 'dark')).toBeGreaterThanOrEqual(minimum);
+});
+
+test('every token the pairs name exists, in both themes', () => {
+  for (const [name, { light, dark }] of tokens) {
+    expect(light, name).toMatch(/^#[\da-f]{6}$/);
+    expect(dark, name).toMatch(/^#[\da-f]{6}$/);
+  }
+  expect(tokens.size).toBeGreaterThanOrEqual(21);
 });

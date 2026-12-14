@@ -6,18 +6,19 @@
 |---|---|
 | Current phase | P02 Brand identity, design system and application experience |
 | Phase status | P01: complete and approved (D-018). P02: in progress, extended by Development Prompt 003 (D-024) |
-| Last completed milestone | P02-M7 layouts and navigation, merged 2026-12-14 (pull request #11) |
-| Current milestone | P02-M8 translation: Implemented, in review |
+| Last completed milestone | P02-M8 translation, merged 2026-12-14 (pull request #12) |
+| Current milestone | P02-M9 brand colours and asset set: Implemented and Verified on its branch, in review. Colour values await approval (D-125) |
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) with its [P003 amendment](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). Deployments wait for CI. No public address, no API or database yet |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **P02-M9: revised brand colours and asset set, from the approved TE logo (D-235)** |
+| **Next action** | **Owner: approve the colour values (D-125) and merge P02-M9. Then P02-M10: attendee portal and scanner shells** |
 
 ## Decisions needed now
 
-1. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
-2. Supply vector, light and single-colour versions of the logo (GAP-001).
-3. Start legal advice on ticket money and data transfer (D-201, D-203).
+1. Approve the proposed interface colours (D-125), shown in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md#semantic-tokens-proposed-d-125) and at `/gallery` in a developer build.
+2. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
+3. Supply vector, light and single-colour versions of the logo (GAP-001).
+4. Start legal advice on ticket money and data transfer (D-201, D-203).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 

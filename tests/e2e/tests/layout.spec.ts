@@ -148,16 +148,20 @@ test('logo, icons and manifest are served', async ({ page, request }) => {
   await expect
     .poll(() => logo.evaluate((image) => (image as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
-  for (const rel of ['icon', 'apple-touch-icon', 'manifest']) {
-    const href = await page.locator(`link[rel="${rel}"]`).first().getAttribute('href');
-    const response = await request.get(href ?? 'missing');
-    expect(response.ok(), rel).toBe(true);
-    expect(response.headers()['content-type'], rel).not.toContain('text/html');
-    if (rel !== 'manifest') continue;
-    const manifest = (await response.json()) as { icons: { src: string }[] };
+  const hrefs = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? 'missing'));
+  expect(hrefs.length).toBeGreaterThanOrEqual(7);
+  for (const href of [...hrefs, '/social/tickevents-social-1200x630.png']) {
+    const response = await request.get(href);
+    expect(response.ok(), href).toBe(true);
+    expect(response.headers()['content-type'], href).not.toContain('text/html');
+    if (!href.endsWith('.webmanifest')) continue;
+    const manifest = (await response.json()) as { icons: { src: string; purpose?: string }[] };
+    expect(manifest.icons.some((icon) => icon.purpose === 'maskable')).toBe(true);
     for (const icon of manifest.icons) {
       const image = await request.get(icon.src);
-      expect(image.headers()['content-type']).toBe('image/png');
+      expect(image.headers()['content-type'], icon.src).toBe('image/png');
     }
   }
 });

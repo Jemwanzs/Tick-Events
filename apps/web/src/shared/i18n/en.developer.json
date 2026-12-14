@@ -25,6 +25,8 @@
   "gallery.title": "Component gallery",
   "gallery.introduction": "Tokens and components for developers. Developer builds only; visitors never see this page.",
   "gallery.colours": "Colours",
+  "gallery.brandColours": "Brand colours",
+  "gallery.brandNote": "Taken from the approved TE logo. Use them for brand moments such as the band under the header, never for text or controls: components use the colours above.",
   "gallery.type": "Type scale",
   "gallery.typeSample": "Create. Connect. Experience.",
   "gallery.shapes": "Corners and elevation",

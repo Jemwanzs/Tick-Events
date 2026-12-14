@@ -32,7 +32,7 @@ Premium, warm, modern, intelligent, trustworthy.
 
 | Rule | Reason |
 |---|---|
-| Place the full logo only on a dark surface, such as espresso `#2A1C15` | "Tick'" and the slogan are white, with a soft glow |
+| Place the full logo only on a dark surface, such as Midnight Black `#101014` | "Tick'" and the slogan are white, with a soft glow |
 | On light surfaces use the symbol alone, with the name as text beside it | No light version exists yet (GAP-001) |
 | Do not recolour, redraw, stretch, outline or crop into the artwork | |
 | Show the full logo at least 150 px wide on screen | The wordmark is hard to read below that |
@@ -45,9 +45,9 @@ The earlier ticket with a checkmark (P001 §8, P002 §13) is superseded. Do not 
 
 ## Colour and type
 
-Values are in [DESIGN_TOKENS](DESIGN_TOKENS.md). **Revised by P003 (D-024):** the interface moves to the logo's palette: Signature Pink, Deep Magenta, Vibrant Orange, Golden Amber, Midnight Black and Warm Ivory, with white and neutral greys for operational screens. The values are proposed (D-125) and are applied in P02-M9 after contrast testing; until then the brown and cream palette of P001 (D-108) is what ships. Gradients belong to brand moments such as the logo, the public hero and loading marks, never to every card, button, table or sidebar. Money, admission and security states use semantic colours, not brand colours.
+Values are in [DESIGN_TOKENS](DESIGN_TOKENS.md). **Revised by P003 (D-024):** the interface moves to the logo's palette: Signature Pink, Deep Magenta, Vibrant Orange, Golden Amber, Midnight Black and Warm Ivory, with white and neutral greys for operational screens. P02-M9 applied them after contrast testing; the values are proposed for approval (D-125). The interface uses Deep Magenta for light-mode actions and Signature Pink for dark-mode actions, with Midnight and Warm Ivory as the grounds; orange and amber appear in the gradient and the dark-mode focus ring. Gradients belong to brand moments such as the logo, the public hero and loading marks, never to every card, button, table or sidebar. Money, admission and security states use semantic colours, not brand colours.
 
-**Evolution:** P001 set a brown and cream palette with a ticket and checkmark logo (D-013). P002 brought the orange and pink TE monogram, approved as the logo (D-017), while the interface stayed brown and cream (D-234). P003 aligns the interface with the logo. The checkmark identity is retired and must not return. Outfit is the default font; Inter, Poppins and Montserrat are supporting alternatives. The boards name Poppins as primary; P001 is later and specifies Outfit.
+**Evolution:** P001 set a brown and cream palette with a ticket and checkmark logo (D-013). P002 brought the orange and pink TE monogram, approved as the logo (D-017), while the interface stayed brown and cream (D-234). P003 aligns the interface with the logo, done in P02-M9. The checkmark identity is retired and must not return. Outfit is the default font; Inter, Poppins and Montserrat are supporting alternatives. The boards name Poppins as primary; P001 is later and specifies Outfit.
 
 ## Organizer branding
 

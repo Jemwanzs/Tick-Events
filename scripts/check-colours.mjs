@@ -20,10 +20,12 @@ export function findRawColours(text, kind) {
     const code = text.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
     for (const match of code.matchAll(/([\w-]+)\s*:\s*([^;{}]+)[;}]/g)) {
       const [, property, value] = match;
+      // A token reference such as var(--brand-pink) is not a named colour.
+      const withoutTokens = value.replace(/var\(\s*--[\w-]+/g, 'var(');
       if (
         hex.test(value) ||
         colourFunction.test(value) ||
-        (colourProperty.test(property) && named.test(value))
+        (colourProperty.test(property) && named.test(withoutTokens))
       ) {
         problems.push(`line ${String(lineOf(match.index))}: ${property}: ${value.trim()}`);
       }
