@@ -1,6 +1,6 @@
 # Design tokens
 
-**Status:** Colours revised in P02-M9 (P003 §5, D-024). The brand colours and the derived interface values below are Implemented in [tokens.css](../../apps/web/src/styles/tokens.css) and Verified by the contrast test and the browser accessibility checks. They are proposed for approval as D-125; until the owner approves them they can still change. The earlier brown and cream palette (D-108, D-109) is superseded by D-024. The type, spacing, radius, elevation and motion values are working values from the approved Phase 02 plan; they can still be tuned.
+**Status:** Colours revised in P02-M9 (P003 §5, D-024). The brand colours and the derived interface values below are Implemented in [tokens.css](../../apps/web/src/styles/tokens.css) and Verified by the contrast test and the browser accessibility checks. The owner approved them on 2026-12-15 (D-125, D-025). The earlier brown and cream palette (D-108, D-109) is superseded by D-024. The type, spacing, radius, elevation and motion values are working values from the approved Phase 02 plan; they can still be tuned.
 
 ## Brand palette
 
@@ -39,7 +39,7 @@ Calculated with the WCAG relative luminance formula on 2026-12-14. Text needs 4.
 4. Deep Magenta is not visible enough on Midnight (2.91:1). Do not use it in dark mode for text, icons or focus.
 5. Error red (#B42318) is an orange-red, not a brand colour. It is about as dark as Deep Magenta, so error states always carry an icon and words as well as colour.
 
-## Semantic tokens (proposed, D-125)
+## Semantic tokens (approved, D-125)
 
 Components use these names, never the brand values.
 
