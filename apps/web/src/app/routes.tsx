@@ -32,10 +32,13 @@ const layoutPreviews: RouteObject[] = __DIAGNOSTICS__
         ['preview/public/:section?', 'PublicPreview'],
         ['preview/workspace/:section?', 'WorkspacePreview'],
         ['preview/console/:section?', 'ConsolePreview'],
+        ['preview/attendee/:section?', 'AttendeePreview'],
+        ['preview/scanner', 'ScannerPreview'],
       ] as const
     ).map(([path, name]) => ({
       path,
       errorElement: <ErrorPage />,
+      hydrateFallbackElement: <Loading />,
       lazy: async () => {
         const previews = await import('../features/gallery/layout-previews');
         return { Component: previews[name] };

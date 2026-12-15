@@ -1,190 +1,138 @@
-import type { ReactNode } from 'react';
-import { useParams } from 'react-router';
+import { useState, type ReactNode } from 'react';
+import { Link, useParams } from 'react-router';
 
 import { Layout } from '../../app/layout';
 import { AppShell } from '../../shared/layout/app-shell';
-import type { NavGroup, NavItem } from '../../shared/layout/nav';
+import { AttendeeShell } from '../../shared/layout/attendee-shell';
+import type { Crumb, NavGroup, NavItem } from '../../shared/layout/nav';
+import { PageHeader } from '../../shared/layout/page-header';
+import {
+  AdmissionResult,
+  ScannerShell,
+  type AdmissionOutcome,
+} from '../../shared/layout/scanner-shell';
 import { t } from '../../shared/i18n';
 import { td } from '../../shared/i18n/developer';
 import { Page } from '../../shared/page';
+import { useWidthClass } from '../../shared/ui/use-media';
 import {
-  Activity,
-  Building2,
-  CalendarDays,
-  ChartColumn,
-  CircleHelp,
-  ClipboardList,
-  CreditCard,
-  Handshake,
-  LayoutDashboard,
-  Mail,
-  Megaphone,
-  NotebookPen,
-  Palette,
-  Plug,
-  Receipt,
-  ScanLine,
-  ScrollText,
-  Settings,
-  Shield,
-  Store,
-  Ticket,
-  UserCog,
-  Users,
-  Wallet,
+  ArrowLeftRight,
+  Bell,
+  Camera,
+  ChevronLeft,
+  CircleUser,
+  Search,
+  type Icon,
 } from '../../shared/ui/icons';
+import {
+  attendeeBase,
+  attendeeLinks,
+  consoleBase,
+  consoleGroups,
+  itemsOf,
+  publicBase,
+  publicLinks,
+  workspaceBase,
+  workspaceGroups,
+  workspacePrimary,
+} from './preview-menus';
 
 /**
- * Developer previews of the three layouts with sample menus. The menus follow
- * the proposed groups in ORGANIZER_WORKSPACE and PLATFORM_OWNER_CONSOLE; none
- * of the modules exists yet, so every page here is a labelled sample.
+ * Developer previews of the five layouts (P003 §10) with sample menus. None of
+ * the modules exists yet, so every page here is a labelled sample. Header items
+ * that do not work yet appear as labelled placements, not as controls.
  */
 
-function item(base: string, slug: string, label: string, icon: NavItem['icon']): NavItem {
-  return { to: slug === '' ? base : `${base}/${slug}`, label, icon, end: slug === '' };
-}
-
-const workspaceBase = '/preview/workspace';
-const w = (slug: string, label: string, icon: NavItem['icon']) =>
-  item(workspaceBase, slug, label, icon);
-const workspaceGroups: NavGroup[] = [
-  {
-    label: td('previews.group.overview'),
-    items: [w('', td('previews.nav.dashboard'), LayoutDashboard)],
-  },
-  {
-    label: td('previews.group.events'),
-    items: [
-      w('events', td('previews.nav.eventBook'), CalendarDays),
-      w('studio', td('previews.nav.eventStudio'), NotebookPen),
-      w('design', td('previews.nav.designStudio'), Palette),
-      w('operations', td('previews.nav.eventOperations'), ClipboardList),
-    ],
-  },
-  {
-    label: td('previews.group.sales'),
-    items: [
-      w('tickets', td('previews.nav.ticketBook'), Ticket),
-      w('orders', td('previews.nav.orders'), Receipt),
-      w('attendees', td('previews.nav.attendeeBook'), Users),
-    ],
-  },
-  {
-    label: td('previews.group.admission'),
-    items: [w('scan', td('previews.nav.accessControl'), ScanLine)],
-  },
-  {
-    label: td('previews.group.money'),
-    items: [
-      w('payments', td('previews.nav.payments'), CreditCard),
-      w('finance', td('previews.nav.finance'), Wallet),
-    ],
-  },
-  {
-    label: td('previews.group.growth'),
-    items: [
-      w('marketing', td('previews.nav.marketing'), Megaphone),
-      w('communications', td('previews.nav.communications'), Mail),
-      w('partners', td('previews.nav.partnersSponsors'), Handshake),
-    ],
-  },
-  {
-    label: td('previews.group.insight'),
-    items: [w('reports', td('previews.nav.reportsAnalytics'), ChartColumn)],
-  },
-  {
-    label: td('previews.group.administration'),
-    items: [
-      w('integrations', td('previews.nav.integrations'), Plug),
-      w('users', td('previews.nav.usersAccess'), UserCog),
-      w('settings', td('previews.nav.settings'), Settings),
-      w('billing', td('previews.nav.subscriptionBilling'), Store),
-    ],
-  },
-  {
-    label: td('previews.group.support'),
-    items: [w('help', td('previews.nav.helpCentre'), CircleHelp)],
-  },
-];
-// The proposed phone bar (RESPONSIVE_DESIGN): Dashboard, Events, Scan, Tickets, More.
-const workspacePrimary: NavItem[] = [
-  w('', td('previews.nav.dashboard'), LayoutDashboard),
-  w('events', td('previews.nav.events'), CalendarDays),
-  w('scan', td('previews.nav.scan'), ScanLine),
-  w('tickets', td('previews.nav.tickets'), Ticket),
-];
-
-const consoleBase = '/preview/console';
-const c = (slug: string, label: string, icon: NavItem['icon']) =>
-  item(consoleBase, slug, label, icon);
-const consoleGroups: NavGroup[] = [
-  {
-    label: td('previews.group.platform'),
-    items: [
-      c('', td('previews.nav.tenants'), Building2),
-      c('staff', td('previews.nav.staff'), Shield),
-      c('configuration', td('previews.nav.configuration'), Settings),
-    ],
-  },
-  {
-    label: td('previews.group.oversight'),
-    items: [
-      c('audit', td('previews.nav.audit'), ScrollText),
-      c('operations', td('previews.nav.operations'), Activity),
-      c('reports', td('previews.nav.reports'), ChartColumn),
-    ],
-  },
-];
-
-const publicBase = '/preview/public';
-const publicLinks: NavItem[] = [
-  item(publicBase, '', td('previews.nav.home'), LayoutDashboard),
-  item(publicBase, 'discover', td('previews.nav.discoverEvents'), CalendarDays),
-  item(publicBase, 'organizers', td('previews.nav.forOrganizers'), Users),
-  item(publicBase, 'help', td('previews.nav.help'), CircleHelp),
-];
-
-function labelFor(groups: readonly NavGroup[] | readonly NavItem[], path: string): string {
-  const items = groups.flatMap((entry) => ('items' in entry ? entry.items : [entry]));
-  return items.find((entry) => entry.to === path)?.label ?? td('previews.unknown');
-}
-
-function SampleContent({ title }: { title: string }): ReactNode {
-  return (
-    <div className="stack">
-      <h1>{title}</h1>
-      <p className="measure text-text-muted">{td('previews.notice')}</p>
-    </div>
-  );
+function labelFor(menu: readonly NavGroup[] | readonly NavItem[], path: string): string {
+  return itemsOf(menu).find((entry) => entry.to === path)?.label ?? td('previews.unknown');
 }
 
 function pathOf(base: string, section: string | undefined) {
   return section ? `${base}/${section}` : base;
 }
 
+/** A trail back to the first item of the menu, unless this is that page. */
+function crumbsFor(menu: readonly NavGroup[], path: string): Crumb[] {
+  const [home] = itemsOf(menu);
+  return home && home.to !== path ? [{ label: home.label, to: home.to }] : [];
+}
+
+/** Where a future control will sit. Text, not a control, so it cannot be mistaken for one. */
+function Placement({
+  icon: PlacementIcon,
+  label,
+  compact,
+}: {
+  icon: Icon;
+  label: string;
+  /** Icon only, with the words kept for screen readers. */
+  compact: boolean;
+}): ReactNode {
+  return (
+    <span className="placement" data-compact={compact || undefined}>
+      <PlacementIcon className="placement-icon" />
+      <span className={compact ? 'visually-hidden' : undefined}>{label}</span>
+    </span>
+  );
+}
+
+/** Words on desktops; icons on phones and tablets, where the header is short of room. */
+function HeaderPlacements(): ReactNode {
+  const compact = useWidthClass() !== 'wide';
+  return (
+    <div className="placements" role="group" aria-label={td('previews.placements')}>
+      <Placement
+        icon={ArrowLeftRight}
+        label={td('previews.placement.switcher')}
+        compact={compact}
+      />
+      <Placement icon={Search} label={td('previews.placement.search')} compact={compact} />
+      <Placement icon={Bell} label={td('previews.placement.notifications')} compact={compact} />
+      <Placement icon={CircleUser} label={td('previews.placement.profile')} compact={compact} />
+    </div>
+  );
+}
+
+function SamplePage({ title, crumbs }: { title: string; crumbs: readonly Crumb[] }): ReactNode {
+  return (
+    <PageHeader
+      title={title}
+      crumbs={crumbs}
+      description={<p className="measure text-text-muted">{td('previews.notice')}</p>}
+      actions={<span className="placement">{td('previews.placement.actions')}</span>}
+    />
+  );
+}
+
 export function WorkspacePreview(): ReactNode {
   const { section } = useParams();
+  const path = pathOf(workspaceBase, section);
   return (
     <AppShell
       variant="workspace"
       title={td('previews.workspaceName')}
       groups={workspaceGroups}
       primary={workspacePrimary}
+      tools={<HeaderPlacements />}
     >
       <title>
         {t('page.title', { page: td('previews.workspaceTitle'), product: t('product') })}
       </title>
-      <SampleContent title={labelFor(workspaceGroups, pathOf(workspaceBase, section))} />
+      <SamplePage
+        title={labelFor(workspaceGroups, path)}
+        crumbs={crumbsFor(workspaceGroups, path)}
+      />
     </AppShell>
   );
 }
 
 export function ConsolePreview(): ReactNode {
   const { section } = useParams();
+  const path = pathOf(consoleBase, section);
   return (
     <AppShell variant="console" title={td('previews.consoleName')} groups={consoleGroups}>
       <title>{t('page.title', { page: td('previews.consoleTitle'), product: t('product') })}</title>
-      <SampleContent title={labelFor(consoleGroups, pathOf(consoleBase, section))} />
+      <SamplePage title={labelFor(consoleGroups, path)} crumbs={crumbsFor(consoleGroups, path)} />
     </AppShell>
   );
 }
@@ -197,5 +145,81 @@ export function PublicPreview(): ReactNode {
         <p className="measure text-text-muted">{td('previews.notice')}</p>
       </Page>
     </Layout>
+  );
+}
+
+export function AttendeePreview(): ReactNode {
+  const { section } = useParams();
+  const title = labelFor(attendeeLinks, pathOf(attendeeBase, section));
+  return (
+    <AttendeeShell links={attendeeLinks}>
+      <title>
+        {t('page.title', { page: td('previews.attendeeTitle'), product: t('product') })}
+      </title>
+      <div className="stack">
+        <h1>{title}</h1>
+        <p className="text-text-muted">{td('previews.attendeeNotice')}</p>
+      </div>
+    </AttendeeShell>
+  );
+}
+
+const outcomes: readonly { value: AdmissionOutcome; label: string }[] = [
+  { value: 'admit', label: td('previews.scanner.admit') },
+  { value: 'already-used', label: td('previews.scanner.alreadyUsed') },
+  { value: 'rejected', label: td('previews.scanner.rejected') },
+  { value: 'offline', label: td('previews.scanner.offline') },
+];
+
+export function ScannerPreview(): ReactNode {
+  const [outcome, setOutcome] = useState<AdmissionOutcome>('admit');
+  return (
+    <ScannerShell
+      details={[
+        { label: t('scanner.event'), value: td('previews.scanner.eventName') },
+        { label: t('scanner.gate'), value: td('previews.scanner.gateName') },
+        { label: t('scanner.session'), value: td('previews.scanner.sessionName') },
+      ]}
+      exit={
+        <Link to="/gallery" className="button icon-button" data-variant="quiet">
+          <ChevronLeft className="button-icon" />
+          <span className="visually-hidden">{td('previews.scanner.exit')}</span>
+        </Link>
+      }
+    >
+      <title>{t('page.title', { page: td('previews.scannerTitle'), product: t('product') })}</title>
+      <h1 className="visually-hidden">{t('scanner.title')}</h1>
+      <div className="scanner-viewport">
+        <Camera className="scanner-viewport-icon" />
+        <p>{td('previews.scanner.noCamera')}</p>
+      </div>
+
+      <fieldset className="scanner-demo">
+        <legend>{td('previews.scanner.choose')}</legend>
+        {outcomes.map((option) => (
+          <label key={option.value} className="scanner-demo-option">
+            <input
+              type="radio"
+              name="outcome"
+              value={option.value}
+              checked={outcome === option.value}
+              onChange={() => {
+                setOutcome(option.value);
+              }}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <AdmissionResult
+        outcome={outcome}
+        when={td('previews.scanner.when')}
+        gate={td('previews.scanner.otherGate')}
+        note={<p className="demo-label">{td('previews.scanner.demonstration')}</p>}
+      />
+
+      <span className="placement">{td('previews.placement.manualCode')}</span>
+    </ScannerShell>
   );
 }

@@ -3,11 +3,12 @@ import { Link, NavLink } from 'react-router';
 
 import { t } from '../i18n';
 import { Drawer } from '../ui/dialog';
-import { Ellipsis, Menu } from '../ui/icons';
+import { Ellipsis, Menu, PanelLeftClose, PanelLeftOpen } from '../ui/icons';
 import { Logo } from '../ui/logo';
 import { ThemeSelect } from '../ui/theme-select';
 import { ToastRegion } from '../ui/toast';
 import { useWidthClass } from '../ui/use-media';
+import { useStoredFlag } from './stored-flag';
 import { useFocusMainOnNavigate, type NavGroup, type NavItem } from './nav';
 
 /**
@@ -17,16 +18,20 @@ import { useFocusMainOnNavigate, type NavGroup, type NavItem } from './nav';
  * |---------|-----------------------------------|------------------------|
  * | Phone   | Bottom bar of up to five, the last "More" | Top bar with a menu |
  * | Tablet  | Icon rail                         | Icon rail              |
- * | Desktop | Sidebar                           | Dark sidebar with the logo |
+ * | Desktop | Sidebar that collapses to the rail | Dark sidebar with the logo |
  *
  * The console is dark and carries the platform's name, so nobody mistakes it
- * for a customer's workspace. The workspace name is always visible.
+ * for a customer's workspace. The workspace name is always visible, and the
+ * workspace carries a restrained "Powered by Tick'Events" line (P003 §12).
+ * A collapsed sidebar becomes the icon rail, which keeps every label, and the
+ * choice is remembered on this device.
  */
 export function AppShell({
   variant,
   title,
   groups,
   primary = [],
+  tools,
   children,
 }: {
   variant: 'workspace' | 'console';
@@ -35,12 +40,17 @@ export function AppShell({
   groups: readonly NavGroup[];
   /** Workspace on phones: up to four destinations for the bottom bar. */
   primary?: readonly NavItem[];
+  /** Extra header items, such as search or the profile menu, before the theme. */
+  tools?: ReactNode;
   children: ReactNode;
 }): ReactNode {
   const width = useWidthClass();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useStoredFlag('tickevents-sidebar-collapsed');
+  const sidebarId = useId();
   useFocusMainOnNavigate();
   const bottomBar = variant === 'workspace' && width === 'narrow';
+  const rail = width === 'medium' || (width === 'wide' && collapsed);
 
   return (
     <div className="app-shell" data-variant={variant} data-width={width}>
@@ -48,6 +58,25 @@ export function AppShell({
         {t('skipToContent')}
       </a>
       <header className="app-header">
+        {width === 'wide' && (
+          <button
+            type="button"
+            className="button icon-button"
+            data-variant="quiet"
+            aria-label={t('navigation.sidebar')}
+            aria-expanded={!collapsed}
+            aria-controls={sidebarId}
+            onClick={() => {
+              setCollapsed(!collapsed);
+            }}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="button-icon" />
+            ) : (
+              <PanelLeftClose className="button-icon" />
+            )}
+          </button>
+        )}
         {variant === 'console' ? (
           <Link to="/" className="logo-link app-header-logo">
             <Logo />
@@ -55,6 +84,7 @@ export function AppShell({
         ) : null}
         <p className="app-title">{title}</p>
         <div className="app-header-tools">
+          {tools}
           <ThemeSelect />
           {variant === 'console' && width === 'narrow' && (
             <button
@@ -73,8 +103,14 @@ export function AppShell({
       </header>
 
       {width !== 'narrow' && (
-        <nav className="app-sidebar" data-rail={width === 'medium' || undefined} aria-label={title}>
-          <NavGroups groups={groups} rail={width === 'medium'} />
+        <nav
+          id={sidebarId}
+          className="app-sidebar"
+          data-rail={rail || undefined}
+          aria-label={title}
+        >
+          <NavGroups groups={groups} rail={rail} />
+          {variant === 'workspace' && !rail && <PoweredBy />}
         </nav>
       )}
 
@@ -86,7 +122,7 @@ export function AppShell({
         <nav className="bottom-bar" aria-label={title}>
           <ul>
             {primary.slice(0, 4).map((item) => (
-              <li key={item.to}>
+              <li key={item.id}>
                 <NavLink to={item.to} end={item.end ?? false} className="bottom-bar-link">
                   <item.icon className="bottom-bar-icon" />
                   <span>{item.label}</span>
@@ -138,7 +174,7 @@ function NavGroups({
   return (
     <div className="nav-groups">
       {groups.map((group, index) => (
-        <div key={group.label} className="nav-group">
+        <div key={group.id} className="nav-group">
           {/* On the rail the group name is for screen readers only. */}
           <p
             className={rail ? 'visually-hidden' : 'nav-group-label'}
@@ -148,7 +184,7 @@ function NavGroups({
           </p>
           <ul aria-labelledby={`${prefix}-${String(index)}`}>
             {group.items.map((item) => (
-              <li key={item.to}>
+              <li key={item.id}>
                 <NavLink
                   to={item.to}
                   end={item.end ?? false}
@@ -167,4 +203,9 @@ function NavGroups({
       ))}
     </div>
   );
+}
+
+/** A quiet platform credit for organizer-branded areas. Text only, never the logo. */
+export function PoweredBy(): ReactNode {
+  return <p className="powered-by">{t('poweredBy', { product: t('product') })}</p>;
 }

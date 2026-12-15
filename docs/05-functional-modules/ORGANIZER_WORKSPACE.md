@@ -4,19 +4,21 @@
 
 ## Navigation
 
-Twenty modules are too many for a flat menu. Proposed groups:
+Twenty modules are too many for a flat menu. Proposed groups, from P003 §13 (they replace the earlier nine groups; the scope is unchanged):
 
 | Group | Modules |
 |---|---|
-| Overview | Dashboard |
-| Events | Event Book, Event Studio, Design Studio, Event Operations |
-| Sales | Ticket Book, Orders, Attendee Book |
-| Admission | Access Control |
-| Money | Payments, Finance |
-| Growth | Marketing, Communications, Partners & Sponsors |
-| Insight | Reports & Analytics |
-| Administration | Integrations, Users & Access, Settings, Subscription & Billing |
-| Support | Help Centre |
+| Overview | M01 Dashboard |
+| Events | M02 Event Book, M03 Event Studio, M04 Design Studio |
+| Ticketing & Attendees | M05 Ticket Book, M06 Attendee Book, M07 Orders |
+| Event Operations | M08 Access Control, M09 Event Operations, M14 Partners & Sponsors |
+| Growth & Engagement | M12 Marketing, M13 Communications |
+| Finance & Intelligence | M10 Payments, M11 Finance, M15 Reports & Analytics |
+| Administration | M16 Integrations, M17 Users & Access, M18 Settings, M19 Subscription & Billing, M20 Help Centre |
+
+Menus use the module ids as stable identifiers, so wording and grouping can change without breaking links, tests or permissions. Each item can name the permission the backend checks.
+
+**Shell (P02-M10, layout only):** a desktop sidebar that collapses to an icon rail and remembers the choice; the workspace name in the header; breadcrumbs, page title and an actions area on each page; a quiet "Powered by Tick'Events" line. Places for the workspace switcher, search, notifications and profile are reserved and appear only in developer previews until they work.
 
 Users see only modules they have permission to use. Modules that are not built yet do not appear as dead links. The workspace name is always visible. Mobile navigation is described in [RESPONSIVE_DESIGN](../03-brand-and-design/RESPONSIVE_DESIGN.md#layout).
 

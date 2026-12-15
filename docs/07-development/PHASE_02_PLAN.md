@@ -1,6 +1,6 @@
 # Phase 02 plan: brand identity, design system and application experience
 
-**Status:** Approved 2026-12-13 (D-018). P02-M1 merged to `main` (pull request #3; D-121 approved). P02-M2 merged (pull request #4): complete tokens; the logo stays as approved until vector and light versions arrive (GAP-001). P02-M3 merged (pull request #5). P02-M4 merged (pull request #7; D-123 and D-124 approved): form fields, error summary, and money, phone and time fields that assume no country. Combobox and file upload are deferred to P02-M7 and the storage decision. P02-M5 merged (pull request #9). P02-M6 merged (pull request #10). P02-M7 merged (pull request #11): public, workspace and console layouts, previewed with sample menus in developer builds. P02-M8 merged (pull request #12): translation with React Intl, text in catalogues, a pseudo-language for text 40% longer. P02-M9 Implemented: the interface follows the TE palette (values approved, D-125 and D-025; every contrast pair passes) and the full icon set is generated from the approved master. **Extended on 2026-12-14 by Development Prompt 003 (D-024):** revised brand colours, attendee and scanner shells, more components and a fuller completion report. See the [amendment](#amendment-development-prompt-003).
+**Status:** Approved 2026-12-13 (D-018). P02-M1 merged to `main` (pull request #3; D-121 approved). P02-M2 merged (pull request #4): complete tokens; the logo stays as approved until vector and light versions arrive (GAP-001). P02-M3 merged (pull request #5). P02-M4 merged (pull request #7; D-123 and D-124 approved): form fields, error summary, and money, phone and time fields that assume no country. Combobox and file upload are deferred to P02-M7 and the storage decision. P02-M5 merged (pull request #9). P02-M6 merged (pull request #10). P02-M7 merged (pull request #11): public, workspace and console layouts, previewed with sample menus in developer builds. P02-M8 merged (pull request #12): translation with React Intl, text in catalogues, a pseudo-language for text 40% longer. P02-M9 Implemented: the interface follows the TE palette (values approved, D-125 and D-025; every contrast pair passes) and the full icon set is generated from the approved master. P02-M10 Implemented: attendee portal and scanner shells; workspace and console menus regrouped to P003 §13 and §14 with stable ids; collapsible sidebar, breadcrumbs and page header. **Extended on 2026-12-14 by Development Prompt 003 (D-024):** revised brand colours, attendee and scanner shells, more components and a fuller completion report. See the [amendment](#amendment-development-prompt-003).
 
 ## Objective
 
@@ -36,7 +36,7 @@ One accessible set of components and page layouts that every later phase uses, p
 | P02-M8 | Translation setup; existing text moved; text 40% longer tested | No user-facing text in components |
 | P02-M9 | Revised brand colours and asset set (P003 §3 to §6) | Contrast tests pass in both themes; icon sizes generated from the approved master; owner decides D-125 |
 | P02-M10 | Application shells: attendee portal and scanner added; workspace and console extended and regrouped (P003 §10 to §16) | Each works from 320 to 1920 px, by touch and by keyboard; previews labelled |
-| P02-M11 | Components the shells need (P003 §17 to §21) | Same standard as P02-M3 to M6 |
+| P02-M11 | Components the shells need (P003 §17 to §21), and the public hero, feature and event cards (P003 §11) | Same standard as P02-M3 to M6 |
 | P02-M12 | Event Design Studio preparation (documentation only) and a component documentation pass (P003 §23, P02-A1) | Patterns documented; every component documented |
 | P02-M13 | Verification, screenshots, completion report and the Phase 03 plan (P003 §29, §34) | Acceptance criteria below are evidenced; work stops for approval |
 
@@ -71,6 +71,8 @@ Received 2026-12-14 and recorded as D-024. P003 restates Phase 02 and adds to it
 | Public site | Top bar with a menu | Top bar | Top bar with links |
 | Organizer workspace | Bottom bar of five, plus a full menu | Icon rail | Sidebar |
 | Owner console | Top bar with a menu | Icon rail | Sidebar, visibly different from the workspace |
+| Attendee portal | Bottom bar of five | Tab row | Tab row, one column |
+| Scanner | No menu; event, gate, session and connection in the bar | Same | Same |
 
 Hiding a menu item is a convenience. The backend decides what a person may do.
 

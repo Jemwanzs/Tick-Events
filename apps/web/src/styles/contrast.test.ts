@@ -45,11 +45,13 @@ const pairs = [
   ['action-text', 'action-hover', 4.5] as const,
   ['danger-text', 'danger-hover', 4.5] as const,
   ['danger-text', 'danger-bg', 4.5] as const,
+  ['admit-text', 'admit-bg', 4.5] as const,
+  ['deny-text', 'deny-bg', 4.5] as const,
   // Header links and the console's sidebar.
   ['header-focus', 'header', 4.5] as const,
   // Quiet and secondary buttons put link or text colour on a surface: covered above.
   // Filled buttons must also stand out from the page behind them.
-  ...['border-input', 'focus', 'action-bg'].flatMap((name) => [
+  ...['border-input', 'focus', 'action-bg', 'admit-bg', 'deny-bg'].flatMap((name) => [
     [name, 'bg', 3] as const,
     [name, 'surface', 3] as const,
     [name, 'surface-raised', 3] as const,
@@ -66,5 +68,5 @@ test('every token the pairs name exists, in both themes', () => {
     expect(light, name).toMatch(/^#[\da-f]{6}$/);
     expect(dark, name).toMatch(/^#[\da-f]{6}$/);
   }
-  expect(tokens.size).toBeGreaterThanOrEqual(21);
+  expect(tokens.size).toBeGreaterThanOrEqual(25);
 });

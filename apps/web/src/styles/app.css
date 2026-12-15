@@ -1301,7 +1301,8 @@ main:focus {
   border: 0;
   background: none;
   color: var(--color-text-muted);
-  font: var(--type-small);
+  /* Small enough that "Dashboard" fits a fifth of a 320px phone without breaking. */
+  font: 400 0.75rem / 1.25 var(--font-sans);
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -1311,6 +1312,331 @@ main:focus {
 .bottom-bar-link[aria-current='page'] {
   box-shadow: inset 0 3px 0 currentcolor;
   color: var(--color-text);
+  font-weight: 700;
+}
+
+/* The sidebar's credit sits at its foot. */
+.app-sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+.powered-by {
+  margin-block-start: auto;
+  padding: var(--space-4) var(--space-6);
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+/* Where a future header control will sit: text in a dashed box, never a control. */
+.placements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.placement {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-3);
+  border: 1px dashed var(--color-border-input);
+  border-radius: var(--radius-control);
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.placement[data-compact] {
+  padding-inline: var(--space-2);
+}
+
+.placement-icon {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+/* Page header: breadcrumbs, heading, and actions that wrap below on phones. */
+.page-header {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.page-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.page-header-text {
+  display: grid;
+  flex: 1 1 20rem;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.breadcrumbs ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  list-style: none;
+  font: var(--type-small);
+}
+
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  color: var(--color-link);
+}
+
+.breadcrumbs [aria-current='page'] {
+  color: var(--color-text-muted);
+}
+
+.breadcrumb-separator {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--color-text-muted);
+}
+
+.breadcrumb-separator:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* Attendee portal: one readable column; tabs from 40rem, a bottom bar below. */
+.attendee-column {
+  max-inline-size: 44rem;
+}
+
+.attendee-tabs {
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.attendee-tabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+}
+
+.attendee-tab {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-3);
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.attendee-tab:hover {
+  color: var(--color-text);
+}
+
+.attendee-tab[aria-current='page'] {
+  box-shadow: inset 0 -3px 0 currentcolor;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.site-main[data-bottom-bar] {
+  padding-block-end: calc(4.5rem + env(safe-area-inset-bottom) + var(--space-6));
+}
+
+/* Scanner: dark bar in both themes, large type, one column. */
+.scanner-shell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-block-size: 100dvh;
+}
+
+.scanner-header {
+  padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) var(--space-3)
+    max(var(--space-4), env(safe-area-inset-left));
+  background: var(--color-header);
+  color: var(--color-header-focus);
+}
+
+.scanner-header :focus-visible {
+  outline-color: var(--color-header-focus);
+}
+
+.scanner-header .button {
+  color: var(--color-header-focus);
+}
+
+.scanner-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.scanner-title {
+  flex: 1 1 6rem;
+  font: var(--type-h2);
+}
+
+.network-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-size);
+  font-weight: 600;
+}
+
+.network-status-icon {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.scanner-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  overflow-wrap: anywhere;
+}
+
+.scanner-details dt {
+  font: var(--type-small);
+}
+
+.scanner-details dd {
+  font-weight: 600;
+}
+
+.scanner-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+  padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right)) var(--space-12)
+    max(var(--space-4), env(safe-area-inset-left));
+  overflow-wrap: anywhere;
+}
+
+.scanner-main:focus {
+  outline: none;
+}
+
+.scanner-viewport {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  min-block-size: 12rem;
+  padding: var(--space-6);
+  border: 2px dashed var(--color-border-input);
+  border-radius: var(--radius-card);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.scanner-viewport-icon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+}
+
+.scanner-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.scanner-demo legend {
+  padding-inline: var(--space-1);
+  font-weight: 600;
+}
+
+.scanner-demo-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-size);
+}
+
+.scanner-demo-option input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--color-action-bg);
+}
+
+/* The result: icon, instruction and reason, readable at arm's length. */
+.admission-result {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 3px solid transparent;
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+
+.admission-result[data-outcome='admit'] {
+  background: var(--color-admit-bg);
+  color: var(--color-admit-text);
+}
+
+.admission-result[data-outcome='already-used'],
+.admission-result[data-outcome='rejected'] {
+  background: var(--color-deny-bg);
+  color: var(--color-deny-text);
+}
+
+/* Neither green nor red: nothing was checked. */
+.admission-result[data-outcome='offline'] {
+  border-color: var(--color-text);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.admission-result-icon {
+  inline-size: 4rem;
+  block-size: 4rem;
+}
+
+.admission-result-title {
+  font: 700 clamp(2rem, 1.5rem + 2.5vw, 3rem) / 1.1 var(--font-sans);
+}
+
+.admission-result-reason {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.demo-label {
+  padding: 0 var(--space-3);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-pill);
+  font: var(--type-small);
   font-weight: 700;
 }
 
@@ -1503,6 +1829,10 @@ code {
 
   .app-sidebar {
     inline-size: 16rem;
+  }
+
+  .app-sidebar[data-rail] {
+    inline-size: auto;
   }
 
   .home {

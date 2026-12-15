@@ -6,16 +6,16 @@
 |---|---|
 | Current phase | P02 Brand identity, design system and application experience |
 | Phase status | P01: complete and approved (D-018). P02: in progress, extended by Development Prompt 003 (D-024) |
-| Last completed milestone | P02-M8 translation, merged 2026-12-14 (pull request #12) |
-| Current milestone | P02-M9 brand colours and asset set: Implemented and Verified, colours approved (D-025); pull request #15 awaits merge after #14 |
+| Last completed milestone | P02-M8 translation, merged 2026-12-14 (pull request #12). P02-M9 colours Verified and approved (D-025), pull request #15 |
+| Current milestone | P02-M10 application shells: Implemented and Verified on its branch, in review |
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) with its [P003 amendment](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). Deployments wait for CI. No public address, no API or database yet |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **P02-M10: attendee portal and scanner shells; workspace and console menus regrouped. Owner: merge #14, then #15** |
+| **Next action** | **P02-M11: components the shells need, and the public hero, feature and event cards. Owner: merge #14, #15, then P02-M10** |
 
 ## Decisions needed now
 
-1. Merge pull request #14 (P003 records), then #15 (P02-M9). Merging deploys.
+1. Merge pull requests in order: #14 (P003 records), #15 (P02-M9), then P02-M10. Each builds on the one before. Merging deploys.
 2. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
 3. Supply vector, light and single-colour versions of the logo (GAP-001).
 4. Start legal advice on ticket money and data transfer (D-201, D-203).

@@ -85,7 +85,7 @@ Dialogs are full screen below 40rem and centred above, as RESPONSIVE_DESIGN requ
 
 A toast never carries the only copy of something that needs action. Put errors next to their cause.
 
-## Layouts and navigation (P02-M7)
+## Layouts and navigation (P02-M7, P02-M10)
 
 Code is in `apps/web/src/shared/layout/`. Menus take their items as data and list only what is built and allowed: no dead links. Hiding an item is a convenience; the backend decides what a person may do.
 
@@ -94,13 +94,22 @@ Code is in `apps/web/src/shared/layout/`. Menus take their items as data and lis
 | Public site (`PublicHeader`) | Top bar; links behind a Menu button (`aria-expanded`; Escape closes and returns focus) | Same | Links in the bar |
 | Organizer workspace (`AppShell variant="workspace"`) | Bottom bar of four destinations plus More, which opens every group in a side panel | Icon rail: icon over a short label | Grouped sidebar |
 | Owner console (`AppShell variant="console"`) | Dark top bar with the logo and a Menu button | Dark icon rail | Dark sidebar |
+| Attendee portal (`AttendeeShell`) | Dark top bar with the logo; bottom bar of at most five destinations, no More | Tab row under the header | Same; one 44rem column |
+| Scanner (`ScannerShell`) | Dark bar: back, "Scanner", connection state, theme; event, gate and session underneath. No menu | Same, one 40rem column | Same |
 
 - The current page is marked with `aria-current="page"`, a bar and bold text, not colour alone.
 - After navigation, focus moves to the main content, as a full page load would.
 - The workspace name is always in the header.
 - The bottom bar sits above the safe area, and the page is padded so the bar never covers its end.
 - The real public site has no menu yet, because no public pages exist.
-- Developer builds show each layout, with the proposed module lists as sample menus, at `/preview/public`, `/preview/workspace` and `/preview/console`.
+- On desktops the workspace and console sidebar collapses to the icon rail with the "Side menu" button (`aria-expanded`). Every destination and its label stay reachable, and the choice is remembered on the device (`useStoredFlag`, for interface preferences only).
+- Menu items carry a stable `id` (the module id M01 to M20 in the workspace; `X05.*` in the console, `X02.*` in the attendee portal) and an optional `permission` for permission-aware menus later. Groups have ids too. Renaming or regrouping never changes an id.
+- `PageHeader` gives a page its breadcrumbs (`Breadcrumbs`: a `nav` named "Breadcrumb", links for the trail, `aria-current="page"` on the last step, which is not a link), the one `h1`, a description and an actions area that wraps under the heading on phones.
+- The workspace sidebar ends with a quiet "Powered by Tick'Events" line (`PoweredBy`), text only. The organizer's name stays the main identity.
+- A contextual right panel uses the existing side panel (`Drawer`, P02-M5).
+- Header controls that are not built (workspace switcher, search, notifications, profile) and page actions appear only in the developer previews, as dashed, labelled placements that are text, not controls.
+- The scanner has `NetworkStatus` (the browser's connection, in words and an icon) and `AdmissionResult`. A result fills the width with an icon, one instruction ("Admit" or "Do not admit"), a reason and colour. Only admit is green; every refusal is red with its reason; "Already used" names the earlier time and gate and says a supervisor may override (D-230). With no connection it shows "No connection" in neither colour and never admits (ACCESS_CONTROL). The scanner has no camera and validates nothing until Phase 10 (D-012).
+- Developer builds show each layout, with the proposed module lists as sample menus, at `/preview/public`, `/preview/workspace`, `/preview/console`, `/preview/attendee` and `/preview/scanner`. Scanner results there are chosen by hand and labelled "Demonstration: not a real result".
 
 ## Text (P02-M8)
 

@@ -44,6 +44,12 @@
   --color-warning: light-dark(#8a5300, #f0c255);
   --color-error: light-dark(#b42318, #ff8a7a);
   --color-info: light-dark(#1f5f99, #8ec5ff);
+  /* Scan results fill the screen (ACCESS_CONTROL). Only admit is green; every
+     refusal is the same red, with its reason in words. Never brand colours. */
+  --color-admit-bg: light-dark(#1e6b3a, #6fd08f);
+  --color-admit-text: light-dark(#ffffff, #101014);
+  --color-deny-bg: light-dark(#b42318, #ff8a7a);
+  --color-deny-text: light-dark(#ffffff, #101014);
 
   /* The same in both themes. The approved logo needs a dark surface. */
   --color-header: #101014;

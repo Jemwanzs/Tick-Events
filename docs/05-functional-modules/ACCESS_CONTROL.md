@@ -59,6 +59,8 @@ When several problems apply, the backend returns one result in a fixed order: au
 - The screen stays awake where the device supports it.
 - App updates are not applied in the middle of a shift.
 
+**Layout foundation (P02-M10):** `ScannerShell` keeps event, gate, session and connection state in view with no menu. `AdmissionResult` shows admit in green; already used and every other refusal in red with the reason in words; and "No connection" in a neutral style that never admits. Each result has an icon and words, so it does not rely on colour. There is no camera, validation or manual entry yet; the developer preview labels each result "Demonstration: not a real result".
+
 ## Re-entry
 
 The organizer chooses: no re-entry, a fixed number of entries, or exit and re-entry scans. Each entry is recorded. The default is single entry.
