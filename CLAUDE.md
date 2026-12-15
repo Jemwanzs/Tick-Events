@@ -38,7 +38,7 @@ React, Vite, TypeScript, Rust, PostgreSQL, Git and GitHub, Railway. Do not subst
 **Interface**
 - Build from 320px upwards. Verify at the widths in the [responsive test matrix](docs/08-quality-assurance/RESPONSIVE_TEST_MATRIX.md), in light and dark modes.
 - Target WCAG 2.2 AA. Take colours from [design tokens](docs/03-brand-and-design/DESIGN_TOKENS.md), never hardcoded hex values.
-- Default font is Outfit. The approved logo is the "TE" monogram in `assets/brand/logo/` (D-017). Use it through the `Logo` component, on dark surfaces only. Never redraw or recolour it.
+- Default font is Outfit. The approved logo is the "TE" monogram in `assets/brand/logo/` (D-017). Use it through the `Logo` component, on dark surfaces only. Never redraw or recolour it. The checkmark identity is retired. Interface colours are moving to the logo's palette (D-024, values proposed in D-125).
 
 **Global readiness**
 - Never hardcode Kenya, KES, +254 or East Africa Time. Store UTC instants and the event's IANA timezone. User-facing text goes through i18n.
@@ -57,7 +57,7 @@ Follow [DEVELOPMENT_WORKFLOW](docs/07-development/DEVELOPMENT_WORKFLOW.md): revi
 
 - Starting a new phase.
 - Pushing to the remote, unless the owner has approved that push or a standing push policy.
-- Deploying, provisioning anything on Railway, or activating any paid service.
+- Deploying, provisioning anything on Railway, or activating any paid service. Merging to `main` deploys the web service on Railway (D-024), and only the owner merges.
 - Adding a core technology, or a dependency that the policy says needs approval.
 - Force-pushing, rewriting shared history, deleting branches or discarding changes.
 - Destructive migrations, or any change to money, admission or tenant isolation semantics.
