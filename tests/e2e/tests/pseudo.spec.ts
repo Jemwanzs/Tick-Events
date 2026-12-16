@@ -11,6 +11,8 @@ const pages = [
   '/preview/public',
   '/preview/workspace',
   '/preview/console',
+  '/preview/attendee',
+  '/preview/scanner',
 ] as const;
 
 async function open(page: Page, path: string, width: number) {

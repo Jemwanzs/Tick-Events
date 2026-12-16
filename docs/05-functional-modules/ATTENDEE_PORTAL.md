@@ -27,6 +27,10 @@ Phone numbers are reassigned between people over time, so a phone number alone s
 | Apple or Google Wallet pass | Later | Requires provider accounts |
 | Download or delete my data | By P13 | See [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md) |
 
+## Layout (P02-M10)
+
+Phone first (P003 §15). Five destinations at most, so a phone shows them all in a bottom bar without a More menu; from tablets they sit in a tab row under the header. Proposed destinations (D-127): My tickets, History, Messages, Support, Profile. Event information, registration, ticket choice, checkout and confirmation are steps in a purchase, not menu destinations. Content keeps one readable column. The header carries the Tick'Events logo; organizer branding appears on each event and pass. Only a labelled preview exists; no tickets, orders or payments.
+
 ## The pass on screen
 
 Event name, date, time with timezone, venue, attendee name, category, QR code and organizer branding. The mobile number is masked by default. Nationality appears only if the organizer lawfully collects it and chooses to show it.

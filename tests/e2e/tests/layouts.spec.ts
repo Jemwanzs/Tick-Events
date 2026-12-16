@@ -2,11 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { expectAccessible, expectFits, expectTouchTargets } from '../checks.ts';
 
-// Developer previews of the three layouts, with sample menus.
+// Developer previews of the five layouts (P003 §10), with sample menus.
 const previews = {
   public: { path: '/preview/public', heading: 'Home' },
   workspace: { path: '/preview/workspace', heading: 'Dashboard' },
-  console: { path: '/preview/console', heading: 'Tenants' },
+  console: { path: '/preview/console', heading: 'Global Dashboard' },
+  attendee: { path: '/preview/attendee', heading: 'My tickets' },
+  scanner: { path: '/preview/scanner', heading: 'Scanner' },
 } as const;
 
 async function open(page: Page, name: keyof typeof previews, width: number) {
@@ -78,7 +80,7 @@ test('workspace on a tablet: an icon rail with every module and no bottom bar', 
 test('workspace on a desktop: a grouped sidebar that works by keyboard', async ({ page }) => {
   await open(page, 'workspace', 1280);
   const sidebar = page.getByRole('navigation', { name: 'Sample Events Co.' });
-  await expect(sidebar.getByRole('list', { name: 'Sales' })).toBeVisible();
+  await expect(sidebar.getByRole('list', { name: 'Ticketing & Attendees' })).toBeVisible();
   // The workspace name stays visible.
   await expect(page.getByText('Sample Events Co.', { exact: true })).toBeVisible();
 
@@ -95,8 +97,8 @@ test('the console is dark, carries the logo and has a menu on phones', async ({ 
   await expect(page.getByRole('banner').getByRole('img', { name: "Tick'Events" })).toBeVisible();
   await page.getByRole('button', { name: 'Menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Platform console' });
-  await menu.getByRole('link', { name: 'Audit' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Audit' })).toBeVisible();
+  await menu.getByRole('link', { name: 'Audit Logs' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Audit Logs' })).toBeVisible();
 
   // Visibly different from a workspace: the header uses the dark surface.
   const consoleHeader = await page
@@ -131,6 +133,108 @@ test('public site: a menu on phones, links in the bar on desktops', async ({ pag
   await expect(
     page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Help' }),
   ).toBeVisible();
+});
+
+test('workspace on a desktop: the sidebar collapses to the rail and stays that way', async ({
+  page,
+}) => {
+  await open(page, 'workspace', 1280);
+  const toggle = page.getByRole('button', { name: 'Side menu' });
+  const sidebar = page.getByRole('navigation', { name: 'Sample Events Co.' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(sidebar.getByText("Powered by Tick'Events")).toBeVisible();
+  const open_ = (await sidebar.boundingBox())?.width ?? 0;
+
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar).toHaveAttribute('data-rail', 'true');
+  // Collapsed, every destination is still there, with its label.
+  await expect(sidebar.getByRole('link')).toHaveCount(20);
+  await expect(sidebar.getByRole('link', { name: 'Orders' })).toBeVisible();
+  expect((await sidebar.boundingBox())?.width ?? 0).toBeLessThan(open_);
+  await expectFits(page);
+  await expectAccessible(page);
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Side menu' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await page.getByRole('button', { name: 'Side menu' }).click();
+  await expect(sidebar).not.toHaveAttribute('data-rail');
+});
+
+test('workspace pages have breadcrumbs back to the dashboard, and placements are not controls', async ({
+  page,
+}) => {
+  await open(page, 'workspace', 1280);
+  // The dashboard is the start of the trail, so it has none.
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
+  await page
+    .getByRole('navigation', { name: 'Sample Events Co.' })
+    .getByRole('link', { name: 'Orders' })
+    .click();
+  const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+  await expect(trail.getByText('Orders')).toHaveAttribute('aria-current', 'page');
+  await trail.getByRole('link', { name: 'Dashboard' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+
+  const placements = page.getByRole('group', { name: 'Header placements, not built yet' });
+  await expect(placements.getByText('Search')).toBeVisible();
+  await expect(placements.locator('a, button, input, select')).toHaveCount(0);
+});
+
+test('attendee portal: five destinations in a bottom bar on phones, tabs from tablets', async ({
+  page,
+}) => {
+  await open(page, 'attendee', 320);
+  const bar = page.getByRole('navigation', { name: 'Your tickets and account' });
+  await expect(bar.getByRole('link')).toHaveCount(5);
+  await expect(page.getByRole('button', { name: 'More' })).toHaveCount(0);
+  await bar.getByRole('link', { name: 'History' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
+  await expect(bar.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#main')).toBeFocused();
+
+  await open(page, 'attendee', 768);
+  const tabs = page.getByRole('navigation', { name: 'Your tickets and account' });
+  await expect(tabs.getByRole('link')).toHaveCount(5);
+  await expect(page.locator('.bottom-bar')).toHaveCount(0);
+});
+
+test('scanner: demonstration results in words and colour, and never green without a connection', async ({
+  page,
+  context,
+}) => {
+  await open(page, 'scanner', 320);
+  await expect(page.getByText('Sample event')).toBeVisible();
+  await expect(page.getByText('Gate A (sample)')).toBeVisible();
+  await expect(page.getByText('Demonstration: not a real result')).toBeVisible();
+  await expect(page.getByText('No camera in this preview', { exact: false })).toBeVisible();
+  const result = page.locator('.admission-result');
+  await expect(result.getByText('Admit', { exact: true })).toBeVisible();
+  const admit = await result.evaluate((node) => getComputedStyle(node).backgroundColor);
+
+  await page.getByRole('radio', { name: 'Already used' }).check();
+  await expect(result.getByText('Do not admit')).toBeVisible();
+  await expect(result.getByText('Already used at 19:42, Gate B')).toBeVisible();
+  const deny = await result.evaluate((node) => getComputedStyle(node).backgroundColor);
+  expect(deny).not.toBe(admit);
+  await expectAccessible(page);
+
+  await page.getByRole('radio', { name: 'No connection' }).check();
+  await expect(result.getByText('Admit', { exact: true })).toHaveCount(0);
+  const offline = await result.evaluate((node) => getComputedStyle(node).backgroundColor);
+  expect(offline).not.toBe(admit);
+
+  // The bar reports the real connection.
+  const status = page.getByRole('banner').getByRole('status');
+  await expect(status).toHaveText('Online');
+  await context.setOffline(true);
+  await expect(status).toHaveText('No connection');
+  await context.setOffline(false);
+  await expect(status).toHaveText('Online');
 });
 
 test('the real public site has no menu, because no public pages exist yet', async ({ page }) => {

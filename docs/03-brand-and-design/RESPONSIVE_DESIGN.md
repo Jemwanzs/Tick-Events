@@ -13,7 +13,9 @@
 
 | Element | Narrow | Medium | Wide |
 |---|---|---|---|
-| Organizer navigation | Bottom bar with up to five destinations, plus a full menu | Collapsible icon rail | Sidebar |
+| Organizer navigation | Bottom bar with up to five destinations, plus a full menu | Icon rail | Sidebar that collapses to the rail |
+| Attendee navigation | Bottom bar of five, no More | Tab row | Tab row |
+| Scanner | One column, no menu; event, gate, session and connection always visible | Same | Same, centred |
 | Module tabs | Scrollable strip with an overflow cue, or a select | Tabs | Tabs |
 | Forms | One column, sticky step action | One or two columns | Two columns with a summary |
 | Filters | Full-height drawer with the active count | Inline and drawer | Inline |

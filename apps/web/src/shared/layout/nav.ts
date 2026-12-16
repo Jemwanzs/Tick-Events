@@ -9,16 +9,35 @@ import type { Icon } from '../ui/icons';
  * the backend decides what a person may do.
  */
 export interface NavItem {
+  /**
+   * Stable identifier that never changes with wording or grouping: the module id
+   * from MODULE_REGISTER (M01 to M20) in the workspace, or a console function id.
+   */
+  id: string;
   to: string;
   label: string;
   icon: Icon;
   /** Match the path exactly, for a section's home page. */
   end?: boolean;
+  /**
+   * The permission the backend will check before this destination is offered
+   * (ROLES_AND_PERMISSIONS). Metadata only: menus may hide what a person cannot
+   * use, but the backend still refuses the request. Unset until permissions exist.
+   */
+  permission?: string;
 }
 
 export interface NavGroup {
+  /** Stable identifier for the group, independent of its label. */
+  id: string;
   label: string;
   items: readonly NavItem[];
+}
+
+/** A step in a breadcrumb trail. The last step is the current page and has no link. */
+export interface Crumb {
+  label: string;
+  to?: string;
 }
 
 /**

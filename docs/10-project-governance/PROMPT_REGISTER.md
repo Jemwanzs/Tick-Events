@@ -25,13 +25,13 @@ P003 asks for Phase 02 to continue under a revised brand direction, with two mor
 | 7 | Typography | P02-M2 | Built: Outfit, type scale, tabular figures |
 | 8 | Light, dark and system themes | P01, P02-M2 | Built, no flash on load; re-checked with the new palette in P02-M9 |
 | 9 | Mobile first, nine widths | [RESPONSIVE_TEST_MATRIX](../08-quality-assurance/RESPONSIVE_TEST_MATRIX.md) | Built and tested for each milestone |
-| 10 | Five application shells | P02-M7 (public, workspace, console); P02-M10 (attendee, scanner) | Three of five built |
-| 11 | Public website foundation | P02-M7; P02-M10 adds hero, feature and event card components | Header built; no public pages yet |
-| 12 | Workspace shell: collapsible sidebar, breadcrumbs, header placements | P02-M7; P02-M10 | Sidebar, rail and bottom bar built; collapse and breadcrumbs to add |
-| 13 | Organizer navigation groups | P02-M10 | Preview menus follow the earlier grouping; regroup to P003 §13 |
-| 14 | Owner console groups | P02-M10 | Preview menu has six items; regroup to P003 §14 |
-| 15 | Attendee portal shell | P02-M10 | Not started |
-| 16 | Scanner shell | P02-M10 | Not started. No camera, validation or offline admission (D-012) |
+| 10 | Five application shells | P02-M7 (public, workspace, console); P02-M10 (attendee, scanner) | All five built as layouts, previewed in developer builds |
+| 11 | Public website foundation | P02-M7; P02-M11 adds hero, feature and event card components (moved from P02-M10, which covered the shells) | Header built; no public pages yet |
+| 12 | Workspace shell: collapsible sidebar, breadcrumbs, header placements | P02-M7; P02-M10 | Built: sidebar that collapses to the rail, breadcrumbs, page header with actions area, placements in previews, "Powered by" line |
+| 13 | Organizer navigation groups | P02-M10 | Regrouped to §13 with module ids M01 to M20 and permission metadata |
+| 14 | Owner console groups | P02-M10 | Regrouped to §14: five groups, 18 items, `X05.*` ids |
+| 15 | Attendee portal shell | P02-M10 | Layout built; menu proposed (D-127) |
+| 16 | Scanner shell | P02-M10 | Layout built with connection state and labelled demonstration results. No camera, validation or offline admission (D-012) |
 | 17 | Component library | P02-M3 to M6; P02-M11 adds what the shells use | Actions, forms, overlays, feedback and registers built |
 | 18 | Button hierarchy and states | P02-M3 | Built; "nothing to save" and unsaved-change warning in P02-M11 |
 | 19 | Forms and validation | P02-M4 | Built; multi-step and unsaved-change detection in P02-M11 |

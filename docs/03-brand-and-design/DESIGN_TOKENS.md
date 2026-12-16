@@ -63,6 +63,8 @@ Components use these names, never the brand values.
 | `color.warning` | #8A5300 | #F0C255 |
 | `color.error` | #B42318 | #FF8A7A |
 | `color.info` | #1F5F99 | #8EC5FF |
+| `color.admit.bg` / `.text` | #1E6B3A / #FFFFFF | #6FD08F / #101014 |
+| `color.deny.bg` / `.text` | #B42318 / #FFFFFF | #FF8A7A / #101014 |
 
 Lowest measured ratios on the three surfaces of each theme:
 
@@ -75,11 +77,12 @@ Lowest measured ratios on the three surfaces of each theme:
 | Button text on action, and on its hover | 6.52 | 4.89 | 4.5 |
 | Button text on danger, and on its hover | 6.57 | 8.29 | 4.5 |
 | Header text on header | 18.28 | 18.28 | 4.5 |
+| Scan result text on admit, and on deny | 6.52 | 8.29 | 4.5 |
 | Input borders | 3.55 | 3.67 | 3 |
 | Focus ring | 6.27 | 8.76 | 3 |
 | Filled button against the page | 6.27 | 3.91 | 3 |
 
-Links also need an underline or another cue besides colour. The danger pair repeats the error and action-text values under its own name, so the contrast test checks destructive buttons directly. Hover colours are tokens too: fading a button with opacity let the page show through and dropped dark-mode contrast to 4.49:1 (found by WebKit in CI, P02-M7). Admission outcomes will get their own semantic tokens when scanning is built, never brand colours.
+Links also need an underline or another cue besides colour. The danger pair repeats the error and action-text values under its own name, so the contrast test checks destructive buttons directly. Hover colours are tokens too: fading a button with opacity let the page show through and dropped dark-mode contrast to 4.49:1 (found by WebKit in CI, P02-M7). Scan results have their own tokens (`admit` and `deny`, P02-M10), never brand colours: they reuse the success and error values under names for the job, so the contrast test checks the filled panels directly.
 
 ## Typography
 

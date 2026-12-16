@@ -26,6 +26,8 @@ const colours = [
   ['warning', 'bg-warning'],
   ['error', 'bg-error'],
   ['info', 'bg-info'],
+  ['admit-bg', 'bg-admit-bg'],
+  ['deny-bg', 'bg-deny-bg'],
   ['header', 'bg-header'],
 ] as const;
 
@@ -76,6 +78,12 @@ export function GalleryPage(): ReactNode {
           </li>
           <li>
             <TextLink to="/preview/console">{td('gallery.consolePreview')}</TextLink>
+          </li>
+          <li>
+            <TextLink to="/preview/attendee">{td('gallery.attendeePreview')}</TextLink>
+          </li>
+          <li>
+            <TextLink to="/preview/scanner">{td('gallery.scannerPreview')}</TextLink>
           </li>
         </ul>
       </section>

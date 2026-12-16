@@ -19,6 +19,18 @@ Lets SyncScore run the platform: tenants, plans, configuration, security, operat
 | Operations | System health summary | Job failures, message delivery |
 | Reports | Tenant and event counts | Platform revenue from the ledger |
 
+## Navigation (Proposed, P003 §14)
+
+| Group | Items |
+|---|---|
+| Platform Overview | Global Dashboard, Platform Analytics |
+| Business Management | Organizers & Tenants, Events Overview, Subscription Management, Billing & Revenue |
+| Operations | Payment Exceptions, Support Centre, System Activity |
+| Security & Governance | Security Centre, Audit Logs, Compliance, Platform Configuration |
+| Platform Management | Feature Flags, Brand & Templates, Integrations, Country & Market Settings, Platform Administrators |
+
+These are navigation proposals, not built functions. The shell (P02-M7, regrouped in P02-M10) is dark with the platform logo, so it is never mistaken for a customer's workspace. Items have stable `X05.*` ids. Access will be enforced by the backend; there is no temporary bypass, and the preview has no data.
+
 ## Access rules (Proposed)
 
 1. Platform staff accounts are separate from organizer accounts, and multi-factor authentication is mandatory.

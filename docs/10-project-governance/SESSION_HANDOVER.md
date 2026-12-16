@@ -38,11 +38,12 @@ Newest session first. Replace details that are out of date; keep a short history
 
 - Development Prompt 003 received (D-024) and recorded: [prompt register](PROMPT_REGISTER.md), Phase 02 amendment with milestones P02-M9 to M13, D-125, D-126, D-235, GAP-029, GAP-030, R-020. On branch `docs/p003-roadmap`.
 - P02-M9 on `feat/p02-m9-brand-colours`: interface colours moved to the TE palette (values approved 2026-12-15, D-025; every contrast pair passes, including header text and filled buttons against the page); brand colours and gradient as tokens, used only for the band under the site header; icon set from the master (16, 32, 48, ICO, 180, 192, 512, maskable, social image); the colour check now ignores token references such as `var(--brand-pink)`. Chromium browser tests: 115 passed.
+- P02-M10 on `feat/p02-m10-shells` (stacked on P02-M9): attendee portal and scanner shells; workspace and console menus regrouped to P003 §13 and §14 with stable ids (M01 to M20, `X05.*`, `X02.*`) and permission metadata; desktop sidebar collapses to the rail and is remembered; `PageHeader` with breadcrumbs; header placements in previews only; `AdmissionResult` with admit and deny tokens and a no-connection state that never admits. D-127 proposed (attendee menu). Hero, feature and event cards moved to P02-M11. Chromium: 143 passed.
 - Railway inspected: one web service deploying `main` with the development server, no address, us-west2, no CI wait. With the owner's approval (D-126) it now builds `apps/web/Dockerfile` in Amsterdam with `API_UPSTREAM` set. The owner turned on "Wait for CI" (GAP-030 closed); that reset the region once, and it was set back to Amsterdam.
 
 - P02-M8 merged (#12). D-235: the approved TE logo stays the reference.
 
-**Next step:** owner merges #14 and #15; P02-M10, the attendee portal and scanner shells. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
+**Next step:** owner merges #14, #15 and P02-M10 in that order; then P02-M11 (components and public cards).. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
