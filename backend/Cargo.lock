@@ -1733,6 +1733,7 @@ dependencies = [
  "sqlx",
  "thiserror",
  "tickevents-core",
+ "tickevents-tenancy",
  "time",
  "tokio",
  "tower",
@@ -1741,6 +1742,15 @@ dependencies = [
  "tracing-subscriber",
  "utoipa",
  "uuid",
+]
+
+[[package]]
+name = "tickevents-tenancy"
+version = "0.1.0"
+dependencies = [
+ "sqlx",
+ "thiserror",
+ "tickevents-core",
 ]
 
 [[package]]

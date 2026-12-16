@@ -17,6 +17,7 @@ pub struct TestDatabase {
     name: String,
     admin_url: String,
     migrator_url: String,
+    app_url: SecretString,
     pub pool: PgPool,
 }
 
@@ -56,6 +57,7 @@ impl TestDatabase {
             pool: db::connect(&app_url, 5.try_into().unwrap(), Duration::from_secs(3))
                 .await
                 .unwrap(),
+            app_url,
             admin_url,
             name,
         }
@@ -71,12 +73,35 @@ impl TestDatabase {
         db::migrate(&self.migrator_url()).await.unwrap();
     }
 
+    pub fn app_url(&self) -> SecretString {
+        self.app_url.clone()
+    }
+
     pub fn migrator_url(&self) -> SecretString {
         self.migrator_url.clone().into()
     }
 
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// The address for another login whose password is `local-only`.
+    pub fn url_for(&self, login: &str) -> SecretString {
+        let (_, server) = self.admin_url.rsplit_once('@').unwrap();
+        with_database(
+            &format!("postgres://{login}:local-only@{server}"),
+            &self.name,
+        )
+        .into()
+    }
+
     pub fn admin_url(&self) -> SecretString {
         with_database(&self.admin_url, &self.name).into()
+    }
+
+    /// Runs statements as the administrator, past every policy. For test data only.
+    pub async fn as_admin(&self, sql: impl Into<String>) {
+        admin(&with_database(&self.admin_url, &self.name), sql.into()).await;
     }
 
     pub fn app(&self, environment: Environment) -> Router {

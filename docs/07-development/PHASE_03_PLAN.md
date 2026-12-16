@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Proposed, awaiting approval. No Phase 03 work has started. Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 Implemented, in review. Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 

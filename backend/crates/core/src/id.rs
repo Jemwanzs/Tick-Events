@@ -10,6 +10,14 @@ use uuid::{NoContext, Timestamp, Uuid};
 
 use crate::clock::Clock;
 
+/// A workspace. A separate type, so it cannot be swapped with a person's id.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct TenantId(pub Uuid);
+
+/// A person who can sign in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct UserId(pub Uuid);
+
 pub trait IdSource: Send + Sync {
     fn next_id(&self) -> Uuid;
 }

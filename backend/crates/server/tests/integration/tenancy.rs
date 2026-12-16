@@ -1,0 +1,372 @@
+//! Tenant isolation, TEN-1 to TEN-6, against real PostgreSQL with the
+//! application login. TEN-7 is in `database.rs`.
+
+use secrecy::SecretString;
+use sqlx::{PgConnection, PgPool};
+use tickevents_core::id::{TenantId, UserId};
+use tickevents_server::db;
+use tickevents_tenancy::{AccessError, TenantTx, UserTx};
+use uuid::Uuid;
+
+use crate::common::TestDatabase;
+
+/// Tables that hold no tenant data, with the reason. Everything else in the
+/// schema must be tenant-owned. Changing this list needs a security review.
+const NOT_TENANT_OWNED: [(&str, &str); 4] = [
+    ("_sqlx_migrations", "migration history"),
+    ("system_info", "product identifier"),
+    ("tenants", "is the tenant; policies use its id"),
+    (
+        "users",
+        "a person may join several tenants; policies use the person",
+    ),
+];
+
+/// Of those, the ones that hold nothing about any person or workspace.
+const WITHOUT_POLICIES: [&str; 2] = ["_sqlx_migrations", "system_info"];
+
+const ANA: UserId = UserId(Uuid::from_u128(0xa));
+const BEN: UserId = UserId(Uuid::from_u128(0xb));
+/// Belongs to both workspaces.
+const CAT: UserId = UserId(Uuid::from_u128(0xc));
+const NORTH: TenantId = TenantId(Uuid::from_u128(0x1));
+const SOUTH: TenantId = TenantId(Uuid::from_u128(0x2));
+
+const SEED: &str = "
+    INSERT INTO users (id, name, email) VALUES
+      ('00000000-0000-0000-0000-00000000000a', 'Ana', 'ana@example.test'),
+      ('00000000-0000-0000-0000-00000000000b', 'Ben', 'ben@example.test'),
+      ('00000000-0000-0000-0000-00000000000c', 'Cat', 'cat@example.test');
+    INSERT INTO tenants (id, name) VALUES
+      ('00000000-0000-0000-0000-000000000001', 'North'),
+      ('00000000-0000-0000-0000-000000000002', 'South');
+    INSERT INTO memberships (id, tenant_id, user_id) VALUES
+      ('00000000-0000-0000-0001-00000000000a', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a'),
+      ('00000000-0000-0000-0001-00000000000c', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000c'),
+      ('00000000-0000-0000-0002-00000000000b', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000b'),
+      ('00000000-0000-0000-0002-00000000000c', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000c');
+    INSERT INTO membership_roles (id, tenant_id, membership_id, role) VALUES
+      ('00000000-0000-0000-0011-00000000000a', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0001-00000000000a', 'owner'),
+      ('00000000-0000-0000-0012-00000000000b', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0002-00000000000b', 'owner');
+";
+
+async fn seeded() -> TestDatabase {
+    let database = TestDatabase::migrated().await;
+    database.as_admin(SEED).await;
+    database
+}
+
+async fn count(connection: &mut PgConnection, table: &str) -> i64 {
+    sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT count(*) FROM {table}")))
+        .fetch_one(connection)
+        .await
+        .unwrap()
+}
+
+/// The tenants whose rows are visible in a table.
+async fn visible(connection: &mut PgConnection, table: &str) -> Vec<Uuid> {
+    let column = if table == "tenants" {
+        "id"
+    } else {
+        "tenant_id"
+    };
+    sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT DISTINCT {column} FROM {table} ORDER BY 1"
+    )))
+    .fetch_all(connection)
+    .await
+    .unwrap()
+}
+
+fn code(error: &sqlx::Error) -> String {
+    error
+        .as_database_error()
+        .and_then(|e| e.code())
+        .unwrap_or_default()
+        .into_owned()
+}
+
+/// Every way the schema breaks the isolation rules.
+async fn isolation_faults(pool: &PgPool) -> Vec<String> {
+    let names: Vec<&str> = NOT_TENANT_OWNED.iter().map(|(name, _)| *name).collect();
+    sqlx::query_scalar(
+        "WITH tables AS (
+             SELECT c.oid, c.relname, c.relrowsecurity, c.relforcerowsecurity
+               FROM pg_class c
+              WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p')
+         ),
+         owned AS (SELECT * FROM tables WHERE relname <> ALL ($1)),
+         tenant_column AS (
+             SELECT attrelid, attnum FROM pg_attribute
+              WHERE attname = 'tenant_id' AND attnotnull AND NOT attisdropped
+                AND atttypid = 'uuid'::regtype
+         )
+         SELECT relname || ': no required tenant_id' FROM owned
+          WHERE oid NOT IN (SELECT attrelid FROM tenant_column)
+         UNION ALL
+         SELECT relname || ': row-level security is not enabled and forced' FROM tables
+          WHERE relname <> ALL ($2) AND NOT (relrowsecurity AND relforcerowsecurity)
+         UNION ALL
+         SELECT relname || ': no policy' FROM tables
+          WHERE relname <> ALL ($2) AND oid NOT IN (SELECT polrelid FROM pg_policy)
+         UNION ALL
+         SELECT tablename || ': policy ' || policyname || ' does not check the tenant' FROM pg_policies
+          WHERE schemaname = 'public' AND tablename <> 'users'
+            AND (coalesce(qual, with_check) NOT LIKE '%current_tenant_id()%'
+                 OR coalesce(with_check, qual) NOT LIKE '%current_tenant_id()%')
+         UNION ALL
+         -- A key between two tenant-owned tables must pair their tenant columns.
+         SELECT o.relname || ': foreign key ' || f.conname || ' leaves out the tenant'
+           FROM pg_constraint f
+           JOIN owned o ON o.oid = f.conrelid
+           JOIN owned target ON target.oid = f.confrelid
+          WHERE f.contype = 'f' AND NOT EXISTS (
+              SELECT 1 FROM unnest(f.conkey, f.confkey) AS pair (child, parent)
+                JOIN tenant_column a ON a.attrelid = f.conrelid AND a.attnum = pair.child
+                JOIN tenant_column b ON b.attrelid = f.confrelid AND b.attnum = pair.parent)
+         UNION ALL
+         -- These rights ignore or sidestep row-level security.
+         SELECT t.relname || ': the application may ' || p.name FROM tables t
+           CROSS JOIN (VALUES ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')) AS p (name)
+          WHERE has_table_privilege('tickevents_app', t.oid, p.name)
+         UNION ALL
+         -- Views and definer functions run with their owner's rights.
+         SELECT relname || ': view' FROM pg_class
+          WHERE relnamespace = 'public'::regnamespace AND relkind IN ('v', 'm')
+         UNION ALL
+         SELECT proname || ': function with its owner''s rights' FROM pg_proc
+          WHERE pronamespace = 'public'::regnamespace AND prosecdef
+         ORDER BY 1",
+    )
+    .bind(&names)
+    .bind(&WITHOUT_POLICIES[..])
+    .fetch_all(pool)
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn ten_1_every_table_is_isolated() {
+    let database = TestDatabase::migrated().await;
+    let faults = isolation_faults(&database.pool).await;
+    assert!(faults.is_empty(), "{faults:#?}");
+    database.drop().await;
+}
+
+/// Shows that the check above can fail, once for each rule.
+#[tokio::test]
+async fn ten_1_the_check_finds_each_kind_of_fault() {
+    let database = TestDatabase::migrated().await;
+    database
+        .as_admin(
+            "CREATE TABLE bare (id int);
+             CREATE TABLE loose (id uuid PRIMARY KEY, tenant_id uuid NOT NULL,
+                                 membership_id uuid REFERENCES memberships (id));
+             ALTER TABLE loose ENABLE ROW LEVEL SECURITY;
+             CREATE POLICY everyone ON loose USING (true);
+             CREATE POLICY writes ON loose FOR INSERT WITH CHECK (true);
+             GRANT TRUNCATE ON loose TO tickevents_app;
+             CREATE VIEW everything AS SELECT * FROM memberships;
+             CREATE FUNCTION sneak() RETURNS int LANGUAGE sql SECURITY DEFINER RETURN 1;",
+        )
+        .await;
+    assert_eq!(
+        isolation_faults(&database.pool).await,
+        [
+            "bare: no policy",
+            "bare: no required tenant_id",
+            "bare: row-level security is not enabled and forced",
+            "everything: view",
+            "loose: foreign key loose_membership_id_fkey leaves out the tenant",
+            "loose: policy everyone does not check the tenant",
+            "loose: policy writes does not check the tenant",
+            "loose: row-level security is not enabled and forced",
+            "loose: the application may TRUNCATE",
+            "sneak: function with its owner's rights",
+        ]
+    );
+    database.drop().await;
+}
+
+/// The database half of TEN-2. Endpoints add their own tests as they arrive.
+#[tokio::test]
+async fn ten_2_another_tenants_rows_cannot_be_read_changed_or_deleted() {
+    let database = seeded().await;
+    let mut north = TenantTx::begin(&database.pool, ANA, NORTH).await.unwrap();
+    for table in ["tenants", "memberships", "membership_roles"] {
+        assert_eq!(
+            visible(north.connection(), table).await,
+            [NORTH.0],
+            "{table}"
+        );
+    }
+    for statement in [
+        "UPDATE tenants SET name = 'Taken' WHERE id = $1",
+        "UPDATE memberships SET status = 'ended' WHERE tenant_id = $1",
+        "DELETE FROM membership_roles WHERE tenant_id = $1",
+    ] {
+        let changed = sqlx::query(statement)
+            .bind(SOUTH.0)
+            .execute(north.connection())
+            .await
+            .unwrap();
+        assert_eq!(changed.rows_affected(), 0, "{statement}");
+    }
+    north.commit().await.unwrap();
+
+    // The same statements work at home, so the zeros above mean something.
+    let mut south = TenantTx::begin(&database.pool, BEN, SOUTH).await.unwrap();
+    assert_eq!(count(south.connection(), "membership_roles").await, 1);
+    let changed = sqlx::query("DELETE FROM membership_roles WHERE tenant_id = $1")
+        .bind(SOUTH.0)
+        .execute(south.connection())
+        .await
+        .unwrap();
+    assert_eq!(changed.rows_affected(), 1);
+    drop(south);
+    database.drop().await;
+}
+
+#[tokio::test]
+async fn ten_3_without_a_tenant_nothing_is_visible() {
+    let database = seeded().await;
+    let mut connection = database.pool.acquire().await.unwrap();
+    for table in ["users", "tenants", "memberships", "membership_roles"] {
+        assert_eq!(count(&mut connection, table).await, 0, "{table}");
+    }
+    drop(connection);
+    database.drop().await;
+}
+
+#[tokio::test]
+async fn ten_4_a_row_cannot_be_written_for_or_moved_to_another_tenant() {
+    let database = seeded().await;
+    for statement in [
+        "INSERT INTO memberships (id, tenant_id, user_id)
+         VALUES (gen_random_uuid(), $1, '00000000-0000-0000-0000-00000000000a')",
+        "UPDATE memberships SET tenant_id = $1",
+        "UPDATE membership_roles SET tenant_id = $1",
+    ] {
+        let mut north = TenantTx::begin(&database.pool, ANA, NORTH).await.unwrap();
+        let error = sqlx::query(statement)
+            .bind(SOUTH.0)
+            .execute(north.connection())
+            .await
+            .unwrap_err();
+        assert_eq!(code(&error), "42501", "{statement}: {error}");
+    }
+    database.drop().await;
+}
+
+#[tokio::test]
+async fn ten_5_a_foreign_key_cannot_join_two_tenants() {
+    let database = seeded().await;
+    let mut north = TenantTx::begin(&database.pool, ANA, NORTH).await.unwrap();
+    // Names South's membership from a row that is correctly marked as North's.
+    let error = sqlx::query(
+        "INSERT INTO membership_roles (id, tenant_id, membership_id, role)
+         VALUES (gen_random_uuid(), $1, '00000000-0000-0000-0002-00000000000b', 'admin')",
+    )
+    .bind(NORTH.0)
+    .execute(north.connection())
+    .await
+    .unwrap_err();
+    assert_eq!(code(&error), "23503", "{error}");
+    drop(north);
+    database.drop().await;
+}
+
+#[tokio::test]
+async fn ten_6_one_connection_carries_nothing_over() {
+    let database = seeded().await;
+    let url: SecretString = database.app_url();
+    let pool = db::connect(
+        &url,
+        1.try_into().unwrap(),
+        std::time::Duration::from_secs(3),
+    )
+    .await
+    .unwrap();
+    for round in 0..6 {
+        let (user, tenant) = if round % 2 == 0 {
+            (ANA, NORTH)
+        } else {
+            (BEN, SOUTH)
+        };
+        let mut tx = TenantTx::begin(&pool, user, tenant).await.unwrap();
+        assert_eq!(visible(tx.connection(), "memberships").await, [tenant.0]);
+        // Both endings must clear the context.
+        if round % 3 == 0 {
+            drop(tx);
+        } else {
+            tx.commit().await.unwrap();
+        }
+        let mut connection = pool.acquire().await.unwrap();
+        assert_eq!(count(&mut connection, "memberships").await, 0);
+        assert_eq!(count(&mut connection, "users").await, 0);
+    }
+    pool.close().await;
+    database.drop().await;
+}
+
+#[tokio::test]
+async fn only_an_active_member_of_an_active_workspace_gets_in() {
+    let database = seeded().await;
+    let open = |user, tenant| TenantTx::begin(&database.pool, user, tenant);
+    let refused = |result: Result<TenantTx, AccessError>| {
+        assert!(matches!(result, Err(AccessError::NotFound)), "{result:?}");
+    };
+
+    // A real workspace and an invented one are refused alike.
+    refused(open(BEN, NORTH).await);
+    refused(open(ANA, TenantId(Uuid::from_u128(0x99))).await);
+    refused(open(UserId(Uuid::from_u128(0x99)), NORTH).await);
+
+    for (change, undo) in [
+        (
+            "UPDATE memberships SET status = 'ended'",
+            "UPDATE memberships SET status = 'active'",
+        ),
+        (
+            "UPDATE tenants SET status = 'suspended'",
+            "UPDATE tenants SET status = 'active'",
+        ),
+        (
+            "UPDATE users SET status = 'disabled'",
+            "UPDATE users SET status = 'active'",
+        ),
+    ] {
+        drop(open(ANA, NORTH).await.unwrap());
+        database.as_admin(change).await;
+        refused(open(ANA, NORTH).await);
+        database.as_admin(undo).await;
+    }
+    database.drop().await;
+}
+
+#[tokio::test]
+async fn a_person_sees_their_own_workspaces_and_not_while_inside_one() {
+    let database = seeded().await;
+
+    let mut own = UserTx::begin(&database.pool, CAT).await.unwrap();
+    assert_eq!(
+        visible(own.connection(), "tenants").await,
+        [NORTH.0, SOUTH.0]
+    );
+    assert_eq!(count(own.connection(), "memberships").await, 2);
+    assert_eq!(count(own.connection(), "users").await, 1);
+    assert_eq!(count(own.connection(), "membership_roles").await, 0);
+    own.commit().await.unwrap();
+
+    let mut ana = UserTx::begin(&database.pool, ANA).await.unwrap();
+    assert_eq!(visible(ana.connection(), "tenants").await, [NORTH.0]);
+    drop(ana);
+
+    // Inside North, Cat's membership of South must not appear.
+    let mut north = TenantTx::begin(&database.pool, CAT, NORTH).await.unwrap();
+    assert_eq!((north.user(), north.tenant()), (CAT, NORTH));
+    assert_eq!(visible(north.connection(), "tenants").await, [NORTH.0]);
+    assert_eq!(visible(north.connection(), "memberships").await, [NORTH.0]);
+    drop(north);
+    database.drop().await;
+}

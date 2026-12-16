@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-027 | Phase 02 approved, with the manual screen reader, phone and Safari checks left as an open gap until the first pilot (GAP-032). Phase 03 approved under its [plan](../07-development/PHASE_03_PLAN.md), with D-103, D-111, D-112, D-116, D-129 and D-130 | Owner message, 2026-12-17: "Let us continue", after merging pull request #19, in reply to the question whether they approve exactly this. Read as yes; the owner was told so |
 | D-026 | D-127 (attendee portal menu) and D-128 (organizer designs stored as choices and templates) approved | Owner message, 2026-12-17: "approve D-127 and D-128" |
 | D-025 | The P02-M9 colour values are approved (D-125): the TE palette tokens in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md). Building continues along the roadmap with P02-M10 | Owner message, 2026-12-15: "All approved: keep building and documenting; respecting our road-map" |
 | D-024 | Development Prompt 003 (P003) extends Phase 02 ([amendment](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003)). The brand has evolved: interface colours follow the TE logo's pink, magenta, orange and gold palette with near-black and ivory, superseding D-234. The P003 §5 values are a proposed baseline, subject to contrast tests and final approval (D-125). The checkmark identity stays retired (D-017). The owner has created a Railway project that deploys `main` (D-126) | Owner message, 2026-12-14 |
@@ -48,19 +49,19 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-106 | Node version and package manager | Node.js 24 LTS and npm workspaces | Approved 2026-12-12 |
 | D-115 | API contract | OpenAPI generated from Rust, types generated for TypeScript | Approved 2026-12-12 |
 | D-117 | Git workflow | One permanent branch, short-lived branches, squash merges | Approved 2026-12-12 |
-| D-116 | Roadmap adjustments | Accept the eight listed in the [roadmap](../07-development/DEVELOPMENT_ROADMAP.md#recommended-sequencing-adjustments) | Awaiting approval; needed by P03 |
+| D-116 | Roadmap adjustments | Accept the eight listed in the [roadmap](../07-development/DEVELOPMENT_ROADMAP.md#recommended-sequencing-adjustments) | Approved 2026-12-17 (D-027) |
 
 ## Technical recommendations for later phases
 
 | ID | Question | Recommendation | Needed by | Status |
 |---|---|---|---|---|
-| D-103 | Tenant isolation | Shared tables with `tenant_id`, forced row-level security, unprivileged role | P03 | Proposed |
+| D-103 | Tenant isolation | Shared tables with `tenant_id`, forced row-level security, unprivileged role | P03 | Approved 2026-12-17 (D-027) |
 | D-107 | PostgreSQL version | PostgreSQL 17 for Phase 01, because it is the version available to test against locally. Check what Railway offers and reconsider a newer major before the first staging database | First staging | Proposed |
 | D-108 | Brand palette | The P001 palette, over the brand boards | P02 | Approved 2026-12-13 as the initial baseline (P002 §13) |
 | D-109 | Derived and dark colours | Accept the accessible values in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md). In use on the foundation screen | P02 | Approved 2026-12-13 (D-018) |
 | D-110 | Styling approach | Tailwind CSS over CSS variables | P02 | Approved 2026-12-13 (D-018) |
-| D-111 | Sessions | Server-side sessions in secure cookies | P03 | Proposed |
-| D-112 | Background jobs | PostgreSQL queue with outbox; no Redis at first | P03 | Proposed |
+| D-111 | Sessions | Server-side sessions in secure cookies | P03 | Approved 2026-12-17 (D-027) |
+| D-112 | Background jobs | PostgreSQL queue with outbox; no Redis at first | P03 | Approved 2026-12-17 (D-027) |
 | D-113 | Live updates | Server-Sent Events | P10 | Proposed |
 | D-114 | Admission credential format | Random value, encrypted at rest with a lookup hash | P08 | Proposed |
 | D-118 | How the web app is served | A small web service running Caddy serves the files and passes `/api` to the backend privately. One origin, and the API needs no public address. Revisit with D-120. Files are prepared; nothing is deployed | First staging | Proposed |
@@ -74,8 +75,8 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-126 | Railway web service set-up. Today it runs the Vite development server (`npm run dev`), deploys every push to `main` without waiting for CI, and runs in us-west2 | Build from `apps/web/Dockerfile` (Caddy, the tested image), turn on "wait for CI", and choose the region before any database exists (D-203). Add `api` and `postgres` only with the staging approval in [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) | Now | Approved and applied 2026-12-14 (owner: "approve"). The owner turned on "wait for CI" in the dashboard |
 | D-127 | Attendee portal menu | P003 §15 lists ten areas; a phone bar holds five. Proposed: My tickets, History, Messages, Support, Profile. Purchase steps are flows, not menu items | P08 | Approved 2026-12-17 (D-026) |
 | D-128 | How organizer designs are stored | As choices (brand kit and template) filled from the event record, not as free drawings, HTML or CSS. One set of choices produces the page, pass and images; nothing unsafe is stored; no canvas library is needed for the MVP. A free-form editor is evaluated after the MVP. See [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md) | P07 | Approved 2026-12-17 (D-026) |
-| D-129 | How to refuse breached passwords | Compare with a list of common breached passwords kept on our server. The alternative, an outside lookup service, knows far more passwords but adds a dependency to every registration | P03 | Proposed |
-| D-130 | Session limits | Workspace users: 12 hours unused, 7 days at most. Platform staff: 30 minutes and 12 hours | P03 | Proposed |
+| D-129 | How to refuse breached passwords | Compare with a list of common breached passwords kept on our server. The alternative, an outside lookup service, knows far more passwords but adds a dependency to every registration | P03 | Approved 2026-12-17 (D-027) |
+| D-130 | Session limits | Workspace users: 12 hours unused, 7 days at most. Platform staff: 30 minutes and 12 hours | P03 | Approved 2026-12-17 (D-027) |
 
 ## Product, commercial, legal and operational
 

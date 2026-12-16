@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** Required control areas are Approved (P001 §12). Specific choices are Proposed. Only the Phase 01 baseline exists: security headers, limits, an unprivileged database login and supply-chain checks. Identity and tenancy are planned in [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md). Threats are in [THREAT_MODEL](THREAT_MODEL.md); tests are in [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md).
+**Status:** Required control areas are Approved (P001 §12). Specific choices are Proposed. The Phase 01 baseline exists (security headers, limits, an unprivileged database login, supply-chain checks), and tenant isolation in the database since P03-M1. Sign-in follows in [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md). Threats are in [THREAT_MODEL](THREAT_MODEL.md); tests are in [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md).
 
 ## Identity
 

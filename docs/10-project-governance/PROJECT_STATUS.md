@@ -4,20 +4,20 @@
 
 | Item | State |
 |---|---|
-| Current phase | P02 Brand identity, design system and application experience |
-| Phase status | P01: complete and approved (D-018). P02: built; [completion report](../07-development/PHASE_02_REPORT.md) Awaiting approval, with P02-A3 partly met |
-| Last completed milestone | P02-M12 Event Design Studio patterns and component documentation, merged 2026-12-16 (pull request #18) |
-| Current milestone | P02-M13 verification, completion report and Phase 03 plan: Implemented on its branch, in review |
-| Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) with its [P003 amendment](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003); prompts in the [prompt register](PROMPT_REGISTER.md) |
+| Current phase | P03 Authentication, tenancy and security |
+| Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: in progress |
+| Last completed milestone | P02-M13 verification, completion report and Phase 03 plan, merged 2026-12-17 (pull request #19) |
+| Current milestone | P03-M1 tenant isolation in the database: Implemented on its branch, in review |
+| Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). Deployments wait for CI. No public address, no API or database yet |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: read the [report](../07-development/PHASE_02_REPORT.md), merge the P02-M13 pull request, then decide on Phase 02 and the [Phase 03 plan](../07-development/PHASE_03_PLAN.md). Work stops until then** |
+| **Next action** | **Owner: merge the P03-M1 pull request. Then P03-M2: audit trail and rate limits** |
 
 ## Decisions needed now
 
-1. Merge the P02-M13 pull request. Merging deploys.
-2. Approve Phase 02, with the manual checks as an open gap or after they are done ([report, section J](../07-development/PHASE_02_REPORT.md#j-outstanding)).
-3. Approve or change the [Phase 03 plan](../07-development/PHASE_03_PLAN.md#approvals-needed-first) and the decisions it lists.
+1. Merge the P03-M1 pull request. Merging deploys the web service, which does not change.
+2. Before P03-M5: approve the default [roles](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) (D-231).
+3. Before P03-M8: name someone independent to review tenant isolation.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
 5. Supply vector, light and single-colour versions of the logo (GAP-001).
 6. Start legal advice on ticket money and data transfer (D-201, D-203).
@@ -80,7 +80,7 @@ Most urgent: legal adviser, payment providers, vector logo files. See the [depen
 
 ## Pending work
 
-Phases 03 to 15, each awaiting its own approval.
+Phases 04 to 15, each awaiting its own approval.
 
 ## Phase 00 acceptance
 

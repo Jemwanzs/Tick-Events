@@ -16,14 +16,14 @@ An ADR keeps the context and consequences of a significant technical decision. T
 | [0002](0002-sqlx-and-forward-only-migrations.md) | SQLx and migrations | D-102 | Accepted |
 | [0003](0003-repository-and-frontend-layout.md) | Repository and frontend layout | D-104, D-105, D-106, D-115 | Accepted |
 | [0004](0004-frontend-libraries.md) | Frontend libraries for the design system | D-110, D-021 | Accepted |
+| [0005](0005-tenant-isolation.md) | Tenant isolation | D-103 | Accepted |
+| [0006](0006-server-side-sessions.md) | Sessions | D-111, D-130 | Accepted |
+| [0007](0007-background-jobs-in-postgresql.md) | Background jobs and outbox | D-112 | Accepted |
 
 ## Queue
 
 | Planned | Subject | Decision | Write when |
 |---|---|---|---|
-| 0005 | Tenant isolation | D-103 | Before P03 |
-| 0006 | Sessions | D-111 | Before P03 |
-| 0007 | Background jobs and outbox | D-112 | Before P03 |
 | – | Web server and single address | D-118 | Before first staging |
 | 0008 | Public page rendering | D-120 | Before P07 |
 | 0009 | Admission credentials | D-114 | Before P08 |

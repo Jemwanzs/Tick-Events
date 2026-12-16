@@ -75,6 +75,12 @@ pub async fn ensure_unprivileged(pool: &PgPool) -> Result<(), DbError> {
                     WHERE c.relnamespace = 'public'::regnamespace
                       AND pg_has_role(c.relowner, 'MEMBER')
                )
+               OR EXISTS (
+                   -- Rights it could take on with SET ROLE.
+                   SELECT 1 FROM pg_roles o
+                    WHERE (o.rolsuper OR o.rolbypassrls OR o.rolcreaterole OR o.rolcreatedb)
+                      AND pg_has_role(o.oid, 'MEMBER')
+               )
            ) AS "privileged!"
            FROM pg_roles r WHERE r.rolname = current_user"#
     )

@@ -94,8 +94,8 @@ Start at the [module documentation guide](05-functional-modules/README.md), whic
 | [DEVELOPMENT_ROADMAP](07-development/DEVELOPMENT_ROADMAP.md) | Phases, dependencies, sequencing |
 | [PHASE_01_PLAN](07-development/PHASE_01_PLAN.md) | Phase 01, approved |
 | [PHASE_02_PLAN](07-development/PHASE_02_PLAN.md) | Phase 02: plan and amendment |
-| [PHASE_02_REPORT](07-development/PHASE_02_REPORT.md) | Phase 02: results, gaps and screenshots, awaiting approval |
-| [PHASE_03_PLAN](07-development/PHASE_03_PLAN.md) | Next phase, awaiting approval |
+| [PHASE_02_REPORT](07-development/PHASE_02_REPORT.md) | Phase 02: results, gaps and screenshots |
+| [PHASE_03_PLAN](07-development/PHASE_03_PLAN.md) | Current phase |
 | [ENGINEERING_STANDARDS](07-development/ENGINEERING_STANDARDS.md) | Code standards |
 | [DEVELOPMENT_WORKFLOW](07-development/DEVELOPMENT_WORKFLOW.md) | The 16-step workflow |
 | [GIT_WORKFLOW](07-development/GIT_WORKFLOW.md) | Branches, commits, protection |
