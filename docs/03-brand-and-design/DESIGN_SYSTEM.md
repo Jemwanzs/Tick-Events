@@ -11,7 +11,9 @@
 
 A component enters the system when two screens need it. Single-use pieces stay with their feature.
 
-## Phase 02 component set
+## Component groups
+
+The full plan. What is built, and what waits for a screen that needs it, is under [coverage](#coverage-of-p003-17).
 
 | Group | Components |
 |---|---|
@@ -22,7 +24,31 @@ A component enters the system when two screens need it. Single-use pieces stay w
 | Data | Data register, card list, stat tile, status badge, description list, chart container |
 | Brand | Logo, theme switch |
 
-Every component documents its purpose, states, keyboard behaviour, accessible name, mobile behaviour, and light and dark appearance.
+Every component documents its purpose, states, keyboard behaviour, accessible name, mobile behaviour, and light and dark appearance. `npm run check:docs` fails when a component exported from `apps/web/src/shared/` is not named in this document.
+
+### What holds for all of them
+
+So that the tables below need only say what is particular:
+
+- **Themes:** colours come from tokens, so every component follows the light or dark theme. Contrast tests cover both.
+- **Touch:** controls are at least 44px high.
+- **Focus:** the same visible ring everywhere; it does not depend on colour alone.
+- **Names:** visible text is the accessible name, unless a table says otherwise. Icons are hidden from screen readers.
+- **Motion:** stops when the visitor asks for reduced motion.
+- **Width:** works from 320px, with text 40% longer than English.
+- **Samples:** every state can be seen in the gallery (`/gallery`) or a layout preview, in developer builds.
+
+## Page frame
+
+| Component | Use | Accessible name and keyboard | Notes |
+|---|---|---|---|
+| `Layout` | Public pages: skip link, header, page, footer, toasts | The skip link is the first stop and moves to the main content | Takes menu and footer links as data; with none, shows neither |
+| `Page` | An ordinary page | One `h1`, also the browser title | Wraps `Main` |
+| `Main` | A page that arranges its own heading, such as the proposed homepage | The `main` landmark; receives focus after navigation | Without it a page has no margins and the skip link leads nowhere, so a browser test checks every layout for it |
+| `NotFoundPage` | An unknown address | "Page not found", with a link home | |
+| `ErrorPage` | A page that failed to load or draw | A heading and a link home | Never shows technical detail. The link reloads the app, to clear the fault |
+| `Logo` | The approved logo | "Tick'Events" | Dark surfaces only (D-017). Keeps its proportions |
+| `ThemeSelect` | Auto, light or dark | Named "Theme"; a native select | Remembered on the device |
 
 ## Required states
 
@@ -71,6 +97,10 @@ Code is in `apps/web/src/shared/forms/`. React Hook Form holds values; Valibot s
 | `PhoneField` | E.164, through `phoneNumber` | Country list in the user's language with calling codes; no default country. A number starting with + needs no country |
 | `EventTimeField` | Local date and time, IANA zone and UTC instant, through `eventTime` | Times the clocks skip or repeat are refused with a reason (D-123) |
 
+**Names and keyboard.** Each field's visible `label` is its name; its description and error are read with it. `isOptional` adds "(optional)" to the label; everything else is required. All are native controls, so Tab, Space, Enter and the arrow keys behave as the browser defines, and phones show their own pickers. `MoneyField` sets a number keyboard, and `PhoneField` and `EventTimeField` group their controls under one legend.
+
+**The form itself.** `Form` connects the fields and shows the error summary. Give its submit button `isPending` while sending: a pending button ignores further presses, including Enter in a field.
+
 **Errors.**
 
 - A field is checked when it is left, then on each change until it is right.
@@ -87,7 +117,7 @@ Code is in `apps/web/src/shared/forms/`. React Hook Form holds values; Valibot s
 
 A form that is sent only once (checkout, registration) uses `Form`, not `EditForm`.
 
-**Not yet built:** combobox (GAP-026: navigation did not need one; the time-zone list, about 400 entries, is the first candidate) and file upload (with storage, which has no decision yet). Until P02-M8, the formatting locale comes from the browser (`shared/locale.ts`).
+**Not yet built:** combobox (GAP-026: navigation did not need one; the time-zone list, about 400 entries, is the first candidate) and file upload (with storage, which has no decision yet).
 
 ## Feedback (P02-M5)
 
@@ -103,6 +133,12 @@ A form that is sent only once (checkout, registration) uses `Form`, not `EditFor
 | `EmptyState` | A list or page with nothing yet | Heading and text | The next step, if any, is a normal button |
 
 Dialogs are full screen below 40rem and centred above, as RESPONSIVE_DESIGN requires; side panels are full width on phones. Tones always pair colour with an icon and a bar. Motion stops when reduced motion is asked for; an unknown-length progress bar then shows as a still, faded full bar, so it never looks part-done. Dialogs use React Aria and load only with screens that use them; the toast region is on every page, so it is listening before the first message.
+
+| Component | Use | Screen reader | Keyboard and focus |
+|---|---|---|---|
+| `Loading` | A page or section still loading, when its shape is unknown | A "Loading…" status | Not focusable |
+| `ServiceUnavailable` | The service cannot be reached | The cause in words, with a reference to quote to support | "Try again" is a normal button |
+| `ToastRegion` | Holds the toasts; once per layout | Named region | Reached with Tab while a toast is showing |
 
 A toast never carries the only copy of something that needs action. Put errors next to their cause.
 
@@ -216,5 +252,7 @@ Horizontal scrolling is allowed only inside the table container, with a visible 
 
 - `selection` adds a checkbox to each row or card, "Select all on this page", and a bar with the count, the actions for the chosen rows and "Clear selection". "All" never means rows the person has not seen. The choice is kept across pages; the caller clears it when filters change, so nobody acts on rows they can no longer find. The backend still authorizes every row of a bulk action.
 - `error` replaces the rows when they could not be loaded, so a failure never looks like an empty register.
+
+**Keyboard and names:** the register's `label` names its table, list and scroll area. `rowLabel` names each row's checkbox and details button ("Select SMP-1001"), so they are not read as a list of identical buttons. Sort buttons, filters, "Columns" and page buttons are all Tab stops; Previous and Next are unavailable at the ends. In the filter side panel on phones, Escape closes it and focus returns to "Filters".
 
 The register never sorts, filters or pages data itself: the caller does, usually through the API. Amounts in different currencies are not sorted against each other.

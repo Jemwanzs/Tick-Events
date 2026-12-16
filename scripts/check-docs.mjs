@@ -1,4 +1,5 @@
-// Fails if a relative link in the documentation, or its heading anchor, is broken.
+// Fails if a relative link in the documentation, or its heading anchor, is broken,
+// or if a shared component is missing from the design system document (P02-A1).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -32,8 +33,30 @@ for (const file of files) {
     else if (anchor && !anchors(resolved).has(anchor)) problems.push(`${file}: no heading ${link}`);
   }
 }
+const designSystem = 'docs/03-brand-and-design/DESIGN_SYSTEM.md';
+const documented = readFileSync(path.join(root, designSystem), 'utf8');
+const sources = execFileSync(
+  'git',
+  ['ls-files', '-z', '--cached', '--others', '--exclude-standard', 'apps/web/src/shared/*.tsx'],
+  { cwd: root, encoding: 'utf8' },
+)
+  .split('\0')
+  .filter((file) => file && !file.endsWith('.test.tsx') && existsSync(path.join(root, file)));
+let components = 0;
+for (const file of sources) {
+  const code = readFileSync(path.join(root, file), 'utf8');
+  for (const [, name] of code.matchAll(/^export function ([A-Z]\w*)/gm)) {
+    components += 1;
+    if (!new RegExp(`\`${name}\\b`).test(documented)) {
+      problems.push(`${file}: ${name} is not described in ${designSystem}`);
+    }
+  }
+}
+
 if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`${links} links in ${files.length} documents resolve.`);
+console.log(
+  `${links} links in ${files.length} documents resolve; ${components} shared components are documented.`,
+);

@@ -52,6 +52,7 @@ Identifiers used throughout:
 | [BRAND_GUIDELINES](03-brand-and-design/BRAND_GUIDELINES.md) | Name, slogan, logo rules, voice |
 | [DESIGN_SYSTEM](03-brand-and-design/DESIGN_SYSTEM.md) | Components and theming |
 | [DESIGN_TOKENS](03-brand-and-design/DESIGN_TOKENS.md) | Colour, type and spacing values; contrast results |
+| [EVENT_DESIGN_STUDIO](03-brand-and-design/EVENT_DESIGN_STUDIO.md) | Patterns for organizer designs: surfaces, QR codes, logos, colour and type |
 | [RESPONSIVE_DESIGN](03-brand-and-design/RESPONSIVE_DESIGN.md) | Layout rules and responsive acceptance criteria |
 | [ACCESSIBILITY](03-brand-and-design/ACCESSIBILITY.md) | WCAG 2.2 AA criteria |
 | [BRAND_ASSET_REGISTER](03-brand-and-design/BRAND_ASSET_REGISTER.md) | Assets held and missing |
