@@ -34,6 +34,13 @@ export interface NavGroup {
   items: readonly NavItem[];
 }
 
+/** A titled list of plain links, such as the legal links in the footer. */
+export interface LinkGroup {
+  id: string;
+  label: string;
+  links: readonly { to: string; label: string }[];
+}
+
 /** A step in a breadcrumb trail. The last step is the current page and has no link. */
 export interface Crumb {
   label: string;

@@ -1077,7 +1077,8 @@ main:focus {
 .public-nav-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  /* No gap at 60rem, where the bar first appears and six links only just fit. */
+  column-gap: clamp(0rem, (100vw - 60rem) / 12, var(--space-3));
   list-style: none;
 }
 
@@ -1099,6 +1100,10 @@ main:focus {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.35em;
+}
+
+.public-nav-wide .public-nav-link {
+  padding-inline: var(--space-2);
 }
 
 .header-menu-button {
@@ -1638,6 +1643,367 @@ main:focus {
   border-radius: var(--radius-pill);
   font: var(--type-small);
   font-weight: 700;
+}
+
+/* Saving a changed record. On phones the bar stays in reach; fields scroll clear of it. */
+.save-bar,
+.form-steps-actions,
+.selection-bar,
+.selection-bar-actions,
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.save-bar-status,
+.form-steps-count {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+@media (max-width: 39.99rem) {
+  .save-bar {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    padding-block: var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  /* Both buttons on one row, so the bar takes as little of the screen as it can. */
+  .save-bar .button {
+    flex: 1 0 auto;
+    padding-inline: var(--space-2);
+  }
+
+  .save-bar-status {
+    order: -1;
+    inline-size: 100%;
+  }
+
+  .app-main[data-bottom-bar] .save-bar {
+    inset-block-end: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+
+  .form:has(.save-bar) :is(input, select, textarea) {
+    scroll-margin-block-end: 12rem;
+  }
+}
+
+.form-steps {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* Choosing rows in a register. */
+.selection-bar {
+  justify-content: space-between;
+  min-block-size: var(--target-size);
+  color: var(--color-text-muted);
+}
+
+.selection-bar[data-active] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.register-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-inline-size: var(--target-size);
+  min-block-size: var(--target-size);
+  cursor: pointer;
+}
+
+.register > .register-select {
+  justify-self: start;
+}
+
+.register-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.register-table .register-select-cell {
+  box-sizing: border-box;
+  inline-size: 3.5rem;
+  min-inline-size: 3.5rem;
+  max-inline-size: 3.5rem;
+  padding: var(--space-1);
+}
+
+/* Both the checkbox and the identifier stay in view while the rest scrolls. */
+.register-table .register-select-cell + * {
+  position: sticky;
+  inset-inline-start: 3.5rem;
+  z-index: 1;
+  background: var(--color-surface);
+}
+
+/* Headline figures and cards: as many columns as fit. */
+.metric-grid,
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+  inline-size: 100%;
+  list-style: none;
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+.metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.metric-title {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+  font-weight: 600;
+}
+
+.metric-value {
+  font: var(--type-h1);
+}
+
+.metric-detail {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+.metric-trend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: var(--type-small);
+  font-weight: 600;
+}
+
+.metric-trend[data-tone='good'] {
+  color: var(--color-success);
+}
+
+.metric-trend[data-tone='bad'] {
+  color: var(--color-error);
+}
+
+.metric-trend-icon {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* Charts */
+.chart {
+  margin: 0;
+}
+
+.chart-summary {
+  max-inline-size: 40rem;
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-4);
+}
+
+.bars-label {
+  overflow-wrap: anywhere;
+}
+
+.bars-track {
+  grid-column: 1 / -1;
+  block-size: 0.75rem;
+}
+
+.bars-fill {
+  display: block;
+  block-size: 100%;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background: var(--color-chart);
+}
+
+.chart-data summary {
+  inline-size: fit-content;
+  padding-block: var(--space-3);
+  color: var(--color-link);
+  cursor: pointer;
+}
+
+.chart-data {
+  position: relative;
+}
+
+.chart-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.chart-table :is(th, td) {
+  padding: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.chart-table :is(th, td):not(:first-child) {
+  text-align: end;
+}
+
+/* Tabs */
+.tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  inline-size: 100%;
+}
+
+.tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-3);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.tab[data-hovered] {
+  color: var(--color-text);
+}
+
+.tab[data-selected] {
+  box-shadow: inset 0 -3px 0 currentcolor;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* Facts about a record */
+.description-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+  inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.description-list dt {
+  color: var(--color-text-muted);
+  font: var(--type-small);
+}
+
+/* Public pages */
+.public-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  max-inline-size: 44rem;
+  padding-block: var(--space-6);
+}
+
+.hero h1 {
+  font: var(--type-display);
+}
+
+.hero-band {
+  inline-size: 6rem;
+  border-radius: var(--radius-pill);
+}
+
+.feature-icon {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  color: var(--color-link);
+}
+
+.event-card {
+  position: relative;
+  gap: var(--space-2);
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+
+.event-card-picture {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  overflow: hidden;
+}
+
+.event-card-picture img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* The link covers the card, so the whole card can be pressed. */
+.event-card-link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  content: '';
+}
+
+.footer-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+  padding-block-end: var(--space-4);
+}
+
+.footer-groups ul {
+  list-style: none;
+}
+
+.footer-groups a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+}
+
+.footer-title {
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 /* Content */

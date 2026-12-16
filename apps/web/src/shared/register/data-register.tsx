@@ -9,6 +9,7 @@ import {
 } from 'react-aria-components';
 
 import { t } from '../i18n';
+import { Button } from '../ui/button';
 import {
   ArrowDown,
   ArrowUp,
@@ -42,6 +43,17 @@ export interface Sort {
   direction: 'ascending' | 'descending';
 }
 
+export interface RowSelection {
+  /**
+   * Row keys, which may include rows on other pages; the count includes them.
+   * Clear it when the filters change, so nobody acts on rows they cannot find.
+   */
+  selected: ReadonlySet<string>;
+  onChange: (selected: ReadonlySet<string>) => void;
+  /** Buttons for the chosen rows. Shown only while something is chosen. */
+  actions: ReactNode;
+}
+
 export interface DataRegisterProps<T> {
   /** Names the register for screen readers, for example "Orders". */
   label: string;
@@ -56,6 +68,10 @@ export interface DataRegisterProps<T> {
   sort?: Sort;
   onSortChange?: (sort: Sort) => void;
   isLoading?: boolean;
+  /** Shown instead of the rows when they could not be loaded, usually an InlineAlert. */
+  error?: ReactNode;
+  /** Lets rows be chosen for an action on several at once. */
+  selection?: RowSelection;
   /** Shown when there are no rows. */
   empty: ReactNode;
 }
@@ -70,25 +86,137 @@ export interface DataRegisterProps<T> {
 export function DataRegister<T>(props: DataRegisterProps<T>): ReactNode {
   const width = useWidthClass();
   if (props.isLoading) return <Skeleton lines={4} />;
+  if (props.error) return props.error;
   if (props.rows.length === 0) return props.empty;
-  if (width === 'narrow') return <CardList {...props} />;
-  return <Table {...props} compact={width === 'medium'} />;
+  return (
+    <>
+      {props.selection && <SelectionBar selection={props.selection} />}
+      {width === 'narrow' ? (
+        <CardList {...props} />
+      ) : (
+        <Table {...props} compact={width === 'medium'} />
+      )}
+    </>
+  );
+}
+
+/** How many rows are chosen, and what can be done with them. */
+function SelectionBar({ selection }: { selection: RowSelection }): ReactNode {
+  const count = selection.selected.size;
+  const status = useRef<HTMLParagraphElement>(null);
+  return (
+    <div className="selection-bar" data-active={count > 0 || undefined}>
+      <p ref={status} role="status" tabIndex={-1}>
+        {t('register.selected', { count })}
+      </p>
+      {count > 0 && (
+        <div className="selection-bar-actions">
+          {selection.actions}
+          <Button
+            variant="quiet"
+            onClick={() => {
+              selection.onChange(new Set());
+              // This button is about to go; stay beside the count.
+              status.current?.focus();
+            }}
+          >
+            {t('register.clearSelection')}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SelectRow({
+  name,
+  rowId,
+  selection,
+}: {
+  name: string;
+  rowId: string;
+  selection: RowSelection;
+}): ReactNode {
+  return (
+    <label className="register-select">
+      <input
+        type="checkbox"
+        className="checkbox"
+        aria-label={t('register.selectRow', { name })}
+        checked={selection.selected.has(rowId)}
+        onChange={(event) => {
+          const next = new Set(selection.selected);
+          if (event.target.checked) next.add(rowId);
+          else next.delete(rowId);
+          selection.onChange(next);
+        }}
+      />
+    </label>
+  );
+}
+
+/** Chooses the rows on this page and no others, so nobody acts on rows they have not seen. */
+function SelectPage({
+  keys,
+  selection,
+  showLabel = false,
+}: {
+  keys: readonly string[];
+  selection: RowSelection;
+  showLabel?: boolean;
+}): ReactNode {
+  const chosen = keys.filter((key) => selection.selected.has(key)).length;
+  return (
+    <label className="register-select">
+      <input
+        ref={(input) => {
+          if (input) input.indeterminate = chosen > 0 && chosen < keys.length;
+        }}
+        type="checkbox"
+        className="checkbox"
+        aria-label={t('register.selectPage')}
+        checked={chosen === keys.length}
+        onChange={(event) => {
+          const next = new Set(selection.selected);
+          for (const key of keys) {
+            if (event.target.checked) next.add(key);
+            else next.delete(key);
+          }
+          selection.onChange(next);
+        }}
+      />
+      {showLabel && <span>{t('register.selectPage')}</span>}
+    </label>
+  );
 }
 
 function byRole<T>(columns: readonly Column<T>[], role: Column<T>['role']) {
   return columns.find((column) => column.role === role);
 }
 
-function CardList<T>({ label, rows, rowKey, columns, action }: DataRegisterProps<T>): ReactNode {
+function CardList<T>({
+  label,
+  rows,
+  rowKey,
+  rowLabel,
+  columns,
+  action,
+  selection,
+}: DataRegisterProps<T>): ReactNode {
   const identifier = byRole(columns, 'identifier');
   const shown = [byRole(columns, 'status'), byRole(columns, 'value')].filter(
     (column) => column !== undefined,
   );
-  return (
+  const list = (
     <ul className="register-cards" aria-label={label}>
       {rows.map((row) => (
         <li key={rowKey(row)} className="register-card">
-          {identifier && <p className="register-card-title">{identifier.cell(row)}</p>}
+          <div className="register-card-head">
+            {selection && (
+              <SelectRow name={rowLabel(row)} rowId={rowKey(row)} selection={selection} />
+            )}
+            {identifier && <p className="register-card-title">{identifier.cell(row)}</p>}
+          </div>
           <dl className="register-card-facts">
             {shown.map((column) => (
               <div key={column.id}>
@@ -102,6 +230,13 @@ function CardList<T>({ label, rows, rowKey, columns, action }: DataRegisterProps
       ))}
     </ul>
   );
+  if (!selection) return list;
+  return (
+    <div className="register">
+      <SelectPage keys={rows.map(rowKey)} selection={selection} showLabel />
+      {list}
+    </div>
+  );
 }
 
 function Table<T>({
@@ -113,6 +248,7 @@ function Table<T>({
   action,
   sort,
   onSortChange,
+  selection,
   compact,
 }: DataRegisterProps<T> & { compact: boolean }): ReactNode {
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
@@ -126,7 +262,8 @@ function Table<T>({
     compact ? important(column) : !hidden.has(column.id),
   );
   const tucked = compact ? columns.filter((column) => !important(column)) : [];
-  const span = visible.length + (action ? 1 : 0) + (tucked.length > 0 ? 1 : 0);
+  const extra = [selection, action, tucked.length > 0].filter(Boolean).length;
+  const span = visible.length + extra;
 
   // Say so when the table is wider than its box.
   useEffect(() => {
@@ -164,10 +301,15 @@ function Table<T>({
         // Reachable by keyboard, so it can be scrolled with arrow keys.
         tabIndex={0}
       >
-        <table className="register-table">
+        <table className="register-table" data-selectable={selection ? true : undefined}>
           <caption className="visually-hidden">{label}</caption>
           <thead>
             <tr>
+              {selection && (
+                <td className="register-select-cell">
+                  <SelectPage keys={rows.map(rowKey)} selection={selection} />
+                </td>
+              )}
               {visible.map((column) => (
                 <HeaderCell
                   key={column.id}
@@ -196,6 +338,11 @@ function Table<T>({
               return (
                 <Fragment key={key}>
                   <tr>
+                    {selection && (
+                      <td className="register-select-cell">
+                        <SelectRow name={rowLabel(row)} rowId={key} selection={selection} />
+                      </td>
+                    )}
                     {visible.map((column) =>
                       column.role === 'identifier' ? (
                         <th key={column.id} scope="row" data-align={column.align}>

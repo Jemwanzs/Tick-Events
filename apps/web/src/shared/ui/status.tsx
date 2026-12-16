@@ -125,16 +125,20 @@ export function EmptyState({
   title,
   children,
   action,
+  level = 2,
 }: {
   icon?: Icon;
   title: string;
+  /** Heading level, to fit the section it sits in. */
+  level?: 2 | 3 | 4;
   children?: ReactNode;
   action?: ReactNode;
 }): ReactNode {
+  const Heading = ({ 2: 'h2', 3: 'h3', 4: 'h4' } as const)[level];
   return (
     <div className="empty-state">
       {StateIcon && <StateIcon className="empty-state-icon" />}
-      <h2 className="empty-state-title">{title}</h2>
+      <Heading className="empty-state-title">{title}</Heading>
       {children && <div className="measure">{children}</div>}
       {action}
     </div>

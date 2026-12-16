@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import {
   FormProvider,
   useForm,
@@ -66,9 +75,20 @@ export function useSchemaForm<S extends Schema>(
 
 const FormIdContext = createContext('form');
 
+/** Shows a field that is not on the page now, such as one on another step, and focuses it. */
+export const RevealFieldContext = createContext<RefObject<((name: string) => void) | undefined>>({
+  current: undefined,
+});
+
 /** The id of a field's first control, so the error summary can link to it. */
 export function useFieldId(name: string): string {
-  return `${useContext(FormIdContext)}-${name}`;
+  return useFieldIds()(name);
+}
+
+/** As useFieldId, for several fields at once. */
+export function useFieldIds(): (name: string) => string {
+  const prefix = useContext(FormIdContext);
+  return useCallback((name) => `${prefix}-${name}`, [prefix]);
 }
 
 /**
@@ -85,20 +105,23 @@ export function Form<In extends FieldValues, Out extends FieldValues>({
   children: ReactNode;
 }): ReactNode {
   const id = useId();
+  const reveal = useRef<(name: string) => void>(undefined);
   return (
     <FormProvider {...form}>
-      <FormIdContext value={id}>
-        <form
-          className="form"
-          noValidate
-          onSubmit={(event) => {
-            void form.handleSubmit(onValid)(event);
-          }}
-        >
-          <ErrorSummary />
-          {children}
-        </form>
-      </FormIdContext>
+      <RevealFieldContext value={reveal}>
+        <FormIdContext value={id}>
+          <form
+            className="form"
+            noValidate
+            onSubmit={(event) => {
+              void form.handleSubmit(onValid)(event);
+            }}
+          >
+            <ErrorSummary />
+            {children}
+          </form>
+        </FormIdContext>
+      </RevealFieldContext>
     </FormProvider>
   );
 }
@@ -108,6 +131,7 @@ function ErrorSummary(): ReactNode {
     formState: { errors, submitCount, isSubmitSuccessful },
   } = useFormContext();
   const prefix = useContext(FormIdContext);
+  const reveal = useContext(RevealFieldContext);
   const summary = useRef<HTMLDivElement>(null);
   const entries = Object.entries(errors).flatMap(([name, error]) =>
     typeof error?.message === 'string' ? [[name, error.message] as const] : [],
@@ -136,7 +160,9 @@ function ErrorSummary(): ReactNode {
               href={`#${prefix}-${name}`}
               onClick={(event) => {
                 event.preventDefault();
-                document.getElementById(`${prefix}-${name}`)?.focus();
+                const field = document.getElementById(`${prefix}-${name}`);
+                if (field) field.focus();
+                else reveal.current?.(name);
               }}
             >
               {message}

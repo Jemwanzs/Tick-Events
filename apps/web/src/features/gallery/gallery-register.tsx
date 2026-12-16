@@ -7,6 +7,7 @@ import { DataRegister, type Column, type Sort } from '../../shared/register/data
 import { FilterBar } from '../../shared/register/filter-bar';
 import { Pagination } from '../../shared/register/pagination';
 import { Button } from '../../shared/ui/button';
+import { Figure } from '../../shared/ui/figure';
 import { Inbox } from '../../shared/ui/icons';
 import { EmptyState } from '../../shared/ui/status';
 import { StatusBadge, type StatusTone } from '../../shared/ui/status-badge';
@@ -132,6 +133,12 @@ export function GalleryRegister(): ReactNode {
   const [state, setState] = useState('');
   const [sort, setSort] = useState<Sort>({ column: 'reference', direction: 'ascending' });
   const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  // A changed filter can hide chosen rows, so the choice starts again.
+  const restart = () => {
+    setPage(1);
+    setSelected(new Set());
+  };
 
   const columns = useMemo<Column<SampleOrder>[]>(() => {
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -165,9 +172,7 @@ export function GalleryRegister(): ReactNode {
         header: td('gallery.amount'),
         role: 'value',
         align: 'end',
-        cell: (row) => (
-          <span className="numeric">{formatMoney(row.amount, row.currency, locale)}</span>
-        ),
+        cell: (row) => <Figure value={formatMoney(row.amount, row.currency, locale)} />,
       },
       {
         id: 'tickets',
@@ -210,7 +215,7 @@ export function GalleryRegister(): ReactNode {
   const clear = () => {
     setSearch('');
     setState('');
-    setPage(1);
+    restart();
   };
 
   return (
@@ -230,7 +235,7 @@ export function GalleryRegister(): ReactNode {
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
-              setPage(1);
+              restart();
             }}
           />
         </div>
@@ -244,7 +249,7 @@ export function GalleryRegister(): ReactNode {
             value={state}
             onChange={(event) => {
               setState(event.target.value);
-              setPage(1);
+              restart();
             }}
           >
             <option value="">{td('gallery.anyStatus')}</option>
@@ -267,6 +272,20 @@ export function GalleryRegister(): ReactNode {
         onSortChange={(next) => {
           setSort(next);
           setPage(1);
+        }}
+        selection={{
+          selected,
+          onChange: setSelected,
+          actions: (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                showToast(td('gallery.wouldExport', { count: selected.size }));
+              }}
+            >
+              {td('gallery.exportSelected')}
+            </Button>
+          ),
         }}
         action={(row) => (
           <Button
