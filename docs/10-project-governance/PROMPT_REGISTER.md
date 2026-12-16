@@ -20,7 +20,7 @@ P003 asks for Phase 02 to continue under a revised brand direction, with two mor
 | 2 | Review Phase 00 and Phase 01 | [PROJECT_STATUS](PROJECT_STATUS.md) | Both approved; CI green on `main` |
 | 3 | Revised brand direction: TE ticket monogram, pink to gold gradient, no checkmark | D-024, D-235; [BRAND_GUIDELINES](../03-brand-and-design/BRAND_GUIDELINES.md) | The approved TE logo (D-017) is the reference (D-235). Interface colours move to the logo's palette in P02-M9 |
 | 4 | Brand asset system and icon sizes | P02-M9; [BRAND_ASSET_REGISTER](../03-brand-and-design/BRAND_ASSET_REGISTER.md) | Vector, light, transparent and single-colour masters still missing (GAP-001) |
-| 5 | Revised colour system | P02-M9; D-125 | Values are a proposed baseline, subject to contrast tests and owner approval |
+| 5 | Revised colour system | P02-M9; D-125 | Contrast-tested values approved 2026-12-15 (D-025) |
 | 6 | Central design tokens | [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md); P02-M9 adds missing groups | Mostly built (P02-M2); tenant theme scopes to add |
 | 7 | Typography | P02-M2 | Built: Outfit, type scale, tabular figures |
 | 8 | Light, dark and system themes | P01, P02-M2 | Built, no flash on load; re-checked with the new palette in P02-M9 |

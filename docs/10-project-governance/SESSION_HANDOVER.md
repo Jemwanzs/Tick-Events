@@ -37,11 +37,12 @@ Newest session first. Replace details that are out of date; keep a short history
 - P02-M8 on `feat/p02-m8-translation`: React Intl; text in `shared/i18n/en.json` and `en.developer.json`; `t()` and `td()`; lint against literal text; pseudo-language `?locale=en-XA`; `check:developer-text` (GAP-024 closed). First-load JavaScript is 122.4 KB.
 
 - Development Prompt 003 received (D-024) and recorded: [prompt register](PROMPT_REGISTER.md), Phase 02 amendment with milestones P02-M9 to M13, D-125, D-126, D-235, GAP-029, GAP-030, R-020. On branch `docs/p003-roadmap`.
+- P02-M9 on `feat/p02-m9-brand-colours`: interface colours moved to the TE palette (values approved 2026-12-15, D-025; every contrast pair passes, including header text and filled buttons against the page); brand colours and gradient as tokens, used only for the band under the site header; icon set from the master (16, 32, 48, ICO, 180, 192, 512, maskable, social image); the colour check now ignores token references such as `var(--brand-pink)`. Chromium browser tests: 115 passed.
 - Railway inspected: one web service deploying `main` with the development server, no address, us-west2, no CI wait. With the owner's approval (D-126) it now builds `apps/web/Dockerfile` in Amsterdam with `API_UPSTREAM` set. The owner turned on "Wait for CI" (GAP-030 closed); that reset the region once, and it was set back to Amsterdam.
 
 - P02-M8 merged (#12). D-235: the approved TE logo stays the reference.
 
-**Next step:** P02-M9, the revised brand colours. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
+**Next step:** owner merges #14 and #15; P02-M10, the attendee portal and scanner shells. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
@@ -63,7 +64,7 @@ Newest session first. Replace details that are out of date; keep a short history
 **What the next session must know**
 
 1. Run and job results can be read without sign-in, because the repository is public: `https://api.github.com/repos/Jemwanzs/Tick-Events/actions/runs`. Logs need sign-in.
-2. The logo has white lettering, so the header is dark in both themes. The interface palette stays brown and cream (D-234).
+2. The logo has white lettering, so the header is Midnight Black in both themes. Since P02-M9 the interface follows the logo palette (D-024; values approved, D-125 and D-025). Brand colours (`--brand-*`) are for brand moments only; components use the semantic tokens.
 3. Browser tests build the web app twice: `dist` is the normal build, `.local/web-diagnostics` has connection details.
 4. The full three-browser run takes 8 to 15 minutes here. `CI=1` turns on Firefox and WebKit; without it only Chromium runs.
 5. First-load JavaScript is about 109 KB compressed, against a proposed 150 KB budget.

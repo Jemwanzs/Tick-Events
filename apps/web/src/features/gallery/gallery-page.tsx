@@ -29,6 +29,16 @@ const colours = [
   ['header', 'bg-header'],
 ] as const;
 
+// Brand colours are for brand moments, not components (DESIGN_TOKENS.md).
+const brandColours = [
+  ['pink', 'bg-brand-pink'],
+  ['magenta', 'bg-brand-magenta'],
+  ['orange', 'bg-brand-orange'],
+  ['amber', 'bg-brand-amber'],
+  ['midnight', 'bg-brand-midnight'],
+  ['ivory', 'bg-brand-ivory'],
+] as const;
+
 const typeScale = [
   ['display', 'type-display'],
   ['h1', 'type-h1'],
@@ -83,6 +93,26 @@ export function GalleryPage(): ReactNode {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="grid w-full gap-4" aria-labelledby="gallery-brand">
+        <h2 id="gallery-brand">{td('gallery.brandColours')}</h2>
+        <p className="measure text-text-muted">{td('gallery.brandNote')}</p>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {brandColours.map(([name, className]) => (
+            <li key={name} className="grid gap-2">
+              <span
+                className={`${className} gallery-swatch rounded-control border border-border`}
+                aria-hidden="true"
+              />
+              <code>{`--brand-${name}`}</code>
+            </li>
+          ))}
+        </ul>
+        <div className="grid gap-2">
+          <span className="brand-band rounded-pill" aria-hidden="true" />
+          <code>{'--gradient-brand'}</code>
+        </div>
       </section>
 
       <section className="grid w-full gap-4" aria-labelledby="gallery-type">

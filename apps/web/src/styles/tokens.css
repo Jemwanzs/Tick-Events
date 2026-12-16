@@ -4,34 +4,50 @@
 :root {
   color-scheme: light dark;
 
-  --color-bg: light-dark(#f5ebdd, #2a1c15);
-  --color-surface: light-dark(#fffaf3, #39271e);
+  /* Brand colours from the approved TE logo (P003 section 5, D-024). They are for
+     brand moments only: the logo band, illustrations and marketing. Components use
+     the semantic colours below, which are derived from them and contrast-tested. */
+  --brand-pink: #ff005c;
+  --brand-magenta: #b60070;
+  --brand-orange: #ff6900;
+  --brand-amber: #ffb800;
+  --brand-midnight: #101014;
+  --brand-ivory: #fffaf3;
+  /* Decoration only, never behind text, and never on cards, tables or controls. */
+  --gradient-brand: linear-gradient(90deg, #b60070 0%, #ff005c 35%, #ff6900 70%, #ffb800 100%);
+
+  --color-bg: light-dark(#fffaf3, #101014);
+  --color-surface: light-dark(#ffffff, #1a1a21);
   /* Menus, dialogs and anything above a surface. Same as surface in light mode. */
-  --color-surface-raised: light-dark(#fffaf3, #463228);
-  --color-text: light-dark(#39271e, #f5ebdd);
-  --color-text-muted: light-dark(#795039, #dcc5ae);
-  --color-link: light-dark(#795039, #dcc5ae);
-  --color-border: light-dark(#dcc5ae, #795039);
-  --color-border-input: light-dark(#9a7355, #a07c62);
-  --color-action-bg: light-dark(#39271e, #b88760);
-  --color-action-text: light-dark(#fffaf3, #2a1c15);
+  --color-surface-raised: light-dark(#ffffff, #25252e);
+  --color-text: light-dark(#101014, #fffaf3);
+  --color-text-muted: light-dark(#5c5664, #c8c2ce);
+  /* Deep Magenta in light mode. Signature Pink is too light there (3.74:1 on
+     ivory), and too dark on raised dark surfaces, so dark mode uses a lighter pink. */
+  --color-link: light-dark(#b60070, #ff5c93);
+  --color-border: light-dark(#eadfd4, #3a3a46);
+  --color-border-input: light-dark(#8a8292, #807a8c);
+  --color-action-bg: light-dark(#b60070, #ff005c);
+  --color-action-text: light-dark(#ffffff, #101014);
   /* Hover backgrounds that keep the text at least as readable. Fading the
      button instead dropped dark-mode contrast below 4.5:1. */
-  --color-action-hover: light-dark(#57402f, #c99a74);
-  --color-focus: light-dark(#795039, #f5ebdd);
+  --color-action-hover: light-dark(#95005c, #ff4d86);
+  /* Golden Amber in dark mode, so the ring stands out next to pink buttons. */
+  --color-focus: light-dark(#b60070, #ffb800);
   /* Destructive actions. Same values as error and action-text, named for the job
-     so the contrast test checks the pair. */
-  --color-danger-bg: light-dark(#a8321f, #f2a092);
-  --color-danger-text: light-dark(#fffaf3, #2a1c15);
-  --color-danger-hover: light-dark(#8f2a1a, #f6b5aa);
-  --color-success: light-dark(#2f6b3c, #8ccb98);
-  --color-warning: light-dark(#8a5a00, #e8b95a);
-  --color-error: light-dark(#a8321f, #f2a092);
-  --color-info: light-dark(#2b5c8a, #9cc4ea);
+     so the contrast test checks the pair. An orange-red, so it is not mistaken for
+     the brand magenta; error states also carry an icon and words. */
+  --color-danger-bg: light-dark(#b42318, #ff8a7a);
+  --color-danger-text: light-dark(#ffffff, #101014);
+  --color-danger-hover: light-dark(#931c13, #ffa89c);
+  --color-success: light-dark(#1e6b3a, #6fd08f);
+  --color-warning: light-dark(#8a5300, #f0c255);
+  --color-error: light-dark(#b42318, #ff8a7a);
+  --color-info: light-dark(#1f5f99, #8ec5ff);
 
   /* The same in both themes. The approved logo needs a dark surface. */
-  --color-header: #2a1c15;
-  --color-header-focus: #f5ebdd;
+  --color-header: #101014;
+  --color-header-focus: #fffaf3;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -50,8 +66,8 @@
   --motion-base: 200ms;
 
   /* Two levels. Borders come first; shadows only separate floating layers. */
-  --shadow-1: 0 1px 3px light-dark(#39271e1f, #00000059);
-  --shadow-2: 0 8px 24px light-dark(#39271e2e, #00000080);
+  --shadow-1: 0 1px 3px light-dark(#1010141f, #00000059);
+  --shadow-2: 0 8px 24px light-dark(#1010142e, #00000080);
 
   --font-sans:
     'Outfit Variable', 'Outfit fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;

@@ -103,10 +103,21 @@ main:focus {
   transform: translateY(-200%);
 }
 
-/* Dark in both themes, because the approved logo needs a dark surface. */
+/* Dark in both themes, because the approved logo needs a dark surface. The
+   gradient band underneath is the one brand moment on every public page. */
 .site-header {
-  border-block-end: 1px solid var(--color-border);
   background: var(--color-header);
+}
+
+.site-header::after,
+.brand-band {
+  display: block;
+  block-size: 0.1875rem;
+  background: var(--gradient-brand);
+}
+
+.site-header::after {
+  content: '';
 }
 
 .site-header :focus-visible,

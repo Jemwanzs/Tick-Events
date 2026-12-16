@@ -8,9 +8,10 @@ test('finds raw colours in CSS values', () => {
     .a { color: #fff; }
     .b { background: rgb(0 0 0); }
     .c { border-color: white; }
+    .e { border-color: var(--x, orange); }
     .d { box-shadow: 0 0 2px oklch(50% 0.1 30); }
   `;
-  assert.equal(findRawColours(css, 'css').length, 4);
+  assert.equal(findRawColours(css, 'css').length, 5);
 });
 
 test('allows tokens, selectors, comments and colour keywords', () => {
@@ -19,6 +20,7 @@ test('allows tokens, selectors, comments and colour keywords', () => {
     #root a:hover { color: var(--color-link); }
     .a { background: transparent; border-color: currentColor; }
     .b { font-family: 'Outfit Variable'; }
+    .c { --color-brand-pink: var(--brand-pink); border-color: var(--brand-orange); }
   `;
   assert.deepEqual(findRawColours(css, 'css'), []);
 });

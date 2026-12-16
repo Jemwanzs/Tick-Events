@@ -1,66 +1,85 @@
 # Design tokens
 
-**Status:** The brand palette is Approved as the initial baseline (D-108). Derived and dark-theme values are Approved (D-109, D-018). Every token below is implemented in [tokens.css](../../apps/web/src/styles/tokens.css) (P02-M2). The type, spacing, radius, elevation and motion values are working values from the approved Phase 02 plan; they can still be tuned.
+**Status:** Colours revised in P02-M9 (P003 §5, D-024). The brand colours and the derived interface values below are Implemented in [tokens.css](../../apps/web/src/styles/tokens.css) and Verified by the contrast test and the browser accessibility checks. The owner approved them on 2026-12-15 (D-125, D-025). The earlier brown and cream palette (D-108, D-109) is superseded by D-024. The type, spacing, radius, elevation and motion values are working values from the approved Phase 02 plan; they can still be tuned.
 
 ## Brand palette
 
-| Token | Name | Hex |
-|---|---|---|
-| `brand.primary` | Espresso Brown | #39271E |
-| `brand.secondary` | Signature Brown | #795039 |
-| `brand.background` | Warm Cream | #F5EBDD |
-| `brand.surface` | Soft Ivory | #FFFAF3 |
-| `brand.accent` | Caramel | #B88760 |
-| `brand.border` | Warm Sand | #DCC5AE |
+From the approved TE logo (D-017); the values are those P003 §5 lists, and they match colours sampled from the logo master (pinks near #F00060, oranges near #F08000).
 
-The supplied brand boards use different values: #5A2E1A, #A6693A, #D9B382 and #FFF7E8 on board 01, and a wider set led by #5B3A1E and #C9A46A on board 02. The P001 palette is treated as authoritative.
+| Token | Name | Hex | Role |
+|---|---|---|---|
+| `--brand-pink` | Signature Pink | #FF005C | Dark-mode actions; brand moments |
+| `--brand-magenta` | Deep Magenta | #B60070 | Light-mode actions, links and focus |
+| `--brand-orange` | Vibrant Orange | #FF6900 | Gradient and illustration only |
+| `--brand-amber` | Golden Amber | #FFB800 | Gradient; dark-mode focus ring |
+| `--brand-midnight` | Midnight Black | #101014 | Dark background, header, app icon tile |
+| `--brand-ivory` | Warm Ivory | #FFFAF3 | Light background; text in dark mode |
+| | Pure White | #FFFFFF | Light-mode surfaces |
+| `--gradient-brand` | Magenta, pink, orange, amber | | The band under the site header; later the public hero and loading marks |
+
+Components never use `--brand-*` directly. They use the semantic tokens, which name a job and are contrast-tested. The gradient is decoration only: never behind text, and never on cards, tables, buttons or sidebars.
 
 ## Measured contrast
 
-Calculated with the WCAG relative luminance formula on 2026-12-12. Text needs 4.5:1, or 3:1 when large. Essential interface graphics need 3:1.
+Calculated with the WCAG relative luminance formula on 2026-12-14. Text needs 4.5:1, or 3:1 when large. Essential interface graphics need 3:1.
 
-| Foreground | On Ivory | On Cream | On Espresso |
+| Brand colour | On Warm Ivory | On white | On Midnight |
 |---|---:|---:|---:|
-| Espresso | 13.64 | 12.01 | n/a |
-| Signature | 6.70 | 5.90 | 2.04 |
-| Caramel | 3.03 | 2.67 | 4.4996 |
-| Sand | 1.60 | 1.41 | 8.52 |
-| Cream | 1.14 | n/a | 12.01 |
+| Signature Pink | 3.74 | 3.88 | 4.89 |
+| Deep Magenta | 6.27 | 6.52 | 2.91 |
+| Vibrant Orange | 2.78 | 2.89 | 6.57 |
+| Golden Amber | 1.67 | 1.73 | 10.95 |
+| Midnight | 18.28 | 18.98 | n/a |
 
 **Rules that follow**
 
-1. Espresso and Signature are safe for text on light surfaces.
-2. Caramel is not a body text colour. It fails on ivory and cream, and misses 4.5:1 on espresso by a hair. Use it for decoration and fills.
-3. Text on a caramel fill uses #2A1C15 (5.23:1), not Espresso (4.4996:1) and not cream (2.67:1).
-4. Sand borders are decorative only. Input outlines need a darker border.
-5. Signature is not visible enough on espresso (2.04:1). Do not use it in dark mode for text, icons or focus.
+1. In light mode, Deep Magenta carries links, filled buttons (white text, 6.52:1) and the focus ring.
+2. Signature Pink fails as text on light surfaces (3.74:1). In dark mode it fills buttons with Midnight text (4.89:1), but it is too dark for text on raised dark surfaces, so dark links use the lighter derived pink #FF5C93.
+3. Vibrant Orange and Golden Amber are never text or icons on light surfaces. In dark mode amber is the focus ring, so the ring stays visible next to pink buttons.
+4. Deep Magenta is not visible enough on Midnight (2.91:1). Do not use it in dark mode for text, icons or focus.
+5. Error red (#B42318) is an orange-red, not a brand colour. It is about as dark as Deep Magenta, so error states always carry an icon and words as well as colour.
 
-## Semantic tokens (Approved, D-109)
+## Semantic tokens (approved, D-125)
 
 Components use these names, never the brand values.
 
 | Token | Light | Dark |
 |---|---|---|
-| `color.bg` | #F5EBDD | #2A1C15 |
-| `color.surface` | #FFFAF3 | #39271E |
-| `color.surface.raised` | #FFFAF3 | #463228 |
-| `color.text` | #39271E | #F5EBDD |
-| `color.text.muted` | #795039 | #DCC5AE |
-| `color.link` | #795039 | #DCC5AE |
-| `color.border` (decorative) | #DCC5AE | #795039 |
-| `color.border.input` | #9A7355 | #A07C62 |
-| `color.action.bg` / `.text` | #39271E / #FFFAF3 | #B88760 / #2A1C15 |
-| `color.focus` | #795039 | #F5EBDD |
-| `color.danger.bg` / `.text` | #A8321F / #FFFAF3 | #F2A092 / #2A1C15 |
-| `color.action.hover` | #57402F | #C99A74 |
-| `color.danger.hover` | #8F2A1A | #F6B5AA |
-| `color.header` / `.focus` | #2A1C15 / #F5EBDD | The same |
-| `color.success` | #2F6B3C | #8CCB98 |
-| `color.warning` | #8A5A00 | #E8B95A |
-| `color.error` | #A8321F | #F2A092 |
-| `color.info` | #2B5C8A | #9CC4EA |
+| `color.bg` | #FFFAF3 | #101014 |
+| `color.surface` | #FFFFFF | #1A1A21 |
+| `color.surface.raised` | #FFFFFF | #25252E |
+| `color.text` | #101014 | #FFFAF3 |
+| `color.text.muted` | #5C5664 | #C8C2CE |
+| `color.link` | #B60070 | #FF5C93 |
+| `color.border` (decorative) | #EADFD4 | #3A3A46 |
+| `color.border.input` | #8A8292 | #807A8C |
+| `color.action.bg` / `.text` | #B60070 / #FFFFFF | #FF005C / #101014 |
+| `color.action.hover` | #95005C | #FF4D86 |
+| `color.focus` | #B60070 | #FFB800 |
+| `color.danger.bg` / `.text` | #B42318 / #FFFFFF | #FF8A7A / #101014 |
+| `color.danger.hover` | #931C13 | #FFA89C |
+| `color.header` / `.focus` | #101014 / #FFFAF3 | The same |
+| `color.success` | #1E6B3A | #6FD08F |
+| `color.warning` | #8A5300 | #F0C255 |
+| `color.error` | #B42318 | #FF8A7A |
+| `color.info` | #1F5F99 | #8EC5FF |
 
-Measured on the surfaces above, every light status colour is at least 5.03:1 and every dark one at least 5.85:1. Input borders are at least 3.18:1. Links also need an underline or another cue besides colour. The danger pair repeats the error and action-text values under its own name, so the contrast test checks destructive buttons directly. Hover colours are tokens too: fading a button with opacity let the page show through and dropped dark-mode contrast to 4.49:1 (found by WebKit in CI, P02-M7).
+Lowest measured ratios on the three surfaces of each theme:
+
+| Pair | Light | Dark | Needed |
+|---|---:|---:|---:|
+| Body text | 18.28 | 14.62 | 4.5 |
+| Muted text | 6.81 | 8.72 | 4.5 |
+| Links | 6.27 | 5.21 | 4.5 |
+| Status colours (success, warning, error, info) | 6.09 | 6.63 | 4.5 |
+| Button text on action, and on its hover | 6.52 | 4.89 | 4.5 |
+| Button text on danger, and on its hover | 6.57 | 8.29 | 4.5 |
+| Header text on header | 18.28 | 18.28 | 4.5 |
+| Input borders | 3.55 | 3.67 | 3 |
+| Focus ring | 6.27 | 8.76 | 3 |
+| Filled button against the page | 6.27 | 3.91 | 3 |
+
+Links also need an underline or another cue besides colour. The danger pair repeats the error and action-text values under its own name, so the contrast test checks destructive buttons directly. Hover colours are tokens too: fading a button with opacity let the page show through and dropped dark-mode contrast to 4.49:1 (found by WebKit in CI, P02-M7). Admission outcomes will get their own semantic tokens when scanning is built, never brand colours.
 
 ## Typography
 
@@ -86,9 +105,9 @@ A system font scaled to Outfit's measurements stands in while Outfit loads, so t
 
 ## Management
 
-[tokens.css](../../apps/web/src/styles/tokens.css) is the one source in code. Each colour is written once, as `light-dark(light, dark)`. Dots in the names above become hyphens, as in `--color-text-muted`. An automated test recalculates contrast for every text, focus and input pair.
+[tokens.css](../../apps/web/src/styles/tokens.css) is the one source in code. Each colour is written once, as `light-dark(light, dark)`. Dots in the names above become hyphens, as in `--color-text-muted`. An automated test ([contrast.test.ts](../../apps/web/src/styles/contrast.test.ts)) recalculates contrast for every pair in the table above from the token file itself, including single-value tokens such as the header.
 
-`npm run lint` rejects raw colours anywhere in the web app outside `tokens.css`, including Tailwind values such as `text-[#ff0000]`. Tailwind classes are built only from these tokens ([tailwind.css](../../apps/web/src/styles/tailwind.css)): `bg-surface`, `text-text-muted`, `p-4`, `rounded-card`. Tailwind's own colours and reset are not included, so `bg-red-500` does nothing. Developer builds show every token at `/gallery`.
+`npm run lint` rejects raw colours anywhere in the web app outside `tokens.css`, including Tailwind values such as `text-[#ff0000]`. Tailwind classes are built only from these tokens ([tailwind.css](../../apps/web/src/styles/tailwind.css)): `bg-surface`, `text-text-muted`, `p-4`, `rounded-card`. Tailwind's own colours and reset are not included, so `bg-red-500` does nothing. Brand colours are available to Tailwind as `bg-brand-pink` and similar, for brand moments only. Developer builds show every token, the brand colours and the gradient at `/gallery`.
 
 Component styles in `app.css` sit in a lower cascade layer than Tailwind utilities, so a utility class on an element can adjust a component's style.
 

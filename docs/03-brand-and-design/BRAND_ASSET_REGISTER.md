@@ -1,6 +1,6 @@
 # Brand asset register
 
-**Status:** Current on 2026-12-13. Files live in [assets/brand](../../assets/brand/README.md).
+**Status:** Current on 2026-12-14. Files live in [assets/brand](../../assets/brand/README.md).
 
 ## Held
 
@@ -20,9 +20,24 @@ Supplied and approved by the owner on 2026-12-13 (D-017). Rights belong to SyncS
 | Asset | Master | Size | Used for |
 |---|---|---|---|
 | Logo with wordmark and slogan, for dark surfaces | [PNG](../../assets/brand/logo/tickevents-logo-on-dark.png) | 2172 × 724 | Page header |
-| "TE" symbol, any surface | [PNG](../../assets/brand/logo/tickevents-symbol.png) | 1254 × 1254 | Browser icon; app icons on an espresso square |
+| "TE" symbol, any surface | [PNG](../../assets/brand/logo/tickevents-symbol.png) | 1254 × 1254 | Browser icons; app icons on a Midnight square |
 
-`npm run brand:images` crops and scales these masters for the web, without redrawing them. Commit the result. Never edit the generated files in `apps/web/src/assets/` and `apps/web/public/icons/`.
+## Generated set
+
+`npm run brand:images` ([script](../../scripts/brand-images.mjs)) crops and scales these masters, keeping their proportions, and places them on a transparent or Midnight Black (#101014) ground. It never redraws, traces or recolours them, and no raster file is renamed to SVG. Commit the result. Never edit the generated files by hand.
+
+| File | Size | From | Used for |
+|---|---|---|---|
+| `apps/web/src/assets/logo-on-dark.webp` | 504 × 144 | Logo | Page header (`Logo` component) |
+| `apps/web/public/icons/favicon-16.png`, `-32`, `-48` | 16, 32, 48 | Symbol, transparent | Browser tabs |
+| `apps/web/public/favicon.ico` | 16, 32 and 48 in one file | The three favicons | Browsers and tools that ask for `/favicon.ico` |
+| `apps/web/public/icons/favicon-192.png` | 192 | Symbol, transparent | High-density browser icon |
+| `apps/web/public/icons/app-icon-180.png` | 180 | Symbol on Midnight, 80% | Apple home screen |
+| `apps/web/public/icons/app-icon-192.png`, `-512` | 192, 512 | Symbol on Midnight, 80% | Web app manifest |
+| `apps/web/public/icons/app-icon-maskable-512.png` | 512 | Symbol on Midnight, 56% | Manifest maskable icon; stays inside Android's circular crop |
+| `apps/web/public/social/tickevents-social-1200x630.png` | 1200 × 630 | Logo on Midnight, 80% | Link previews. Not yet referenced by any page: a preview needs an absolute address, which comes with the domain (P07) |
+
+The browser test `logo, icons and manifest are served` checks that every icon the page and manifest name is served as an image, and that the manifest has a maskable icon.
 
 **Font:** Outfit, SIL Open Font License 1.1, from the `@fontsource-variable/outfit` package. It is served from our own site.
 
@@ -30,10 +45,9 @@ Supplied and approved by the owner on 2026-12-13 (D-017). Rights belong to SyncS
 
 | Asset | Needed for | Needed by | Gap |
 |---|---|---|---|
-| Logo and symbol as vector files (SVG) | Print, large sizes, sharper icons | P02 | GAP-001 |
+| Logo and symbol as vector files (SVG) | Print, large sizes, sharper small icons; a light-surface version needs one | P02, still missing | GAP-001 |
 | Logo for light surfaces | Documents, emails, light pages | P02 | GAP-001 |
 | Single-colour version | Stamps, receipts, small print | P08 | GAP-001 |
-| Social sharing image | Public pages | P07 | GAP-001 |
 | Default pass artwork | Passes | P08 | GAP-001 |
 | SyncScore Limited logo | Endorsement | P07 | GAP-002 |
 | Licensed default event images | Templates | P07 | GAP-003 |
