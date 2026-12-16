@@ -1,8 +1,8 @@
 # Decision log
 
-**Status:** Current on 2026-12-14.
+**Status:** Current on 2026-12-16.
 
-D-001 to D-099 are confirmed by the product owner. D-101 to D-120 are technical or process recommendations. D-201 onwards are product, commercial, legal or operational decisions. Unused numbers are not missing entries. A decision keeps its number when its status changes.
+D-001 to D-099 are confirmed by the product owner. D-101 to D-199 are technical or process recommendations. D-201 onwards are product, commercial, legal or operational decisions. Unused numbers are not missing entries. A decision keeps its number when its status changes.
 
 ## Confirmed
 
@@ -72,6 +72,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-125 | Revised palette values | Use the P003 §5 colours as brand colours; derive accessible shades for text, actions and focus where a value fails 4.5:1 (or 3:1 for large text and controls); keep separate semantic success, warning, error and information colours. **Proposed values, implemented in P02-M9:** Deep Magenta for light-mode links, buttons and focus; Signature Pink for dark-mode buttons with a lighter pink #FF5C93 for dark links; amber dark-mode focus; Midnight and Warm Ivory as grounds; orange-red errors. Every pair passes; the values and ratios are in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md#semantic-tokens-approved-d-125) | P02-M9 | Approved 2026-12-15 (D-025) |
 | D-126 | Railway web service set-up. Today it runs the Vite development server (`npm run dev`), deploys every push to `main` without waiting for CI, and runs in us-west2 | Build from `apps/web/Dockerfile` (Caddy, the tested image), turn on "wait for CI", and choose the region before any database exists (D-203). Add `api` and `postgres` only with the staging approval in [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) | Now | Approved and applied 2026-12-14 (owner: "approve"). The owner turned on "wait for CI" in the dashboard |
 | D-127 | Attendee portal menu | P003 §15 lists ten areas; a phone bar holds five. Proposed: My tickets, History, Messages, Support, Profile. Purchase steps are flows, not menu items | P08 | Proposed |
+| D-128 | How organizer designs are stored | As choices (brand kit and template) filled from the event record, not as free drawings, HTML or CSS. One set of choices produces the page, pass and images; nothing unsafe is stored; no canvas library is needed for the MVP. A free-form editor is evaluated after the MVP. See [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md) | P07 | Proposed |
 
 ## Product, commercial, legal and operational
 
@@ -80,6 +81,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-233 | **Which logo?** P002 §13 and IMG-21 specify the brown ticket with a checkmark. IMG-23 and IMG-24, sent with the same message, show an orange and pink "TE" monogram | Ticket was recommended; the owner chose the monogram | Owner | P02 | Approved 2026-12-13: "TE" monogram (D-017) |
 | D-234 | Should the interface colours follow the new logo? | Keep the brown and cream palette (D-108) for the interface, and use orange and pink only in the logo. Check in P02 whether a small accent helps | Owner | P02 | Superseded by D-024 on 2026-12-14 |
 | D-235 | Which artwork is "the latest supplied artwork" of P003 §3? No new file came with P003 | Treat the approved TE master (D-017, IMG-25) as the reference until the owner sends another | Owner | P02-M9 | Decided 2026-12-14 (owner): keep the approved TE logo (D-017) as the reference |
+| D-236 | Which fonts may organizers choose? | A short list, each with an open licence for web and print, the letters our languages need, and served from our own site. Outfit is the default. No font uploads | Owner | P07 | Open |
 | D-201 | Who holds ticket money, and what organizer checks apply? | Licensed provider with split settlement; fallback is the organizer's own account. Take legal advice now | Management, counsel | P09; start now | Open |
 | D-202 | Production pricing | None until research and tax advice | Management | Paid pilot | Open |
 | D-203 | Hosting region and data transfer | Amsterdam, after latency tests and legal advice | Owner, counsel | First staging; real data | Open |

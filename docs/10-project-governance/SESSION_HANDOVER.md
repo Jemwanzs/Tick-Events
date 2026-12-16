@@ -46,7 +46,10 @@ Newest session first. Replace details that are out of date; keep a short history
 - P02-M9 (#15) and P02-M10 (#16) merged and deployed on Railway. #15 and #16 conflicted because they were stacked and `main` takes squash merges. Build each milestone from `main`, one pull request at a time.
 - P02-M11 on `feat/p02-m11-components`: `EditForm`, `FormSteps`, register `selection` and `error`, `MetricCard`, `ChartContainer`, `BarChart`, `Tabs`, `DescriptionList`, `Hero`, `FeatureGrid`, `EventCard`, footer groups; `color.chart`; the proposed homepage at `/preview/public`. What P003 §17 lists and is not built is in [DESIGN_SYSTEM](../03-brand-and-design/DESIGN_SYSTEM.md#coverage-of-p003-17), with when it is due. Nothing on the live site changed.
 
-**Next step:** owner merges the P02-M11 pull request; then P02-M12 (Design Studio documentation, component documentation pass). Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
+- P02-M11 merged (#17). CI found that Safari left a focused field behind the sticky save bar; `EditForm` scrolls it clear. Run new browser tests with `CI=1` before pushing, so that WebKit is tried first.
+- P02-M12 on `docs/p02-m12-design-studio`: [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md), D-128 and D-236 proposed, and every shared component documented. `check:docs` now fails for an undocumented one.
+
+**Next step:** owner merges the P02-M12 pull request; then P02-M13 (verification, screenshots, completion report in P003 §34 format, Phase 03 plan), then stop for approval. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

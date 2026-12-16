@@ -63,7 +63,7 @@ The sources show both an eight-step and a five-step flow. They fit the Advanced 
 
 **Purpose:** banners, tickets, badges and branding without design skills. MVP: choose a template, set logo, colours, banner and an approved font, and preview the event page and pass. Later: free-form poster and badge editing.
 
-**Rules:** designs cannot move, cover or shrink the admission QR code below a readable size. Contrast is checked. Uploads follow the [file rules](../06-security-and-compliance/SECURITY_ARCHITECTURE.md#file-uploads).
+**Rules:** designs cannot move, cover or shrink the admission QR code below a readable size. Contrast is checked. Design patterns, surfaces and sizes are in [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md). Uploads follow the [file rules](../06-security-and-compliance/SECURITY_ARCHITECTURE.md#file-uploads).
 
 ## M05 Ticket Book
 

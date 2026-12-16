@@ -38,7 +38,7 @@ P003 asks for Phase 02 to continue under a revised brand direction, with two mor
 | 20 | Data registers | P02-M6 | Built, with selection, bulk actions and an error state |
 | 21 | Analytics cards and chart containers | P02-M11 | Built: metric cards, chart frame and bar chart, without a chart library |
 | 22 | Dialogs and drawers | P02-M5 | Built |
-| 23 | Event Design Studio preparation | P02-M12, documentation only | Not started |
+| 23 | Event Design Studio preparation | P02-M12, documentation only | Documented: [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md). Nothing built |
 | 24 | Accessibility | Every milestone | Automated checks run; manual checks not done |
 | 25 | Motion | P02-M2 tokens; reduced motion respected | Built |
 | 26 | Performance | `check:size` in CI | 123.0 KB of 150 KB after P02-M11 |
