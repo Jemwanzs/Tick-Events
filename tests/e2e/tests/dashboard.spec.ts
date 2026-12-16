@@ -44,7 +44,7 @@ test('tabs work by arrow key on a desktop and become a select on a phone', async
 
   // The same section stays open when the screen turns or narrows.
   await page.setViewportSize({ width: 320, height: 800 });
-  const select = section.getByLabel('Record sections');
+  const select = section.getByRole('combobox', { name: 'Record sections' });
   await expect(select).toHaveValue('notes');
   await select.selectOption('activity');
   await expect(section).toContainText('Sample activity');

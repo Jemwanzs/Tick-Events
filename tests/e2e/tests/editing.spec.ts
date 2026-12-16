@@ -80,6 +80,10 @@ test('on a phone the save bar stays in view and does not cover the field in use'
   page,
 }) => {
   const section = await openEditing(page, 320);
+  // City starts behind the bar, where a browser may think it is already in view.
+  await section.getByLabel('City').evaluate((field) => {
+    window.scrollTo(0, window.scrollY + field.getBoundingClientRect().top - 740);
+  });
   await section.getByLabel('City').focus();
   await page.keyboard.type('Lisbon');
   const bar = section.locator('.save-bar');
@@ -89,10 +93,14 @@ test('on a phone the save bar stays in view and does not cover the field in use'
     .getByRole('button')
     .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().top));
   expect(save).toBe(discard);
-  const field = await section.getByLabel('City').boundingBox();
-  const box = await bar.boundingBox();
-  if (!field || !box) throw new Error('The field or the bar has no box');
-  expect(field.y + field.height).toBeLessThanOrEqual(box.y + 0.5);
+  await expect
+    .poll(async () => {
+      const field = await section.getByLabel('City').boundingBox();
+      const box = await bar.boundingBox();
+      if (!field || !box) throw new Error('The field or the bar has no box');
+      return box.y - (field.y + field.height);
+    })
+    .toBeGreaterThanOrEqual(0);
   await expectFits(page);
 });
 

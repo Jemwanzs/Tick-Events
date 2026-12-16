@@ -69,6 +69,27 @@ function SaveBar({ outcome, onDiscard }: { outcome: Outcome; onDiscard: () => vo
   } = useFormContext();
   const statusId = useId();
   const bar = useRef<HTMLDivElement>(null);
+
+  // Safari does not scroll a focused field clear of the bar by itself.
+  useEffect(() => {
+    const form = bar.current?.closest('form');
+    if (!form) return;
+    const uncover = ({ target }: FocusEvent) => {
+      requestAnimationFrame(() => {
+        if (!bar.current || !(target instanceof HTMLElement) || bar.current.contains(target))
+          return;
+        if (target.getBoundingClientRect().bottom > bar.current.getBoundingClientRect().top) {
+          // Stops short of the bar by the field's scroll margin (app.css).
+          target.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    };
+    form.addEventListener('focusin', uncover);
+    return () => {
+      form.removeEventListener('focusin', uncover);
+    };
+  }, []);
+
   const clean = outcome === 'saved' ? t('forms.saved') : t('forms.nothingToSave');
 
   return (
