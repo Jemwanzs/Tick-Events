@@ -22,6 +22,8 @@ export interface ButtonProps extends NativeProps {
    * and the reason is shown beside it and read with it.
    */
   disabledReason?: string;
+  /** As disabledReason, when the reason is already on the page: that element's id. */
+  reasonId?: string;
 }
 
 /**
@@ -35,14 +37,16 @@ export function Button({
   pendingLabel = t('actions.working'),
   isDisabled = false,
   disabledReason,
+  reasonId: shownReasonId,
   type = 'button',
   className,
   onClick,
   children,
   ...rest
 }: ButtonProps): ReactNode {
-  const reasonId = useId();
-  const blocked = isPending || disabledReason !== undefined;
+  const ownReasonId = useId();
+  const reasonId = disabledReason === undefined ? shownReasonId : ownReasonId;
+  const blocked = isPending || reasonId !== undefined;
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     // aria-disabled does not stop clicks or form submission on its own.
@@ -63,7 +67,7 @@ export function Button({
       disabled={isDisabled}
       aria-disabled={blocked || undefined}
       aria-describedby={
-        disabledReason === undefined
+        reasonId === undefined
           ? rest['aria-describedby']
           : [rest['aria-describedby'], reasonId].filter(Boolean).join(' ')
       }
@@ -82,7 +86,7 @@ export function Button({
   return (
     <span className="button-with-reason">
       {button}
-      <span id={reasonId} className="button-reason">
+      <span id={ownReasonId} className="button-reason">
         {disabledReason}
       </span>
     </span>

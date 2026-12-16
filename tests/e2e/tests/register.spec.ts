@@ -113,3 +113,44 @@ test('a table wider than its box says so and can be scrolled by keyboard', async
     await expect.poll(() => scroller.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
   }
 });
+
+test('rows can be chosen across pages, acted on together and cleared', async ({ page }) => {
+  const section = await openRegister(page, 1280);
+  const status = section.getByRole('status').filter({ hasText: 'selected' });
+  await expect(status).toHaveText('None selected');
+  await expect(section.getByRole('button', { name: 'Export selected' })).toHaveCount(0);
+
+  const all = section.getByRole('checkbox', { name: 'Select all on this page' });
+  await section.getByRole('checkbox', { name: 'Select SMP-1001' }).check();
+  await expect(status).toHaveText('1 selected');
+  await expect(all).toHaveJSProperty('indeterminate', true);
+
+  // "All" is this page only: five of twelve.
+  await all.check();
+  await expect(status).toHaveText('5 selected');
+  await section.getByRole('button', { name: 'Next' }).click();
+  await expect(status).toHaveText('5 selected');
+  await expect(all).not.toBeChecked();
+  await section.getByRole('checkbox', { name: 'Select SMP-1006' }).check();
+
+  await section.getByRole('button', { name: 'Export selected' }).click();
+  await expect(page.getByText('This would export 6 orders')).toBeVisible();
+
+  await section.getByRole('button', { name: 'Clear selection' }).click();
+  await expect(status).toHaveText('None selected');
+  await expect(status).toBeFocused();
+
+  // A changed filter starts the choice again, so hidden rows are never acted on.
+  await section.getByRole('checkbox', { name: 'Select SMP-1006' }).check();
+  await section.getByLabel('Search buyer or reference').fill('wanjiru');
+  await expect(status).toHaveText('None selected');
+});
+
+test('phones can choose rows too', async ({ page }) => {
+  const section = await openRegister(page, 320);
+  await section.getByRole('checkbox', { name: 'Select all on this page' }).check();
+  await expect(section.getByRole('checkbox', { name: 'Select SMP-1002' })).toBeChecked();
+  await expect(section.getByRole('button', { name: 'Export selected' })).toBeVisible();
+  await expectFits(page);
+  await expectAccessible(page);
+});

@@ -26,22 +26,22 @@ P003 asks for Phase 02 to continue under a revised brand direction, with two mor
 | 8 | Light, dark and system themes | P01, P02-M2 | Built, no flash on load; re-checked with the new palette in P02-M9 |
 | 9 | Mobile first, nine widths | [RESPONSIVE_TEST_MATRIX](../08-quality-assurance/RESPONSIVE_TEST_MATRIX.md) | Built and tested for each milestone |
 | 10 | Five application shells | P02-M7 (public, workspace, console); P02-M10 (attendee, scanner) | All five built as layouts, previewed in developer builds |
-| 11 | Public website foundation | P02-M7; P02-M11 adds hero, feature and event card components (moved from P02-M10, which covered the shells) | Header built; no public pages yet |
+| 11 | Public website foundation | P02-M7; P02-M11 adds hero, feature and event card components (moved from P02-M10, which covered the shells) | Header, hero, feature and event cards, and footer link areas built; proposed homepage previewed. No public pages yet; social metadata waits for a public address |
 | 12 | Workspace shell: collapsible sidebar, breadcrumbs, header placements | P02-M7; P02-M10 | Built: sidebar that collapses to the rail, breadcrumbs, page header with actions area, placements in previews, "Powered by" line |
 | 13 | Organizer navigation groups | P02-M10 | Regrouped to §13 with module ids M01 to M20 and permission metadata |
 | 14 | Owner console groups | P02-M10 | Regrouped to §14: five groups, 18 items, `X05.*` ids |
 | 15 | Attendee portal shell | P02-M10 | Layout built; menu proposed (D-127) |
 | 16 | Scanner shell | P02-M10 | Layout built with connection state and labelled demonstration results. No camera, validation or offline admission (D-012) |
-| 17 | Component library | P02-M3 to M6; P02-M11 adds what the shells use | Actions, forms, overlays, feedback and registers built |
-| 18 | Button hierarchy and states | P02-M3 | Built; "nothing to save" and unsaved-change warning in P02-M11 |
-| 19 | Forms and validation | P02-M4 | Built; multi-step and unsaved-change detection in P02-M11 |
-| 20 | Data registers | P02-M6 | Built; selection and bulk-action placement in P02-M11 |
-| 21 | Analytics cards and chart containers | P02-M11 | Not started. No chart library unless justified |
+| 17 | Component library | P02-M3 to M6; P02-M11 adds what the shells use | Built, except what no screen needs yet: [coverage](../03-brand-and-design/DESIGN_SYSTEM.md#coverage-of-p003-17) |
+| 18 | Button hierarchy and states | P02-M3 | Built, with "Nothing to save" and the unsaved-change warning |
+| 19 | Forms and validation | P02-M4 | Built, with steps and unsaved-change detection |
+| 20 | Data registers | P02-M6 | Built, with selection, bulk actions and an error state |
+| 21 | Analytics cards and chart containers | P02-M11 | Built: metric cards, chart frame and bar chart, without a chart library |
 | 22 | Dialogs and drawers | P02-M5 | Built |
 | 23 | Event Design Studio preparation | P02-M12, documentation only | Not started |
 | 24 | Accessibility | Every milestone | Automated checks run; manual checks not done |
 | 25 | Motion | P02-M2 tokens; reduced motion respected | Built |
-| 26 | Performance | `check:size` in CI | 122.4 KB of 150 KB after P02-M8 |
+| 26 | Performance | `check:size` in CI | 123.0 KB of 150 KB after P02-M11 |
 | 27 | Component showcase | Gallery (P02-M1 onward) | Built, developer builds only |
 | 28 | Implementation sequence | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003) | Mapped to milestones |
 | 29 | Automated testing | CI's five required checks | Running on every pull request |

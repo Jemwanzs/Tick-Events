@@ -4,6 +4,8 @@ import { td } from '../../shared/i18n/developer';
 import { Page } from '../../shared/page';
 import { TextLink } from '../../shared/ui/link';
 import { GalleryActions } from './gallery-actions';
+import { GalleryDashboard } from './gallery-dashboard';
+import { GalleryEditing } from './gallery-editing';
 import { GalleryFeedback } from './gallery-feedback';
 import { GalleryForm } from './gallery-form';
 import { GalleryRegister } from './gallery-register';
@@ -28,6 +30,7 @@ const colours = [
   ['info', 'bg-info'],
   ['admit-bg', 'bg-admit-bg'],
   ['deny-bg', 'bg-deny-bg'],
+  ['chart', 'bg-chart'],
   ['header', 'bg-header'],
 ] as const;
 
@@ -155,9 +158,13 @@ export function GalleryPage(): ReactNode {
 
       <GalleryForm />
 
+      <GalleryEditing />
+
       <GalleryFeedback />
 
       <GalleryRegister />
+
+      <GalleryDashboard />
     </Page>
   );
 }

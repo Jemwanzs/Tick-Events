@@ -24,7 +24,7 @@ Newest session first. Replace details that are out of date; keep a short history
 
 1. Claude may push branches and open pull requests; only the owner merges (D-020).
 2. Import icons only from `shared/ui/icons.ts`. Menus and dialogs use React Aria and must stay out of the home page's first load.
-3. First-load JavaScript is 122.4 KB of 150 KB after P02-M8 (translation is on every page).
+3. First-load JavaScript is 123.0 KB of 150 KB after P02-M11.
 4. Safari does not focus a clicked button. Browser tests that check focus return open dialogs by keyboard.
 5. Interface text goes in `apps/web/src/shared/i18n/`; lint refuses it in components. Developer-page text goes in `en.developer.json`.
 6. Merging to `main` deploys on Railway (R-020). Never generate a Railway domain or change the service without approval (D-126).
@@ -43,7 +43,10 @@ Newest session first. Replace details that are out of date; keep a short history
 
 - P02-M8 merged (#12). D-235: the approved TE logo stays the reference.
 
-**Next step:** owner merges #14, #15 and P02-M10 in that order; then P02-M11 (components and public cards).. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
+- P02-M9 (#15) and P02-M10 (#16) merged and deployed on Railway. #15 and #16 conflicted because they were stacked and `main` takes squash merges. Build each milestone from `main`, one pull request at a time.
+- P02-M11 on `feat/p02-m11-components`: `EditForm`, `FormSteps`, register `selection` and `error`, `MetricCard`, `ChartContainer`, `BarChart`, `Tabs`, `DescriptionList`, `Hero`, `FeatureGrid`, `EventCard`, footer groups; `color.chart`; the proposed homepage at `/preview/public`. What P003 §17 lists and is not built is in [DESIGN_SYSTEM](../03-brand-and-design/DESIGN_SYSTEM.md#coverage-of-p003-17), with when it is due. Nothing on the live site changed.
+
+**Next step:** owner merges the P02-M11 pull request; then P02-M12 (Design Studio documentation, component documentation pass). Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

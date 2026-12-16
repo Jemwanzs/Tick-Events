@@ -1,4 +1,4 @@
-import type { NavGroup, NavItem } from '../../shared/layout/nav';
+import type { LinkGroup, NavGroup, NavItem } from '../../shared/layout/nav';
 import { td } from '../../shared/i18n/developer';
 import {
   Activity,
@@ -198,10 +198,33 @@ export const attendeeLinks: readonly NavItem[] = [
 
 export const publicBase = '/preview/public';
 export const publicLinks: readonly NavItem[] = [
-  item(publicBase, 'X01.home', '', td('previews.nav.home'), LayoutDashboard),
   item(publicBase, 'X01.discover', 'discover', td('previews.nav.discoverEvents'), CalendarDays),
   item(publicBase, 'X01.organizers', 'organizers', td('previews.nav.forOrganizers'), Users),
-  item(publicBase, 'X01.help', 'help', td('previews.nav.help'), CircleHelp),
+  item(publicBase, 'X01.features', 'features', td('previews.nav.features'), ClipboardList),
+  item(publicBase, 'X01.pricing', 'pricing', td('previews.nav.pricing'), CreditCard),
+  item(publicBase, 'X01.about', 'about', td('previews.nav.about'), Building2),
+  item(publicBase, 'X01.help', 'help', td('previews.nav.helpCentre'), CircleHelp),
+];
+
+/** The footer's legal, contact and support areas. None of these pages is written yet. */
+export const publicFooter: readonly LinkGroup[] = [
+  {
+    id: 'support',
+    label: td('previews.footer.support'),
+    links: [
+      { to: `${publicBase}/help`, label: td('previews.nav.helpCentre') },
+      { to: `${publicBase}/contact`, label: td('previews.footer.contact') },
+    ],
+  },
+  {
+    id: 'legal',
+    label: td('previews.footer.legal'),
+    links: [
+      { to: `${publicBase}/terms`, label: td('previews.footer.terms') },
+      { to: `${publicBase}/privacy`, label: td('previews.footer.privacy') },
+      { to: `${publicBase}/refunds`, label: td('previews.footer.refunds') },
+    ],
+  },
 ];
 
 /** Every item in a menu, in order. */

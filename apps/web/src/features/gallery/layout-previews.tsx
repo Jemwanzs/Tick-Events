@@ -31,11 +31,13 @@ import {
   consoleGroups,
   itemsOf,
   publicBase,
+  publicFooter,
   publicLinks,
   workspaceBase,
   workspaceGroups,
   workspacePrimary,
 } from './preview-menus';
+import { PublicHome } from './public-home';
 
 /**
  * Developer previews of the five layouts (P003 §10) with sample menus. None of
@@ -139,11 +141,19 @@ export function ConsolePreview(): ReactNode {
 
 export function PublicPreview(): ReactNode {
   const { section } = useParams();
+  const path = pathOf(publicBase, section);
+  const label = [...publicLinks, ...publicFooter.flatMap((group) => group.links)].find(
+    (link) => link.to === path,
+  )?.label;
   return (
-    <Layout links={publicLinks}>
-      <Page title={labelFor(publicLinks, pathOf(publicBase, section))}>
-        <p className="measure text-text-muted">{td('previews.notice')}</p>
-      </Page>
+    <Layout links={publicLinks} footer={publicFooter}>
+      {section ? (
+        <Page title={label ?? td('previews.unknown')}>
+          <p className="measure text-text-muted">{td('previews.notice')}</p>
+        </Page>
+      ) : (
+        <PublicHome />
+      )}
     </Layout>
   );
 }

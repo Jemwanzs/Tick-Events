@@ -4,7 +4,7 @@ import { expectAccessible, expectFits, expectTouchTargets } from '../checks.ts';
 
 // Developer previews of the five layouts (P003 §10), with sample menus.
 const previews = {
-  public: { path: '/preview/public', heading: 'Home' },
+  public: { path: '/preview/public', heading: 'Great events. Unforgettable experiences.' },
   workspace: { path: '/preview/workspace', heading: 'Dashboard' },
   console: { path: '/preview/console', heading: 'Global Dashboard' },
   attendee: { path: '/preview/attendee', heading: 'My tickets' },
@@ -38,6 +38,8 @@ for (const name of Object.keys(previews) as (keyof typeof previews)[]) {
         await expectAccessible(page);
         await expectTouchTargets(page);
         await expectNavTargets(page);
+        // The skip link and the focus move after navigation both need this landmark.
+        await expect(page.locator('main#main')).toHaveCount(1);
       });
     }
   }
@@ -118,21 +120,58 @@ test('public site: a menu on phones, links in the bar on desktops', async ({ pag
   await button.click();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
   const menu = page.getByRole('navigation', { name: 'Main' });
-  await menu.getByRole('link', { name: 'Help' }).focus();
+  await menu.getByRole('link', { name: 'Help Centre' }).focus();
   await page.keyboard.press('Escape');
   await expect(button).toHaveAttribute('aria-expanded', 'false');
   await expect(button).toBeFocused();
 
   await button.click();
-  await menu.getByRole('link', { name: 'Discover events' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Discover events' })).toBeVisible();
+  await menu.getByRole('link', { name: 'Discover Events' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Discover Events' })).toBeVisible();
   await expect(button).toHaveAttribute('aria-expanded', 'false');
 
   await open(page, 'public', 1280);
   await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
   await expect(
-    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Help' }),
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Help Centre' }),
   ).toBeVisible();
+});
+
+test('public site: event cards show the time at the venue, and the whole card is the link', async ({
+  page,
+}) => {
+  await open(page, 'public', 1280);
+  const events = page.getByRole('region', { name: 'Sample events' }).getByRole('listitem');
+  await expect(events).toHaveCount(3);
+  // 23:30 UTC on 2 April is already 3 April in Tokyo.
+  await expect(events.nth(1)).toContainText(/Apr 3|3 Apr/);
+  await expect(events.nth(1)).toContainText('Free');
+  await expect(events.nth(0)).toContainText('From $25.00');
+  await expect(events.nth(2)).toContainText('Sold out');
+
+  // Nothing on the proposed homepage offers an account or an event that cannot be made.
+  await expect(page.getByRole('link', { name: /sign in|create an/i })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /sign in|create an/i })).toHaveCount(0);
+
+  // Pressed at its corner, away from the title. A real mouse press, because the
+  // title link lies over the card.
+  await events.nth(0).scrollIntoViewIfNeeded();
+  const card = await events.nth(0).boundingBox();
+  if (!card) throw new Error('The event card has no box');
+  expect(card.y).toBeLessThan(800);
+  await page.mouse.click(card.x + 20, card.y + 20);
+  await expect(page.getByRole('heading', { level: 1, name: 'Discover Events' })).toBeVisible();
+});
+
+test('public site: the menu fits on one row as soon as the menu button goes', async ({ page }) => {
+  await open(page, 'public', 960);
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+  const tops = await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link')
+    .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().top));
+  expect(new Set(tops).size).toBe(1);
+  await expectFits(page);
 });
 
 test('workspace on a desktop: the sidebar collapses to the rail and stays that way', async ({

@@ -65,6 +65,7 @@ Components use these names, never the brand values.
 | `color.info` | #1F5F99 | #8EC5FF |
 | `color.admit.bg` / `.text` | #1E6B3A / #FFFFFF | #6FD08F / #101014 |
 | `color.deny.bg` / `.text` | #B42318 / #FFFFFF | #FF8A7A / #101014 |
+| `color.chart` | #B60070 | #FF5C93 |
 
 Lowest measured ratios on the three surfaces of each theme:
 
@@ -81,8 +82,9 @@ Lowest measured ratios on the three surfaces of each theme:
 | Input borders | 3.55 | 3.67 | 3 |
 | Focus ring | 6.27 | 8.76 | 3 |
 | Filled button against the page | 6.27 | 3.91 | 3 |
+| Chart bars | 6.27 | 5.21 | 3 |
 
-Links also need an underline or another cue besides colour. The danger pair repeats the error and action-text values under its own name, so the contrast test checks destructive buttons directly. Hover colours are tokens too: fading a button with opacity let the page show through and dropped dark-mode contrast to 4.49:1 (found by WebKit in CI, P02-M7). Scan results have their own tokens (`admit` and `deny`, P02-M10), never brand colours: they reuse the success and error values under names for the job, so the contrast test checks the filled panels directly.
+Links also need an underline or another cue besides colour. The danger pair repeats the error and action-text values under its own name, so the contrast test checks destructive buttons directly. Hover colours are tokens too: fading a button with opacity let the page show through and dropped dark-mode contrast to 4.49:1 (found by WebKit in CI, P02-M7). Scan results have their own tokens (`admit` and `deny`, P02-M10), never brand colours: they reuse the success and error values under names for the job, so the contrast test checks the filled panels directly. `color.chart` (P02-M11) is for a chart with one series; it repeats the link colour. Several series need a palette checked for colour blindness first.
 
 ## Typography
 
