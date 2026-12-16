@@ -1,11 +1,11 @@
 # Dependency register
 
-**Status:** Current on 2026-12-13. Covers people, services and equipment outside the code. Software libraries are in [TECHNOLOGY_STACK](../04-architecture/TECHNOLOGY_STACK.md).
+**Status:** Current on 2026-12-17. Covers people, services and equipment outside the code. Software libraries are in [TECHNOLOGY_STACK](../04-architecture/TECHNOLOGY_STACK.md).
 
 | ID | Dependency | Needed for | Lead time | Cost | State |
 |---|---|---|---|---|---|
-| DEP-001 | GitHub repository `Jemwanzs/Tick-Events` | Everything | None | Plan unknown | Reachable, private, in use |
-| DEP-002 | Railway account and plan | Staging, production | Short | Yes; needs approval | CLI installed locally; nothing provisioned |
+| DEP-001 | GitHub repository `Jemwanzs/Tick-Events` | Everything | None | None | Public since 2026-12-13 (D-019), in use |
+| DEP-002 | Railway account and plan | Staging, production | Short | Yes; needs approval | One web service in Amsterdam, owner's project (D-126). No API, database or address |
 | DEP-003 | Email provider | P03 | Days; domain setup needed | Likely | Not evaluated |
 | DEP-004 | M-Pesa business account and developer access | P09 | Unknown; start early | Transaction fees | Not started |
 | DEP-005 | Card or split-settlement provider agreement | P09 | Unknown; start early | Transaction fees | Not started |

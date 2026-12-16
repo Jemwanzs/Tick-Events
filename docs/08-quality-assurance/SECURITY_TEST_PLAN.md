@@ -1,6 +1,6 @@
 # Security test plan
 
-**Status:** Proposed. No security test has run on application code, because none exists. Controls are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md).
+**Status:** Proposed. The Phase 01 baseline is tested (headers, limits, database login, supply chain). Identity and tenancy tests start with Phase 03; nothing to test exists yet. Controls are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md).
 
 ## Automated, every change
 

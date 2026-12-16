@@ -34,6 +34,7 @@ So that the tables below need only say what is particular:
 - **Touch:** controls are at least 44px high.
 - **Focus:** the same visible ring everywhere; it does not depend on colour alone.
 - **Names:** visible text is the accessible name, unless a table says otherwise. Icons are hidden from screen readers.
+- **High contrast:** in Windows contrast themes our colours, backgrounds and shadows are replaced. Anything they alone express is drawn again in system colours (end of `app.css`). Add new components there if they use a background or shadow to mean something.
 - **Motion:** stops when the visitor asks for reduced motion.
 - **Width:** works from 320px, with text 40% longer than English.
 - **Samples:** every state can be seen in the gallery (`/gallery`) or a layout preview, in developer builds.

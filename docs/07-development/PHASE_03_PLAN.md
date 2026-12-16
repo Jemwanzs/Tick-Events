@@ -1,0 +1,135 @@
+# Phase 03 plan: authentication, multi-tenancy, identity and security
+
+**Status:** Proposed, awaiting approval. No Phase 03 work has started. Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+
+## Objective
+
+People can create an account and sign in safely, belong to one or more workspaces, and do only what their role allows. The database itself keeps workspaces apart, and tests prove it, before any business data exists.
+
+## Scope
+
+**In:** registration, email verification, sign-in and sign-out, password recovery, authenticator-app codes with recovery codes, sessions a person can see and end, workspaces (name only), memberships, default roles and permissions, row-level security, audit trail, rate limits, an email adapter, the background worker, and the screens for all of these.
+
+**Out:**
+
+| Left out | Belongs to |
+|---|---|
+| Organizer onboarding, workspace settings, invitations by email | P05 |
+| Platform staff accounts and the owner console | P04 |
+| Attendee sign-in with a personal link and code (D-229) | P08 |
+| Scanner devices and agents | P10 |
+| Social sign-in, single sign-on, custom roles, SMS codes | Not planned yet |
+| Passkeys | After P03; the factor table leaves room for them |
+
+## Approvals needed first
+
+Approving this plan approves the decisions marked "with this plan".
+
+| Decision | Recommendation | Needed |
+|---|---|---|
+| D-103 Tenant isolation | Shared tables, `tenant_id`, forced row-level security, unprivileged login | With this plan |
+| D-111 Sessions | Kept on the server; the browser holds a random value in a secure cookie | With this plan |
+| D-112 Background jobs | A queue in PostgreSQL; no Redis | With this plan |
+| D-116 Roadmap adjustments | The eight in the [roadmap](DEVELOPMENT_ROADMAP.md#recommended-sequencing-adjustments). Number 1 puts email and the worker in this phase | With this plan |
+| D-129 Breached-password check | A list of common breached passwords kept on our server, so nothing about a password leaves it | With this plan |
+| D-130 Session limits | Sign out after 12 hours unused and after 7 days at most; stricter for platform staff in P04 (30 minutes and 12 hours) | With this plan |
+| D-231 Default roles | The matrix in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md). The second approver for solo owners can wait until refunds (P09) | Before P03-M5 |
+| D-216 Email provider | Compare providers in P03-M3. Needs a domain (DEP-009) and may cost money | Before real email is sent |
+| New Rust libraries | Password hashing (Argon2id), one-time codes, encryption, email. Each is submitted under the [dependency policy](DEPENDENCY_POLICY.md) before use | In the milestone that needs it |
+
+**Not needed to build and test this phase:** Railway changes. Everything runs locally and in CI. Hosting the API and database needs its own approval, with D-107, D-119 and D-203 settled.
+
+## What the live site shows
+
+Merging to `main` deploys the web app, which has no API on Railway. Sign-in pages would therefore be dead. They stay out of the normal build, behind a build setting like the one for developer pages, until the API is hosted. A CI check confirms it.
+
+## User journeys
+
+1. **Register:** name, email, password. The answer is the same whether or not the address is already in use; the owner of an existing account is told by email instead.
+2. **Verify:** a link that works once and for a limited time. A new one can be requested.
+3. **Sign in:** email and password, then a code if turned on. A wrong attempt never says which part was wrong.
+4. **Recover:** a link by email, a new password, and every other session ended. Two-step codes still apply afterwards.
+5. **Turn on two-step sign-in:** scan a code or type the key, confirm with a code, and save ten recovery codes.
+6. **See and end sessions:** device, approximate time and place of use; end one or all others.
+7. **Create a workspace:** name only. The creator is its owner.
+8. **Change workspace:** choose from a list of one's own. The address names the workspace; the backend confirms membership each time.
+9. **Lose access:** a removed member, or one whose role changed, is stopped at the next request.
+
+Each screen works at 320px, by keyboard, with password managers and paste allowed (A11Y-11).
+
+## Data
+
+| Table | Holds | Isolation |
+|---|---|---|
+| `users` | Name, email, verified time, state | Not tenant-owned: reached only for the signed-in person, or through narrow sign-in functions |
+| `user_passwords` | Argon2id hash and its settings | As above; never read outside sign-in |
+| `user_factors`, `recovery_codes` | Encrypted authenticator secret; hashed single-use codes | As above |
+| `email_tokens` | Hash, purpose, expiry, used time | As above |
+| `sessions` | Hash of the cookie value, user, created, last used, device summary, ended time | As above |
+| `tenants` | Name, state | Visible to its members only |
+| `memberships` | Tenant, user, state | `tenant_id` with forced policies; a person may also list their own |
+| `membership_roles` | Role and scope for a membership | `tenant_id`; tenant included in the foreign key |
+| `audit_events` | Actor, action, target, time, source, changed values without secrets | Tenant events under policies; the application can add, never change or delete |
+| `jobs` | Kind, tenant, payload, attempts | Sets its tenant before running; payloads hold no secrets |
+| `rate_limits` | Key, window, count | Not tenant data; holds hashes, not addresses |
+
+Roles and their permissions live in code and are checked by tests, since custom roles are out of scope. All tables follow [DATABASE_ARCHITECTURE](../04-architecture/DATABASE_ARCHITECTURE.md). The list of tables without `tenant_id` is written down, and a test fails if another one appears.
+
+## Security controls
+
+| Risk | Control | Proof |
+|---|---|---|
+| One tenant reads another's data | Membership check in the backend, and row-level security in the database, each tested alone | TEN-1 to TEN-7, S-1 |
+| A route without a permission | Every route declares one or is listed as public | S-2 |
+| Guessing passwords or codes | Limits by account and by address, with growing delays; no permanent lock an attacker could cause | SEC-007 tests |
+| Finding out who has an account | Same answer and similar timing for every sign-in, registration and recovery | Abuse tests |
+| Stolen database | Argon2id hashes; hashed tokens and sessions; authenticator secrets encrypted with a key outside the database | Database tests |
+| Session fixation or theft | New value at sign-in and privilege change; `Secure`, `HttpOnly`, `SameSite`; ended sessions fail at once | S-5 |
+| Forged requests from other sites | `SameSite` cookie, plus a check of the request's origin | Negative tests |
+| Changed audit records | No update or delete right for the application login | S-6 |
+| Secrets or personal data in logs | Types that cannot be printed, and a scan of test logs | S-9 |
+| Recovery bypasses two-step sign-in | Recovery changes the password only | Abuse tests |
+
+## Milestones
+
+In order; each is one pull request from `main`, reviewed before the next.
+
+| ID | Content | Done when |
+|---|---|---|
+| P03-M1 | ADRs for isolation, sessions and jobs; tenancy tables, policies and tenant context | TEN-1 to TEN-7 pass on real PostgreSQL |
+| P03-M2 | Audit trail and rate limits | S-6 passes; limits hold under parallel requests |
+| P03-M3 | Background worker and email adapter. Development keeps messages in a local folder; provider comparison for D-216 | A job survives a restart and runs once; no address appears in logs |
+| P03-M4 | Accounts: register, verify, sign in, sign out, recover, sessions | S-5 and the abuse tests pass |
+| P03-M5 | Roles and permissions, route declarations, workspaces and switching | S-1, S-2 and the role matrix pass, including refusals |
+| P03-M6 | Two-step sign-in and recovery codes; confirming identity again before sensitive changes | Codes cannot be reused; bypass tests pass |
+| P03-M7 | Screens for every journey, with the P02 components; password field added | Journeys pass in three browsers at 320 and 1280px, by keyboard, in both themes |
+| P03-M8 | Review of the isolation design by someone who did not build it; documentation; completion report and Phase 04 plan | Findings closed or recorded; work stops for approval |
+
+## Testing
+
+- **Rust:** unit tests for rules; integration tests on real PostgreSQL with the unprivileged login, including a pool of one connection that alternates tenants.
+- **Every tenant endpoint** ships with a test in which another tenant tries to read, change and delete.
+- **Browser:** each journey end to end, with automated accessibility checks.
+- **By hand:** session fixation, recovery abuse, account discovery ([SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md)).
+- Phase 01 and 02 checks keep passing.
+
+## Acceptance criteria
+
+- **P03-A1** TEN-1 to TEN-7 pass, and REG-02 becomes permanent.
+- **P03-A2** S-1, S-2, S-5, S-6 and S-9 pass.
+- **P03-A3** SEC-001 to SEC-007 are met and traced. "Mandatory for platform staff" in SEC-004 is enforced when staff accounts arrive in P04.
+- **P03-A4** Every journey above works at 320px and by keyboard.
+- **P03-A5** Nothing reveals whether an email address has an account.
+- **P03-A6** The normal build shows no sign-in until the API is hosted.
+- **P03-A7** First-load JavaScript stays within 150 KB.
+- **P03-A8** An independent review of the isolation design is complete.
+
+## Risks
+
+| Risk | Response |
+|---|---|
+| No email provider or domain yet | Build against the adapter with local messages; real sending waits for D-216 and DEP-009 |
+| A table is added later without isolation | TEN-1 fails the build |
+| No independent reviewer | Name one before P03-M8. A second automated review does not count as independent |
+| Lost phone locks an owner out | Recovery codes; a staffed recovery process is decided in P04 |
+| Argon2id slows sign-in on small servers | Measure on the host before launch and tune |

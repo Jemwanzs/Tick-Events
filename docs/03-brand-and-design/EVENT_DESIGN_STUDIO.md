@@ -1,6 +1,6 @@
 # Event Design Studio: design patterns
 
-**Status:** Proposed. Prepared in P02-M12 for P003 §23. Nothing here is built: branding, templates and event pages come in P07, passes in P08, and free-form editing after the MVP. Sizes marked "to test" are starting points, not measured results.
+**Status:** Proposed, except D-128, which is approved. Prepared in P02-M12 for P003 §23. Nothing here is built: branding, templates and event pages come in P07, passes in P08, and free-form editing after the MVP. Sizes marked "to test" are starting points, not measured results.
 
 This document covers how organizer designs look and behave. The module's scope is in [ORGANIZER_WORKSPACE](../05-functional-modules/ORGANIZER_WORKSPACE.md#m04-design-studio), and what organizers may change is in [BRAND_GUIDELINES](BRAND_GUIDELINES.md#organizer-branding).
 
@@ -18,7 +18,7 @@ An event page belongs to the organizer, with a quiet "Powered by Tick'Events" li
 
 ## How a design is stored
 
-A design is a set of choices, not a drawing (D-128, Proposed):
+A design is a set of choices, not a drawing (D-128, approved):
 
 1. **Brand kit:** the tenant's logo, accent colour and font. An event starts with it and may override it.
 2. **Template:** a layout with named places, such as cover, title, date and QR code. Tick'Events supplies and versions templates.
@@ -113,7 +113,6 @@ They look alike and must never be confused.
 
 | Item | Where | Needed by |
 |---|---|---|
-| Designs as choices and templates | D-128 | P07 |
 | Approved organizer fonts | D-236 | P07 |
 | When "Powered by Tick'Events" may be removed | [BRAND_GUIDELINES](BRAND_GUIDELINES.md#organizer-branding), Proposed | P12 |
 | Licensed default pictures | GAP-003 | P07 |

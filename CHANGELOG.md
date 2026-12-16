@@ -15,8 +15,12 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Public status endpoint, and configurable request and database limits.
 - Web server and container files for later hosting.
 
+- Phase 02 design system: the TE palette and icon set, tokens, light and dark themes, 54 documented components, translation with React Intl, and layouts for the public site, organizer workspace, attendee portal, scanner and owner console. The layouts are visible only in developer builds.
+- Event Design Studio patterns, the Phase 02 completion report and a Phase 03 plan.
+
 ### Fixed
 
+- Layouts hold with text at twice the size, and controls keep their meaning in high-contrast mode.
 - `npm run db:start` no longer hangs when its output is piped on Windows.
 
 No product features exist yet.

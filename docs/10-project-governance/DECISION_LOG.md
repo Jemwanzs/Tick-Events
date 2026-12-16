@@ -1,6 +1,6 @@
 # Decision log
 
-**Status:** Current on 2026-12-16.
+**Status:** Current on 2026-12-17.
 
 D-001 to D-099 are confirmed by the product owner. D-101 to D-199 are technical or process recommendations. D-201 onwards are product, commercial, legal or operational decisions. Unused numbers are not missing entries. A decision keeps its number when its status changes.
 
@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-026 | D-127 (attendee portal menu) and D-128 (organizer designs stored as choices and templates) approved | Owner message, 2026-12-17: "approve D-127 and D-128" |
 | D-025 | The P02-M9 colour values are approved (D-125): the TE palette tokens in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md). Building continues along the roadmap with P02-M10 | Owner message, 2026-12-15: "All approved: keep building and documenting; respecting our road-map" |
 | D-024 | Development Prompt 003 (P003) extends Phase 02 ([amendment](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003)). The brand has evolved: interface colours follow the TE logo's pink, magenta, orange and gold palette with near-black and ivory, superseding D-234. The P003 §5 values are a proposed baseline, subject to contrast tests and final approval (D-125). The checkmark identity stays retired (D-017). The owner has created a Railway project that deploys `main` (D-126) | Owner message, 2026-12-14 |
 | D-022 | D-121 approved. The five CI checks are added as required on `main`. Claude may squash-merge pull request #3 once satisfied; other merges stay with the owner (D-020) | Owner message, 2026-12-13 |
@@ -71,8 +72,10 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-124 | Phone number checking | `libphonenumber-js` 1.13.18 (MIT) with its smaller metadata: reads numbers for every country and stores E.164, as GLOBALIZATION requires. Adds 28.4 KB compressed to screens with a phone field, and nothing to others. Its smaller metadata checks length and leading digits, not every number range. A small runtime library, so the reviewer approves it with the checklist in the pull request | Merging P02-M4 | Approved 2026-12-13: owner merged pull request #7 |
 | D-125 | Revised palette values | Use the P003 §5 colours as brand colours; derive accessible shades for text, actions and focus where a value fails 4.5:1 (or 3:1 for large text and controls); keep separate semantic success, warning, error and information colours. **Proposed values, implemented in P02-M9:** Deep Magenta for light-mode links, buttons and focus; Signature Pink for dark-mode buttons with a lighter pink #FF5C93 for dark links; amber dark-mode focus; Midnight and Warm Ivory as grounds; orange-red errors. Every pair passes; the values and ratios are in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md#semantic-tokens-approved-d-125) | P02-M9 | Approved 2026-12-15 (D-025) |
 | D-126 | Railway web service set-up. Today it runs the Vite development server (`npm run dev`), deploys every push to `main` without waiting for CI, and runs in us-west2 | Build from `apps/web/Dockerfile` (Caddy, the tested image), turn on "wait for CI", and choose the region before any database exists (D-203). Add `api` and `postgres` only with the staging approval in [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) | Now | Approved and applied 2026-12-14 (owner: "approve"). The owner turned on "wait for CI" in the dashboard |
-| D-127 | Attendee portal menu | P003 §15 lists ten areas; a phone bar holds five. Proposed: My tickets, History, Messages, Support, Profile. Purchase steps are flows, not menu items | P08 | Proposed |
-| D-128 | How organizer designs are stored | As choices (brand kit and template) filled from the event record, not as free drawings, HTML or CSS. One set of choices produces the page, pass and images; nothing unsafe is stored; no canvas library is needed for the MVP. A free-form editor is evaluated after the MVP. See [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md) | P07 | Proposed |
+| D-127 | Attendee portal menu | P003 §15 lists ten areas; a phone bar holds five. Proposed: My tickets, History, Messages, Support, Profile. Purchase steps are flows, not menu items | P08 | Approved 2026-12-17 (D-026) |
+| D-128 | How organizer designs are stored | As choices (brand kit and template) filled from the event record, not as free drawings, HTML or CSS. One set of choices produces the page, pass and images; nothing unsafe is stored; no canvas library is needed for the MVP. A free-form editor is evaluated after the MVP. See [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md) | P07 | Approved 2026-12-17 (D-026) |
+| D-129 | How to refuse breached passwords | Compare with a list of common breached passwords kept on our server. The alternative, an outside lookup service, knows far more passwords but adds a dependency to every registration | P03 | Proposed |
+| D-130 | Session limits | Workspace users: 12 hours unused, 7 days at most. Platform staff: 30 minutes and 12 hours | P03 | Proposed |
 
 ## Product, commercial, legal and operational
 

@@ -1,6 +1,6 @@
 # Regression test register
 
-**Status:** Current. Phase 01 checks are active.
+**Status:** Current. Phase 01 and 02 checks are active.
 
 This lists behaviours that must never break. Once verified, each stays in the suite permanently. Removing one needs product owner approval.
 
@@ -8,7 +8,7 @@ This lists behaviours that must never break. Once verified, each stays in the su
 
 | ID | Behaviour | Criteria | Active from | State |
 |---|---|---|---|---|
-| REG-01 | Browser, API and database stay connected, and outages are reported correctly | P01-A2, P01-A3 | P01 | Active. The original check passed in CI; the outage checks have passed only locally |
+| REG-01 | Browser, API and database stay connected, and outages are reported correctly | P01-A2, P01-A3 | P01 | Active. The original check passed in CI; the outage checks run in the browser tests |
 | REG-02 | Tenant isolation holds for every table and endpoint | TEN-1 to TEN-7 | P03 | Planned |
 | REG-03 | Revoked access stops at once | S-5 | P03 | Planned |
 | REG-04 | Audit and ledger records cannot be altered | S-6, FIN-E | P03, P09 | Planned |
@@ -20,11 +20,12 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-10 | Refunds never exceed payment | FIN-D | P09 | Planned |
 | REG-11 | One entitlement admits once under simultaneous scans | ACC-1 | P10 | Planned |
 | REG-12 | A retried scan returns the original result | ACC-2 | P10 | Planned |
-| REG-13 | No page-level horizontal scroll at matrix widths | RSP-1 | P02 | Planned |
-| REG-14 | Approved colour pairs keep their contrast | A11Y-3 | P02 | Planned |
+| REG-13 | No page-level horizontal scroll at matrix widths | RSP-1 | P02 | Active |
+| REG-14 | Approved colour pairs keep their contrast | A11Y-3 | P02 | Active |
+| REG-15 | Every layout survives doubled text, can be walked by keyboard with focus in sight, and keeps its meaning in high-contrast mode | RSP-6, A11Y-1, A11Y-2 | P02 | Active (`reach.spec.ts`) |
 
 ## From defects
 
 | Bug | Test | Added |
 |---|---|---|
-| – | None yet | – |
+| Found before merge, P02-M11 | A focused field stays clear of the save bar, in three browsers (`editing.spec.ts`) | 2026-12-16 |

@@ -8,7 +8,7 @@ Each main development prompt from the product owner gets the next sequential ref
 |---|---|---|---|---|
 | P001 | Project planning and initialization | 2026-12-12 | P00, and the baseline for all phases | Complete: Phase 00 approved (D-015) |
 | P002 | Full-stack foundation, brand foundation and deployment preparation | 2026-12-13 | P01 | Complete: Phase 01 approved (D-018) |
-| P003 | Brand identity, responsive design system and application experience foundation | 2026-12-14 | P02 | In progress. Extends the approved [Phase 02 plan](../07-development/PHASE_02_PLAN.md) (D-024) |
+| P003 | Brand identity, responsive design system and application experience foundation | 2026-12-14 | P02 | Built; report awaiting approval. Extends the approved [Phase 02 plan](../07-development/PHASE_02_PLAN.md) (D-024) |
 
 ## P003 section map
 
@@ -30,7 +30,7 @@ P003 asks for Phase 02 to continue under a revised brand direction, with two mor
 | 12 | Workspace shell: collapsible sidebar, breadcrumbs, header placements | P02-M7; P02-M10 | Built: sidebar that collapses to the rail, breadcrumbs, page header with actions area, placements in previews, "Powered by" line |
 | 13 | Organizer navigation groups | P02-M10 | Regrouped to §13 with module ids M01 to M20 and permission metadata |
 | 14 | Owner console groups | P02-M10 | Regrouped to §14: five groups, 18 items, `X05.*` ids |
-| 15 | Attendee portal shell | P02-M10 | Layout built; menu proposed (D-127) |
+| 15 | Attendee portal shell | P02-M10 | Layout built; menu approved (D-127) |
 | 16 | Scanner shell | P02-M10 | Layout built with connection state and labelled demonstration results. No camera, validation or offline admission (D-012) |
 | 17 | Component library | P02-M3 to M6; P02-M11 adds what the shells use | Built, except what no screen needs yet: [coverage](../03-brand-and-design/DESIGN_SYSTEM.md#coverage-of-p003-17) |
 | 18 | Button hierarchy and states | P02-M3 | Built, with "Nothing to save" and the unsaved-change warning |
@@ -41,13 +41,13 @@ P003 asks for Phase 02 to continue under a revised brand direction, with two mor
 | 23 | Event Design Studio preparation | P02-M12, documentation only | Documented: [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md). Nothing built |
 | 24 | Accessibility | Every milestone | Automated checks run; manual checks not done |
 | 25 | Motion | P02-M2 tokens; reduced motion respected | Built |
-| 26 | Performance | `check:size` in CI | 123.0 KB of 150 KB after P02-M11 |
+| 26 | Performance | `check:size` in CI | 123.0 KB of 150 KB; baseline in the [report](../07-development/PHASE_02_REPORT.md#g-technical-and-regression-checks) |
 | 27 | Component showcase | Gallery (P02-M1 onward) | Built, developer builds only |
 | 28 | Implementation sequence | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003) | Mapped to milestones |
 | 29 | Automated testing | CI's five required checks | Running on every pull request |
 | 30 | Documentation | Every milestone | Ongoing |
 | 31 | Scope boundaries | PHASE_02_PLAN scope | Unchanged |
-| 32 | Acceptance criteria | P02-A1 to A8, plus P02-A9 to A12 from P003 | Evidenced in P02-M13 |
+| 32 | Acceptance criteria | P02-A1 to A8, plus P02-A9 to A12 from P003 | Evidenced in the [report](../07-development/PHASE_02_REPORT.md#acceptance-criteria); P02-A3 partly met |
 | 33 | Git and release | D-020, D-117 | Unchanged |
 | 34 | Completion report, screenshots, Phase 03 plan | P02-M13 | Not started |
 | Preamble | Railway project linked to the repository; custom domains to come | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project); D-126 | Corrected (D-126): tested web image, Amsterdam, waits for CI. Domain steps ready |
