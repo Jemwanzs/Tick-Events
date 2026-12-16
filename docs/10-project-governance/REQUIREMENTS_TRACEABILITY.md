@@ -94,13 +94,13 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | SEC-014 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-1, ACC-2 | Planned | – |
 | SEC-015 | MVP | P08, P13 | [Data privacy](../06-security-and-compliance/DATA_PRIVACY.md) | – | Planned | – |
 | SEC-016 | MVP | P13 | [Backup and recovery](../09-infrastructure/BACKUP_AND_RECOVERY.md) | – | Planned | – |
-| NFR-RSP-001 | MVP | P02 | [Responsive design](../03-brand-and-design/RESPONSIVE_DESIGN.md) | RSP-1 to RSP-10 | In progress | Foundation screens only; [results](../08-quality-assurance/RESPONSIVE_TEST_MATRIX.md#results-log) |
-| NFR-ACC-001 | MVP | P02 | [Accessibility](../03-brand-and-design/ACCESSIBILITY.md) | A11Y-1 to A11Y-14 | In progress | Foundation screens only; automated checks and keyboard test |
-| NFR-THM-001 | MVP | P02 | [Design system](../03-brand-and-design/DESIGN_SYSTEM.md) | – | In progress | Light, dark and system themes, remembered in the browser |
-| NFR-TOK-001 | MVP | P02 | [Design tokens](../03-brand-and-design/DESIGN_TOKENS.md) | – | In progress | [tokens.css](../../apps/web/src/styles/tokens.css) and its contrast test |
+| NFR-RSP-001 | MVP | P02 | [Responsive design](../03-brand-and-design/RESPONSIVE_DESIGN.md) | RSP-1 to RSP-10 | Verified | All layouts at every matrix width; [report](../07-development/PHASE_02_REPORT.md#e-responsive-checks). Repeats for each new screen |
+| NFR-ACC-001 | MVP | P02 | [Accessibility](../03-brand-and-design/ACCESSIBILITY.md) | A11Y-1 to A11Y-14 | In progress | Automated and keyboard checks pass; manual checks outstanding (GAP-032); [report](../07-development/PHASE_02_REPORT.md#f-accessibility) |
+| NFR-THM-001 | MVP | P02 | [Design system](../03-brand-and-design/DESIGN_SYSTEM.md) | – | Verified | Light, dark and system themes, remembered in the browser |
+| NFR-TOK-001 | MVP | P02 | [Design tokens](../03-brand-and-design/DESIGN_TOKENS.md) | – | Verified | [tokens.css](../../apps/web/src/styles/tokens.css), its contrast test and the colour check |
 | NFR-GLB-001 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | In progress | Money and time types hold no default market |
 | NFR-GLB-002 | MVP | P01 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | In progress | UTC clock; event timezones come in P06 |
-| NFR-GLB-003 | MVP | P02 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | Planned | – |
+| NFR-GLB-003 | MVP | P02 | [Globalization](../04-architecture/GLOBALIZATION.md) | – | Verified | Text in catalogues through React Intl; lint rule and pseudo-language tests (P02-M8) |
 | NFR-PWA-001 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
 | NFR-PRF-001 | MVP | P13 | [QA strategy](../08-quality-assurance/QA_STRATEGY.md) | – | Planned | – |
 | NFR-ENV-001 | MVP | P01 | [Environments](../09-infrastructure/ENVIRONMENT_STRATEGY.md) | – | In progress | Environment setting; only development exists |

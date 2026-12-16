@@ -1,26 +1,27 @@
 # Project status
 
-**Updated:** 2026-12-16
+**Updated:** 2026-12-17
 
 | Item | State |
 |---|---|
 | Current phase | P02 Brand identity, design system and application experience |
-| Phase status | P01: complete and approved (D-018). P02: in progress, extended by Development Prompt 003 (D-024) |
-| Last completed milestone | P02-M11 components and public cards, merged 2026-12-16 (pull request #17) |
-| Current milestone | P02-M12 Event Design Studio patterns and component documentation: Implemented on its branch, in review |
+| Phase status | P01: complete and approved (D-018). P02: built; [completion report](../07-development/PHASE_02_REPORT.md) Awaiting approval, with P02-A3 partly met |
+| Last completed milestone | P02-M12 Event Design Studio patterns and component documentation, merged 2026-12-16 (pull request #18) |
+| Current milestone | P02-M13 verification, completion report and Phase 03 plan: Implemented on its branch, in review |
 | Approved scope | [PHASE_02_PLAN](../07-development/PHASE_02_PLAN.md) with its [P003 amendment](../07-development/PHASE_02_PLAN.md#amendment-development-prompt-003); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). Deployments wait for CI. No public address, no API or database yet |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: merge the P02-M12 pull request. Then P02-M13: verification, completion report and Phase 03 plan, then stop for approval** |
+| **Next action** | **Owner: read the [report](../07-development/PHASE_02_REPORT.md), merge the P02-M13 pull request, then decide on Phase 02 and the [Phase 03 plan](../07-development/PHASE_03_PLAN.md). Work stops until then** |
 
 ## Decisions needed now
 
-1. Merge the P02-M12 pull request. Merging deploys.
-2. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
-3. Supply vector, light and single-colour versions of the logo (GAP-001).
-4. Start legal advice on ticket money and data transfer (D-201, D-203).
-5. Approve or change the attendee portal menu (D-127).
-6. Before P07: how organizer designs are stored (D-128) and which fonts organizers may choose (D-236).
+1. Merge the P02-M13 pull request. Merging deploys.
+2. Approve Phase 02, with the manual checks as an open gap or after they are done ([report, section J](../07-development/PHASE_02_REPORT.md#j-outstanding)).
+3. Approve or change the [Phase 03 plan](../07-development/PHASE_03_PLAN.md#approvals-needed-first) and the decisions it lists.
+4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
+5. Supply vector, light and single-colour versions of the logo (GAP-001).
+6. Start legal advice on ticket money and data transfer (D-201, D-203).
+7. Before P07: which fonts organizers may choose (D-236).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 
@@ -44,6 +45,8 @@ Everything else is in the [decision log](DECISION_LOG.md).
 | P01-A14 Railway preparation documented | Pass | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md). Both images build and run in CI; nothing tried on Railway |
 
 ## Testing
+
+Phase 02 results are in its [report](../07-development/PHASE_02_REPORT.md#g-technical-and-regression-checks). The table below is the Phase 01 record.
 
 Run on 2026-12-13 on Windows, with Node.js 24.24.0, Rust 1.96.1 and PostgreSQL 17.5.
 
@@ -77,7 +80,7 @@ Most urgent: legal adviser, payment providers, vector logo files. See the [depen
 
 ## Pending work
 
-Phases 02 to 15, each awaiting its own approval.
+Phases 03 to 15, each awaiting its own approval.
 
 ## Phase 00 acceptance
 

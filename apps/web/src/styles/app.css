@@ -845,6 +845,10 @@ main:focus {
   border-radius: var(--radius-pill);
   font: var(--type-small);
   font-weight: 600;
+}
+
+/* In a table it stays on one line; the table can scroll. */
+.register-table .status-badge {
   white-space: nowrap;
 }
 
@@ -877,12 +881,14 @@ main:focus {
 /* Registers (RSP-8): cards on phones, a table from 40rem. */
 .register-cards {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   list-style: none;
 }
 
 .register-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-4);
   border: 1px solid var(--color-border);
@@ -897,6 +903,7 @@ main:focus {
 
 .register-card-facts {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 
@@ -919,6 +926,7 @@ main:focus {
 
 .register {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   inline-size: 100%;
   min-inline-size: 0;
@@ -1066,6 +1074,7 @@ main:focus {
 /* Public navigation: links in the bar from 60rem, a menu below. */
 .site-header-tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
@@ -1153,6 +1162,8 @@ main:focus {
 
 .app-header-tools {
   display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
   align-items: center;
   gap: var(--space-2);
 }
@@ -1303,6 +1314,8 @@ main:focus {
   inline-size: 100%;
   min-block-size: 3.5rem;
   padding: var(--space-1);
+  /* Enlarged labels break at a syllable, not anywhere. */
+  hyphens: auto;
   border: 0;
   background: none;
   color: var(--color-text-muted);
@@ -1782,6 +1795,10 @@ main:focus {
   font: var(--type-h1);
 }
 
+.metric-value .numeric {
+  font-weight: inherit;
+}
+
 .metric-detail {
   color: var(--color-text-muted);
   font: var(--type-small);
@@ -2209,6 +2226,43 @@ code {
 
   .home > :only-child {
     grid-column: 1 / -1;
+  }
+}
+
+/* High-contrast modes replace our colours and drop backgrounds and shadows, so
+   anything those alone expressed is drawn again in the system's colours. */
+@media (forced-colors: active) {
+  /* The logo has white lettering: it brings its dark surface with it. */
+  .logo {
+    border-radius: var(--radius-control);
+    background: var(--color-header);
+    forced-color-adjust: none;
+  }
+
+  .bars-fill,
+  .progress-fill,
+  .switch::before {
+    background: CanvasText;
+  }
+
+  .progress-track,
+  .skeleton-line {
+    outline: 1px solid CanvasText;
+  }
+
+  .switch:checked {
+    background: Highlight;
+  }
+
+  .switch:checked::before {
+    background: HighlightText;
+  }
+
+  .tab[data-selected],
+  [aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.35em;
   }
 }
 

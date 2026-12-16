@@ -49,7 +49,10 @@ Newest session first. Replace details that are out of date; keep a short history
 - P02-M11 merged (#17). CI found that Safari left a focused field behind the sticky save bar; `EditForm` scrolls it clear. Run new browser tests with `CI=1` before pushing, so that WebKit is tried first.
 - P02-M12 on `docs/p02-m12-design-studio`: [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md), D-128 and D-236 proposed, and every shared component documented. `check:docs` now fails for an undocumented one.
 
-**Next step:** owner merges the P02-M12 pull request; then P02-M13 (verification, screenshots, completion report in P003 §34 format, Phase 03 plan), then stop for approval. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
+- P02-M12 merged (#18). D-127 and D-128 approved (D-026). Its first CI run on `main` failed because Docker Hub refused a download; the failed jobs were rerun, and the browser job then stalled on a download. Check the next run on `main` and its deployment.
+- P02-M13 on `docs/p02-m13-completion`: `reach.spec.ts` (remaining widths, doubled text, keyboard walk, high contrast) found and fixed real faults; [completion report](../07-development/PHASE_02_REPORT.md), screenshots and [Phase 03 plan](../07-development/PHASE_03_PLAN.md). D-129 and D-130 proposed; GAP-031 and GAP-032 opened.
+
+**Next step:** stop. Do not start Phase 03 until the owner approves Phase 02 and the Phase 03 plan, and that is recorded in the decision log. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

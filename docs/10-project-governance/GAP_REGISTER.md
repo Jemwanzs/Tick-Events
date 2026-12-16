@@ -1,6 +1,6 @@
 # Gap register
 
-**Status:** Current on 2026-12-13. Gaps are missing facts, assets or access. Choices to be made are in the [decision log](DECISION_LOG.md).
+**Status:** Current on 2026-12-17. Gaps are missing facts, assets or access. Choices to be made are in the [decision log](DECISION_LOG.md).
 
 | ID | Gap | Effect | Needed by | Owner | Status |
 |---|---|---|---|---|---|
@@ -34,3 +34,5 @@
 | GAP-028 | The page description in `index.html` and the app manifest are fixed English files, outside the catalogues | Search results and installed-app names stay English in another language | When a second language is added | Engineering | Open |
 | GAP-029 | The Railway web service runs the Vite development server, which includes the developer pages and none of the security headers, and listens only inside its container | If given an address it would show developer pages without the content security policy; as set up it probably serves nothing | Now (D-126); it has no public address today | Owner | Closed 2026-12-14: the service now builds and serves the tested web image (D-126) |
 | GAP-030 | The Railway web service deploys every push to `main` without waiting for the CI checks | A change that fails CI could still go live | Now (D-126) | Owner: turn on "Wait for CI" in the Railway dashboard | Closed 2026-12-14: the owner turned on "Wait for CI" |
+| GAP-031 | With text doubled at 320px, labels in the phone bar split inside words ("Das-hbo-ard") | Still usable and fully shown, but hard to read for people who enlarge text | P05, with the real workspace | Engineering | Open |
+| GAP-032 | No check with a screen reader, a real phone or real Safari has been done. Browser engines on a computer stand in for them | Faults that only appear there are unknown; P02-A3 is only partly met | First pilot (Proposed) | Owner: lend devices or name a tester; Engineering: prepare the steps | Open |

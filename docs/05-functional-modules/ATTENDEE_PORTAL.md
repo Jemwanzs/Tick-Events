@@ -29,7 +29,7 @@ Phone numbers are reassigned between people over time, so a phone number alone s
 
 ## Layout (P02-M10)
 
-Phone first (P003 §15). Five destinations at most, so a phone shows them all in a bottom bar without a More menu; from tablets they sit in a tab row under the header. Proposed destinations (D-127): My tickets, History, Messages, Support, Profile. Event information, registration, ticket choice, checkout and confirmation are steps in a purchase, not menu destinations. Content keeps one readable column. The header carries the Tick'Events logo; organizer branding appears on each event and pass. Only a labelled preview exists; no tickets, orders or payments.
+Phone first (P003 §15). Five destinations at most, so a phone shows them all in a bottom bar without a More menu; from tablets they sit in a tab row under the header. Destinations (D-127, approved): My tickets, History, Messages, Support, Profile. Event information, registration, ticket choice, checkout and confirmation are steps in a purchase, not menu destinations. Content keeps one readable column. The header carries the Tick'Events logo; organizer branding appears on each event and pass. Only a labelled preview exists; no tickets, orders or payments.
 
 ## The pass on screen
 

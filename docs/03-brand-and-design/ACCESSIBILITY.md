@@ -1,6 +1,6 @@
 # Accessibility
 
-**Status:** WCAG 2.2 AA target Approved (P001 §7). Criteria below are Proposed. No conformance is claimed; that requires an audit of built software.
+**Status:** WCAG 2.2 AA target Approved (P001 §7). Criteria below are Proposed. No conformance is claimed; that requires an audit of built software. Automated and keyboard checks run on every layout; no screen reader or real device has been used yet (GAP-032).
 
 ## Standard
 
@@ -36,6 +36,6 @@ WCAG 2.2, levels A and AA, for every experience including the scanner and genera
 ## Verification
 
 1. Automated checks in component and end-to-end tests. These find only some problems.
-2. A manual keyboard pass for every new screen.
+2. An automated keyboard walk, doubled text and high-contrast check for every layout (`reach.spec.ts`), and a manual keyboard pass for every new screen.
 3. A screen-reader pass for critical journeys: NVDA with Firefox or Chrome, VoiceOver on iOS, TalkBack on Android.
 4. An independent audit before commercial launch (Proposed, Phase 13).
