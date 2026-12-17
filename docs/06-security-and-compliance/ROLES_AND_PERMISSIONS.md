@@ -1,6 +1,6 @@
 # Roles and permissions
 
-**Status:** Role-based access with fine-grained permissions is Approved (P001 §12). The default tenant roles and their matrix are Approved (D-231, D-028; approvals changed by D-029) and are built in P03-M5. Development Prompt 004 adds custom roles, new role names and more platform roles (D-138 to D-140, Proposed); the tables below change when those are approved.
+**Status:** Role-based access with fine-grained permissions is Approved (P001 §12). The default tenant roles and their matrix are Approved (D-231, D-028; approvals changed by D-029) and are built in P03-M5. Custom roles, the role names of Development Prompt 004 and seven platform roles are also Approved (D-138 to D-140, D-031); the tables below are brought up to date with the code, in P03-M5 for tenant roles and P03-M10 for platform roles.
 
 ## Model
 
@@ -16,7 +16,7 @@
 | State | Names |
 |---|---|
 | First set, P03-M5 and P03-M9 | `tenant.settings.read`, `.update`; `tenant.members.read`, `.invite`, `.suspend`, `.revoke`; `tenant.roles.read`, `.create`, `.update`, `.assign`; `tenant.security.read`, `.update`; `tenant.audit.read` |
-| Reserved for later phases | `events.*`, `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*` |
+| Reserved for later phases | `events.*`, `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*`. For staff, `platform.*` as listed in P005 §41: the boundary in P03-M10, the rest in P04 |
 
 ## Default tenant roles
 

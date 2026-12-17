@@ -62,7 +62,15 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | FR-RPT-002 | Registers can be exported, subject to permission | MVP | P08 | P001 §9, IMG-14 |
 | FR-ADM-001 | A separate console manages tenants, plans, configuration and payment exceptions | MVP | P04 | P001 §10 |
 | FR-ADM-002 | Platform staff access to attendee data is restricted, justified and audited | MVP | P04 | P001 §10 |
-| FR-BIL-001 | Plans, prices, discounts, trials and fee rules are configurable by market | MVP for fee rules | P09, P12 | P001 §13 |
+| FR-ADM-003 | Sensitive staff actions need approval by a second person | MVP | P04 | P005 §36 |
+| FR-ADM-004 | SyncScore creates, restricts, suspends and restores workspaces, with a reason and history | MVP | P04 | P005 §7 to §10 |
+| FR-ADM-005 | Markets, currencies and languages are opened by configuration | MVP | P04 | P005 §21 to §23 |
+| FR-ADM-006 | One check decides access to a feature from state, market, flag, plan and permission | MVP | P04 | P005 §16, §17 |
+| FR-ADM-007 | Organizers are verified through a review queue with recorded decisions | MVP | P04 | P005 §11 |
+| FR-ADM-008 | Customers get support through cases; internal notes stay internal | MVP | P04 | P005 §27 |
+| FR-ADM-009 | Notices and banners reach only their audience and end on time | MVP | P04 | P005 §29, §30 |
+| FR-ADM-010 | Legal documents have versions, and acceptance is recorded | MVP | P04 | P005 §32 |
+| FR-BIL-001 | Plans, prices, discounts, trials and fee rules are configurable by market | MVP for fee rules | P04 settings, P09, P12 | P001 §13, P005 §14 |
 
 ## Financial
 

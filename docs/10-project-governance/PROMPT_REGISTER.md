@@ -10,6 +10,7 @@ Each main development prompt from the product owner gets the next sequential ref
 | P002 | Full-stack foundation, brand foundation and deployment preparation | 2026-12-13 | P01 | Complete: Phase 01 approved (D-018) |
 | P003 | Brand identity, responsive design system and application experience foundation | 2026-12-14 | P02 | Built; approved (D-027). Extends the approved [Phase 02 plan](../07-development/PHASE_02_PLAN.md) (D-024) |
 | P004 | Authentication, multi-tenancy, identity management and security | 2026-12-17 | P03 | In progress. Extends the approved [Phase 03 plan](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004) (D-030). [Full text](prompts/P004.md) |
+| P005 | Platform owner console, global administration and SaaS governance | 2026-12-17 | P04 | Planned in the proposed [Phase 04 plan](../07-development/PHASE_04_PLAN.md) (D-031). Starts after Phase 03. [Full text](prompts/P005.md) |
 
 ## P003 section map
 
@@ -122,4 +123,79 @@ P004 §43 asks to adapt existing paths rather than copy documents.
 | DATABASE_SCHEMA | [DATABASE_ARCHITECTURE](../04-architecture/DATABASE_ARCHITECTURE.md), [DATA_DICTIONARY](../04-architecture/DATA_DICTIONARY.md) |
 | API_SPECIFICATION | [API_STANDARDS](../04-architecture/API_STANDARDS.md) and the generated [openapi.json](../../backend/openapi.json) |
 | BUG_REGISTER | The defects section of [PROJECT_STATUS](PROJECT_STATUS.md#defects) |
+| The others | Under the same name |
+
+## P005 section map
+
+P005 describes Phase 04. It arrived while Phase 03 was being built and itself asks for Phase 03 to be complete first (§2, §51), so it is planned now in [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md) and built after the Phase 03 report is approved. Every row without another state is Planned.
+
+| § | Subject | Where it is handled | Note on 2026-12-17 |
+|---|---|---|---|
+| 1, 51 | Standing instructions | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged stack. "Fix the root cause" added to the workflow |
+| 2 | Review Phases 00 to 03 | P04-M1 | P03 is in progress: M1 to M4 of eleven milestones merged |
+| 3 | Objective | Plan | – |
+| 4 | Navigation | P04-M1, D-152 | Replaces the menu of P003 §14. Deferred modules are not shown |
+| 5 | Security boundary | P03-M10, then P04-M1 | – |
+| 6 | Global dashboard | P04-M8 | "System availability" needs monitoring (GAP-042). Until then only the present state is shown |
+| 7 | Tenant register | P04-M3 | Event and sales columns come with P06 and P09 |
+| 8 | Organizer 360 | P04-M3 | Documents with file storage in P05; events in P06 |
+| 9 | Tenant lifecycle | P03-M5 (states), P04-M3 (operations) | Service continuity: D-227 |
+| 10 | Provisioning | P04-M3 | Uses invitations from P03-M9 |
+| 11 | Verification | P04-M6 | Organizers send documents in P05. Not a regulatory approval |
+| 12 | People register | P04-M3 | No signing in as a customer: D-217 |
+| 13 | Platform administrators | P03-M10, P04-M2 | Eighth role, Compliance: D-146 |
+| 14 | Plans and pricing | P04-M5 | – |
+| 15 | Example prices | [PRICING_STRATEGY](../02-business/PRICING_STRATEGY.md) | Kenyan figures match ours; international ones added. Not approved prices (D-202) |
+| 16 | Entitlements | P04-M5, D-150 | – |
+| 17 | Feature flags | P04-M5, D-150 | – |
+| 18 | Subscriptions | P04-M5 records; charging in P12 | – |
+| 19 | Discounts | P04-M5 | Promotion codes for tickets stay in P11 |
+| 20 | Billing and revenue | [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md) | Contracts only. Ticket money is not SyncScore revenue |
+| 21 | Markets | P04-M4 | – |
+| 22 | Currencies | P04-M4 | Decimal places already handled in `money.rs` |
+| 23 | Languages | P04-M4 | Catalogues since P02-M8. English only; right-to-left not checked |
+| 24 | Integration registry | P04-M4 | No provider connections; they come with P09 and P11 |
+| 25 | Integration secrets | P04-M4 | Encrypted, never returned |
+| 26 | Events overview | P06 | Described only; no event tables |
+| 27 | Support centre | P04-M7 | Attachments with file storage in P05 |
+| 28 | Support access | D-217 | Deferred: no access to customer workspaces in P04 |
+| 29 | Communications | P04-M7 | Inside the product. Email waits for a domain |
+| 30 | Banners | P04-M7 | – |
+| 31 | Brand and templates | P04-M7 | Approved logo unchanged; light version missing (GAP-001) |
+| 32 | Legal documents | P04-M6 | The tool, not the texts (GAP-040) |
+| 33 | Security centre | P04-M8 | Uses events recorded since P03-M2 |
+| 34 | System health | P04-M8 | – |
+| 35 | Audit | P03-M2 (Implemented), P04-M8 (search) | – |
+| 36 | Second approval | P04-M2, D-147, D-148 | – |
+| 37 | Global settings | P04-M2 | – |
+| 38 | Maintenance | P04-M7 for notices | Switching services off: designed in P13, when admission and payments exist |
+| 39 | Tables | [Plan](../07-development/PHASE_04_PLAN.md#data) | – |
+| 40 | Integration between modules | [Plan](../07-development/PHASE_04_PLAN.md#design-rules) | Queue in PostgreSQL (D-112) |
+| 41 | Permissions | P04-M1 | `platform.*`, as named in P005 |
+| 42 | Mobile-first screens | Every milestone | P02 components |
+| 43 | Sequence | Plan | Same parts; approvals and settings moved forward |
+| 44 | Test scenarios | P04-A14 | – |
+| 45 | Regression | CI's five checks | Running today for P01 to P03 |
+| 46 | Documents | [Below](#documents-named-in-p005) | – |
+| 47 | GitHub and Railway | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) | The project has one service, the web app. **There is no backend service or database on Railway to preserve**; adding them needs approval |
+| 48 | Scope boundaries | Plan | – |
+| 49 | Acceptance criteria | P04-A1 to A16 | – |
+| 50 | Completion report | P04-M9 | Then work stops for approval of P05 |
+
+### Documents named in P005
+
+Existing documents are extended. A new one is written with its milestone, when there is something true to say in it.
+
+| P005 name | Here |
+|---|---|
+| GLOBAL_ADMINISTRATION, ORGANIZER_VERIFICATION, SUPPORT_CENTRE, PLATFORM_COMMUNICATIONS, ADMINISTRATIVE_APPROVALS, LEGAL_DOCUMENT_MANAGEMENT | [PLATFORM_OWNER_CONSOLE](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md), one section each; split out when a section outgrows it |
+| TENANT_LIFECYCLE | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md#workspace-states-d-142), then [MULTI_TENANCY](../04-architecture/MULTI_TENANCY.md) |
+| COMMERCIAL_MODEL | [BUSINESS_MODEL](../02-business/BUSINESS_MODEL.md) |
+| PLANS_AND_PRICING | [PRICING_STRATEGY](../02-business/PRICING_STRATEGY.md) |
+| FEATURE_ENTITLEMENTS, FEATURE_FLAGS, SUBSCRIPTION_ARCHITECTURE | One new specification with P04-M5 |
+| COUNTRY_AND_MARKET_MANAGEMENT, CURRENCY_MANAGEMENT | [GLOBALIZATION](../04-architecture/GLOBALIZATION.md) |
+| INTEGRATION_REGISTRY | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md) |
+| PLATFORM_SECURITY | [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md), [THREAT_MODEL](../06-security-and-compliance/THREAT_MODEL.md) |
+| SYSTEM_MONITORING | [OBSERVABILITY](../09-infrastructure/OBSERVABILITY.md) |
+| DATABASE_SCHEMA, API_SPECIFICATION | As for [P004](#documents-named-in-p004) |
 | The others | Under the same name |

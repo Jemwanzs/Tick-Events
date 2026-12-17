@@ -6,7 +6,7 @@ Kenya is the initial default market. It is configuration, not an assumption in c
 
 ## Market profile
 
-A market record holds defaults and limits for a country: default currency, languages, timezone choices, address format, tax rules, payment providers, available features, and links to legal terms. Opening a market means adding and approving a profile, plus any provider adapter.
+A market record holds defaults and limits for a country: default currency, languages, timezone choices, address format, tax rules, payment providers, available features, and links to legal terms. Opening a market means adding and approving a profile, plus any provider adapter. A market is planned, in internal testing, in pilot, active, restricted or suspended, and none is active by default (P005 §21, built in P04-M4).
 
 ## Rules
 
@@ -18,7 +18,7 @@ A market record holds defaults and limits for a country: default currency, langu
 | Conversion | Never silent. Totals in different currencies are not added together |
 | Phone | Stored in E.164 form; entered with a country selector; checked by a maintained library |
 | Address | Country-specific fields; postcode not assumed |
-| Names | One full-name field; no forced first and last name |
+| Names | First name required; last name and display name optional, so one name is enough (D-137; built in P03-M6) |
 | Time | Instants in UTC; event timezone as an IANA name |
 | Display | Event times appear in the event's timezone with the zone shown. Virtual events also show the viewer's time |
 | Formatting | Dates, numbers and currency use the user's locale through the browser's `Intl` features |

@@ -48,6 +48,7 @@ React, Vite, TypeScript, Rust, PostgreSQL, Git and GitHub, Railway. Do not subst
 Follow [DEVELOPMENT_WORKFLOW](docs/07-development/DEVELOPMENT_WORKFLOW.md): review scope, inspect, plan, implement in small increments, test, update docs, review the diff, commit, report.
 
 - Nothing is complete until it meets the [DEFINITION_OF_DONE](docs/07-development/DEFINITION_OF_DONE.md). Rendering correctly is not done.
+- Fix problems at the root cause. Leave no temporary workarounds, duplicate logic or dead code behind.
 - Use the status words in [PROJECT_STATUS](docs/10-project-governance/PROJECT_STATUS.md) exactly. Implemented, Verified and Released mean different things.
 - Report failed tests, skipped checks and known gaps plainly.
 - Update affected docs in the same change. End meaningful sessions by updating PROJECT_STATUS and SESSION_HANDOVER.

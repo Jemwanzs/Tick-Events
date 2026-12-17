@@ -1,6 +1,6 @@
 # Requirements traceability
 
-**Status:** Current on 2026-12-17. 95 requirements are tracked. None is Verified yet: Phase 01 items await the first CI run and approval.
+**Status:** Current on 2026-12-17. 103 requirements are tracked. None is Verified yet: Phase 01 items await the first CI run and approval.
 
 Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md). This matrix links each one to its specification, acceptance criteria and evidence.
 
@@ -68,7 +68,15 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-RPT-002 | MVP | P08 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-ADM-001 | MVP | P04 | [Owner console](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md) | – | Planned | – |
 | FR-ADM-002 | MVP | P04 | [Owner console](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md) | – | Planned | – |
-| FR-BIL-001 | MVP for fee rules | P09, P12 | [Pricing strategy](../02-business/PRICING_STRATEGY.md) | – | Planned | – |
+| FR-ADM-003 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A2 | Planned | – |
+| FR-ADM-004 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A4, A5 | Planned | – |
+| FR-ADM-005 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A10 | Planned | – |
+| FR-ADM-006 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A8 | Planned | – |
+| FR-ADM-007 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A12 | Planned | – |
+| FR-ADM-008 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A11 | Planned | – |
+| FR-ADM-009 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A11 | Planned | – |
+| FR-ADM-010 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A7 | Planned | – |
+| FR-BIL-001 | MVP for fee rules | P04 settings, P09, P12 | [Pricing strategy](../02-business/PRICING_STRATEGY.md) | – | Planned | – |
 | FIN-001 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-6 | Planned | – |
 | FIN-002 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-1 | Planned | – |
 | FIN-003 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-2, PAY-3 | Planned | – |
@@ -141,5 +149,6 @@ P001 is Development Prompt 001, received 2026-12-12. P002 is Development Prompt 
 | IMG-23 | "TE" monogram |
 | IMG-24 | "TE" monogram with wordmark, for dark backgrounds |
 | IMG-25 | The same file as IMG-24, sent again as the approved logo |
+| IMG-26 | The owner's 16-step roadmap, 2026-12-17: one development prompt for each phase. Recorded in the [roadmap](../07-development/DEVELOPMENT_ROADMAP.md#sequence); picture not stored |
 
 Where sources disagree, the newer prompt's text takes precedence, then the older prompt, then images. Conflicts are listed in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).

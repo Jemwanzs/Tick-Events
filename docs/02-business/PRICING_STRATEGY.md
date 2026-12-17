@@ -13,6 +13,19 @@
 
 Payment processing fees and taxes are separate.
 
+## Illustrative plans, international
+
+From P005 §15. No ticket fee was given for these.
+
+| Plan | Monthly |
+|---|---:|
+| Starter | USD 0 |
+| Growth | USD 29 |
+| Professional | USD 79 |
+| Enterprise | Custom |
+
+Both tables serve as test data in P04-M5. They are never published to customers without approval (D-202).
+
 ## When each plan pays for itself
 
 Derived from the figures above, before tax:

@@ -68,7 +68,10 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M4 merged (#23), which approves D-133 to D-135.
 - Development Prompt 004 received and recorded on `docs/p004-phase-03` (D-030): full text in [prompts/P004.md](prompts/P004.md), section map in the [prompt register](PROMPT_REGISTER.md#p004-section-map), new order of work in the [amendment](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004). D-136 to D-145 proposed, GAP-040 opened. No code changed.
 
-**Next step:** owner merges the P004 record; then P03-M5, roles, permissions and workspaces, as the amendment describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P004 record merged (#24); D-136 to D-145 approved (D-031).
+- Development Prompt 005 received and recorded on `docs/p005-phase-04`: text in [prompts/P005.md](prompts/P005.md), [section map](PROMPT_REGISTER.md#p005-section-map), proposed [Phase 04 plan](../07-development/PHASE_04_PLAN.md), D-146 to D-154, GAP-041 and GAP-042. The owner will keep sending a prompt for each phase; record each the same way, and do not start its phase before the one before it is approved. No code changed.
+
+**Next step:** P03-M5, roles, permissions and workspaces, as the [amendment](../07-development/PHASE_03_PLAN.md#order-of-work-from-here) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
