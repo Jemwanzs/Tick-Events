@@ -78,7 +78,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FIN-007 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | – | Planned | – |
 | FIN-008 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-C | Planned | – |
 | FIN-009 | MVP | P09 | [Business model](../02-business/BUSINESS_MODEL.md) | – | Planned | – |
-| SEC-001 | MVP | P03 | [Multi-tenancy](../04-architecture/MULTI_TENANCY.md) | TEN-1 to TEN-7 | Planned | – |
+| SEC-001 | MVP | P03 | [Multi-tenancy](../04-architecture/MULTI_TENANCY.md) | TEN-1 to TEN-7 | In progress | [Migration](../../backend/migrations/0002_tenancy.sql) and [tests](../../backend/crates/server/tests/integration/tenancy.rs) pass; endpoints and independent review outstanding |
 | SEC-002 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-1, S-2 | Planned | – |
 | SEC-003 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
 | SEC-004 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |

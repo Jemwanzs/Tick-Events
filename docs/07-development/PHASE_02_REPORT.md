@@ -1,6 +1,6 @@
 # Phase 02 completion report
 
-**Status:** Awaiting approval. Submitted 2026-12-17, in the order of P003 §34. The plan is [PHASE_02_PLAN](PHASE_02_PLAN.md).
+**Status:** Approved 2026-12-17 under option 1 of [section J](#j-outstanding): the manual checks stay open as GAP-032 until the first pilot (D-027). Submitted the same day, in the order of P003 §34. The plan is [PHASE_02_PLAN](PHASE_02_PLAN.md).
 
 ## A. Summary
 

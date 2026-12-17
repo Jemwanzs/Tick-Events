@@ -1,6 +1,6 @@
 # Database architecture
 
-**Status:** PostgreSQL, versioned migrations and tenant isolation are Approved (P001 §4). The details are Proposed. Phase 01 added the logins and one `system_info` table. The ticketing and admission SQL here is illustrative and untested.
+**Status:** PostgreSQL, versioned migrations and tenant isolation are Approved (P001 §4). The details are Proposed. Phase 01 added the logins and one `system_info` table; P03-M1 added people, tenants and memberships. The ticketing and admission SQL here is illustrative and untested.
 
 ## Conventions
 
@@ -69,7 +69,8 @@ Append-only, balanced entries. The application role has no `UPDATE` or `DELETE` 
 4. Large index builds use `CONCURRENTLY`, in their own migration outside a transaction.
 5. Set a lock timeout, so a migration cannot block live traffic indefinitely.
 6. CI applies all migrations to an empty database. From the first release, it also applies new ones to the previous schema.
-7. Reverting means a new corrective migration. Recovery from data loss uses backups.
+7. Row-level security binds the migration login too. A migration that changes existing tenant rows lifts `FORCE` on that table and restores it in the same transaction.
+8. Reverting means a new corrective migration. Recovery from data loss uses backups.
 
 ## Indexes and growth
 

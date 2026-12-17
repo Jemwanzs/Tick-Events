@@ -17,6 +17,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 
 - Phase 02 design system: the TE palette and icon set, tokens, light and dark themes, 54 documented components, translation with React Intl, and layouts for the public site, organizer workspace, attendee portal, scanner and owner console. The layouts are visible only in developer builds.
 - Event Design Studio patterns, the Phase 02 completion report and a Phase 03 plan.
+- Workspaces, people and memberships in the database, kept apart by forced row-level security, with tests that fail if any table lacks it.
 
 ### Fixed
 

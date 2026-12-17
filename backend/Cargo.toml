@@ -11,6 +11,7 @@ publish = false
 
 [workspace.dependencies]
 tickevents-core = { path = "crates/core" }
+tickevents-tenancy = { path = "crates/tenancy" }
 axum = "0.8.9"
 http-body-util = "0.1"
 proptest = "1"

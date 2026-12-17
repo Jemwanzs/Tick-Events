@@ -67,6 +67,35 @@ async fn only_the_application_login_passes_the_startup_check() {
 }
 
 #[tokio::test]
+async fn a_login_that_could_take_on_a_bypassing_role_is_refused() {
+    let database = TestDatabase::migrated().await;
+    // Logins belong to the whole server, so these get names of their own.
+    let suffix = uuid::Uuid::now_v7().simple().to_string();
+    let (power, login) = (format!("power_{suffix}"), format!("login_{suffix}"));
+    database
+        .as_admin(format!(
+            "CREATE ROLE {power} NOLOGIN BYPASSRLS;
+             CREATE ROLE {login} LOGIN PASSWORD 'local-only' IN ROLE {power};
+             GRANT CONNECT ON DATABASE {} TO {login};",
+            database.name()
+        ))
+        .await;
+    let pool = db::connect(&database.url_for(&login), 1.try_into().unwrap(), WAIT)
+        .await
+        .unwrap();
+    let result = db::ensure_unprivileged(&pool).await;
+    pool.close().await;
+    database
+        .as_admin(format!(
+            "REVOKE ALL ON DATABASE {} FROM {login}; DROP ROLE {login}; DROP ROLE {power};",
+            database.name()
+        ))
+        .await;
+    assert!(matches!(result, Err(DbError::PrivilegedRole)), "{result:?}");
+    database.drop().await;
+}
+
+#[tokio::test]
 async fn a_bad_address_is_reported_without_repeating_it() {
     let url: SecretString = "postgres://user:do-not-print@localhost:notaport/db".into();
     let error = db::connect(&url, 1.try_into().unwrap(), WAIT)

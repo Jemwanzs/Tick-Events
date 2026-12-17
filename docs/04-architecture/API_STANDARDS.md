@@ -61,7 +61,7 @@ Editable resources return a version. Updates send it back, and a mismatch return
 
 ## Authentication
 
-Browser clients use a secure, HTTP-only session cookie plus cross-site request forgery protection (D-111). Tokens are not kept in browser storage. Webhook endpoints use the provider's own verification.
+Browser clients use a secure, HTTP-only session cookie plus cross-site request forgery protection (D-111, approved; built in P03-M4). Tokens are not kept in browser storage. Webhook endpoints use the provider's own verification.
 
 ## Tenant context
 

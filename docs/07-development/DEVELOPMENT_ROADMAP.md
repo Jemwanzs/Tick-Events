@@ -8,8 +8,8 @@
 |---|---|---|---|
 | P00 | Project planning and initialization | – | Verified; approved 2026-12-12 |
 | P01 | Full-stack foundation | P00 | Verified; approved 2026-12-13 (D-018) |
-| P02 | Brand identity, responsive design system and application experience | P01 | Built; [report](PHASE_02_REPORT.md) awaiting approval |
-| P03 | Authentication, tenancy and security | P01, P02 | [Plan](PHASE_03_PLAN.md) awaiting approval |
+| P02 | Brand identity, responsive design system and application experience | P01 | Approved 2026-12-17 with manual checks open ([report](PHASE_02_REPORT.md), D-027) |
+| P03 | Authentication, tenancy and security | P01, P02 | In progress ([plan](PHASE_03_PLAN.md), D-027) |
 | P04 | Platform owner console foundation | P03 | Planned |
 | P05 | Organizer onboarding and workspace | P03 | Planned |
 | P06 | Event Book and Event Studio | P05 | Planned |
@@ -27,7 +27,7 @@ Two earlier plans exist: seven phases over 22 weeks (IMG-12) and a 15-step journ
 
 ## Recommended sequencing adjustments
 
-These need approval as D-116. The order of phases stays the same.
+Approved as D-116 (D-027). The order of phases stays the same.
 
 | # | Adjustment | Reason |
 |---|---|---|

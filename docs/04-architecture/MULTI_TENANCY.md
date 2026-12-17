@@ -1,6 +1,6 @@
 # Multi-tenancy
 
-**Status:** Strict tenant isolation is Approved (P001 §12). The mechanism is Proposed (D-103). SQL is illustrative and untested.
+**Status:** Strict tenant isolation is Approved (P001 §12). The mechanism is Approved (D-103, [ADR 0005](../adr/0005-tenant-isolation.md)) and Implemented for the first tables in [0002_tenancy.sql](../../backend/migrations/0002_tenancy.sql).
 
 ## Definition
 
@@ -18,7 +18,7 @@ A shared database and schema, with `tenant_id` on every tenant-owned row and Pos
 
 ## Two independent layers
 
-**1. Backend.** The tenant comes from the signed-in user's membership, never from an unchecked request field. Services receive a tenant context; repository functions require it.
+**1. Backend.** The tenant comes from the signed-in user's membership, never from an unchecked request field. Services receive a `TenantTx` from the `tenancy` crate; repository functions require it. It opens only for an active member of an active workspace.
 
 **2. Database.**
 
@@ -27,11 +27,14 @@ ALTER TABLE events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE events FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY tenant_isolation ON events
-  USING      (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid)
-  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid);
+  TO tickevents_app
+  USING      (tenant_id = current_tenant_id())
+  WITH CHECK (tenant_id = current_tenant_id());
 ```
 
-Each transaction starts with `SELECT set_config('app.tenant_id', $1, true)`. The setting ends with the transaction, so it cannot leak through a connection pool. A missing setting matches no rows.
+`current_tenant_id()` reads `app.tenant_id`, which each transaction sets with `set_config(…, true)`; `current_user_id()` does the same for the signed-in person. Each setting ends with the transaction, so it cannot leak through a connection pool. A missing setting matches no rows. A person may list their own workspaces only while none is open.
+
+**Adding a tenant table:** copy the pattern of `membership_roles` in that migration: a required `tenant_id`, forced security, one policy, `(tenant_id, …)` foreign keys, and only the rights the code uses. Then run the tests; TEN-1 names whatever is missing.
 
 ## Database roles
 
@@ -83,9 +86,9 @@ The active tenant is never taken from a header alone. The address names a worksp
 
 | Prepared | Not implemented |
 |---|---|
-| Separate migration and application logins; the application refuses a privileged login; tests prove it cannot change the schema | Tenants, memberships, sign-in, `tenant_id`, policies, cross-tenant tests, platform and public roles |
+| Separate logins; the application refuses a privileged one. Users, tenants, memberships and their roles, under forced policies. Confirmed access through `TenantTx`. TEN-1 and TEN-3 to TEN-7 pass, and TEN-2 at the database | Sign-in, endpoints and their half of TEN-2 (P03-M5), jobs (P03-M3), platform and public roles |
 
-No tenant isolation is claimed until TEN-1 to TEN-7 pass in P03.
+Isolation is not complete until every endpoint passes TEN-2 and the independent review in P03-M8 is done.
 
 ## Acceptance criteria
 

@@ -25,7 +25,8 @@ Tick-Events/
 │   ├── crates/
 │   │   ├── server/           Binary: `api`, `migrate`, `openapi`; `worker` from P03
 │   │   ├── core/             Money, time and identifiers
-│   │   └── <module>/         identity, tenancy, events… (added by phase)
+│   │   ├── tenancy/          Workspace access and isolation
+│   │   └── <module>/         identity, events… (added by phase)
 │   └── migrations/
 ├── packages/                 Shared frontend code, when a second app needs it
 ├── scripts/                  Development and checking commands
@@ -71,7 +72,7 @@ crates/events/src/
 └── model.rs      Domain types and states
 ```
 
-Phase 01 has only `server` and `core`; configuration, database access and error handling live in `server` until a second crate needs them. Add a crate when its module starts.
+So far there are `server`, `core` and `tenancy`; configuration, database access and error handling live in `server` until a second crate needs them. Add a crate when its module starts.
 
 ## Feature shape in the frontend
 

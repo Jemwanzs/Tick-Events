@@ -1,6 +1,18 @@
 # Data dictionary
 
-**Status:** Conceptual. The only table is `system_info`: one row with the product identifier and creation time, used to prove connectivity. Column-level definitions are added with each migration.
+**Status:** Conceptual, except the tables below. Column-level definitions are added with each migration.
+
+## Tables that exist
+
+| Table | Holds | Who can reach a row |
+|---|---|---|
+| `system_info` | One row with the product identifier, to prove connectivity | The application |
+| `users` | Name, email (unique, ignoring case), when verified, `active` or `disabled` | That person |
+| `tenants` | Workspace name, `active` or `suspended` | Its members |
+| `memberships` | Links a person to a tenant; `active` or `ended`. One per person and tenant, never deleted | The tenant; the person for their own |
+| `membership_roles` | Role names held by a membership. Their permissions live in code | The tenant |
+
+A disabled person, an ended membership and a suspended workspace each stop access at the next request. What members of a suspended workspace may still see is decided in P04.
 
 ## Entities
 

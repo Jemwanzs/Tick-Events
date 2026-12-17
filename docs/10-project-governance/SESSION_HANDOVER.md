@@ -49,10 +49,13 @@ Newest session first. Replace details that are out of date; keep a short history
 - P02-M11 merged (#17). CI found that Safari left a focused field behind the sticky save bar; `EditForm` scrolls it clear. Run new browser tests with `CI=1` before pushing, so that WebKit is tried first.
 - P02-M12 on `docs/p02-m12-design-studio`: [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md), D-128 and D-236 proposed, and every shared component documented. `check:docs` now fails for an undocumented one.
 
-- P02-M12 merged (#18). D-127 and D-128 approved (D-026). Its first CI run on `main` failed because Docker Hub refused a download; the failed jobs were rerun, and the browser job then stalled on a download. Check the next run on `main` and its deployment.
+- P02-M12 merged (#18). D-127 and D-128 approved (D-026). Its first CI run on `main` failed because Docker Hub refused a download; the failed jobs were rerun, and the browser job then stalled on a download. Both reached Railway with #19, whose run on `main` passed.
 - P02-M13 on `docs/p02-m13-completion`: `reach.spec.ts` (remaining widths, doubled text, keyboard walk, high contrast) found and fixed real faults; [completion report](../07-development/PHASE_02_REPORT.md), screenshots and [Phase 03 plan](../07-development/PHASE_03_PLAN.md). D-129 and D-130 proposed; GAP-031 and GAP-032 opened.
 
-**Next step:** stop. Do not start Phase 03 until the owner approves Phase 02 and the Phase 03 plan, and that is recorded in the decision log. Manual checks (screen reader, real Safari and phones, 200% text, high contrast) are still not done.
+- P02-M13 merged (#19). Phase 02 and the Phase 03 plan approved (D-027).
+- P03-M1 on `feat/p03-m1-tenancy`: migration 0002, `tenancy` crate (`UserTx`, `TenantTx`), TEN tests, ADRs 0005 to 0007. Nothing calls the crate yet; sign-in and endpoints follow. `users` has read rights only until P03-M4.
+
+**Next step:** owner merges P03-M1; then P03-M2, audit trail and rate limits. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
