@@ -24,16 +24,16 @@ use crate::{
     tenancy::{code, count},
 };
 
-const START: OffsetDateTime = datetime!(2027-02-20 06:00 UTC);
+pub const START: OffsetDateTime = datetime!(2027-02-20 06:00 UTC);
 const COOKIE: &str = "__Host-tickevents-session";
 const ANA: &str = "ana@example.test";
 const PASSWORD: &str = "plum kettle orbit";
 const OTHER: &str = "quiet lantern ferry";
 
-struct Reply {
-    status: StatusCode,
-    headers: HeaderMap,
-    body: Value,
+pub struct Reply {
+    pub status: StatusCode,
+    pub headers: HeaderMap,
+    pub body: Value,
 }
 
 impl Reply {
@@ -57,16 +57,16 @@ impl Reply {
     }
 }
 
-struct Site {
-    database: TestDatabase,
+pub struct Site {
+    pub database: TestDatabase,
     app: Router,
-    clock: Arc<ManualClock>,
+    pub clock: Arc<ManualClock>,
     worker: Worker,
     folder: PathBuf,
 }
 
 impl Site {
-    async fn open() -> Self {
+    pub async fn open() -> Self {
         let database = TestDatabase::migrated().await;
         let clock = Arc::new(ManualClock::new(START));
         let folder = std::env::temp_dir().join(format!("tickevents-mail-{}", Uuid::now_v7()));
@@ -84,7 +84,7 @@ impl Site {
         }
     }
 
-    async fn close(self) {
+    pub async fn close(self) {
         let _ = std::fs::remove_dir_all(&self.folder);
         self.database.drop().await;
     }
@@ -105,7 +105,13 @@ impl Site {
         }
     }
 
-    async fn call(&self, method: Method, path: &str, session: &str, body: Option<Value>) -> Reply {
+    pub async fn call(
+        &self,
+        method: Method,
+        path: &str,
+        session: &str,
+        body: Option<Value>,
+    ) -> Reply {
         self.call_from("192.0.2.1", method, path, session, body)
             .await
     }
@@ -188,7 +194,7 @@ impl Site {
     }
 
     /// An account that can be used, and a session in it.
-    async fn member(&self, email: &str) -> String {
+    pub async fn member(&self, email: &str) -> String {
         assert_eq!(
             self.register(email, PASSWORD).await.status,
             StatusCode::ACCEPTED
@@ -200,7 +206,7 @@ impl Site {
         reply.cookie()
     }
 
-    async fn user_id(&self, email: &str) -> UserId {
+    pub async fn user_id(&self, email: &str) -> UserId {
         let mut tx = LookupTx::email(&self.database.pool, email).await.unwrap();
         let id = sqlx::query_scalar("SELECT id FROM users")
             .fetch_one(tx.connection())

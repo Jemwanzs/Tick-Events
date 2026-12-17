@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-032 | The [Phase 04 plan](../07-development/PHASE_04_PLAN.md) is approved, with D-146 to D-154, D-217 and D-227. It starts once the Phase 03 report is approved. **The owner is the only person who approves for SyncScore**; D-148 covers this, and a second person can be added later (GAP-041 closed). D-227 still needs legal advice before a real organizer is suspended | Owner messages, 2026-12-17: "approved the Phase 04 plan with D-146 to D-154, D-217 and D-227", "let us just rely on me; I am the lead of the project and solely here on the project" |
 | D-031 | D-136 to D-145 approved, with pull request #24 merged. Development Prompt 005 (P005) received for Phase 04; its [text](prompts/P005.md) is kept in the repository and planned in [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md). The owner's 16-step journey (IMG-26) matches P00 to P15 one for one. Fixes address the root cause, without temporary workarounds | Owner message, 2026-12-17: "'24' Done: Then : Approved this: D-136 to D-145", "Let us also document our fifth Prompt as per our project road-map" |
 | D-030 | Development Prompt 004 (P004) extends Phase 03 ([amendment](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004)), and its [full text](prompts/P004.md) is kept in the repository. Merging pull request #23 approved D-133, D-134 and D-135. Where P004 differs from an earlier approval or leaves a choice, the question is listed as D-136 to D-145 | Owner message, 2026-12-17: "Done: Then also document my 004 prompt file: so that we can continue building seamlessly from our road-map" |
 | D-029 | **Approvals, assignment and email.** (1) Approvals inside a workspace go to its admins by default, and can be given to any member instead. (2) Responsibilities such as approver or reviewer are assigned to people in the system, never fixed in code. (3) Resend is the email provider (D-216). How each part is applied is in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md#who-approves) and [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md#email) | Owner message, 2026-12-17: "Default approvals to the admin of a tenant but again; approvals can be mapped to any user created", "let us be dynamic mostly in all areas", "Email provider for me is 'Resend'" |
@@ -95,15 +96,16 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-143 | "Remember me" | Off by default: the session then ends when the browser closes. On: it lasts up to the 7 days of D-130. The 12 hours without use apply to both | P03-M6 | Approved 2026-12-17 (D-031) |
 | D-144 | How a device is recognized | By a random value in its own cookie, kept as a hash for 180 days after last use. No fingerprinting. A cleared or private browser counts as new, and the notice says so | P03-M6 | Approved 2026-12-17 (D-031) |
 | D-145 | Failed sign-ins | Add them to the account's own history, at most as often as the limits allow, with device and result but no network address. They then show under recent security activity | P03-M6 | Approved 2026-12-17 (D-031) |
-| D-146 | Platform staff roles | Add Platform Compliance Administrator (P005 §13) to the seven of D-140: verification and legal documents, without money or security settings | P03-M10 | Proposed |
-| D-147 | What needs a second person in the console | The list of P005 §36, as written in the [plan](../07-development/PHASE_04_PLAN.md#approvals-d-147-d-148). Containing an attack happens at once and is reviewed afterwards | P04-M2 | Proposed |
-| D-148 | When SyncScore has only one person who may approve | The request waits 24 hours, every platform owner is told by email, and then the same person confirms it with the second step. The record says that no second person approved. This ends as soon as a second approver exists. It prevents a deadlock without hiding the missing check. The better answer is to name a second person (GAP-041) | P04-M2 | Proposed |
-| D-149 | How percentages are stored | Whole basis points: 2.5% is 250. Exact, and fine enough for every rate discussed | P04-M5 | Proposed |
-| D-150 | Order of checks for a feature, and which flag wins | Six checks that must all pass, and one order for flags, in the [plan](../07-development/PHASE_04_PLAN.md#who-may-use-a-feature-d-150) | P04-M5 | Proposed |
-| D-151 | What moves into P04 | Plans, subscriptions and discounts as settings (from P09 and P12), support cases and notices inside the product (from P11), the verification queue (from P05) and the tool for legal documents (from P13). Charging, sending and customer-side steps stay where they were | P04 | Proposed |
-| D-152 | Console menu | The seven groups of P005 §4 replace those of P003 §14. Modules that wait for a later phase are not shown. "Operational Exceptions" takes the place of "Payment Exceptions" | P04-M1 | Proposed |
-| D-153 | When SyncScore can first use the console | Prepare a staging copy of the API and database on Railway once Phase 03 is approved, so that P04 is tried on real hosting. Costs money, so it gets its own approval with figures; depends on D-107, D-119 and D-203 | P04-M1 | Proposed |
-| D-154 | Public marketplace | The owner's step 008 names the Event Design Studio and not the public event pages. Keep both in P07 as approved (D-011), since a design needs a page to appear on | P07 | Proposed |
+| D-146 | Platform staff roles | Add Platform Compliance Administrator (P005 §13) to the seven of D-140: verification and legal documents, without money or security settings | P03-M10 | Approved 2026-12-17 (D-032) |
+| D-147 | What needs a second person in the console | The list of P005 §36, as written in the [plan](../07-development/PHASE_04_PLAN.md#approvals-d-147-d-148). Containing an attack happens at once and is reviewed afterwards | P04-M2 | Approved 2026-12-17 (D-032) |
+| D-148 | When SyncScore has only one person who may approve | The request waits 24 hours, every platform owner is told by email, and then the same person confirms it with the second step. The record says that no second person approved. This ends as soon as a second approver exists. It prevents a deadlock without hiding the missing check. The better answer is to name a second person (GAP-041) | P04-M2 | Approved 2026-12-17 (D-032) |
+| D-149 | How percentages are stored | Whole basis points: 2.5% is 250. Exact, and fine enough for every rate discussed | P04-M5 | Approved 2026-12-17 (D-032) |
+| D-150 | Order of checks for a feature, and which flag wins | Six checks that must all pass, and one order for flags, in the [plan](../07-development/PHASE_04_PLAN.md#who-may-use-a-feature-d-150) | P04-M5 | Approved 2026-12-17 (D-032) |
+| D-151 | What moves into P04 | Plans, subscriptions and discounts as settings (from P09 and P12), support cases and notices inside the product (from P11), the verification queue (from P05) and the tool for legal documents (from P13). Charging, sending and customer-side steps stay where they were | P04 | Approved 2026-12-17 (D-032) |
+| D-152 | Console menu | The seven groups of P005 §4 replace those of P003 §14. Modules that wait for a later phase are not shown. "Operational Exceptions" takes the place of "Payment Exceptions" | P04-M1 | Approved 2026-12-17 (D-032) |
+| D-153 | When SyncScore can first use the console | Prepare a staging copy of the API and database on Railway once Phase 03 is approved, so that P04 is tried on real hosting. Costs money, so it gets its own approval with figures; depends on D-107, D-119 and D-203 | P04-M1 | Approved 2026-12-17 (D-032) |
+| D-154 | Public marketplace | The owner's step 008 names the Event Design Studio and not the public event pages. Keep both in P07 as approved (D-011), since a design needs a page to appear on | P07 | Approved 2026-12-17 (D-032) |
+| D-155 | May an administrator appoint people to roles that allow more than their own? | The approved matrix gives Finance and Admission Supervisor rights that an administrator lacks, and rule 1 says that nobody gives what they do not hold. Nothing conflicts today, because those rights are not built. Recommendation: keep rule 1, so that only an owner appoints to them | P09 and P10 | Proposed |
 | D-130 | Session limits | Workspace users: 12 hours unused, 7 days at most. Platform staff: 30 minutes and 12 hours | P03 | Approved 2026-12-17 (D-027) |
 
 ## Product, commercial, legal and operational
@@ -128,7 +130,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-214 | Repository ownership | The repository is under a personal account. Consider moving it to a SyncScore organization | Owner | Before more contributors join | Open |
 | D-215 | Retention periods | Periods in [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md) | Counsel | P08 | Open |
 | D-216 | Email, SMS and WhatsApp providers | Email: Resend. Evaluate the others in P11 | Owner | P03, P11 | Email decided 2026-12-17 (D-029); others open |
-| D-217 | Staff access to tenant data | Time-limited, with a reason, visible to the tenant; no signing in as a customer | Owner | P04 | Proposed |
+| D-217 | Staff access to tenant data | Time-limited, with a reason, visible to the tenant; no signing in as a customer | Owner | P04 | Approved 2026-12-17 (D-032) |
 | D-218 | Ticket hold and late payment | 15 minutes; late payment issues if stock remains, otherwise refunds | Owner | P08 | Proposed |
 | D-219 | Rounding of fees | None yet; ask the accountant | Management | P09 | Open |
 | D-221 | Public reference numbers | Scope or randomize, so competitors cannot read sales volume | Owner | P06 | Proposed |
@@ -137,7 +139,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-224 | Merging duplicate attendees | None yet | Owner | P08 | Open |
 | D-225 | Cash and at-gate sales | None yet; affects the ledger and fees | Management | P08 | Open |
 | D-226 | Failed subscription payment | Never block admission at a live event | Management | P12 | Proposed |
-| D-227 | Effect of suspending a tenant | Stop sales, keep existing passes working, review payouts | Management, counsel | P04 | Proposed |
+| D-227 | Effect of suspending a tenant | Stop sales, keep existing passes working, review payouts | Management, counsel | P04 | Approved 2026-12-17 (D-032) |
 | D-228 | Private event access | Unguessable link, optional code | Owner | P07 | Proposed |
 | D-229 | Attendee sign-in | Personal link plus one-time code; no password to buy | Owner | P08 | Proposed |
 | D-230 | What supervisors can override | Hours, gate and already used only | Owner | P10 | Proposed |
@@ -161,8 +163,8 @@ Source: Development Prompt 001, received 2026-12-12.
 | Product name | EventAxis and Tick'Events | Tick'Events (D-002) |
 | Default roles | Matrix approved in D-028; nine templates in P004 §21 | Names of P004, approved matrix, ten roles (D-139) |
 | Password length | 12 in our documents; 15 in P004 §12 | 15 (D-136) |
-| Platform staff | Five roles in our documents, in P04; seven in P004 §26, in P03; eight in P005 §13 | P004 (D-140, D-141); the eighth is proposed (D-146) |
-| Console menu | Five groups in P003 §14; seven in P005 §4 | Proposed: P005 (D-152) |
+| Platform staff | Five roles in our documents, in P04; seven in P004 §26, in P03; eight in P005 §13 | P004 (D-140, D-141); the eighth in D-146 |
+| Console menu | Five groups in P003 §14; seven in P005 §4 | P005 (D-152) |
 | Railway services | P005 §47 asks to keep the existing backend service and PostgreSQL; the project has only the web service | Recorded; adding them needs approval (D-153) |
 | Phone number on the pass | Full in IMG-15; masked in IMG-07, IMG-18 and P001 | Masked by default (D-210) |
 

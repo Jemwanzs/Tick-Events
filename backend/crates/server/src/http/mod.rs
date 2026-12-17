@@ -7,6 +7,7 @@ mod middleware;
 pub mod request_id;
 mod status;
 mod system;
+mod workspaces;
 
 use std::sync::Arc;
 
@@ -14,11 +15,12 @@ use axum::{
     Router,
     http::{HeaderValue, Method, header},
     middleware::from_fn_with_state,
-    routing::{delete, get, post},
+    routing::{delete, get, post, put},
 };
 use sqlx::PgPool;
 use tickevents_accounts::Accounts;
 use tickevents_core::id::IdSource;
+use tickevents_workspaces::Workspaces;
 use tower_http::{catch_panic::CatchPanicLayer, cors::CorsLayer, limit::RequestBodyLimitLayer};
 use utoipa::OpenApi;
 
@@ -33,6 +35,7 @@ pub struct AppState {
     pub environment: Environment,
     pub ids: Arc<dyn IdSource>,
     pub accounts: Arc<Accounts>,
+    pub workspaces: Arc<Workspaces>,
     pub web_origin: WebOrigin,
     pub client_address: ClientAddress,
 }
@@ -59,6 +62,15 @@ pub struct AppState {
         accounts::end_session,
         accounts::end_other_sessions,
         accounts::account,
+        workspaces::create,
+        workspaces::list,
+        workspaces::open,
+        workspaces::rename,
+        workspaces::roles,
+        workspaces::create_role,
+        workspaces::change_role,
+        workspaces::member_access,
+        workspaces::set_member_access,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -97,7 +109,27 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
             delete(accounts::end_other_sessions),
         )
         .route("/api/v1/sessions/{id}", delete(accounts::end_session))
-        .route("/api/v1/account", get(accounts::account));
+        .route("/api/v1/account", get(accounts::account))
+        .route(
+            "/api/v1/workspaces",
+            get(workspaces::list).post(workspaces::create),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}",
+            get(workspaces::open).put(workspaces::rename),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/roles",
+            get(workspaces::roles).post(workspaces::create_role),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/roles/{roleId}",
+            put(workspaces::change_role),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/members/{membershipId}/access",
+            get(workspaces::member_access).put(workspaces::set_member_access),
+        );
 
     // A developer tool. It does not exist in production.
     if state.environment != Environment::Production {

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT access_version FROM memberships WHERE id = $1 AND status = 'active'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "access_version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "access_version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d85bb92081fe05b788c247b3ef987282e5db5fb90fa94f0f1c719170acf93d29"
+}

@@ -1,0 +1,20 @@
+[package]
+name = "tickevents-workspaces"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+tickevents-audit.workspace = true
+tickevents-core.workspace = true
+tickevents-limits.workspace = true
+tickevents-tenancy.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+time.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

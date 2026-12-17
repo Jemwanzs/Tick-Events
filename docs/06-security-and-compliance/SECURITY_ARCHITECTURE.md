@@ -67,7 +67,7 @@ The `limits` crate offers two rules, counted in PostgreSQL so that every running
 
 An attempt counts before its outcome is known, so parallel requests cannot pass together. Addresses and accounts are stored only as keyed hashes. The worker removes expired counts every hour. The key is `LIMITS_KEY`, and the visitor's address comes from where `CLIENT_ADDRESS` says. An IPv6 block (/64) counts as one address.
 
-| What | Counted for | Limit (D-134, Proposed) |
+| What | Counted for | Limit (D-134) |
 |---|---|---|
 | Sign-in | One address at one account | 5 free, then waits from 30 seconds to 15 minutes |
 | Sign-in | One account, from anywhere | 20 free, then waits from 1 second to 1 minute |
@@ -76,6 +76,7 @@ An attempt counts before its outcome is known, so parallel requests cannot pass 
 | Registering, or asking for a link | One address | 100 an hour |
 | Opening a link | One address | 300 an hour |
 | The password asked for with a link | One account | As the first row |
+| Creating a workspace | One person | 10 a day |
 
 The waits that a stranger can cause for someone else are short on purpose. A constant attack can still make the owner wait up to a minute at a time; recovery by email stays open and clears the wait. A refusal is a 429 with `Retry-After`, the same with and without an account.
 

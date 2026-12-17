@@ -17,6 +17,7 @@ tickevents-email = { path = "crates/email" }
 tickevents-jobs = { path = "crates/jobs" }
 tickevents-limits = { path = "crates/limits" }
 tickevents-tenancy = { path = "crates/tenancy" }
+tickevents-workspaces = { path = "crates/workspaces" }
 argon2 = { version = "0.6", default-features = false, features = ["alloc", "getrandom", "password-hash"] }
 axum = "0.8.9"
 bytes = "1"

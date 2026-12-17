@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM membership_permissions WHERE membership_id = $1 AND permission = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3e723f90cd192887175cddb5e681e722462c96be0387f2fffd8b54ff53754cdb"
+}

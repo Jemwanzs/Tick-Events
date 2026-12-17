@@ -30,7 +30,8 @@ Tick-Events/
 │   │   ├── email/            Sending email, and the provider's adapter
 │   │   ├── jobs/             Background job queue
 │   │   ├── limits/           Limits on repeated attempts
-│   │   ├── tenancy/          Workspace access and isolation
+│   │   ├── tenancy/          Workspace isolation in the database
+│   │   ├── workspaces/       Workspaces, roles, and who may do what
 │   │   └── <module>/         events, ticketing… (added by phase)
 │   └── migrations/
 ├── packages/                 Shared frontend code, when a second app needs it
@@ -77,7 +78,7 @@ crates/events/src/
 └── model.rs      Domain types and states
 ```
 
-So far there are `server`, `core`, `accounts`, `tenancy`, `audit`, `limits`, `jobs` and `email`. Routes live in `server/src/http/` for now; configuration, database access and error handling live in `server` until a second crate needs them. Add a crate when its module starts.
+So far there are `server`, `core`, `accounts`, `tenancy`, `workspaces`, `audit`, `limits`, `jobs` and `email`. Routes live in `server/src/http/` for now; configuration, database access and error handling live in `server` until a second crate needs them. Add a crate when its module starts.
 
 ## Feature shape in the frontend
 

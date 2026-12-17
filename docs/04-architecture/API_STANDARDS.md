@@ -45,7 +45,7 @@ Use the RFC 9457 problem format:
 | 400 / 422 | Malformed / fails validation |
 | 401 / 403 | Not signed in, or wrong credentials / not permitted in own tenant, or asked for by another site |
 | 404 | Missing, or belongs to another tenant |
-| 409 | Conflict, stale version, or idempotency key reused with different content |
+| 409 | Conflict, stale version (`STALE_VERSION`), an archived workspace, or idempotency key reused with different content |
 | 429 | Rate limited, with `Retry-After` |
 | 5xx | Server fault, with request ID |
 
@@ -74,6 +74,22 @@ Browser clients use a secure, HTTP-only session cookie plus cross-site request f
 | `GET /api/v1/sessions` | Lists one's own open sessions |
 | `DELETE /api/v1/sessions/current`, `/others`, `/{id}` | Signs out here, everywhere else, or of one |
 | `GET /api/v1/account` | One's own name and address |
+
+Workspaces (P03-M5). The last column is checked on every request; everyone outside the workspace gets 404.
+
+| Endpoint | Does | Needs |
+|---|---|---|
+| `GET /api/v1/workspaces` | Lists one's own, with one's roles | Signed in |
+| `POST /api/v1/workspaces` | Creates a draft that the caller owns. Ten a day | Signed in |
+| `GET /api/v1/workspaces/{id}` | Opens one, with what the caller may do there | Member |
+| `PUT /api/v1/workspaces/{id}` | Renames | `tenant.settings.update` |
+| `GET …/roles` | Lists default and own roles | `tenant.roles.read` |
+| `POST …/roles` | Adds a role | `tenant.roles.create` |
+| `PUT …/roles/{roleId}` | Changes, archives or restores one | `tenant.roles.update` |
+| `GET …/members/{membershipId}/access` | Shows a member's roles and rights | `tenant.roles.read` |
+| `PUT …/members/{membershipId}/access` | Replaces them | `tenant.roles.assign` |
+
+A test lists every endpoint with who may use it, and fails for one that is missing. Add new ones there (`workspaces.rs`).
 
 The rules behind them are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md#how-accounts-work-p03-m4).
 

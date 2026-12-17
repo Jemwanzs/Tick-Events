@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO role_permissions (tenant_id, role_id, permission)\n         SELECT $1, $2, name FROM unnest($3::text[]) AS name",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5b4d3182877591aec2189107629239278b5022629038be95f989aba76fa656fa"
+}

@@ -1,6 +1,6 @@
 # Phase 04 plan: platform owner console, global administration and SaaS governance
 
-**Status:** Proposed. Requested by Development Prompt 005 (P005, [full text](../10-project-governance/prompts/P005.md), D-031). Work starts when Phase 03 is complete and its report is approved, as P005 §2 and P004 §48 require. P03-M8 checks this plan against what Phase 03 really delivered before work begins. Every section of P005 is mapped in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p005-section-map).
+**Status:** Approved 2026-12-17 (D-032); not started. Requested by Development Prompt 005 (P005, [full text](../10-project-governance/prompts/P005.md), D-031). Work starts when Phase 03 is complete and its report is approved, as P005 §2 and P004 §48 require. P03-M8 checks this plan against what Phase 03 really delivered before work begins. Every section of P005 is mapped in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p005-section-map).
 
 ## Objective
 
@@ -30,10 +30,10 @@ A module that waits for a later phase has no menu item in the normal build. A fi
 |---|---|---|
 | Staff roles, required two-step sign-in, first owner, confirming identity again | P03-M6, M10 | Nothing here can start |
 | Workspace states, permissions on every route, invitations | P03-M5, M9 | No tenant register or staff invitations |
-| D-146 to D-154, D-217 and D-227 | Owner | See the [decision log](../10-project-governance/DECISION_LOG.md) |
+| D-146 to D-154, D-217 and D-227 | Approved (D-032) | – |
 | API and database on Railway, at least a staging copy | Owner: cost, region (D-203), D-107, D-119 | Everything is built and tested, but SyncScore cannot use the console |
 | A domain and a Resend account | Owner (DEP-009) | No email to customers; notices show inside the product only |
-| A second person at SyncScore with approval rights | Owner (GAP-041) | The waiting period of D-148 applies |
+| A second person at SyncScore with approval rights | Not planned: the owner approves alone (D-032) | The waiting period of D-148 applies |
 
 ## Design rules
 
@@ -144,7 +144,7 @@ Each milestone brings its own screens, tested at 320, 768 and 1280px, in both th
 |---|---|
 | The console becomes a way round tenant isolation | Rule 5; the isolation suite also runs against console paths; independent review |
 | Much configuration before any event exists, so some choices prove wrong | Build what the next phases read, keep versions, and change by a new version |
-| Only one person can approve | D-148; name a second person (GAP-041) |
+| Only one person can approve, and losing their access would stop administration | D-148; recovery codes kept safely; a second owner can be added at any time |
 | Suspension harms ticket holders | D-227; no link between subscription state and admission |
 | The phase is large | Nine milestones, each useful and reviewable alone |
 | Legal texts and prices arrive late | The tools work with drafts; publishing waits for approval |

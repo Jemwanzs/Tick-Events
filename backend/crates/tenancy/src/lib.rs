@@ -7,6 +7,7 @@
 use sqlx::{PgConnection, PgPool, Postgres, Transaction};
 use thiserror::Error;
 use tickevents_core::id::{TenantId, UserId};
+use uuid::Uuid;
 
 #[derive(Debug, Error)]
 pub enum AccessError {
@@ -90,33 +91,87 @@ pub struct TenantTx {
     tx: Transaction<'static, Postgres>,
     tenant: TenantId,
     user: UserId,
+    membership: Uuid,
+    read_only: bool,
 }
 
 impl TenantTx {
     /// Confirms membership in the same transaction that uses it, so that removed
-    /// access ends with the next request.
+    /// access ends with the next request. Suspended and closed workspaces do not
+    /// open. In an archived one the database refuses every change.
     pub async fn begin(pool: &PgPool, user: UserId, tenant: TenantId) -> Result<Self, AccessError> {
         let mut tx = pool.begin().await?;
         set_context(&mut tx, Some(user), Some(tenant)).await?;
-        let allowed = sqlx::query_scalar!(
-            r#"SELECT EXISTS (
-                   SELECT 1
-                     FROM memberships m
-                     JOIN tenants t ON t.id = m.tenant_id
-                     JOIN users u ON u.id = m.user_id
-                    WHERE m.tenant_id = $1 AND m.user_id = $2
-                      AND m.status = 'active' AND t.status = 'active' AND u.status = 'active'
-               ) AS "allowed!""#,
+        let member = sqlx::query!(
+            "SELECT m.id, t.status
+               FROM memberships m
+               JOIN tenants t ON t.id = m.tenant_id
+               JOIN users u ON u.id = m.user_id
+              WHERE m.tenant_id = $1 AND m.user_id = $2
+                AND m.status = 'active' AND u.status = 'active'
+                AND t.status IN ('draft', 'pending_verification', 'active', 'restricted', 'archived')",
             tenant.0,
             user.0,
         )
-        .fetch_one(&mut *tx)
-        .await?;
-        if allowed {
-            Ok(Self { tx, tenant, user })
-        } else {
-            Err(AccessError::NotFound)
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(AccessError::NotFound)?;
+        let read_only = member.status == "archived";
+        if read_only {
+            sqlx::query("SET TRANSACTION READ ONLY")
+                .execute(&mut *tx)
+                .await?;
         }
+        Ok(Self {
+            tx,
+            tenant,
+            user,
+            membership: member.id,
+            read_only,
+        })
+    }
+
+    /// Adds a workspace with this person as its only member, and opens it.
+    pub async fn create(
+        pool: &PgPool,
+        user: UserId,
+        tenant: TenantId,
+        membership: Uuid,
+        name: &str,
+    ) -> Result<Self, sqlx::Error> {
+        let mut tx = pool.begin().await?;
+        set_context(&mut tx, Some(user), Some(tenant)).await?;
+        sqlx::query!(
+            "INSERT INTO tenants (id, name) VALUES ($1, $2)",
+            tenant.0,
+            name,
+        )
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query!(
+            "INSERT INTO memberships (id, tenant_id, user_id) VALUES ($1, $2, $3)",
+            membership,
+            tenant.0,
+            user.0,
+        )
+        .execute(&mut *tx)
+        .await?;
+        Ok(Self {
+            tx,
+            tenant,
+            user,
+            membership,
+            read_only: false,
+        })
+    }
+
+    /// The membership that let this person in.
+    pub fn membership(&self) -> Uuid {
+        self.membership
+    }
+
+    pub fn is_read_only(&self) -> bool {
+        self.read_only
     }
 
     pub fn tenant(&self) -> TenantId {

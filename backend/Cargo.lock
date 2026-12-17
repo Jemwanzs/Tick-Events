@@ -1892,6 +1892,7 @@ dependencies = [
  "tickevents-jobs",
  "tickevents-limits",
  "tickevents-tenancy",
+ "tickevents-workspaces",
  "time",
  "tokio",
  "tower",
@@ -1909,6 +1910,21 @@ dependencies = [
  "sqlx",
  "thiserror",
  "tickevents-core",
+ "uuid",
+]
+
+[[package]]
+name = "tickevents-workspaces"
+version = "0.1.0"
+dependencies = [
+ "sqlx",
+ "thiserror",
+ "tickevents-audit",
+ "tickevents-core",
+ "tickevents-limits",
+ "tickevents-tenancy",
+ "time",
+ "uuid",
 ]
 
 [[package]]

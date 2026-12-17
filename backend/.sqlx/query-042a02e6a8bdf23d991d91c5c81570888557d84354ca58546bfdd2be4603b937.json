@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.permission FROM role_permissions p\n           JOIN roles r ON r.tenant_id = p.tenant_id AND r.id = p.role_id\n          WHERE p.role_id = $1 AND (r.status = 'active' OR NOT $2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "permission",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "role_permissions",
+            "name": "permission"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "042a02e6a8bdf23d991d91c5c81570888557d84354ca58546bfdd2be4603b937"
+}

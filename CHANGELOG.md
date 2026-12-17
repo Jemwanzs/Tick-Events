@@ -21,6 +21,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - An audit trail the application cannot alter, and limits on repeated attempts.
 - A background worker that sends email, through Resend or into a local folder.
 - Accounts in the API: registration, email confirmation, sign-in, recovery, and sessions that a person can see and end. No screens yet.
+- Workspaces in the API: creating, opening and renaming one, ten default roles, roles an organizer defines, and rights for one member, with an optional end.
 
 ### Fixed
 
