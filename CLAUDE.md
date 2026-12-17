@@ -35,6 +35,10 @@ React, Vite, TypeScript, Rust, PostgreSQL, Git and GitHub, Railway. Do not subst
 - Online validation is one atomic database transaction.
 - Offline scanning is not approved. Never claim that disconnected scanners prevent duplicates across devices.
 
+**Attendees** (P006)
+- Attendees have no permanent account. They prove a mobile number per event, as [ATTENDEE_IDENTITY](docs/05-functional-modules/ATTENDEE_IDENTITY.md) defines. No other module adds its own attendee sign-in.
+- A mobile number is never an admission credential, never unique across events, tickets or bookings, and never opens another event or past orders by itself.
+
 **Interface**
 - Build from 320px upwards. Verify at the widths in the [responsive test matrix](docs/08-quality-assurance/RESPONSIVE_TEST_MATRIX.md), in light and dark modes.
 - Target WCAG 2.2 AA. Take colours from [design tokens](docs/03-brand-and-design/DESIGN_TOKENS.md), never hardcoded hex values.

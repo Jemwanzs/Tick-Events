@@ -1,6 +1,6 @@
 # Development prompt register
 
-**Status:** Current on 2026-12-17.
+**Status:** Current on 2026-12-18.
 
 Each main development prompt from the product owner gets the next sequential reference. Its sections are cited as P00n §n throughout the documents. Requirements taken from a prompt are in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md) and traced in [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md). Conflicts between prompts are settled in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).
 
@@ -11,6 +11,7 @@ Each main development prompt from the product owner gets the next sequential ref
 | P003 | Brand identity, responsive design system and application experience foundation | 2026-12-14 | P02 | Built; approved (D-027). Extends the approved [Phase 02 plan](../07-development/PHASE_02_PLAN.md) (D-024) |
 | P004 | Authentication, multi-tenancy, identity management and security | 2026-12-17 | P03 | In progress. Extends the approved [Phase 03 plan](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004) (D-030). [Full text](prompts/P004.md) |
 | P005 | Platform owner console, global administration and SaaS governance | 2026-12-17 | P04 | Planned in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md) (D-031, D-032). Starts after Phase 03. [Full text](prompts/P005.md) |
+| P006 | Self-service organizer onboarding, business registration, attendee identity and workspace configuration | 2026-12-18 | P05 | Planned in the proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md), awaiting approval. Starts after Phase 04. [Full text](prompts/P006.md) |
 
 ## P003 section map
 
@@ -197,5 +198,82 @@ Existing documents are extended. A new one is written with its milestone, when t
 | INTEGRATION_REGISTRY | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md) |
 | PLATFORM_SECURITY | [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md), [THREAT_MODEL](../06-security-and-compliance/THREAT_MODEL.md) |
 | SYSTEM_MONITORING | [OBSERVABILITY](../09-infrastructure/OBSERVABILITY.md) |
+| DATABASE_SCHEMA, API_SPECIFICATION | As for [P004](#documents-named-in-p004) |
+| The others | Under the same name |
+
+## P006 section map
+
+P006 describes Phase 05. It arrived while Phase 03 was being built, and asks for Phases 03 and 04 to be complete first (§2, §63), so it is planned now in the proposed [PHASE_05_PLAN](../07-development/PHASE_05_PLAN.md) and built after the Phase 04 report is approved. Five concept images came with it (IMG-27 to IMG-31). Every row without another state is Planned.
+
+| § | Subject | Where it is handled | Note on 2026-12-18 |
+|---|---|---|---|
+| 1, 63 | Standing instructions | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged stack. The attendee rule is added to CLAUDE.md |
+| 2 | Review Phases 00 to 04 | P05-M1 | P03 is in progress (M1 to M5 merged, M6 in review); P04 not started |
+| 3 | Two journeys | [Plan](../07-development/PHASE_05_PLAN.md#objective) | – |
+| 4 | Persistent and temporary identities | [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#two-kinds-of-identity), D-159 | Replaces the attendee account planned for P08 |
+| 5 | Entry points on the public site | P05-M2 for organizers; P06 and P07 for attendees | Attendee links need events. No dead buttons (P002) |
+| 6 | Organizer registration | P03-M4 (Implemented in the API), P03-M7 (screens), P05-M2 | First and last name and country exist since P03-M6; mobile number: D-241; terms: GAP-040 |
+| 7 | Onboarding wizard | P05-M2 to M6, D-163 | The draft workspace holds the progress |
+| 8 | Organizer types | P05-M2, D-164 | Configured in the console; an addition to P04-M6 |
+| 9 | Business details | P05-M2 | Fields by rule; no Kenyan identifiers assumed |
+| 10 | Country and market | P05-M2, from P04-M4 | – |
+| 11 | Plan choice | P05-M3, from P04-M5 | Nothing charges until P12 |
+| 12 | Verification | P05-M4, the P04-M6 queue | Not a regulatory approval (P005) |
+| 13 | Documents | P05-M4, D-162 | Needs storage (D-237, GAP-045) |
+| 14 | Review integration | P05-M4 | One case for both sides |
+| 15 | Provisioning | P05-M2, D-163 | Request key; complete or absent |
+| 16 | Branding | P05-M5 | Logo upload needs storage |
+| 17 | Preferences | P05-M5 | Event defaults are read by P06, not copied |
+| 18 | Workspace address | P05-M2, D-165 | `/o/{slug}` |
+| 19 | Team invitations | P03-M9 (Planned), P05-M5 | No second invitation service |
+| 20 | Integration setup | P05-M5, from P04-M4 | Status only; connections in P09 and P11 |
+| 21 | Onboarding status and activation | P05-M3, P05-M6, D-243 | Apart from the workspace state |
+| 22 | Checklist | P05-M6 | "Create first event" unavailable until P06 |
+| 23 | Dashboard | P05-M6 | No event or money figures until their phases |
+| 24, 25 | Attendee sign-in | P05-M7 (codes, identities), P06 (event access), D-240 | Replaces D-229 |
+| 26 | Phone numbers | P05-M7, D-160 | Backend library needs approval |
+| 27 | One-time codes | P05-M7, D-161 | Live delivery blocked (GAP-044, D-238) |
+| 28, 30 | Many events per number | [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#event-access-and-sessions-p006-28-to-31) | Unique per event and identity only |
+| 29 | Event-scoped identity | P06, D-158 | Needs events; contract written now |
+| 31 | Attendee sessions | P06, D-159 | – |
+| 32 | Returning attendees | P06 | – |
+| 33 | Attendee profile | P08 registration forms | Nothing stored on the identity |
+| 34 | Group bookings | P08 | The number is the booking contact, not a ticket |
+| 35, 37 | Completion and other events | P06, [contract](../05-functional-modules/ATTENDEE_IDENTITY.md#completion-contract-with-p06-p006-35-42-45) | – |
+| 36, 38, 39 | Deletion and retention | [Deletion table](../05-functional-modules/ATTENDEE_IDENTITY.md#what-is-deleted-and-when-d-242-p006-36-to-39), D-166, D-242 | Periods need counsel (GAP-046) |
+| 40 | Event states | D-239, P06 | – |
+| 41 | After the event | D-240, P08 | Numbers are reassigned |
+| 42 | Cleanup service | P06, D-166 | Existing job queue |
+| 43 | Cleanup summary | P06; console totals in P06 | Counts only |
+| 44 | Reopening | P06 | No recreated identities |
+| 45 | Contract for later phases | [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md) | – |
+| 46 | Registration QR and admission QR | D-008, P07, P08 | Unchanged |
+| 47 | Privacy between organizers | P06, P08 | No search by number |
+| 48 | Tables | [Plan](../07-development/PHASE_05_PLAN.md#data) | Adapted to existing tables |
+| 49 | Integration between modules | [Plan](../07-development/PHASE_05_PLAN.md#design-rules) | – |
+| 50 | Notifications | P05-M6 for organizers; codes in P05-M7 | No marketing from attendance |
+| 51 | Screens | Every milestone; IMG-27 to IMG-31 | Concepts; the approved logo replaces their wordmark |
+| 52 | Abuse prevention | P05-M7, R-021 | – |
+| 53 | Sequence | [Milestones](../07-development/PHASE_05_PLAN.md#milestones) | Same parts; event-bound ones in P06 (D-158) |
+| 54 to 56 | Test scenarios | P05-A11, [list](../05-functional-modules/ATTENDEE_IDENTITY.md#tests) | §56 in P06 |
+| 57 | Regression | CI's five checks | – |
+| 58 | Documents | [Below](#documents-named-in-p006) | – |
+| 59 | GitHub and Railway | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) | One web service only; adding the API and database needs approval (D-153). No SMS service without approval |
+| 60 | Scope boundaries | [Plan](../07-development/PHASE_05_PLAN.md#scope) | – |
+| 61 | Acceptance criteria | P05-A1 to A12 | – |
+| 62 | Completion report | P05-M8 | Then work stops for approval of P06 |
+
+### Documents named in P006
+
+Existing documents are extended. A new one is written with its milestone, when there is something true to say in it.
+
+| P006 name | Here |
+|---|---|
+| PROMPT_006 | [prompts/P006.md](prompts/P006.md) |
+| ORGANIZER_ONBOARDING, ORGANIZER_REGISTRATION, WORKSPACE_PROVISIONING, WORKSPACE_CONFIGURATION, ORGANIZER_ACTIVATION | [PHASE_05_PLAN](../07-development/PHASE_05_PLAN.md) now; [ORGANIZER_WORKSPACE](../05-functional-modules/ORGANIZER_WORKSPACE.md) as each part is built |
+| ATTENDEE_IDENTITY_ARCHITECTURE, MOBILE_OTP_AUTHENTICATION, EVENT_SCOPED_ACCESS, MULTI_EVENT_ATTENDEE_ACCESS, TEMPORARY_ACCOUNT_LIFECYCLE, EVENT_COMPLETION_POLICY, ATTENDEE_ACCOUNT_CLEANUP | [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md), one section each; split out when a section outgrows it |
+| DATA_RETENTION_POLICY, DATA_DELETION_MATRIX, PRIVACY_AND_DATA_PROTECTION | [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md), with the attendee table in ATTENDEE_IDENTITY |
+| REGISTRATION_ARCHITECTURE | [TICKETING_ENGINE](../05-functional-modules/TICKETING_ENGINE.md), in P08 |
+| CROSS_MODULE_INTEGRATION | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md) and the plan's design rules |
 | DATABASE_SCHEMA, API_SPECIFICATION | As for [P004](#documents-named-in-p004) |
 | The others | Under the same name |

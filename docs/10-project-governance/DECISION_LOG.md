@@ -1,6 +1,6 @@
 # Decision log
 
-**Status:** Current on 2026-12-17.
+**Status:** Current on 2026-12-18.
 
 D-001 to D-099 are confirmed by the product owner. D-101 to D-199 are technical or process recommendations. D-201 onwards are product, commercial, legal or operational decisions. Unused numbers are not missing entries. A decision keeps its number when its status changes.
 
@@ -106,6 +106,15 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-153 | When SyncScore can first use the console | Prepare a staging copy of the API and database on Railway once Phase 03 is approved, so that P04 is tried on real hosting. Costs money, so it gets its own approval with figures; depends on D-107, D-119 and D-203 | P04-M1 | Approved 2026-12-17 (D-032) |
 | D-154 | Public marketplace | The owner's step 008 names the Event Design Studio and not the public event pages. Keep both in P07 as approved (D-011), since a design needs a page to appear on | P07 | Approved 2026-12-17 (D-032) |
 | D-155 | May an administrator appoint people to roles that allow more than their own? | The approved matrix gives Finance and Admission Supervisor rights that an administrator lacks, and rule 1 says that nobody gives what they do not hold. Nothing conflicts today, because those rights are not built. Recommendation: keep rule 1, so that only an owner appoints to them | P09 and P10 | Proposed |
+| D-158 | When attendee event access, attendee sessions, completion and cleanup are built | P006 puts them in P05 with test fixtures, but they name an event, and events arrive in P06. Recommendation: P05 builds phone numbers, the code engine, the text-message transport and attendee identities, and writes the completion contract with its tests ([ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md)); P06 builds access, sessions and cleanup right after its event lifecycle, against real events. Alternative: build them in P05 against test-only events, with the routes off until P06, and repeat the tests in P06 | P05 | Proposed |
+| D-159 | Attendee identity model | A table of its own, `attendee_identities`, with an HMAC of the E.164 number for lookup and the number encrypted (`ring`, D-157). No row in `users`, no name, email or password. Its own sessions and cookie, checked by their own extractor, so an attendee can never reach a workspace route. Shares the limits, jobs, audit and encryption crates (P006 §49) | P05 | Proposed |
+| D-160 | Phone numbers in the backend | The `phonenumber` crate (a Rust port of Google's libphonenumber, MIT or Apache-2.0), pinned, with its metadata kept in step with the browser's libphonenumber-js (D-124). The backend is the authority; the browser formats. Needs approval under the [dependency policy](../07-development/DEPENDENCY_POLICY.md) | P05-M7 | Proposed |
+| D-161 | Figures for one-time codes | Six digits, 10 minutes, five attempts, a new code after 60 seconds, five an hour and ten a day per number, a ceiling per event and a daily platform budget, all as platform settings ([ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#one-time-codes-d-161-p006-27-52)) | P05-M7 | Proposed |
+| D-162 | File storage | A private bucket reached through the S3 interface, so the provider can change. The API checks type by content, size and permission, stores the key and checksum in PostgreSQL, and hands out links that last minutes. Nothing is public. Logos are re-encoded before they are shown. The provider and its cost are D-237; the client library needs approval with it | P05-M4 | Proposed |
+| D-163 | Where onboarding is kept | In the draft workspace that P03-M5 already creates, with a separate `onboarding` record for progress. No onboarding table that can exist without a workspace and an owner. Creation takes a request key, so a retry returns the same workspace | P05-M2 | Proposed |
+| D-164 | Organizer types and requirements | Configured in the console as part of verification (an addition to P04-M6), with versions. Onboarding first offers four groups (individual, registered business, agency, organization or institution, as in IMG-31), then the exact type of P006 §8 inside the group | P05-M2 | Proposed |
+| D-165 | Workspace address | `/o/{slug}`, with the rules in the [plan](../07-development/PHASE_05_PLAN.md#workspace-address-d-165). Free to change until the first event is published | P05-M2 | Proposed |
+| D-166 | Deleting temporary identities | By a job per completed event that locks each identity and checks its other access and holds in one transaction. No foreign key from orders, payments, tickets or admissions to an identity; each business record keeps its own minimal copy. Cleanup records hold counts, never numbers | P06 | Proposed |
 | D-130 | Session limits | Workspace users: 12 hours unused, 7 days at most. Platform staff: 30 minutes and 12 hours | P03 | Approved 2026-12-17 (D-027) |
 
 ## Product, commercial, legal and operational
@@ -141,10 +150,17 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-226 | Failed subscription payment | Never block admission at a live event | Management | P12 | Proposed |
 | D-227 | Effect of suspending a tenant | Stop sales, keep existing passes working, review payouts | Management, counsel | P04 | Approved 2026-12-17 (D-032) |
 | D-228 | Private event access | Unguessable link, optional code | Owner | P07 | Proposed |
-| D-229 | Attendee sign-in | Personal link plus one-time code; no password to buy | Owner | P08 | Proposed |
+| D-229 | Attendee sign-in | Personal link plus one-time code; no password to buy | Owner | P08 | Proposed; to be replaced by D-240 (P006) |
 | D-230 | What supervisors can override | Hours, gate and already used only | Owner | P10 | Proposed |
 | D-231 | Default roles and second approver for solo owners | Matrix in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | Owner | P03 | Roles approved 2026-12-17 (D-028); approvers settled (D-029), except for a workspace with one person (D-207) |
 | D-232 | Recovery targets | Values in [BACKUP_AND_RECOVERY](../09-infrastructure/BACKUP_AND_RECOVERY.md) | Owner | First pilot | Proposed |
+| D-237 | File storage provider and cost | Compare Railway's object storage with another S3-compatible provider on price, region (D-203) and private access; nothing is set up before approval (DEP-014) | Owner | P05-M4 | Open |
+| D-238 | SMS provider for one-time codes | Moves forward from P11 (D-216) because attendees sign in with codes. Compare providers that reach the opened markets, with country limits and spending caps. Development uses a local folder | Owner | Before attendee sign-in is hosted (P06) | Open |
+| D-239 | Attendee access by event state | The table in [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#event-states-and-access-d-239-p006-40): only Completed revokes at once; Cancelled keeps access until refunds and support are settled; Postponed, Rescheduled and Suspended keep it | Owner, counsel | P06 | Proposed |
+| D-240 | Attendee sign-in, replacing D-229 | For active events: the mobile number and a code, per event (P006). After an event: the order's personal link plus a code to the number on the order, for a limited period. No list of tickets across organizers. "Access my ticket" starts from that link or from the event | Owner | P06, P08 | Proposed |
+| D-241 | Organizer's mobile number | Optional at registration. Required only when a market or verification rule asks for it, and then confirmed by a code once an SMS provider exists | Owner | P05-M2 | Proposed |
+| D-242 | Retention of attendee data | The periods and holds in [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#what-is-deleted-and-when-d-242-p006-36-to-39). Part of D-215 | Counsel | Before real attendee data | Open |
+| D-243 | What a workspace may do before activation | Everything that does not reach the public or money: settings, team, drafts of events. Publishing free events needs a confirmed owner, an open market and accepted terms. Paid events also need the verification their rules require and a connected payment provider (P09) | Owner | P05-M6, P06 | Proposed |
 
 ## Conflicts found in source material
 
@@ -167,6 +183,15 @@ Source: Development Prompt 001, received 2026-12-12.
 | Console menu | Five groups in P003 §14; seven in P005 §4 | P005 (D-152) |
 | Railway services | P005 §47 asks to keep the existing backend service and PostgreSQL; the project has only the web service | Recorded; adding them needs approval (D-153) |
 | Phone number on the pass | Full in IMG-15; masked in IMG-07, IMG-18 and P001 | Masked by default (D-210) |
+| Attendee sign-in | Link and email code (D-229, ATTENDEE_PORTAL); mobile number and code per event, no email (P006 §24) | P006, as D-240 proposes |
+| Attendee's tickets | One list across organizers (ATTENDEE_PORTAL); nothing across events (P006 §31, §32, §47) | P006: each event apart (D-240) |
+| Phone number as a key | "A phone number alone should not unlock past tickets" (ATTENDEE_PORTAL); a number with a code opens an active event (P006 §25) | Both: active events by number, past orders by their link (P006 §41, D-240) |
+| SMS | Chosen in P11 (D-216); needed for codes in P05 and P06 (P006 §27) | Provider chosen earlier (D-238) |
+| Attendee access and cleanup | In P05 with fixtures (P006 §53); no fabricated event relationships (P006 §48) | Recommended in P06 (D-158) |
+| Organizer types | Configured in the console (P006 §8); not in the approved P04 plan | Added to P04-M6 (D-164) |
+| Wordmark in the concept images | Orange italic text "Tick'Events" (IMG-30, IMG-31); approved "TE" logo (D-017) | D-017, through the `Logo` component |
+| Default country | "+254" and "KE" preselected in IMG-30; no Kenyan default (P001, CLAUDE.md) | The event's market first, no fixed default |
+| Railway services | P006 §59 asks to keep backend and database services; the project has only the web service | Recorded; adding them needs approval (D-153) |
 
 ## Adding a decision
 

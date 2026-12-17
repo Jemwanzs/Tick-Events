@@ -13,6 +13,12 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | FR-ONB-003 | Organizers configure country, currency, timezone and branding | MVP | P05 | P001 §10 |
 | FR-ONB-004 | Organizers connect supported payment services themselves | MVP | P09 | P001 §10 |
 | FR-ONB-005 | Agencies manage several client workspaces with separate branding, permissions and finances | Post-MVP | P15 | P001 §10 |
+| FR-ONB-006 | Onboarding is a wizard whose progress is saved and can be resumed on any device | MVP | P05 | P006 §7 |
+| FR-ONB-007 | Organizer types and what each must provide are configured in the console, not in code | MVP | P05 | P006 §8, §9 |
+| FR-ONB-008 | An organizer chooses a published plan version, which stays recorded; nothing is charged | MVP | P05 | P006 §11 |
+| FR-ONB-009 | Verification documents are uploaded privately and reviewed through the console's queue | MVP | P05 | P006 §12 to §14 |
+| FR-ONB-010 | Workspaces have an address, their own branding and preferences | MVP | P05 | P006 §16 to §18 |
+| FR-ONB-011 | An onboarding checklist and an activation evaluation, apart from the workspace state | MVP | P05 | P006 §21 to §23 |
 | FR-USR-001 | Workspace owners invite members and assign roles | MVP | P03 | P001 §9, P004 §24 |
 | FR-EVT-001 | Quick and Advanced creation use one event engine | MVP | P06 | P001 §10 |
 | FR-EVT-002 | Creation is guided and saves automatically | MVP | P06 | IMG-06 |
@@ -45,6 +51,9 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | FR-PAS-003 | Fields shown on the pass are configurable; mobile number is masked by default | MVP | P08 | P001 §10 |
 | FR-PAS-004 | A manual admission code is available, hidden by default and revealed securely | MVP | P08 | P001 §10 |
 | FR-ATT-001 | Attendees view and manage their own tickets | MVP | P08 | P001 §6 |
+| FR-ATT-002 | Attendees sign in to one event with a mobile number and a one-time code; no password, email or permanent account | MVP | P05, P06 | P006 §24 to §27 |
+| FR-ATT-003 | One mobile number can take part in any number of events at once | MVP | P06 | P006 §28, §30 |
+| FR-ATT-004 | Completing an event ends its attendee access, and deletes temporary identities that no other event needs | MVP | P06 | P006 §35 to §37 |
 | FR-ACC-001 | Scanning uses a phone camera in the browser | MVP | P10 | IMG-09 |
 | FR-ACC-002 | Every scan returns one defined result and action | MVP | P10 | IMG-11 |
 | FR-ACC-003 | Gates are configurable and tickets can be restricted to them | MVP | P10 | P001 §10 |
@@ -110,6 +119,9 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | SEC-018 | Organizers define their own roles, and nobody grants more than they hold | MVP | P03 | P004 §20, §23 |
 | SEC-019 | Platform rights are separate from workspaces, given explicitly, and need two-step sign-in | MVP | P03 | P004 §26 |
 | SEC-020 | People are told by email about important changes to their account | MVP | P03 | P004 §33 |
+| SEC-021 | One-time codes work once, expire, are limited, and are never stored or logged readable | MVP | P05 | P006 §27, §52 |
+| SEC-022 | An attendee session reaches only its own event, never a workspace or the console | MVP | P06 | P006 §31, §47 |
+| SEC-023 | Deleting a temporary identity never deletes business records | MVP | P06 | P006 §38 |
 
 ## Non-functional
 

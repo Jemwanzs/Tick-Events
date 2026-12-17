@@ -8,15 +8,18 @@ Lets buyers and attendees find tickets, open passes, assign tickets, correct det
 
 ## Getting in
 
-Buying should not require a password. Proposed: the confirmation message has a personal link to that order, and a one-time code sent to the verified email address opens the full list of tickets. Personal links are unguessable, expire or can be revoked, and do not allow changes to payment or identity details by themselves. (D-229)
+Attendees have no password and no permanent account (P006 §24). How they prove who they are is defined once, in [ATTENDEE_IDENTITY](ATTENDEE_IDENTITY.md); the portal adds nothing of its own. Proposed (D-240, replacing D-229):
 
-Phone numbers are reassigned between people over time, so a phone number alone should not unlock past tickets.
+- **During an event's life:** the mobile number and a one-time code, for that event only. Each event is separate: the portal never lists one person's tickets across events or organizers.
+- **After completion:** the personal link in the order's confirmation message, plus a code to the number on the order, for a limited period. Personal links are unguessable, expire or can be revoked, and do not allow changes to payment or identity details by themselves.
+
+Phone numbers are reassigned between people over time, so a phone number alone never unlocks past orders.
 
 ## Functions
 
 | Function | MVP | Notes |
 |---|---|---|
-| View upcoming and past tickets | Yes | Across organizers, for the verified person only |
+| View one's tickets for an event | Yes | For that event only (P006 §31, §47) |
 | Open the pass | Yes | Works on weak connections after first load |
 | Reveal the manual admission code | Yes | Hidden until tapped; see below |
 | Assign a ticket to someone | Yes | The assignee gets their own pass |

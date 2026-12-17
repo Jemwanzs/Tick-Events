@@ -20,7 +20,7 @@ This decides contracts, notices, and who answers a request from an individual.
 |---|---|---|---|
 | Name | Identify the attendee | Shown | Normal |
 | Email | Deliver the pass | Hidden | Normal |
-| Mobile number | Payment prompt, contact | Masked | Normal |
+| Mobile number | Signing in to an event, payment prompt, contact | Masked | Normal; reassigned between people over time |
 | Nationality | Only if the organizer has a lawful need | Off | Treat with extra care |
 | Custom answers | Organizer's purpose | Hidden | May be sensitive: health, religion, children |
 | Payment reference | Reconciliation | Hidden | Restricted |
@@ -37,6 +37,7 @@ Attendance itself can reveal sensitive facts, for example at a religious, politi
 4. **Separate consent.** Marketing consent is optional, unticked and recorded with its wording.
 5. **Group buyers** give other people's data, so each assignee receives a notice.
 6. **Organizer isolation.** One organizer never learns about a person's other events.
+7. **Temporary attendee identities.** Attendees prove a mobile number per event and keep no account. Their identity is deleted when no event needs it, and business records never depend on it. What is deleted when is in [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#what-is-deleted-and-when-d-242-p006-36-to-39) (P006, D-242).
 
 ## Retention (Proposed, D-215)
 
@@ -48,6 +49,7 @@ Attendance itself can reveal sensitive facts, for example at a religious, politi
 | Admission records | 12 months, then aggregated | Disputes |
 | Sign-in and security logs | 12 months | Investigation |
 | Raw provider callbacks | 90 days | Reconciliation |
+| Attendee codes, sessions, event access and identities | Until the event completes, then days (D-242) | Sign-in only; see [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#what-is-deleted-and-when-d-242-p006-36-to-39) |
 
 ## Requests from individuals
 
