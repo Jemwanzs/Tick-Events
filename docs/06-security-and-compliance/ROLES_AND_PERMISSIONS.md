@@ -1,13 +1,22 @@
 # Roles and permissions
 
-**Status:** Role-based access with fine-grained permissions is Approved (P001 §12). The default tenant roles and their matrix are Approved (D-231, D-028; approvals changed by D-029) and are built in P03-M5. Platform roles are settled in P04.
+**Status:** Role-based access with fine-grained permissions is Approved (P001 §12). The default tenant roles and their matrix are Approved (D-231, D-028; approvals changed by D-029) and are built in P03-M5. Development Prompt 004 adds custom roles, new role names and more platform roles (D-138 to D-140, Proposed); the tables below change when those are approved.
 
 ## Model
 
 - **Permissions** are small, named actions, such as `events.publish`. Code checks permissions, never role names.
-- **Roles** are sets of permissions. Default roles come first; custom roles may follow.
+- **Roles** are sets of permissions. A member may hold several. Their permissions add up; nothing takes away. What no role grants is refused.
 - **Scope** limits a role to the whole workspace, chosen events, or chosen gates.
 - **Grants** belong to a membership, so one person can hold different roles in different tenants.
+
+## Permission names
+
+`area.object.action`, in lower case. Code holds a name only once something checks it (P004 §22).
+
+| State | Names |
+|---|---|
+| First set, P03-M5 and P03-M9 | `tenant.settings.read`, `.update`; `tenant.members.read`, `.invite`, `.suspend`, `.revoke`; `tenant.roles.read`, `.create`, `.update`, `.assign`; `tenant.security.read`, `.update`; `tenant.audit.read` |
+| Reserved for later phases | `events.*`, `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*` |
 
 ## Default tenant roles
 

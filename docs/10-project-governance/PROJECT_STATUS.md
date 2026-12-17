@@ -6,21 +6,21 @@
 |---|---|
 | Current phase | P03 Authentication, tenancy and security |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: in progress |
-| Last completed milestone | P03-M3 background worker and email, merged 2026-12-17 (pull request #22) |
-| Current milestone | P03-M4 accounts and sessions: Implemented on its branch, in review. No screens yet |
+| Last completed milestone | P03-M4 accounts and sessions, merged 2026-12-17 (pull request #23). API only, no screens yet |
+| Current milestone | Recording Development Prompt 004 (D-030), in review. Then P03-M5 |
 | Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). Deployments wait for CI. No public address, no API or database yet |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: merge the P03-M4 pull request. Then P03-M5: roles, permissions and workspaces** |
+| **Next action** | **Owner: merge the P004 pull request, which approves D-136 to D-145. Then P03-M5: roles, permissions and workspaces** |
 
 ## Decisions needed now
 
-1. Merge the P03-M4 pull request. Merging approves D-133 (password library and list), D-134 (limits and link lifetimes) and D-135 (no place in the session list). It deploys the web service, which does not change.
+1. D-136 to D-145 in the [decision log](DECISION_LOG.md): where P004 differs from an earlier approval or leaves a choice. Merging the P004 pull request approves the recommendations.
 2. Before P03-M8: name a real person to review tenant isolation (GAP-033).
 3. Before real email is sent: a domain (DEP-009), verified in your Resend account. Never send the Resend key in chat or commit it.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
 5. Supply vector, light and single-colour versions of the logo (GAP-001).
-6. Start legal advice on ticket money and data transfer (D-201, D-203).
+6. Start legal advice on ticket money and data transfer (D-201, D-203), and have terms of service and a privacy notice written (GAP-040).
 7. Before P07: which fonts organizers may choose (D-236).
 
 Everything else is in the [decision log](DECISION_LOG.md).

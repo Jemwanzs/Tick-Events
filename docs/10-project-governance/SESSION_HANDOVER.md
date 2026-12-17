@@ -65,7 +65,10 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M4 on `feat/p03-m4-accounts-sessions`: migration 0005, `accounts` crate, eleven account endpoints, `WEB_ORIGIN`, `LIMITS_KEY` and `CLIENT_ADDRESS`. Walked through by hand with the API, worker and web server running. Disabling four protections one at a time showed that the tests notice each; the one for parallel use of a link did not at first and was made stricter. GAP-036 to GAP-039 opened.
 - For P03-M5: `http/caller.rs` has `Person` (signed in) and `Anyone`; S-2 needs each route to declare a permission or say it is public. For P03-M6: `sign_in` starts the session itself, so a second step goes between the password check and `start_session`; recovery must not touch the factors. For P03-M7: emails link to `/confirm-email#…` and `/reset-password#…`; browser tests run on port 4173 and need `WEB_ORIGIN` set to it; the sign-in error must mention an unconfirmed address, because the API does not tell them apart.
 
-**Next step:** owner merges P03-M4; then P03-M5, roles, permissions and workspaces. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M4 merged (#23), which approves D-133 to D-135.
+- Development Prompt 004 received and recorded on `docs/p004-phase-03` (D-030): full text in [prompts/P004.md](prompts/P004.md), section map in the [prompt register](PROMPT_REGISTER.md#p004-section-map), new order of work in the [amendment](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004). D-136 to D-145 proposed, GAP-040 opened. No code changed.
+
+**Next step:** owner merges the P004 record; then P03-M5, roles, permissions and workspaces, as the amendment describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
