@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, action, browser, system, occurred_at FROM account_events\n              WHERE user_id = $1\n                AND ($2::uuid IS NULL OR (occurred_at, id) <\n                     (SELECT occurred_at, id FROM account_events WHERE user_id = $1 AND id = $2))\n              ORDER BY occurred_at DESC, id DESC LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "account_events",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "action",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "account_events",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "browser",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "account_events",
+            "name": "browser"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "system",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "account_events",
+            "name": "system"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "occurred_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "account_events",
+            "name": "occurred_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "402aeed9b068b589ee7e452f0bd8eb81eff345b9b8a566134bd9145eb9abe4fd"
+}

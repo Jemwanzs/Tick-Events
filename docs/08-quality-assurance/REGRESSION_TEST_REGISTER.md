@@ -32,6 +32,8 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-22 | Changes are accepted only from our own pages | P03 plan | P03 | Active (`accounts.rs`) |
 | REG-23 | No way in skips the second step, and no code works twice | SEC-004 | P03 | Active (`second_step.rs`) |
 | REG-24 | Sensitive changes need a recent proof of identity | SEC-004 | P03 | Active (`second_step.rs`, `workspaces.rs`) |
+| REG-25 | A new device is told once; a session outlives the browser only when asked; signing out everywhere includes this session | SEC-005 | P03 | Active (`devices.rs`) |
+| REG-26 | An address changes only with a confirmed identity and the link sent to it, voids older links, and never shows whether an address is taken | SEC-017 | P03 | Active (`devices.rs`) |
 
 ## From defects
 

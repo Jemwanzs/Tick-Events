@@ -6,10 +6,11 @@
 
 use secrecy::SecretString;
 use tickevents_core::id::UserId;
+use tickevents_limits::Decision;
 use tickevents_tenancy::UserTx;
 
 use crate::{
-    AccountError, Accounts, Caller, Secret, SignedIn,
+    AccountError, Accounts, Caller, Opened, SignedIn,
     code::{self, Code},
     figures,
     notice::Notice,
@@ -180,12 +181,12 @@ impl Accounts {
         person: SignedIn,
         password: &SecretString,
         code: Option<&SecretString>,
-    ) -> Result<Secret, AccountError> {
+    ) -> Result<Opened, AccountError> {
         let mut tx = self.prove(caller, person, password, code).await?;
-        let secret = self.renew_session(&mut tx, person.session).await?;
+        let opened = self.renew_session(&mut tx, person.session).await?;
         tx.commit().await?;
         self.proven(person.user).await?;
-        Ok(secret)
+        Ok(opened)
     }
 
     /// Sets a new password, and ends every other session. The current one is
@@ -197,7 +198,7 @@ impl Accounts {
         current: &SecretString,
         code: Option<&SecretString>,
         new: &SecretString,
-    ) -> Result<Secret, AccountError> {
+    ) -> Result<Opened, AccountError> {
         let email = self.account(person.user).await?.email;
         if let Some(code) = crate::password::problem(new, Some(&email)) {
             return Err(AccountError::Invalid(vec![("newPassword", code)]));
@@ -213,13 +214,13 @@ impl Accounts {
         .execute(tx.connection())
         .await?;
         self.delete_other_sessions(&mut tx, person.session).await?;
-        let secret = self.renew_session(&mut tx, person.session).await?;
+        let opened = self.renew_session(&mut tx, person.session).await?;
         self.note(&mut tx, caller, "password.changed").await?;
         self.notify(&mut tx, caller, Notice::PasswordChanged)
             .await?;
         tx.commit().await?;
         self.proven(person.user).await?;
-        Ok(secret)
+        Ok(opened)
     }
 
     /// Checks the password, and the code if there is a second step. Returns a
@@ -233,15 +234,24 @@ impl Accounts {
     ) -> Result<UserTx, AccountError> {
         let subject = person.user.0.to_string();
         self.count_attempt(figures::CONFIRM, &subject).await?;
-        self.count_code(person.user, code).await?;
+        self.count_code(caller, person.user, code).await?;
         let hash = self.password_of(person.user).await?;
         if !self.passwords.matches(password, hash.as_deref()).await? {
+            self.note_alone(person.user, caller, "identity.wrong_password")
+                .await?;
             return Err(AccountError::WrongCredentials);
         }
         let mut tx = UserTx::begin(&self.pool, person.user).await?;
         self.lock_unchanged(&mut tx, hash.as_deref()).await?;
-        self.pass_second_step(&mut tx, caller, code).await?;
-        Ok(tx)
+        match self.pass_second_step(&mut tx, caller, code).await {
+            Err(AccountError::WrongCode) => {
+                drop(tx);
+                self.note_alone(person.user, caller, "identity.wrong_code")
+                    .await?;
+                Err(AccountError::WrongCode)
+            }
+            result => result.map(|_| tx),
+        }
     }
 
     /// After a commit: earlier mistakes no longer count.
@@ -253,16 +263,29 @@ impl Accounts {
     }
 
     /// Counts a try before anything is known about it. Call it outside a
-    /// transaction, because a failed one would take the count back.
+    /// transaction, because a failed one would take the count back. Too many tries
+    /// mean that someone may have the password, so the owner is told, once a day.
     pub(crate) async fn count_code(
         &self,
+        caller: &Caller,
         user: UserId,
         code: Option<&SecretString>,
     ) -> Result<(), AccountError> {
-        match code {
-            Some(_) => self.count_attempt(figures::CODE, &user.0.to_string()).await,
-            None => Ok(()),
+        if code.is_none() {
+            return Ok(());
         }
+        let subject = user.0.to_string();
+        let counted = self.count_attempt(figures::CODE, &subject).await;
+        if matches!(counted, Err(AccountError::TooMany(_))) {
+            let now = self.clock.now();
+            let untold = self.limiter.take(figures::CODES_GUESSED, &subject, now);
+            if matches!(untold.await?, Decision::Allowed) {
+                let mut tx = UserTx::begin(&self.pool, user).await?;
+                self.notify(&mut tx, caller, Notice::CodesGuessed).await?;
+                tx.commit().await?;
+            }
+        }
+        counted
     }
 
     /// Uses the code up, if the account has a second step. The account must be

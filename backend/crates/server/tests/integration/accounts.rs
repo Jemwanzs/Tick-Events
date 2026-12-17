@@ -27,6 +27,7 @@ use crate::{
 
 pub const START: OffsetDateTime = datetime!(2027-02-20 06:00 UTC);
 const COOKIE: &str = "__Host-tickevents-session";
+const DEVICE_COOKIE: &str = "__Host-tickevents-device";
 pub const ANA: &str = "ana@example.test";
 pub const PASSWORD: &str = "plum kettle orbit";
 pub const OTHER: &str = "quiet lantern ferry";
@@ -90,7 +91,7 @@ impl Site {
         self.database.drop().await;
     }
 
-    async fn send(&self, request: Request<Body>) -> Reply {
+    pub async fn send(&self, request: Request<Body>) -> Reply {
         let (parts, body) = self
             .app
             .clone()
@@ -134,9 +135,13 @@ impl Site {
                 "user-agent",
                 "Mozilla/5.0 (Android 15; Mobile) Firefox/145.0",
             );
+        // One browser throughout, so that signing in again is nothing new. For
+        // others see `devices.rs`.
+        let mut cookies = format!("theme=dark; {DEVICE_COOKIE}={}", "d".repeat(64));
         if !session.is_empty() {
-            request = request.header("cookie", format!("theme=dark; {COOKIE}={session}"));
+            cookies += &format!("; {COOKIE}={session}");
         }
+        request = request.header("cookie", cookies);
         let body = match body {
             Some(body) => {
                 request = request.header("content-type", "application/json");
@@ -152,7 +157,7 @@ impl Site {
     }
 
     pub async fn register(&self, email: &str, password: &str) -> Reply {
-        let body = json!({ "name": "Ana", "email": email, "password": password });
+        let body = json!({ "firstName": "Ana", "email": email, "password": password });
         self.post("registrations", body).await
     }
 
@@ -175,7 +180,10 @@ impl Site {
             return Vec::new();
         };
         // Named by job, and those sort by time.
-        let mut files: Vec<_> = files.map(|file| file.unwrap().path()).collect();
+        let mut files: Vec<_> = files
+            .map(|file| file.unwrap().path())
+            .filter(|file| file.extension().is_some_and(|kind| kind == "txt"))
+            .collect();
         files.sort();
         files
             .into_iter()
@@ -223,7 +231,7 @@ impl Site {
     }
 }
 
-fn link_in(message: &str, page: &str) -> String {
+pub fn link_in(message: &str, page: &str) -> String {
     let start = format!("{WEB_ORIGIN}/{page}#");
     let (_, rest) = message.split_once(&start).expect(message);
     rest[..64].to_owned()
@@ -245,20 +253,15 @@ async fn an_account_works_once_its_address_is_confirmed() {
     let reply = site.post("email-verifications/confirm", body).await;
     assert_eq!(reply.status, StatusCode::NO_CONTENT);
     let cookie = reply.headers["set-cookie"].to_str().unwrap();
-    for part in [
-        "Path=/",
-        "Max-Age=604800",
-        "HttpOnly",
-        "SameSite=Strict",
-        "Secure",
-    ] {
+    for part in ["Path=/", "HttpOnly", "SameSite=Strict", "Secure"] {
         assert!(cookie.split("; ").any(|found| found == part), "{part}");
     }
     assert!(!cookie.contains("Domain"), "only this host");
+    assert!(!cookie.contains("Max-Age"), "ends with the browser");
 
     let session = reply.cookie();
     let account = site.call(Method::GET, "account", &session, None).await;
-    assert_eq!(account.body["name"], "Ana");
+    assert_eq!(account.body["details"], json!({ "firstName": "Ana" }));
     assert_eq!(account.body["email"], "Ana@Example.test");
     assert_eq!(account.body.as_object().unwrap().len(), 3);
 
@@ -426,7 +429,10 @@ async fn nothing_shows_whether_an_address_has_an_account() {
 
     let (unknown, other_unknown) = ("nobody@example.test", "someone@example.test");
     for (path, body) in [
-        ("registrations", json!({ "name": "X", "password": OTHER })),
+        (
+            "registrations",
+            json!({ "firstName": "X", "password": OTHER }),
+        ),
         ("email-verifications", json!({})),
         ("password-resets", json!({})),
         ("sessions", json!({ "password": OTHER })),
@@ -700,7 +706,7 @@ async fn nobody_can_be_flooded_with_email() {
         for email in [ANA, "nobody@example.test"] {
             let mut body = json!({ "email": email });
             if path == "registrations" {
-                body = json!({ "email": email, "name": "Ana", "password": PASSWORD });
+                body = json!({ "email": email, "firstName": "Ana", "password": PASSWORD });
             }
             for _ in 0..5 {
                 site.post(path, body.clone()).await;
@@ -764,33 +770,33 @@ async fn input_is_checked_and_never_repeated() {
     let reply = site
         .post(
             "registrations",
-            json!({ "name": " \t", "email": "ana", "password": "short" }),
+            json!({ "firstName": " \t", "email": "ana", "password": "short" }),
         )
         .await;
     assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(
         reply.body["errors"],
         json!([
-            { "field": "name", "code": "REQUIRED" },
+            { "field": "firstName", "code": "REQUIRED" },
             { "field": "email", "code": "NOT_VALID" },
             { "field": "password", "code": "TOO_SHORT" },
         ])
     );
     for (body, problem) in [
         (
-            json!({ "name": "a\u{0}b", "email": ANA, "password": PASSWORD }),
+            json!({ "firstName": "a\u{0}b", "email": ANA, "password": PASSWORD }),
             "NOT_VALID",
         ),
         (
-            json!({ "name": "x".repeat(201), "email": ANA, "password": PASSWORD }),
+            json!({ "firstName": "x".repeat(201), "email": ANA, "password": PASSWORD }),
             "TOO_LONG",
         ),
         (
-            json!({ "name": "Ana", "email": "a\u{0}@example.test", "password": PASSWORD }),
+            json!({ "firstName": "Ana", "email": "a\u{0}@example.test", "password": PASSWORD }),
             "NOT_VALID",
         ),
         (
-            json!({ "name": "Ana", "email": "ana.banana@example.test", "password": "ANA.banana@example.test" }),
+            json!({ "firstName": "Ana", "email": "ana.banana@example.test", "password": "ANA.banana@example.test" }),
             "TOO_COMMON",
         ),
     ] {

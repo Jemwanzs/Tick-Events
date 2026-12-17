@@ -79,7 +79,12 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M6 part 1 on `feat/p03-m6-second-step`: migration 0007, `second_step.rs`, `code.rs` and `sealed.rs` in the `accounts` crate, seven endpoints, `ENCRYPTION_KEYS` (the API does not start without it; copy the line from `.env.example` to `.env`). Sixteen protections were removed one at a time. The tests noticed fifteen; the sixteenth, a lock, turned out to exist twice, and removing both is noticed. D-156 and D-157 proposed.
 - For P03-M6 part 2: `renew_session` and `delete_other_sessions` exist; a person's identity is checked by `prove`, and `must_be_confirmed` guards a change. For P03-M7: the client draws the QR code (`otpauth://totp/…`), shows recovery codes once, and on `NOT_CONFIRMED` asks for the password, calls `POST /sessions/current/confirm` and repeats the request. For P03-M10: `SecondStep::enabled` says who has it.
 
-**Next step:** owner merges P03-M6 part 1; then part 2, as the [amendment](../07-development/PHASE_03_PLAN.md#order-of-work-from-here) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M6 part 1 merged (#27), which approves D-156 and D-157.
+- Development Prompt 006 received on 2026-12-18 and recorded on `docs/p006-phase-05`: text in [prompts/P006.md](prompts/P006.md), [section map](PROMPT_REGISTER.md#p006-section-map), proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md), new [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md), D-158 to D-166, D-237 to D-243, GAP-044 to GAP-046, R-021 to R-024, DEP-015, IMG-27 to IMG-31, and an attendee rule in CLAUDE.md. Attendees now prove a mobile number per event and keep no account; D-229 is to be replaced by D-240. Merged (#28). No code changed. Phase 05 starts only after Phases 03 and 04 are approved.
+- P03-M6 part 2 on `feat/p03-m6-profile-devices`: migration 0008, `profile.rs`, `address.rs`, `known_device.rs` and `activity.rs` in the `accounts` crate, eight endpoints, `server/src/letter.rs` for emails with an HTML part. The registered name is now `firstName` and `lastName`. Fifteen protections were removed one at a time and fourteen were noticed. The fifteenth, the person's id in the delete of a device, is also enforced by row-level security, which the cross-person test meets. Walked through by hand with the API and worker. GAP-039 closed, GAP-043 opened.
+- For P03-M7: the cookies are `tickevents-session` and `tickevents-device` (`__Host-` outside development); send `staySignedIn` with a sign-in; `/account/activity?before=` pages by the last item's id.
+
+**Next step:** owner merges P03-M6 part 2; then P03-M9, as the [amendment](../07-development/PHASE_03_PLAN.md#order-of-work-from-here) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
@@ -186,4 +191,3 @@ Decisions needed:
 Next step:
 Branch and commit:
 ```
-- Development Prompt 006 received on 2026-12-18 and recorded on `docs/p006-phase-05`: text in [prompts/P006.md](prompts/P006.md), [section map](PROMPT_REGISTER.md#p006-section-map), proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md), new [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md), D-158 to D-166, D-237 to D-243, GAP-044 to GAP-046, R-021 to R-024, DEP-015, IMG-27 to IMG-31, and an attendee rule in CLAUDE.md. Attendees now prove a mobile number per event and keep no account; D-229 is to be replaced by D-240. No code changed. Phase 05 starts only after Phases 03 and 04 are approved.

@@ -68,6 +68,7 @@ impl Resend {
             "to": [message.to.expose()],
             "subject": message.subject,
             "text": message.text,
+            "html": message.html,
         });
         let mut authorization =
             HeaderValue::try_from(format!("Bearer {}", self.api_key.expose_secret()))
@@ -164,6 +165,7 @@ mod tests {
             to: "ana@example.test".parse().unwrap(),
             subject: "Hello".to_owned(),
             text: "Line one\nLine two".to_owned(),
+            html: "<p>Line one</p>".to_owned(),
         }
     }
 
@@ -187,6 +189,7 @@ mod tests {
                 "to": ["ana@example.test"],
                 "subject": "Hello",
                 "text": "Line one\nLine two",
+                "html": "<p>Line one</p>",
             })
         );
     }

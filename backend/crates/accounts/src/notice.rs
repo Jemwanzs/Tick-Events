@@ -14,7 +14,7 @@ pub const KIND: &str = "account.email";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "notice", rename_all = "snake_case")]
 pub enum Notice {
-    /// Someone tried to register an address that already has an account. The
+    /// Someone tried to register, or move their account to, an address that already has an account. The
     /// screen does not say so; only the owner is told.
     AccountExists,
     /// A link that confirms the address.
@@ -28,6 +28,20 @@ pub enum Notice {
     RecoveryCodesReplaced,
     /// Someone signed in, or confirmed who they are, with a recovery code.
     RecoveryCodeUsed,
+    /// Someone has the password and is guessing codes.
+    CodesGuessed,
+    /// A sign-in from a browser not seen before.
+    NewDevice {
+        device: Uuid,
+    },
+    /// A link, sent to the new address, that takes it into use.
+    ConfirmNewAddress {
+        change: Uuid,
+    },
+    /// Sent to the address that was replaced.
+    AddressChanged {
+        change: Uuid,
+    },
 }
 
 /// Saves the notice with the caller's change, for the person it acts for.

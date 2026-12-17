@@ -72,12 +72,13 @@ impl FromStr for Sender {
     }
 }
 
-/// Plain text only. It can hold a sign-in link, so printing it shows nothing.
+/// The same words twice: plain, and as HTML. It can hold a sign-in link, so printing it shows nothing.
 #[derive(Clone)]
 pub struct Message {
     pub to: Address,
     pub subject: String,
     pub text: String,
+    pub html: String,
 }
 
 impl fmt::Debug for Message {
@@ -207,6 +208,7 @@ mod tests {
             to: "ana@example.test".parse().unwrap(),
             subject: "Hello".to_owned(),
             text: "secret link".to_owned(),
+            html: "secret link".to_owned(),
         };
         let printed = format!("{message:?} {:?}", message.to);
         assert!(
@@ -227,6 +229,7 @@ mod tests {
             to: "ben@example.test".parse().unwrap(),
             subject: String::new(),
             text: String::new(),
+            html: String::new(),
         };
         assert_eq!(
             mailer.send(Uuid::nil(), &message).await,

@@ -12,6 +12,8 @@ use crate::{AccountError, Secret};
 pub enum Purpose {
     VerifyEmail,
     ResetPassword,
+    /// The change that the link confirms.
+    ChangeEmail(Uuid),
 }
 
 impl Purpose {
@@ -19,12 +21,13 @@ impl Purpose {
         match self {
             Self::VerifyEmail => "verify_email",
             Self::ResetPassword => "reset_password",
+            Self::ChangeEmail(_) => "change_email",
         }
     }
 
     pub const fn lifetime(self) -> Duration {
         match self {
-            Self::VerifyEmail => Duration::hours(24),
+            Self::VerifyEmail | Self::ChangeEmail(_) => Duration::hours(24),
             Self::ResetPassword => Duration::hours(1),
         }
     }
@@ -41,14 +44,19 @@ pub async fn create(
     now: OffsetDateTime,
 ) -> Result<Secret, AccountError> {
     let secret = Secret::generate().map_err(|_| AccountError::Internal("random"))?;
+    let change = match purpose {
+        Purpose::ChangeEmail(change) => Some(change),
+        Purpose::VerifyEmail | Purpose::ResetPassword => None,
+    };
     sqlx::query!(
-        "INSERT INTO email_tokens (id, user_id, purpose, secret_hash, expires_at)
-         VALUES ($1, $2, $3, $4, $5)",
+        "INSERT INTO email_tokens (id, user_id, purpose, secret_hash, expires_at, email_change_id)
+         VALUES ($1, $2, $3, $4, $5, $6)",
         id,
         user.0,
         purpose.as_str(),
         &secret.hash()[..],
         now + purpose.lifetime(),
+        change,
     )
     .execute(connection)
     .await?;

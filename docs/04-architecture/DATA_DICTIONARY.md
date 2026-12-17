@@ -7,12 +7,14 @@
 | Table | Holds | Who can reach a row |
 |---|---|---|
 | `system_info` | One row with the product identifier, to prove connectivity | The application |
-| `users` | Name, email (unique, ignoring case), when verified, `active` or `disabled` | That person |
+| `users` | First and last name, an optional display name, email (unique, ignoring case), when verified, `active` or `disabled`, and the person's language, IANA time zone and ISO 3166 country, each optional | That person |
 | `user_passwords` | Argon2id hash. Apart from `users`, so that reading a person never brings it along | That person |
-| `sessions` | Hash of the cookie's value, browser and system names, start, last use (to the minute), when the person last confirmed who they are, and end. Deleted when ended | That person; the worker, to clear expired ones |
+| `sessions` | Hash of the cookie's value, browser and system names, the device it was opened on, whether the browser keeps it after closing, start, last use (to the minute), when the person last confirmed who they are, and end. Deleted when ended | That person; the worker, to clear expired ones |
+| `devices` | Browsers a person has signed in with: hash of the device cookie's value, an optional name the person gave it, browser and system names, first and last use. Not a hardware identifier. Forgotten after 180 days unused, with its sessions | That person; the worker, to clear unused ones |
+| `email_changes` | A request to change a person's address: the old and new address, when asked and when confirmed. Kept 30 days, so that notices reach the right address | That person; the worker, to clear old ones |
 | `user_factors` | The encrypted secret of a person's authenticator app, the name of its key, the last code used, and when it was turned on | That person |
 | `recovery_codes` | Hashes of codes not used yet. Deleted when used | That person |
-| `email_tokens` | Hash of a link's value, its purpose and when it expires. Deleted when used | That person; the worker, to clear expired ones |
+| `email_tokens` | Hash of a link's value, its purpose, the address change it confirms if any, and when it expires. Deleted when used | That person; the worker, to clear expired ones |
 | `tenants` | Workspace name, version, and one of seven [states](../07-development/PHASE_03_PLAN.md#workspace-states-d-142). The database allows only the approved moves between them | Its members |
 | `memberships` | Links a person to a tenant; `active` or `ended`; a version for changes to their access. One per person and tenant, never deleted | The tenant; the person for their own |
 | `membership_roles` | A default role by name, or one of the workspace's own, with an optional end. What default roles allow is in code | The tenant; the person for their own |
@@ -20,7 +22,7 @@
 | `roles` | Roles an organizer defined: name, description, `active` or `archived`, version. Never deleted | The tenant; the people who have them |
 | `role_permissions` | What each of those roles allows | The tenant |
 | `audit_events` | What was done in a workspace, by whom, to what, when and why. Nobody named as actor means the system | The tenant; add and read only |
-| `account_events` | What happened to a person's account, such as a sign-in | That person; add and read only |
+| `account_events` | What happened to a person's account, such as a sign-in or a refused password, with the browser and system names | That person; add and read only |
 | `rate_limits` | Attempts counted per rule and keyed hash, with any delay. Not personal data on its own | The application |
 | `jobs` | Work to do: its kind, the person and workspace it is for, references, attempts, and a short code for the last failure. No secrets, addresses or message text | Anyone may add one for themselves; only the queue reads them |
 

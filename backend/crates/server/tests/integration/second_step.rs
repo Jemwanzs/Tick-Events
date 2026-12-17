@@ -410,8 +410,9 @@ async fn a_sign_in_cannot_slip_past_turning_it_on() {
         .unwrap();
     sqlx::query(
         "INSERT INTO sessions (id, user_id, secret_hash, created_at, last_used_at,
-                               confirmed_at, expires_at)
-         VALUES (gen_random_uuid(), $1, sha256('x'), now(), now(), now(), now() + interval '1 day')",
+                               confirmed_at, expires_at, persistent)
+         VALUES (gen_random_uuid(), $1, sha256('x'), now(), now(), now(),
+                 now() + interval '1 day', false)",
     )
     .bind(user.0)
     .execute(tx.connection())
@@ -519,6 +520,7 @@ async fn old_settings_and_keys_are_replaced_by_use() {
         address: "192.0.2.9".to_owned(),
         device: Device::default(),
         previous: None,
+        known_device: None,
         request_id: None,
     };
     let enter = |accounts: Accounts| {
@@ -526,7 +528,9 @@ async fn old_settings_and_keys_are_replaced_by_use() {
         let caller = &caller;
         async move {
             let password = PASSWORD.into();
-            accounts.sign_in(caller, ANA, &password, Some(&code)).await
+            accounts
+                .sign_in(caller, ANA, &password, Some(&code), false)
+                .await
         }
     };
     enter(accounts(&[8, 9])).await.unwrap();

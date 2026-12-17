@@ -37,6 +37,338 @@
             }
           }
         }
+      },
+      "put": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Change one's own details and preferences.",
+        "operationId": "change_account",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Details"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/activity": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "What happened to the account lately, newest first: sign-ins, refused ones too, and\nchanges.",
+        "operationId": "activity",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Activity"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/devices": {
+      "get": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "The browsers the person has signed in with, most recent first.",
+        "operationId": "devices",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Devices"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/devices/{id}": {
+      "put": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Give a device a name.",
+        "operationId": "name_device",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Forget a device and end every session on it.",
+        "operationId": "forget_device",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Forgotten"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/email": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Ask to use another address. A link goes to it, and nothing changes before that is\nopened. The answer never shows whether the address has an account. Needs a\nconfirmed identity.",
+        "operationId": "request_email_change",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOnly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/email/confirm": {
+      "post": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Take the new address into use with the link sent to it. Works only where the same\nperson is signed in.",
+        "operationId": "confirm_email_change",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkOnly"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Changed"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/account/password": {
@@ -611,6 +943,27 @@
             }
           },
           "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Sign out everywhere, here too.",
+        "operationId": "end_all_sessions",
+        "responses": {
+          "204": {
+            "description": "Signed out everywhere"
+          },
+          "401": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1499,19 +1852,71 @@
         "type": "object",
         "required": [
           "id",
-          "name",
-          "email"
+          "email",
+          "details"
         ],
         "properties": {
+          "details": {
+            "$ref": "#/components/schemas/Details"
+          },
           "email": {
             "type": "string"
           },
           "id": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "Activity": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityItem"
+            }
           },
-          "name": {
-            "type": "string"
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Give this as `before` for older ones. Absent at the end."
+          }
+        }
+      },
+      "ActivityItem": {
+        "type": "object",
+        "required": [
+          "action",
+          "occurredAt"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "Subject and verb. Clients translate the ones they know.",
+            "example": "session.started"
+          },
+          "browser": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "system": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -1574,6 +1979,10 @@
           "password": {
             "type": "string",
             "format": "password"
+          },
+          "staySignedIn": {
+            "type": "boolean",
+            "description": "Keep the session when the browser closes. It still ends after 12 hours\nwithout use, and after 7 days."
           }
         },
         "additionalProperties": false
@@ -1600,6 +2009,142 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "Details": {
+        "type": "object",
+        "description": "What people say about themselves, and prefer. Send all of it: what is missing is\ntaken away.",
+        "required": [
+          "firstName"
+        ],
+        "properties": {
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 3166-1 alpha-2.",
+            "example": "JP"
+          },
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What others see instead of the names.",
+            "maxLength": 200
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A language of the interface. Absent: decide from the browser.",
+            "example": "en"
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "timeZone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An IANA time zone. Absent: decide from the browser.",
+            "example": "Asia/Tokyo"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Device": {
+        "type": "object",
+        "description": "A browser the person has signed in with. A private window, or one whose cookies\nwere cleared, is a new one.",
+        "required": [
+          "id",
+          "current",
+          "sessionCount",
+          "firstSignedInAt",
+          "lastSignedInAt"
+        ],
+        "properties": {
+          "browser": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Firefox"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "The one that makes this request."
+          },
+          "firstSignedInAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lastSignedInAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Given by the person."
+          },
+          "sessionCount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sessions still open on it."
+          },
+          "system": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Android"
+          }
+        }
+      },
+      "DeviceName": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Blank takes the name away.",
+            "maxLength": 60
+          }
+        },
+        "additionalProperties": false
+      },
+      "Devices": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Device"
+            }
           }
         }
       },
@@ -1684,6 +2229,19 @@
         },
         "additionalProperties": false
       },
+      "LinkOnly": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The part of the link after `#`."
+          }
+        },
+        "additionalProperties": false
+      },
       "MemberAccess": {
         "type": "object",
         "required": [
@@ -1719,7 +2277,7 @@
       "NewAccount": {
         "type": "object",
         "required": [
-          "name",
+          "firstName",
           "email",
           "password"
         ],
@@ -1728,8 +2286,16 @@
             "type": "string",
             "format": "email"
           },
-          "name": {
+          "firstName": {
             "type": "string",
+            "maxLength": 200
+          },
+          "lastName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Not everyone has one.",
             "maxLength": 200
           },
           "password": {
@@ -2074,6 +2640,21 @@
           "current": {
             "type": "boolean",
             "description": "The one that makes this request."
+          },
+          "deviceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Absent for sessions from before devices were known."
+          },
+          "deviceName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name its owner gave the device."
           },
           "id": {
             "type": "string",

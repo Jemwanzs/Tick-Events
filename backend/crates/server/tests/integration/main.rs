@@ -7,6 +7,7 @@ mod accounts;
 mod audit;
 mod common;
 mod database;
+mod devices;
 mod http;
 mod jobs;
 mod limits;

@@ -1,21 +1,21 @@
 # Project status
 
-**Updated:** 2026-12-18
+**Updated:** 2026-12-19
 
 | Item | State |
 |---|---|
 | Current phase | P03 Authentication, tenancy and security |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: in progress |
-| Last completed milestone | P03-M5 roles, permissions and workspaces, merged 2026-12-17 (pull request #26). API only, no screens yet |
-| Current milestone | P03-M6 account security, first of two parts: two-step sign-in, recovery codes, confirming identity, changing the password. Implemented on its branch, in review. API only, no screens yet |
+| Last completed milestone | P03-M6 part 1, two-step sign-in and changing the password, merged 2026-12-18 (pull request #27). API only, no screens yet |
+| Current milestone | P03-M6 account security, part 2 (names and preferences, changing the address, staying signed in, known devices, signing out everywhere, recent activity, HTML emails): Implemented on its branch, in review. API only, no screens yet |
 | Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). Deployments wait for CI. No public address, no API or database yet |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: merge the pull request for P03-M6, part 1. Then part 2: profile, changing the address, devices, recent activity, HTML emails** |
+| **Next action** | **Owner: merge the pull request for P03-M6, part 2. Then P03-M9: people and invitations** |
 
 ## Decisions needed now
 
-1. Merging P03-M6 part 1 approves D-156 (15 minutes) and D-157 (password list). D-155 (who may appoint to finance and supervisor roles) can wait until P09.
+1. Nothing blocks the next milestone. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
 2. Before P03-M8: name a real person to review tenant isolation (GAP-033).
 3. Before real email is sent: a domain (DEP-009), verified in your Resend account. Never send the Resend key in chat or commit it.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.

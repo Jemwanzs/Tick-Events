@@ -16,6 +16,7 @@ tickevents-core.workspace = true
 tickevents-email.workspace = true
 tickevents-jobs.workspace = true
 tickevents-limits.workspace = true
+tickevents-tenancy.workspace = true
 tickevents-workspaces.workspace = true
 axum.workspace = true
 getrandom.workspace = true
@@ -34,7 +35,6 @@ uuid.workspace = true
 
 [dev-dependencies]
 tickevents-audit.workspace = true
-tickevents-tenancy.workspace = true
 argon2.workspace = true
 http-body-util.workspace = true
 ring.workspace = true

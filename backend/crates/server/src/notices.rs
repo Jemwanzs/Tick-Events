@@ -8,12 +8,13 @@ use tickevents_accounts::{
     link::{self, Purpose},
     notice::Notice,
 };
-use tickevents_core::clock::Clock;
+use tickevents_core::{clock::Clock, id::UserId};
 use tickevents_email::{Address, Mailer, Message, SendError};
 use tickevents_jobs::{Failure, Job};
+use tickevents_tenancy::JobTx;
 use uuid::Uuid;
 
-use crate::config::WebOrigin;
+use crate::{config::WebOrigin, letter::Letter};
 
 const NOT_YOU: &str = "If it was not you, set a new password now: choose \"Forgot password\" \
                        where you sign in. Then check your account's security settings.";
@@ -32,18 +33,13 @@ impl Notices {
         let user = job.user.ok_or(Failure::Permanent("no_recipient"))?;
 
         let mut tx = job.begin(&self.pool).await?;
-        let person = sqlx::query!(
-            r#"SELECT email, email_verified_at IS NOT NULL AS "verified!"
-                 FROM users WHERE id = $1 AND status = 'active'"#,
-            user.0
-        )
-        .fetch_optional(tx.connection())
-        .await?
-        .ok_or(Failure::Permanent("no_recipient"))?;
-        if notice == Notice::VerifyEmail && person.verified {
-            // Confirmed in the meantime, or asked for without need.
+        let Some(to) = recipient(&mut tx, notice, user).await? else {
             return Ok(());
-        }
+        };
+        let device = match notice {
+            Notice::NewDevice { device } => device_name(&mut tx, device).await?,
+            _ => None,
+        };
         // Made here and not when the job was saved, because a job holds no
         // secrets. If sending fails, the next attempt makes another.
         let secret = match purpose(notice) {
@@ -60,12 +56,12 @@ impl Notices {
         // Not held open while the provider answers.
         tx.commit().await?;
 
-        let to = person
-            .email
+        let to = to
             .parse()
             .map_err(|_| Failure::Permanent("address_not_valid"))?;
+        let letter = self.letter(notice, secret.as_ref(), device.as_deref());
         self.mailer
-            .send(job.id, &self.message(notice, to, secret.as_ref()))
+            .send(job.id, &letter.to(to))
             .await
             .map_err(|error| match error {
                 SendError::Temporary(code) => Failure::Retry(code),
@@ -73,119 +69,202 @@ impl Notices {
             })
     }
 
-    // English only for now. People have no language setting yet. No message
-    // repeats a name, because a stranger may have typed it.
-    fn message(&self, notice: Notice, to: Address, secret: Option<&Secret>) -> Message {
+    // English only for now: the interface has no other language either. No message
+    // repeats a name or an address, because a stranger may have typed it.
+    fn letter(&self, notice: Notice, secret: Option<&Secret>, device: Option<&str>) -> Letter {
         // After `#`, so that the browser never sends the value to a server.
         let link = |path: &str| {
             let secret = secret.map(Secret::expose).unwrap_or_default();
             format!("{}/{path}#{secret}", self.web_origin.as_str())
         };
-        let (subject, text) = match notice {
-            Notice::AccountExists => (
-                "You already have a Tick'Events account",
-                "Someone tried to create a Tick'Events account with this email address, \
-                 but you already have one.\n\n\
-                 If it was you, sign in with your existing password, or reset it if you \
-                 have forgotten it.\n\n\
-                 If it was not you, you don't need to do anything. Your account has not \
-                 changed."
-                    .to_owned(),
-            ),
-            Notice::VerifyEmail => (
-                "Confirm your email address",
-                format!(
-                    "Open this link to confirm your email address and finish creating your \
-                     Tick'Events account:\n\n{}\n\n\
-                     The link works once, for {} hours. You will be asked for the password \
-                     you chose.\n\n\
-                     If you did not create an account, ignore this message. Without the \
-                     link the account cannot be used.",
-                    link("confirm-email"),
+        match notice {
+            Notice::AccountExists => Letter::new("You already have a Tick'Events account")
+                .text(
+                    "Someone tried to use this email address for a Tick'Events account, but \
+                     you already have one.",
+                )
+                .text(
+                    "If it was you, sign in with your existing password, or reset it if you \
+                     have forgotten it.",
+                )
+                .text(
+                    "If it was not you, you don't need to do anything. Your account has not \
+                     changed.",
+                ),
+            Notice::VerifyEmail => Letter::new("Confirm your email address")
+                .text("Confirm your email address to finish creating your Tick'Events account.")
+                .button("Confirm address", link("confirm-email"))
+                .text(format!(
+                    "The link works once, for {} hours. You will be asked for the password you \
+                     chose.",
                     Purpose::VerifyEmail.lifetime().whole_hours(),
+                ))
+                .text(
+                    "If you did not create an account, ignore this message. Without the link \
+                     the account cannot be used.",
                 ),
-            ),
-            Notice::ResetPassword => (
-                "Set a new Tick'Events password",
-                format!(
-                    "Open this link to set a new password for your Tick'Events account:\
-                     \n\n{}\n\n\
-                     The link works once, for {} minutes. You will then be signed out \
-                     everywhere.\n\n\
-                     If you did not ask for this, ignore this message. Your password has \
-                     not changed.",
-                    link("reset-password"),
+            Notice::ResetPassword => Letter::new("Set a new Tick'Events password")
+                .text("You can now set a new password for your Tick'Events account.")
+                .button("Set a new password", link("reset-password"))
+                .text(format!(
+                    "The link works once, for {} minutes. You will then be signed out \
+                     everywhere.",
                     Purpose::ResetPassword.lifetime().whole_minutes(),
+                ))
+                .text(
+                    "If you did not ask for this, ignore this message. Your password has not \
+                     changed.",
                 ),
-            ),
-            Notice::PasswordChanged => (
-                "Your Tick'Events password was changed",
-                "The password of your Tick'Events account was just changed, and other \
-                 devices were signed out.\n\n\
-                 If it was not you, set a new password now, and change the password of \
-                 your email account too."
-                    .to_owned(),
-            ),
-            Notice::SecondStepOn => (
-                "Two-step sign-in is on",
-                format!(
+            Notice::PasswordChanged => Letter::new("Your Tick'Events password was changed")
+                .text(
+                    "The password of your Tick'Events account was just changed, and other \
+                     devices were signed out.",
+                )
+                .text(
+                    "If it was not you, set a new password now, and change the password of your \
+                     email account too.",
+                ),
+            Notice::SecondStepOn => Letter::new("Two-step sign-in is on")
+                .text(
                     "Signing in to your Tick'Events account now takes a code from your \
-                     authenticator app as well as your password. Other devices were signed \
-                     out.\n\n\
-                     Keep your recovery codes somewhere safe. You need one if you lose your \
-                     phone.\n\n{NOT_YOU}"
-                ),
-            ),
-            Notice::SecondStepOff => (
-                "Two-step sign-in is off",
-                format!(
-                    "Signing in to your Tick'Events account now takes only your password. \
-                     Your recovery codes no longer work.\n\n{NOT_YOU}"
-                ),
-            ),
-            Notice::RecoveryCodesReplaced => (
-                "You have new recovery codes",
-                format!(
-                    "New recovery codes were made for your Tick'Events account. The old ones \
-                     no longer work.\n\n{NOT_YOU}"
-                ),
-            ),
-            Notice::RecoveryCodeUsed => (
-                "A recovery code was used",
-                format!(
+                     authenticator app as well as your password. Other devices were signed out.",
+                )
+                .text(
+                    "Keep your recovery codes somewhere safe. You need one if you lose your \
+                     phone.",
+                )
+                .text(NOT_YOU),
+            Notice::SecondStepOff => Letter::new("Two-step sign-in is off")
+                .text(
+                    "Signing in to your Tick'Events account now takes only your password. Your \
+                     recovery codes no longer work.",
+                )
+                .text(NOT_YOU),
+            Notice::RecoveryCodesReplaced => Letter::new("You have new recovery codes")
+                .text(
+                    "New recovery codes were made for your Tick'Events account. The old ones no \
+                     longer work.",
+                )
+                .text(NOT_YOU),
+            Notice::RecoveryCodeUsed => Letter::new("A recovery code was used")
+                .text(
                     "One of your recovery codes was just used in place of a code from your \
-                     authenticator app. It does not work again.\n\n\
-                     If you have lost your phone, turn two-step sign-in off and on again with \
-                     your new one.\n\n{NOT_YOU}"
+                     authenticator app. It does not work again.",
+                )
+                .text(
+                    "If you have lost your phone, turn two-step sign-in off and on again with \
+                     your new one.",
+                )
+                .text(NOT_YOU),
+            Notice::CodesGuessed => Letter::new("Several wrong codes were entered")
+                .text(
+                    "Someone entered several wrong codes for the second step of your \
+                     Tick'Events account. They may know your password. Further attempts are \
+                     slowed down.",
+                )
+                .text(NOT_YOU),
+            Notice::NewDevice { .. } => Letter::new("New sign-in to your account")
+                .text(format!(
+                    "Someone just signed in to your Tick'Events account with a browser we have \
+                     not seen before: {}.",
+                    device.unwrap_or("an unknown one"),
+                ))
+                .text(
+                    "If it was you, you don't need to do anything. Private windows and cleared \
+                     cookies also count as new.",
+                )
+                .text(NOT_YOU),
+            Notice::ConfirmNewAddress { change } => Letter::new("Confirm your new email address")
+                .text("Confirm that your Tick'Events account should use this address from now on.")
+                .button("Confirm new address", link("confirm-new-email"))
+                .text(format!(
+                    "The link works once, for {} hours, where you are signed in.",
+                    Purpose::ChangeEmail(change).lifetime().whole_hours(),
+                ))
+                .text(
+                    "If you did not ask for this, ignore this message. Nothing changes without \
+                     the link.",
                 ),
-            ),
-        };
-        Message {
-            to,
-            subject: subject.to_owned(),
-            text,
+            Notice::AddressChanged { .. } => Letter::new("Your email address was changed")
+                .text(
+                    "Your Tick'Events account now uses another email address. This one no \
+                     longer signs in or receives messages about the account.",
+                )
+                .text(
+                    "If it was not you, someone else can use your account. Contact Tick'Events \
+                     at once.",
+                ),
         }
     }
+}
+
+/// The address to write to, if the message still makes sense.
+async fn recipient(
+    tx: &mut JobTx,
+    notice: Notice,
+    user: UserId,
+) -> Result<Option<String>, Failure> {
+    let person = sqlx::query!(
+        r#"SELECT email, email_verified_at IS NOT NULL AS "verified!"
+             FROM users WHERE id = $1 AND status = 'active'"#,
+        user.0
+    )
+    .fetch_optional(tx.connection())
+    .await?
+    .ok_or(Failure::Permanent("no_recipient"))?;
+    match notice {
+        // Confirmed in the meantime, or asked for without need.
+        Notice::VerifyEmail if person.verified => Ok(None),
+        // Nothing if a newer request took its place, or it was confirmed already.
+        Notice::ConfirmNewAddress { change } => Ok(sqlx::query_scalar!(
+            "SELECT new_email FROM email_changes WHERE id = $1 AND confirmed_at IS NULL",
+            change,
+        )
+        .fetch_optional(tx.connection())
+        .await?),
+        Notice::AddressChanged { change } => Ok(sqlx::query_scalar!(
+            "SELECT old_email FROM email_changes WHERE id = $1",
+            change,
+        )
+        .fetch_optional(tx.connection())
+        .await?),
+        _ => Ok(Some(person.email)),
+    }
+}
+
+/// Such as `Firefox on Android`.
+async fn device_name(tx: &mut JobTx, device: Uuid) -> Result<Option<String>, Failure> {
+    let device = sqlx::query!("SELECT browser, system FROM devices WHERE id = $1", device)
+        .fetch_optional(tx.connection())
+        .await?;
+    Ok(
+        device.and_then(|device| match (device.browser, device.system) {
+            (Some(browser), Some(system)) => Some(format!("{browser} on {system}")),
+            (one, other) => one.or(other),
+        }),
+    )
 }
 
 fn purpose(notice: Notice) -> Option<Purpose> {
     match notice {
         Notice::VerifyEmail => Some(Purpose::VerifyEmail),
         Notice::ResetPassword => Some(Purpose::ResetPassword),
+        Notice::ConfirmNewAddress { change } => Some(Purpose::ChangeEmail(change)),
         Notice::AccountExists
         | Notice::PasswordChanged
         | Notice::SecondStepOn
         | Notice::SecondStepOff
         | Notice::RecoveryCodesReplaced
-        | Notice::RecoveryCodeUsed => None,
+        | Notice::RecoveryCodeUsed
+        | Notice::CodesGuessed
+        | Notice::NewDevice { .. }
+        | Notice::AddressChanged { .. } => None,
     }
 }
 
 /// The message of the `email-check` command.
 pub fn check(to: Address) -> Message {
-    Message {
-        to,
-        subject: "Tick'Events email check".to_owned(),
-        text: "Email from Tick'Events is set up correctly.".to_owned(),
-    }
+    Letter::new("Tick'Events email check")
+        .text("Email from Tick'Events is set up correctly.")
+        .to(to)
 }

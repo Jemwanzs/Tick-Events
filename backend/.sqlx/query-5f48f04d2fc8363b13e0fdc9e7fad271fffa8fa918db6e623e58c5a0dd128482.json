@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id, c.new_email\n               FROM email_tokens t\n               JOIN email_changes c ON c.user_id = t.user_id AND c.id = t.email_change_id\n              WHERE t.user_id = $1 AND t.secret_hash = $2 AND t.expires_at > $3\n                AND c.confirmed_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "email_changes",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "new_email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "email_changes",
+            "name": "new_email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5f48f04d2fc8363b13e0fdc9e7fad271fffa8fa918db6e623e58c5a0dd128482"
+}
