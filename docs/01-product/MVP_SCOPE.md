@@ -21,7 +21,7 @@ The MVP must let a Kenyan organizer, without developer help, publish a free or p
 | Finance | Ledger, reconciliation, refunds, settlement tracking, exports | Event expenses, profitability, accounting links | |
 | Admission | PWA scanner, manual codes, gates, overrides, authorized re-entry | Zones and session entitlements, certified hardware scanners | Offline mode, if approved |
 | Communications | Transactional email | SMS, WhatsApp, reminders, campaigns | |
-| Console | Tenants, plans, payment exceptions, audit | Feature flags by market, support tooling | |
+| Console | Tenants, people, plans, markets, feature flags, support cases, notices, payment exceptions, audit (widened by P005, D-151) | Timed access to a customer's workspace for support | |
 | Partners | None | Sponsors, exhibitors, partner portal | |
 | Reports | Dashboard basics, CSV export | Advanced analytics | Predictive |
 | Language | English, with all text externalized | Swahili, other languages | Right-to-left |

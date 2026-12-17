@@ -1,0 +1,150 @@
+# Phase 04 plan: platform owner console, global administration and SaaS governance
+
+**Status:** Proposed. Requested by Development Prompt 005 (P005, [full text](../10-project-governance/prompts/P005.md), D-031). Work starts when Phase 03 is complete and its report is approved, as P005 §2 and P004 §48 require. P03-M8 checks this plan against what Phase 03 really delivered before work begins. Every section of P005 is mapped in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p005-section-map).
+
+## Objective
+
+SyncScore can run Tick'Events from one secure console: customers, staff, markets, plans, features, support, notices and security. Every later module reads its settings from here, so none needs its own copy.
+
+## Scope
+
+**In:** the tenant register and Organizer 360, workspace states and controlled creation, the register of people, staff management, approvals by a second person, markets, currencies, languages, platform settings, the integration registry, plans with versions, entitlements, feature flags, subscription and discount records, the verification queue, legal document versions, support cases, announcements and banners, template versions, dashboard, security centre, system health and audit search.
+
+**Out:**
+
+| Left out | Belongs to |
+|---|---|
+| Public onboarding, sending verification documents, file uploads | P05 |
+| Event register and event moderation | P06 |
+| Calculating fees on real orders, ledger, invoices, settlement, provider connections | P09 |
+| Charging subscriptions, automatic renewal or restriction for non-payment | P12 |
+| SMS, WhatsApp, push, campaigns | P11 |
+| Signing in as a customer | Not planned (P005 §12, §28) |
+| Incident and monitoring suites | Not claimed. P13 chooses monitoring |
+
+A module that waits for a later phase has no menu item in the normal build. A figure whose source does not exist says "Not available yet", never zero.
+
+## What it needs first
+
+| Needed | From | Without it |
+|---|---|---|
+| Staff roles, required two-step sign-in, first owner, confirming identity again | P03-M6, M10 | Nothing here can start |
+| Workspace states, permissions on every route, invitations | P03-M5, M9 | No tenant register or staff invitations |
+| D-146 to D-154, D-217 and D-227 | Owner | See the [decision log](../10-project-governance/DECISION_LOG.md) |
+| API and database on Railway, at least a staging copy | Owner: cost, region (D-203), D-107, D-119 | Everything is built and tested, but SyncScore cannot use the console |
+| A domain and a Resend account | Owner (DEP-009) | No email to customers; notices show inside the product only |
+| A second person at SyncScore with approval rights | Owner (GAP-041) | The waiting period of D-148 applies |
+
+## Design rules
+
+1. **One source for each fact.** The console reads the same tables as the workspace. Totals are counted, not typed in.
+2. **One way to decide access.** A central check answers "may this person use this feature here?". Modules ask it and never compare plans themselves.
+3. **Published settings do not change.** Plans, legal documents and templates get a new version. What a customer agreed to stays readable.
+4. **Sensitive actions are requests.** They carry a reason, are approved by someone else, are checked again when carried out, and run once.
+5. **The console has its own database paths.** Each read or change across workspaces is a narrow, named and audited function. There is no general way round tenant isolation (P004 §8).
+6. **No extra infrastructure.** PostgreSQL holds the queue and outbox (D-112); one backend, no separate services.
+
+### Who may use a feature (D-150)
+
+All of these must say yes, checked in this order. The first "no" is the answer, and the reason is recorded.
+
+| # | Question | Source |
+|---|---|---|
+| 1 | Is the person signed in, with the second step where required? | Sessions |
+| 2 | Is the workspace in a state that allows it? | Workspace state and security restriction |
+| 3 | Is the country open for it? | Market |
+| 4 | Is the feature switched on? | Flag |
+| 5 | Does the plan include it, within its limits? | Entitlement |
+| 6 | Does the person's role allow it, for this event or gate? | Permission |
+
+A flag can switch a feature off or limit who sees it. It can never grant a permission or skip a security control. Where several flag rules fit, "off for everyone" wins; then the rule for the workspace, the plan, the country and the general setting, in that order. Two rules for the same target are refused when saved. An unknown flag is off.
+
+### Approvals (D-147, D-148)
+
+| State | Moves to |
+|---|---|
+| Pending | Approved, rejected, returned, cancelled, expired |
+| Returned | Pending, cancelled |
+| Approved | Carried out, failed, expired |
+| Rejected, cancelled, expired, carried out, failed | None; start a new request |
+
+Needs a second person: changing a platform owner or high-privilege role, suspending or closing a workspace, commercial overrides above a set limit, publishing prices, opening a market, changing integration credentials, broad announcements, and loosening a security rule.
+
+**At once, reviewed afterwards:** stopping an account, a session or a workspace to contain an attack. The review is recorded within the period set in settings.
+
+## Money rules
+
+- Prices are whole minor units with a currency. Percentages are whole basis points: 2.5% is 250 (D-149). No floating point.
+- A currency's decimal places come from the ISO 4217 table already in `money.rs`: KES 2, UGX 0.
+- The calculator takes the rounding rule as an input and has no hidden default. Until the accountant decides (D-219), it serves previews and tests only.
+- Order of calculation, proposed for tests: base price, then one discount of the highest priority, then fees. Discounts do not add up unless both say so. A result below zero is refused, not set to zero.
+- The example plans of P005 §15 are test data for development. They are never seeded elsewhere or shown to customers (D-202).
+
+## Data
+
+P005 §39 lists possible tables and asks to reuse what exists.
+
+| P005 | Here | Isolation |
+|---|---|---|
+| Tenant, user, role, session, audit | Existing tables | Unchanged |
+| `platform_settings` | `platform_settings`: typed keys, checked in code, with history | Platform |
+| `market_configurations`, `currency_configurations`, `language_configurations` | `markets`, `market_currencies`, `market_languages`. Codes and decimal places stay in code; the tables hold our choices | Platform |
+| `commercial_plans`, `_versions`, `plan_entitlements` | `plans`, `plan_versions`, `plan_prices`, `plan_entitlements` | Platform |
+| `tenant_subscriptions`, `commercial_adjustments` | Same names | `tenant_id`, forced policies |
+| `feature_flags`, `_assignments` | `feature_flags`, `feature_flag_rules` | Platform |
+| `integration_registry`, `_configurations` | `integrations`, `integration_configurations`. Secrets are encrypted in a separate table that no list reads | Platform; organizers' own arrive in P09 with `tenant_id` |
+| `organizer_verification_*` | `verification_cases`, `verification_requirements` | Cases: `tenant_id` |
+| `support_cases`, `_messages` | Same names. Internal notes are in their own table, so no customer query can return one | `tenant_id`, or the person when there is no workspace |
+| `platform_announcements` | `announcements`, for notices and banners | Platform; only the person's own matches are returned |
+| `notification_templates` | `templates`, `template_versions` | Platform |
+| `legal_documents`, `_versions` | Same names, plus `legal_acceptances` | Acceptances: own rows |
+| `administrative_approval_requests`, `_actions` | `approval_requests`, `approval_actions`. Workspaces use the same engine later (D-029) | Platform rows and `tenant_id` rows kept apart |
+| `security_incidents` | Same name | Platform |
+
+## Milestones
+
+P005 §43 in the order its parts depend on each other. Approvals and settings move forward, because suspension, pricing and markets use them. Larger milestones may take more than one pull request.
+
+| ID | Content | P005 | Done when |
+|---|---|---|---|
+| P04-M1 | Review of Phase 03; administrative threat model; ADRs for approvals, access checks and console data paths; `platform.*` permissions; the real console shell with the new menu | 04.1; §4, §5, §41 | A tenant owner gets 404 everywhere; each staff role sees only its own items |
+| P04-M2 | Approvals; platform settings with history; staff register, invitations, roles, access history | §13, §36, §37 | Every approval test of §44 passes, including a double click and a lost right |
+| P04-M3 | Tenant register, Organizer 360, states, controlled creation; register of people, restriction, ending sessions | 04.2; §7 to §10, §12 | Failed creation leaves nothing behind; suspension stops the next request; personal data is masked and each reveal is audited |
+| P04-M4 | Markets, currencies, languages, integration registry with protected secrets | 04.3; §21 to §25 | No country is open by default; no answer ever contains a secret |
+| P04-M5 | Plans, versions, prices, calculator, entitlements, flags, subscriptions, discounts | 04.4; §14 to §20 | Generated money cases pass in 0, 2 and 3 decimal currencies; a published version cannot change; nothing charges |
+| P04-M6 | Verification queue; legal documents with versions and acceptance | 04.5; §11, §32 | Every decision has a reason; only a reviewed document can be published |
+| P04-M7 | Support cases; announcements and banners; template versions | 04.6; §27 to §31 | A customer never receives an internal note; a banner reaches only its audience and ends on time |
+| P04-M8 | Dashboard, security centre, system health, audit search | 04.7; §6, §33 to §35 | Each figure has a source and a definition; no green state without a check behind it |
+| P04-M9 | Integration, security and regression tests, screenshots, report, Phase 05 plan | 04.8; §44, §45, §50 | Findings closed or recorded; work stops for approval |
+
+Each milestone brings its own screens, tested at 320, 768 and 1280px, in both themes and by keyboard. Registers become cards on a phone, with the P02 components.
+
+## Acceptance criteria
+
+- **P04-A1** No console route answers anyone without an active staff role, two-step sign-in and the permission it declares. Tenant owners get 404.
+- **P04-A2** Nobody approves their own request. An approved request runs once, and only if it is still allowed.
+- **P04-A3** The last platform owner cannot be removed, and no staff member can raise their own rights.
+- **P04-A4** A workspace is created completely or not at all. Its owner arrives by invitation or with a confirmed account, never with a shared password.
+- **P04-A5** Suspending and restoring take effect at the next request, in the API as well as on screen.
+- **P04-A6** Personal data is masked by default. Seeing it needs a permission and a reason, and leaves a record.
+- **P04-A7** A published plan, legal document or template cannot change. Earlier versions stay readable.
+- **P04-A8** The access check gives the same answer for the same facts, and no flag can grant what a permission refuses.
+- **P04-A9** Money tests pass without floating point, and nothing can charge anyone.
+- **P04-A10** A market, plan or integration is off until it is deliberately opened.
+- **P04-A11** Support cases, notes and notices never reach another workspace.
+- **P04-A12** Every sensitive action has an audit record with actor, target, reason, result and request number, without secrets.
+- **P04-A13** Figures without a source are marked unavailable.
+- **P04-A14** Every scenario in P005 §44 has an automated test, or a recorded reason why not.
+- **P04-A15** Every check of Phases 01 to 03 still passes, and first-load JavaScript for visitors stays within 150 KB.
+- **P04-A16** The report covers P005 §50, parts A to O.
+
+## Risks
+
+| Risk | Response |
+|---|---|
+| The console becomes a way round tenant isolation | Rule 5; the isolation suite also runs against console paths; independent review |
+| Much configuration before any event exists, so some choices prove wrong | Build what the next phases read, keep versions, and change by a new version |
+| Only one person can approve | D-148; name a second person (GAP-041) |
+| Suspension harms ticket holders | D-227; no link between subscription state and admission |
+| The phase is large | Nine milestones, each useful and reviewable alone |
+| Legal texts and prices arrive late | The tools work with drafts; publishing waits for approval |

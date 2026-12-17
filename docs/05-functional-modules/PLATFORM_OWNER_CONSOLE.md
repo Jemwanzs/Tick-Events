@@ -1,6 +1,6 @@
 # Platform owner console (X05)
 
-**Status:** Outline. A separate console for authorized SyncScore administrators is Approved (P001 §10). Details Proposed. Foundation in P04; extended in P09, P12 and P13.
+**Status:** Outline. A separate console for authorized SyncScore administrators is Approved (P001 §10). Details Proposed in the [Phase 04 plan](../07-development/PHASE_04_PLAN.md). Built in P04; extended in P05, P06, P09, P11, P12 and P13.
 
 ## Purpose
 
@@ -8,28 +8,32 @@ Lets SyncScore run the platform: tenants, plans, configuration, security, operat
 
 ## Functions
 
-| Area | P04 foundation | Later |
-|---|---|---|
-| Tenants | List, view status, suspend, restore | Verification review |
-| Staff | Roles, multi-factor enforcement, sessions | |
-| Configuration | Market profiles, feature switches | Rates and plans (P09, P12) |
-| Audit | Search platform actions | Alerts |
-| Payments | | Exception queue, provider health (P09) |
-| Billing | | Subscriptions, invoices (P12) |
-| Operations | System health summary | Job failures, message delivery |
-| Reports | Tenant and event counts | Platform revenue from the ledger |
+Requested in detail by Development Prompt 005; milestones are in [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md#milestones).
 
-## Navigation (Proposed, P003 §14)
+| Area | P04 | Later |
+|---|---|---|
+| Organizers | Register, Organizer 360, states, controlled creation, verification queue | Documents (P05), events (P06), sales (P09) |
+| People | Register, restrict and restore, end sessions | |
+| Staff | Register, invitations, roles, access history, approvals by a second person | |
+| Commercial | Plans with versions, entitlements, subscription and discount records | Fees on orders (P09), charging and invoices (P12) |
+| Configuration | Markets, currencies, languages, settings, feature flags, integration registry | Provider connections (P09, P11) |
+| Operations | Support cases, announcements, banners, templates, system health | Payment exceptions (P09), other channels (P11), maintenance switches (P13) |
+| Governance | Security centre, audit search, legal document versions | Monitoring and alerts (P13) |
+| Reports | Counts of organizers, people and cases | Events (P06), platform revenue from the ledger (P12) |
+
+## Navigation (Proposed, D-152)
 
 | Group | Items |
 |---|---|
-| Platform Overview | Global Dashboard, Platform Analytics |
-| Business Management | Organizers & Tenants, Events Overview, Subscription Management, Billing & Revenue |
-| Operations | Payment Exceptions, Support Centre, System Activity |
-| Security & Governance | Security Centre, Audit Logs, Compliance, Platform Configuration |
-| Platform Management | Feature Flags, Brand & Templates, Integrations, Country & Market Settings, Platform Administrators |
+| Overview | Global Dashboard, Platform Analytics, Activity Centre |
+| Business Management | Organizers & Tenants, Platform Users, Events Overview, Organizer Verification |
+| Commercial Management | Plans & Pricing, Subscriptions, Billing & Invoices, Revenue Overview, Discounts & Promotions |
+| Global Configuration | Countries & Markets, Currencies, Languages, Feature Management, Integrations |
+| Operations | Support Centre, Communications, System Health, Operational Exceptions |
+| Security & Governance | Security Centre, Platform Administrators, Roles & Permissions, Audit Logs, Compliance |
+| Platform Settings | General Settings, Brand & Templates, Legal Documents, Maintenance, Developer & System Information |
 
-These are navigation proposals, not built functions. The shell (P02-M7, regrouped in P02-M10) is dark with the platform logo, so it is never mistaken for a customer's workspace. Items have stable `X05.*` ids. Access will be enforced by the backend; there is no temporary bypass, and the preview has no data.
+An item appears only when its function is built and the person may use it. Today's shell (P02-M7, regrouped in P02-M10) still shows the older groups of P003 §14, only in developer previews; P04-M1 replaces them. The shell is dark with the platform logo, so it is never mistaken for a customer's workspace. Items keep stable `X05.*` ids. The backend enforces access, and the preview has no data.
 
 ## Access rules (Proposed)
 
@@ -37,8 +41,8 @@ These are navigation proposals, not built functions. The shell (P02-M7, regroupe
 2. Attendee personal data is hidden by default.
 3. Viewing it needs a reason and a support reference. Access is time-limited and audited.
 4. Staff cannot sign in as a customer. Any future support view must be read-only, time-limited and visible to the tenant (D-217).
-5. Suspending a tenant, changing rates and resolving money exceptions need a second approver.
-6. Nobody approves their own request.
+5. Suspending a tenant, changing rates and resolving money exceptions need a second approver. The full list, and what happens at once in an attack, is in the [plan](../07-development/PHASE_04_PLAN.md#approvals-d-147-d-148).
+6. Nobody approves their own request. D-148 covers the time when SyncScore has only one approver.
 
 ## Suspending a tenant
 

@@ -20,7 +20,7 @@ Identifiers used throughout:
 | T | Threats | [THREAT_MODEL](06-security-and-compliance/THREAT_MODEL.md) |
 | C | Compliance items | [COMPLIANCE_REGISTER](06-security-and-compliance/COMPLIANCE_REGISTER.md) |
 | TD | Accepted technical debt | [TECHNICAL_DEBT_REGISTER](10-project-governance/TECHNICAL_DEBT_REGISTER.md) |
-| P001 §n to P004 §n, IMG-nn | Source material | [PROMPT_REGISTER](10-project-governance/PROMPT_REGISTER.md), [REQUIREMENTS_TRACEABILITY](10-project-governance/REQUIREMENTS_TRACEABILITY.md) |
+| P001 §n to P005 §n, IMG-nn | Source material | [PROMPT_REGISTER](10-project-governance/PROMPT_REGISTER.md), [REQUIREMENTS_TRACEABILITY](10-project-governance/REQUIREMENTS_TRACEABILITY.md) |
 
 ## 01 Product
 
@@ -96,6 +96,7 @@ Start at the [module documentation guide](05-functional-modules/README.md), whic
 | [PHASE_02_PLAN](07-development/PHASE_02_PLAN.md) | Phase 02: plan and amendment |
 | [PHASE_02_REPORT](07-development/PHASE_02_REPORT.md) | Phase 02: results, gaps and screenshots |
 | [PHASE_03_PLAN](07-development/PHASE_03_PLAN.md) | Current phase |
+| [PHASE_04_PLAN](07-development/PHASE_04_PLAN.md) | Phase 04, proposed |
 | [ENGINEERING_STANDARDS](07-development/ENGINEERING_STANDARDS.md) | Code standards |
 | [DEVELOPMENT_WORKFLOW](07-development/DEVELOPMENT_WORKFLOW.md) | The 16-step workflow |
 | [GIT_WORKFLOW](07-development/GIT_WORKFLOW.md) | Branches, commits, protection |

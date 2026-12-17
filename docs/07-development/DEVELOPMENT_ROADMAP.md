@@ -4,24 +4,26 @@
 
 ## Sequence
 
-| Phase | Name | Depends on | Status |
-|---|---|---|---|
-| P00 | Project planning and initialization | – | Verified; approved 2026-12-12 |
-| P01 | Full-stack foundation | P00 | Verified; approved 2026-12-13 (D-018) |
-| P02 | Brand identity, responsive design system and application experience | P01 | Approved 2026-12-17 with manual checks open ([report](PHASE_02_REPORT.md), D-027) |
-| P03 | Authentication, tenancy and security | P01, P02 | In progress ([plan](PHASE_03_PLAN.md), D-027; extended by P004, D-030) |
-| P04 | Platform owner console foundation | P03 | Planned |
-| P05 | Organizer onboarding and workspace | P03 | Planned |
-| P06 | Event Book and Event Studio | P05 | Planned |
-| P07 | Design Studio and public marketplace | P06 | Planned |
-| P08 | Registration, ticketing and attendee management | P06, P07 | Planned |
-| P09 | Payment integrations and financial integrity | P08, D-201 | Planned |
-| P10 | Access control and scanner | P08 | Planned |
-| P11 | Event operations and communications | P08 | Planned |
-| P12 | Analytics, finance and subscriptions | P09 | Planned |
-| P13 | Comprehensive QA, UAT and production readiness | P09, P10, MVP parts of P12 | Planned |
-| P14 | Controlled commercial launch | P13 | Planned |
-| P15 | Post-launch enhancements and global expansion | P14 | Planned |
+| Phase | Prompt | Name | Depends on | Status |
+|---|---|---|---|---|
+| P00 | 001 | Project planning and initialization | – | Verified; approved 2026-12-12 |
+| P01 | 002 | Full-stack foundation | P00 | Verified; approved 2026-12-13 (D-018) |
+| P02 | 003 | Brand identity, responsive design system and application experience | P01 | Approved 2026-12-17 with manual checks open ([report](PHASE_02_REPORT.md), D-027) |
+| P03 | 004 | Authentication, tenancy and security | P01, P02 | In progress ([plan](PHASE_03_PLAN.md), D-027; extended by P004, D-030; D-136 to D-145 approved) |
+| P04 | 005 | Platform owner console, global administration and SaaS governance | P03 | Plan proposed ([plan](PHASE_04_PLAN.md), P005) |
+| P05 | 006 | Organizer onboarding and workspace | P03 | Planned |
+| P06 | 007 | Event Book and Event Studio | P05 | Planned |
+| P07 | 008 | Design Studio and public marketplace | P06 | Planned |
+| P08 | 009 | Registration, ticketing and attendee management | P06, P07 | Planned |
+| P09 | 010 | Payment integrations and financial integrity | P08, D-201 | Planned |
+| P10 | 011 | Access control and scanner | P08 | Planned |
+| P11 | 012 | Event operations and communications | P08 | Planned |
+| P12 | 013 | Analytics, finance and subscriptions | P09 | Planned |
+| P13 | 014 | Comprehensive QA, UAT and production readiness | P09, P10, MVP parts of P12 | Planned |
+| P14 | 015 | Controlled commercial launch | P13 | Planned |
+| P15 | 016 | Post-launch enhancements and global expansion | P14 | Planned |
+
+"Prompt" is the number of the owner's development prompt for that phase. The owner's 16-step journey (IMG-26, 2026-12-17) uses these numbers and matches the phases one for one, so nothing is renumbered. Its step 008 names the Event Design Studio only; public event pages stay in P07 (D-154).
 
 Two earlier plans exist: seven phases over 22 weeks (IMG-12) and a 15-step journey (IMG-20). The journey matches this sequence, with numbers shifted by one. The 22-week plan is superseded as a structure and its duration is not endorsed.
 
@@ -76,12 +78,12 @@ The sections below add what is specific.
 - **Testing:** isolation suite TEN-1 to TEN-7, role matrix, session and recovery abuse cases.
 - **Acceptance:** S-1, S-2, S-5 and S-6 pass; an independent review of the isolation design is completed.
 
-## P04 Platform owner console foundation
+## P04 Platform owner console and SaaS governance
 
-- **Objective:** SyncScore can manage the platform without casual access to customer data.
-- **Scope:** tenant list and status, market profiles, feature switches, audit search, security centre. Staff accounts and their required two-step sign-in come from P03 (D-141).
-- **Exclusions:** billing, payment exceptions, signing in as a customer.
-- **Dependencies:** D-217, D-227.
+- **Objective:** SyncScore runs the platform from one console, without casual access to customer data. Full detail in [PHASE_04_PLAN](PHASE_04_PLAN.md).
+- **Scope:** organizer and people registers, approvals by a second person, markets, plans and entitlements as settings, feature flags, verification queue, support cases, notices, legal document versions, dashboard, security centre, system health, audit search. Staff accounts and their required two-step sign-in come from P03 (D-141).
+- **Exclusions:** charging, invoices, payment exceptions, events, signing in as a customer.
+- **Dependencies:** D-146 to D-154, D-217, D-227.
 - **Testing:** tenant users cannot reach any console endpoint; reason and time limit enforced.
 - **Acceptance:** criteria in [PLATFORM_OWNER_CONSOLE](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md).
 
