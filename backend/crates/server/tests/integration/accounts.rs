@@ -21,14 +21,15 @@ use uuid::Uuid;
 
 use crate::{
     common::{TestDatabase, WEB_ORIGIN},
+    second_step,
     tenancy::{code, count},
 };
 
 pub const START: OffsetDateTime = datetime!(2027-02-20 06:00 UTC);
 const COOKIE: &str = "__Host-tickevents-session";
-const ANA: &str = "ana@example.test";
-const PASSWORD: &str = "plum kettle orbit";
-const OTHER: &str = "quiet lantern ferry";
+pub const ANA: &str = "ana@example.test";
+pub const PASSWORD: &str = "plum kettle orbit";
+pub const OTHER: &str = "quiet lantern ferry";
 
 pub struct Reply {
     pub status: StatusCode,
@@ -38,7 +39,7 @@ pub struct Reply {
 
 impl Reply {
     /// The session value the browser would keep.
-    fn cookie(&self) -> String {
+    pub fn cookie(&self) -> String {
         let cookie = self.headers["set-cookie"].to_str().unwrap();
         let (pair, _) = cookie.split_once(';').unwrap();
         let (name, value) = pair.split_once('=').unwrap();
@@ -116,7 +117,7 @@ impl Site {
             .await
     }
 
-    async fn call_from(
+    pub async fn call_from(
         &self,
         address: &str,
         method: Method,
@@ -146,29 +147,29 @@ impl Site {
         self.send(request.body(body).unwrap()).await
     }
 
-    async fn post(&self, path: &str, body: Value) -> Reply {
+    pub async fn post(&self, path: &str, body: Value) -> Reply {
         self.call(Method::POST, path, "", Some(body)).await
     }
 
-    async fn register(&self, email: &str, password: &str) -> Reply {
+    pub async fn register(&self, email: &str, password: &str) -> Reply {
         let body = json!({ "name": "Ana", "email": email, "password": password });
         self.post("registrations", body).await
     }
 
-    async fn sign_in(&self, email: &str, password: &str) -> Reply {
+    pub async fn sign_in(&self, email: &str, password: &str) -> Reply {
         let body = json!({ "email": email, "password": password });
         self.post("sessions", body).await
     }
 
     /// The account's status for a session value.
-    async fn status(&self, session: &str) -> StatusCode {
+    pub async fn status(&self, session: &str) -> StatusCode {
         self.call(Method::GET, "account", session, None)
             .await
             .status
     }
 
     /// Sends what is waiting and returns it, oldest first.
-    async fn mail(&self) -> Vec<String> {
+    pub async fn mail(&self) -> Vec<String> {
         while self.worker.run_next().await.unwrap() {}
         let Ok(files) = std::fs::read_dir(&self.folder) else {
             return Vec::new();
@@ -187,7 +188,7 @@ impl Site {
     }
 
     /// The value in the only message waiting, which must link to this page.
-    async fn link(&self, page: &str) -> String {
+    pub async fn link(&self, page: &str) -> String {
         let mail = self.mail().await;
         assert_eq!(mail.len(), 1, "{mail:#?}");
         link_in(&mail[0], page)
@@ -215,7 +216,7 @@ impl Site {
         UserId(id)
     }
 
-    async fn rows_of(&self, email: &str, table: &str) -> i64 {
+    pub async fn rows_of(&self, email: &str, table: &str) -> i64 {
         let user = self.user_id(email).await;
         let mut tx = UserTx::begin(&self.database.pool, user).await.unwrap();
         count(tx.connection(), table).await
@@ -532,7 +533,7 @@ async fn links_work_once_for_their_own_purpose_and_in_time() {
 
     // A refused password does not use the link up.
     let reply = site
-        .post("password-resets/confirm", body(&reset, "1qaz2wsx3edc"))
+        .post("password-resets/confirm", body(&reset, "1qaz2wsx3edc4rfv"))
         .await;
     assert_eq!(reply.body["errors"][0]["code"], "TOO_COMMON");
 
@@ -820,9 +821,18 @@ async fn the_database_gives_up_no_credentials() {
     let site = Site::open().await;
     let session = site.member(ANA).await;
     let stranger = site.member("ben@example.test").await;
+    let (app, codes) = second_step::turn_on(&site, &session).await;
+    site.mail().await;
     site.post("password-resets", json!({ "email": ANA })).await;
     let token = site.link("reset-password").await;
-    let tables = ["users", "user_passwords", "sessions", "email_tokens"];
+    let tables = [
+        "users",
+        "user_passwords",
+        "sessions",
+        "email_tokens",
+        "user_factors",
+        "recovery_codes",
+    ];
 
     // With nobody named, the application sees nothing.
     let mut connection = site.database.pool.acquire().await.unwrap();
@@ -834,7 +844,7 @@ async fn the_database_gives_up_no_credentials() {
     // Each person sees their own rows alone.
     let ben = site.user_id("ben@example.test").await;
     let mut tx = UserTx::begin(&site.database.pool, ben).await.unwrap();
-    for (table, rows) in tables.into_iter().zip([1, 1, 1, 0]) {
+    for (table, rows) in tables.into_iter().zip([1, 1, 1, 0, 0, 0]) {
         assert_eq!(count(tx.connection(), table).await, rows, "{table}");
     }
     let ana = site.user_id(ANA).await;
@@ -858,7 +868,7 @@ async fn the_database_gives_up_no_credentials() {
 
     // Looking someone up by address shows that row and no other table.
     let mut tx = LookupTx::email(&site.database.pool, ANA).await.unwrap();
-    for (table, rows) in tables.into_iter().zip([1, 0, 0, 0]) {
+    for (table, rows) in tables.into_iter().zip([1, 0, 0, 0, 0, 0]) {
         assert_eq!(count(tx.connection(), table).await, rows, "{table}");
     }
     drop(tx);
@@ -875,6 +885,8 @@ async fn the_database_gives_up_no_credentials() {
                  (SELECT string_agg(p::text, ' ') FROM user_passwords p),
                  (SELECT string_agg(s::text, ' ') FROM sessions s),
                  (SELECT string_agg(t::text, ' ') FROM email_tokens t),
+                 (SELECT string_agg(f::text, ' ') FROM user_factors f),
+                 (SELECT string_agg(c::text, ' ') FROM recovery_codes c),
                  (SELECT string_agg(e::text, ' ') FROM account_events e),
                  (SELECT string_agg(j::text, ' ') FROM jobs j))",
         )
@@ -885,8 +897,12 @@ async fn the_database_gives_up_no_credentials() {
         text
     };
     assert!(all.contains("$argon2id$"));
-    for secret in [&session, &stranger, &token, PASSWORD] {
-        assert!(!all.contains(secret));
+    let app = app.iter().map(|byte| format!("{byte:02x}")).collect();
+    for secret in [session, stranger, token, PASSWORD.to_owned(), app] {
+        assert!(!all.contains(&secret));
+    }
+    for code in codes {
+        assert!(!all.contains(&code) && !all.contains(&code.replace('-', "")));
     }
     site.close().await;
 }

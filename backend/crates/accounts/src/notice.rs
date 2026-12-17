@@ -21,8 +21,13 @@ pub enum Notice {
     VerifyEmail,
     /// A link that sets a new password.
     ResetPassword,
-    /// So that the owner notices a change they did not make.
+    // The rest are so that the owner notices a change they did not make.
     PasswordChanged,
+    SecondStepOn,
+    SecondStepOff,
+    RecoveryCodesReplaced,
+    /// Someone signed in, or confirmed who they are, with a recovery code.
+    RecoveryCodeUsed,
 }
 
 /// Saves the notice with the caller's change, for the person it acts for.

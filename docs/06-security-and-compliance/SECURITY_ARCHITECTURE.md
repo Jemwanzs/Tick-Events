@@ -1,12 +1,12 @@
 # Security architecture
 
-**Status:** Required control areas are Approved (P001 §12). Specific choices are Proposed. The Phase 01 baseline exists (security headers, limits, an unprivileged database login, supply-chain checks), and tenant isolation in the database since P03-M1, and accounts and sessions since P03-M4. Two-step sign-in and permissions follow in [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md). Threats are in [THREAT_MODEL](THREAT_MODEL.md); tests are in [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md).
+**Status:** Required control areas are Approved (P001 §12). Specific choices are Proposed. The Phase 01 baseline exists (security headers, limits, an unprivileged database login, supply-chain checks), and tenant isolation in the database since P03-M1, and accounts and sessions since P03-M4. Roles and permissions exist since P03-M5, and two-step sign-in since P03-M6. Threats are in [THREAT_MODEL](THREAT_MODEL.md); tests are in [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md).
 
 ## Identity
 
 | Control | Choice | Phase |
 |---|---|---|
-| Passwords | Argon2id, tuned on the host. Minimum 12 characters, checked against known breached passwords, no forced periodic change | P03 |
+| Passwords | Argon2id, tuned on the host. Minimum 15 characters (D-136), checked against known breached passwords, no forced periodic change | P03 |
 | Multi-factor | Authenticator app first, passkeys next. Mandatory for platform staff; strongly encouraged for owners and finance roles. SMS is not the only factor for privileged users | P03 |
 | Sessions | Random identifier in a `Secure`, `HttpOnly`, `SameSite` cookie; only a hash is stored; idle and absolute limits; new identifier after sign-in or privilege change (D-111) | P03 |
 | Recovery | Single-use, short-lived links; all sessions ended after reset; same response whether or not the account exists | P03 |
@@ -31,11 +31,34 @@ The `accounts` crate holds the rules; `http/accounts.rs` holds the endpoints.
 | The cookie is `__Host-tickevents-session`: `Secure`, `HttpOnly`, `SameSite=Strict`, this host only | Development has no HTTPS, so there it has a plain name and no `Secure` |
 | Every change must come from a page at `WEB_ORIGIN` | Stops forged requests from other sites. Provider callbacks will need their own check |
 
-**Passwords** are 12 to 128 characters and hashed with Argon2id (19 MiB, two passes). They are refused if they are the person's own address or one of 72,540 common breached passwords. That list comes from [SecLists](https://github.com/danielmiessler/SecLists) (MIT), holds fingerprints only and ships with the server (`scripts/breached-passwords.mjs`). Measure the hashing on the host and raise it before launch.
+**Passwords** are 15 to 128 characters and hashed with Argon2id (19 MiB, two passes). They are refused if they are the person's own address or one of 145,701 breached passwords of that length (D-157). That list comes from [SecLists](https://github.com/danielmiessler/SecLists) (MIT), holds fingerprints only and ships with the server (`scripts/breached-passwords.mjs`). Measure the hashing on the host and raise it before launch: a hash made with older settings is replaced when its owner next signs in.
 
 **The database** lets a transaction without a signed-in person see one row: the account with the address it was given, or the session or link with the hash it was given. Password hashes live in their own table.
 
 **Not recorded:** failed sign-ins are counted for the limits, but not added to the account's history.
+
+### Two-step sign-in and confirming identity (P03-M6)
+
+A person adds an authenticator app (RFC 6238: six digits, every 30 seconds) and gets ten recovery codes. `second_step.rs` in the `accounts` crate holds the rules.
+
+| Rule | Reason |
+|---|---|
+| A session can start only with a value that the second step alone can make | No way in, now or later, can forget the step. An old link from an email stops there too |
+| Signing in sends address, password and code together. Without a code the answer is `SECOND_STEP_NEEDED`, and only after the right password | Nothing half signed in is stored, and a stranger cannot find out who uses a second step |
+| Each code works once, even in parallel requests, and never after a newer one. The codes just before and after now count as well | Clocks differ a little. A code seen over a shoulder is worthless |
+| After 5 wrong codes, waits from 30 seconds to 15 minutes, for the account as a whole | About 100 guesses a day, of a million |
+| Recovery codes have 80 random bits, work once, and are stored as hashes | Too many to try, even with a copy of the database |
+| Turning it on ends every other session | They started without it |
+| Recovery by email leaves the second step as it is | Reading someone's email is not enough |
+| Each change, and each use of a recovery code, sends the owner one email | They notice what they did not do |
+
+**The app's secret** is encrypted (AES-256-GCM) for its owner's row, so a copy of it in another row does not open. The key is in `ENCRYPTION_KEYS`, outside the database.
+
+To replace the key: put the new one first, keep the old one after a comma, and restart the API. Each secret moves to the new key when its owner next uses a code. Remove the old key once `SELECT key_id, count(*) FROM user_factors GROUP BY key_id`, run by an administrator of the database, shows only the new one. If a key is lost, its owners need a recovery code, then set up their app again.
+
+**Confirming identity.** Signing in, or giving the password (and code) again, counts for 15 minutes (D-156). Outside that time these answer `NOT_CONFIRMED`: turning two-step sign-in on or off, new recovery codes, and creating, changing or assigning roles. A permission says itself whether it needs this (`Permission::is_sensitive`), and `Workspaces::open` checks it after membership and the right, so that nobody is asked for a password only to be refused. Confirming gives the session a new cookie, so that a stolen copy of the old one is not trusted with it. Changing the password always takes the current one, and ends every other session and every recovery link.
+
+**Someone who has lost both phone and recovery codes** cannot get in. Staff help them in P04, with a check of who they are.
 
 ## Authorization
 
@@ -76,6 +99,8 @@ An attempt counts before its outcome is known, so parallel requests cannot pass 
 | Registering, or asking for a link | One address | 100 an hour |
 | Opening a link | One address | 300 an hour |
 | The password asked for with a link | One account | As the first row |
+| A code for the second step | One account, wherever it is asked for | As the first row, forgotten after a day |
+| The password asked for again in a session | One account | As the first row |
 | Creating a workspace | One person | 10 a day |
 
 The waits that a stranger can cause for someone else are short on purpose. A constant attack can still make the owner wait up to a minute at a time; recovery by email stays open and clears the wait. A refusal is a 429 with `Retry-After`, the same with and without an account.

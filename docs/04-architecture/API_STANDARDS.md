@@ -43,7 +43,7 @@ Use the RFC 9457 problem format:
 | Status | Use |
 |---|---|
 | 400 / 422 | Malformed / fails validation |
-| 401 / 403 | Not signed in, or wrong credentials / not permitted in own tenant, or asked for by another site |
+| 401 / 403 | Not signed in, wrong credentials, or a code needed too (`SECOND_STEP_NEEDED`) / not permitted in own tenant, asked for by another site, or identity not confirmed lately (`NOT_CONFIRMED`) |
 | 404 | Missing, or belongs to another tenant |
 | 409 | Conflict, stale version (`STALE_VERSION`), an archived workspace, or idempotency key reused with different content |
 | 429 | Rate limited, with `Retry-After` |

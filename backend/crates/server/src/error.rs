@@ -24,6 +24,16 @@ pub enum ApiError {
     LinkNotValid,
     #[error("Wrong email address or password, or the address is not confirmed yet")]
     WrongCredentials,
+    /// The password was right. Send it again with a code.
+    #[error("This account needs a code as well")]
+    SecondStepNeeded,
+    #[error("The code is wrong, too old or used already")]
+    WrongCode,
+    /// The client asks for the password, confirms, and tries again.
+    #[error("Confirm who you are first")]
+    NotConfirmed,
+    #[error("Two-step sign-in is on already")]
+    SecondStepOn,
     #[error("Sign in first")]
     NotSignedIn,
     /// For a member without the right. Everyone else gets [`ApiError::NotFound`].
@@ -89,6 +99,10 @@ impl ApiError {
             Self::Invalid(_) => (StatusCode::UNPROCESSABLE_ENTITY, "NOT_VALID"),
             Self::LinkNotValid => (StatusCode::UNPROCESSABLE_ENTITY, "LINK_NOT_VALID"),
             Self::WrongCredentials => (StatusCode::UNAUTHORIZED, "WRONG_CREDENTIALS"),
+            Self::SecondStepNeeded => (StatusCode::UNAUTHORIZED, "SECOND_STEP_NEEDED"),
+            Self::WrongCode => (StatusCode::UNPROCESSABLE_ENTITY, "WRONG_CODE"),
+            Self::NotConfirmed => (StatusCode::FORBIDDEN, "NOT_CONFIRMED"),
+            Self::SecondStepOn => (StatusCode::CONFLICT, "SECOND_STEP_ON"),
             Self::NotSignedIn => (StatusCode::UNAUTHORIZED, "NOT_SIGNED_IN"),
             Self::NotAllowed => (StatusCode::FORBIDDEN, "NOT_ALLOWED"),
             Self::WorkspaceReadOnly => (StatusCode::CONFLICT, "WORKSPACE_READ_ONLY"),
@@ -146,6 +160,10 @@ impl From<AccountError> for ApiError {
         match error {
             AccountError::Invalid(fields) => Self::Invalid(fields),
             AccountError::WrongCredentials => Self::WrongCredentials,
+            AccountError::SecondStepNeeded => Self::SecondStepNeeded,
+            AccountError::WrongCode => Self::WrongCode,
+            AccountError::NotConfirmed => Self::NotConfirmed,
+            AccountError::AlreadyOn => Self::SecondStepOn,
             AccountError::LinkNotValid => Self::LinkNotValid,
             AccountError::NotFound => Self::NotFound,
             AccountError::TooMany(wait) => Self::too_many(wait),

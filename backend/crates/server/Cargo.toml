@@ -35,7 +35,9 @@ uuid.workspace = true
 [dev-dependencies]
 tickevents-audit.workspace = true
 tickevents-tenancy.workspace = true
+argon2.workspace = true
 http-body-util.workspace = true
+ring.workspace = true
 tower.workspace = true
 
 [lints]

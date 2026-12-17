@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO user_factors (user_id, secret, key_id) VALUES ($1, $2, $3)\n             ON CONFLICT (user_id) DO UPDATE SET secret = excluded.secret, key_id = excluded.key_id\n              WHERE user_factors.enabled_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "01809f114198c72f2897da0c2b8407e02564487b5da6bef38be9828a1a83d2e2"
+}

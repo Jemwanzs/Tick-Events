@@ -10,5 +10,6 @@ mod database;
 mod http;
 mod jobs;
 mod limits;
+mod second_step;
 mod tenancy;
 mod workspaces;

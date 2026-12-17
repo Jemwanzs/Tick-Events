@@ -61,7 +61,14 @@ pub struct AppState {
         accounts::sessions,
         accounts::end_session,
         accounts::end_other_sessions,
+        accounts::confirm_identity,
         accounts::account,
+        accounts::change_password,
+        accounts::second_step,
+        accounts::prepare_second_step,
+        accounts::enable_second_step,
+        accounts::disable_second_step,
+        accounts::renew_recovery_codes,
         workspaces::create,
         workspaces::list,
         workspaces::open,
@@ -109,7 +116,26 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
             delete(accounts::end_other_sessions),
         )
         .route("/api/v1/sessions/{id}", delete(accounts::end_session))
+        .route(
+            "/api/v1/sessions/current/confirm",
+            post(accounts::confirm_identity),
+        )
         .route("/api/v1/account", get(accounts::account))
+        .route("/api/v1/account/password", put(accounts::change_password))
+        .route(
+            "/api/v1/account/second-step",
+            get(accounts::second_step)
+                .post(accounts::prepare_second_step)
+                .delete(accounts::disable_second_step),
+        )
+        .route(
+            "/api/v1/account/second-step/confirm",
+            post(accounts::enable_second_step),
+        )
+        .route(
+            "/api/v1/account/recovery-codes",
+            post(accounts::renew_recovery_codes),
+        )
         .route(
             "/api/v1/workspaces",
             get(workspaces::list).post(workspaces::create),

@@ -13,7 +13,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use crate::AccountError;
 
-pub const MINIMUM: usize = 12;
+pub const MINIMUM: usize = 15;
 /// Long enough for any password manager. Keeps the work per request small.
 pub const MAXIMUM: usize = 128;
 
@@ -86,6 +86,11 @@ impl Passwords {
             .await
     }
 
+    /// Whether a hash was made with other settings than new ones get.
+    pub(crate) fn is_outdated(&self, hash: &str) -> bool {
+        settings(hash) != settings(&self.decoy)
+    }
+
     /// Without a hash it does the same work and answers `false`.
     pub(crate) async fn matches(
         &self,
@@ -129,6 +134,12 @@ impl Passwords {
     }
 }
 
+/// The algorithm, version and cost that a hash starts with. The salt follows.
+fn settings(hash: &str) -> Option<&str> {
+    let (rest, _) = hash.rsplit_once('$')?;
+    rest.rsplit_once('$').map(|(settings, _)| settings)
+}
+
 fn hash_now(argon: &Argon2<'static>, password: &[u8]) -> Result<String, AccountError> {
     let hash: PasswordHash = argon
         .hash_password(password)
@@ -146,9 +157,9 @@ mod tests {
 
     #[test]
     fn refuses_short_long_and_known_passwords() {
-        assert_eq!(check("elevenchars"), Some("TOO_SHORT"));
+        assert_eq!(check("fourteen chars"), Some("TOO_SHORT"));
         assert_eq!(check(&"x".repeat(129)), Some("TOO_LONG"));
-        for known in ["q1w2e3r4t5y6", "Q1W2E3R4T5Y6", "1qaz2wsx3edc"] {
+        for known in ["1qaz2wsx3edc4rfv", "1QAZ2WSX3EDC4RFV", "qwertyuiopasdfgh"] {
             assert_eq!(check(known), Some("TOO_COMMON"), "{known}");
         }
         assert_eq!(
@@ -158,7 +169,7 @@ mod tests {
         );
         assert_eq!(check("plum kettle orbit"), None);
         // Characters count, not bytes.
-        assert_eq!(check("ééééééééééé"), Some("TOO_SHORT"));
+        assert_eq!(check("éééééééééééééé"), Some("TOO_SHORT"));
     }
 
     #[test]
@@ -186,6 +197,9 @@ mod tests {
             let matches = passwords.matches(&password.into(), Some(&hash)).await;
             assert_eq!(matches.unwrap(), right, "{password}");
         }
+        assert!(!passwords.is_outdated(&hash));
+        assert!(passwords.is_outdated(&hash.replace("t=2", "t=1")));
+
         let decoy = "no account has this password";
         assert!(!passwords.matches(&decoy.into(), None).await.unwrap());
     }

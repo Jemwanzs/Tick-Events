@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM user_factors WHERE user_id = $1 AND enabled_at IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d51eebbfd886ebcbd1d7a4a6e9a75673a3bda2e0ed2b056d55de7264d43e1a0a"
+}

@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-const MINIMUM = 12;
+const MINIMUM = 15;
 const output = path.resolve(
   import.meta.dirname,
   '..',

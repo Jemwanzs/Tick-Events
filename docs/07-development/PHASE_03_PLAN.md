@@ -217,6 +217,12 @@ The moves are enforced by the database (P03-M5). Until a workspace can be opened
 - The server keeps no "current workspace": each request names it. Changing workspace is therefore not an event to record; what is done inside each one is. This also keeps several browser tabs apart.
 - Changing roles should ask the person to confirm who they are. That is added to these endpoints in P03-M6.
 
+### Decided while building P03-M6
+
+- Two pull requests, so that each can be reviewed. The first has two-step sign-in, confirming identity, changing the password, the longer minimum and the replacement of old hashes. The second has names and preferences, changing the address, staying signed in, devices, recent activity and HTML emails.
+- There is one authenticator app for each person. To move to a new phone: turn it off, then on. A workspace or role that requires a second step (P03-M9, P03-M10) must allow for that moment.
+- The client draws the QR code from the secret (P03-M7). The API gives the secret as text, which people who cannot scan need anyway.
+
 ### Added acceptance criteria
 
 - **P03-A9** Invitations work for new and existing people, only for the invited address, once, in time, and only if the inviter may still invite.

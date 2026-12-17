@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM user_factors\n                               WHERE user_id = $1 AND enabled_at IS NOT NULL) AS \"enabled!\",\n                      (SELECT count(*) FROM recovery_codes WHERE user_id = $1) AS \"codes!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "enabled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "codes!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "008d2fa270ea85fd58e75d9398c431a74547656866adfd20b67a7bee9c89d4eb"
+}

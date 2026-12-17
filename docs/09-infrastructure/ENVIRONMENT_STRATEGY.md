@@ -42,6 +42,7 @@ Read from environment variables. [.env.example](../../.env.example) holds names 
 | `ALLOWED_ORIGINS` | API | No | Empty | Empty while the web service passes on `/api` |
 | `WEB_ORIGIN` | API, worker | Outside development | `http://127.0.0.1:5173` | The site's address, such as `https://example.com`. Links in emails start with it, and only its pages may make changes |
 | `LIMITS_KEY` | API | Outside development | A new one at each start | Secret: 64 random hexadecimal digits, the same for every copy of the API. Make one with `openssl rand -hex 32` |
+| `ENCRYPTION_KEYS` | API | Yes | None. `.env.example` has one for development, refused elsewhere | Secret: 64 random hexadecimal digits, the same for every copy of the API, made as above. Encrypts the secrets of authenticator apps. Keep a copy in a password manager: without it, everyone who uses two-step sign-in needs a recovery code. [How to replace it](../06-security-and-compliance/SECURITY_ARCHITECTURE.md#two-step-sign-in-and-confirming-identity-p03-m6) |
 | `CLIENT_ADDRESS` | API | Outside development | `connection` | `x-real-ip`, which Railway documents as the visitor's address. Check it first (GAP-036) |
 | `EMAIL_TRANSPORT` | Worker | Outside development | `folder` | `resend` |
 | `EMAIL_FOLDER` | Worker | No | `../.local/mail` | Not used |

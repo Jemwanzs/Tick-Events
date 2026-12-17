@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE user_factors SET last_step = $2, secret = $3, key_id = $4 WHERE user_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Bytea",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "abff6378769792d62df2d8a24655004cc2e726b2b9c62b7ca1dcb7a2919ddc8a"
+}

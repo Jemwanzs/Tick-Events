@@ -75,7 +75,11 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M5 on `feat/p03-m5-roles-workspaces`: migration 0006, `workspaces` crate, nine endpoints. Ten protections were removed one at a time. The tests noticed nine; the tenth, an administrator adding a right to another one without touching their role, got its own case. D-155 proposed.
 - For every later feature: open a workspace only through `Workspaces::open`; add its permissions to `Permission` and to `is_permission` in a new migration; list its endpoints in `ENDPOINTS` of `workspaces.rs`. For P03-M6: ask to confirm identity on `PUT …/access` and the role endpoints. For P03-M9: members, invitations, ownership transfer, `tenant.audit.read`, archiving and closing; names of fellow members need their own policy on `users`.
 
-**Next step:** owner merges P03-M5; then P03-M6, account security, as the [amendment](../07-development/PHASE_03_PLAN.md#order-of-work-from-here) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M5 merged (#26).
+- P03-M6 part 1 on `feat/p03-m6-second-step`: migration 0007, `second_step.rs`, `code.rs` and `sealed.rs` in the `accounts` crate, seven endpoints, `ENCRYPTION_KEYS` (the API does not start without it; copy the line from `.env.example` to `.env`). Sixteen protections were removed one at a time. The tests noticed fifteen; the sixteenth, a lock, turned out to exist twice, and removing both is noticed. D-156 and D-157 proposed.
+- For P03-M6 part 2: `renew_session` and `delete_other_sessions` exist; a person's identity is checked by `prove`, and `must_be_confirmed` guards a change. For P03-M7: the client draws the QR code (`otpauth://totp/…`), shows recovery codes once, and on `NOT_CONFIRMED` asks for the password, calls `POST /sessions/current/confirm` and repeats the request. For P03-M10: `SecondStep::enabled` says who has it.
+
+**Next step:** owner merges P03-M6 part 1; then part 2, as the [amendment](../07-development/PHASE_03_PLAN.md#order-of-work-from-here) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
