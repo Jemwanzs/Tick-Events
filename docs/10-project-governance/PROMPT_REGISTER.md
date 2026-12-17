@@ -10,7 +10,7 @@ Each main development prompt from the product owner gets the next sequential ref
 | P002 | Full-stack foundation, brand foundation and deployment preparation | 2026-12-13 | P01 | Complete: Phase 01 approved (D-018) |
 | P003 | Brand identity, responsive design system and application experience foundation | 2026-12-14 | P02 | Built; approved (D-027). Extends the approved [Phase 02 plan](../07-development/PHASE_02_PLAN.md) (D-024) |
 | P004 | Authentication, multi-tenancy, identity management and security | 2026-12-17 | P03 | In progress. Extends the approved [Phase 03 plan](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004) (D-030). [Full text](prompts/P004.md) |
-| P005 | Platform owner console, global administration and SaaS governance | 2026-12-17 | P04 | Planned in the proposed [Phase 04 plan](../07-development/PHASE_04_PLAN.md) (D-031). Starts after Phase 03. [Full text](prompts/P005.md) |
+| P005 | Platform owner console, global administration and SaaS governance | 2026-12-17 | P04 | Planned in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md) (D-031, D-032). Starts after Phase 03. [Full text](prompts/P005.md) |
 
 ## P003 section map
 

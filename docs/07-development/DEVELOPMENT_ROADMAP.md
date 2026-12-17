@@ -10,7 +10,7 @@
 | P01 | 002 | Full-stack foundation | P00 | Verified; approved 2026-12-13 (D-018) |
 | P02 | 003 | Brand identity, responsive design system and application experience | P01 | Approved 2026-12-17 with manual checks open ([report](PHASE_02_REPORT.md), D-027) |
 | P03 | 004 | Authentication, tenancy and security | P01, P02 | In progress ([plan](PHASE_03_PLAN.md), D-027; extended by P004, D-030; D-136 to D-145 approved) |
-| P04 | 005 | Platform owner console, global administration and SaaS governance | P03 | Plan proposed ([plan](PHASE_04_PLAN.md), P005) |
+| P04 | 005 | Platform owner console, global administration and SaaS governance | P03 | Planned; plan approved ([plan](PHASE_04_PLAN.md), P005, D-032) |
 | P05 | 006 | Organizer onboarding and workspace | P03 | Planned |
 | P06 | 007 | Event Book and Event Studio | P05 | Planned |
 | P07 | 008 | Design Studio and public marketplace | P06 | Planned |

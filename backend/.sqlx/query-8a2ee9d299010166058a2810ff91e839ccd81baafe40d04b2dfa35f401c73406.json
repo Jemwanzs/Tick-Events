@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM membership_roles\n                  WHERE membership_id = $1 AND (role = $2 OR role_id = $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8a2ee9d299010166058a2810ff91e839ccd81baafe40d04b2dfa35f401c73406"
+}

@@ -16,6 +16,7 @@ use tickevents_server::{
     db,
     http::{AppState, router},
 };
+use tickevents_workspaces::Workspaces;
 use uuid::Uuid;
 
 /// Where the web app would be. Changes must come from here.
@@ -139,12 +140,19 @@ impl TestDatabase {
     ) -> Router {
         let ids = Arc::new(TimeOrderedIds(SystemClock));
         let limiter = Limiter::new(self.pool.clone(), &[7; 32]);
+        let workspaces = Workspaces::new(
+            self.pool.clone(),
+            clock.clone(),
+            ids.clone(),
+            limiter.clone(),
+        );
         let accounts = Accounts::new(self.pool.clone(), clock, ids.clone(), limiter).unwrap();
         let state = AppState {
             pool: self.pool.clone(),
             environment,
             ids,
             accounts: Arc::new(accounts),
+            workspaces: Arc::new(workspaces),
             web_origin: WEB_ORIGIN.parse().unwrap(),
             client_address: ClientAddress::Header("x-real-ip".parse().unwrap()),
         };

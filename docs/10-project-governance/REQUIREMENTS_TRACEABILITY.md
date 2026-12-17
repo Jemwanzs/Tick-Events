@@ -87,7 +87,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FIN-008 | MVP | P09 | [Financial integrity](../05-functional-modules/FINANCIAL_INTEGRITY.md) | FIN-C | Planned | – |
 | FIN-009 | MVP | P09 | [Business model](../02-business/BUSINESS_MODEL.md) | – | Planned | – |
 | SEC-001 | MVP | P03 | [Multi-tenancy](../04-architecture/MULTI_TENANCY.md) | TEN-1 to TEN-7 | In progress | [Migration](../../backend/migrations/0002_tenancy.sql) and [tests](../../backend/crates/server/tests/integration/tenancy.rs) pass; endpoints and independent review outstanding |
-| SEC-002 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-1, S-2 | Planned | – |
+| SEC-002 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-1, S-2 | Under testing | Every endpoint declared and refused to others (`workspaces.rs`) |
 | SEC-003 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Implemented | Argon2id, in [password.rs](../../backend/crates/accounts/src/password.rs). Cost to be tuned on the host |
 | SEC-004 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
 | SEC-005 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-5 | In progress | S-5 passes: [tests](../../backend/crates/server/tests/integration/accounts.rs). Screens follow in P03-M7 |
@@ -103,7 +103,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | SEC-015 | MVP | P08, P13 | [Data privacy](../06-security-and-compliance/DATA_PRIVACY.md) | – | Planned | – |
 | SEC-016 | MVP | P13 | [Backup and recovery](../09-infrastructure/BACKUP_AND_RECOVERY.md) | – | Planned | – |
 | SEC-017 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | P03-A12 | Planned | – |
-| SEC-018 | MVP | P03 | [Roles and permissions](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A10 | Planned | – |
+| SEC-018 | MVP | P03 | [Roles and permissions](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A10 | In progress | API done (`workspaces.rs`); screens in P03-M11 |
 | SEC-019 | MVP | P03 | [Roles and permissions](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A11 | Planned | – |
 | SEC-020 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | Password change by recovery is notified (`accounts.rs`) |
 | NFR-RSP-001 | MVP | P02 | [Responsive design](../03-brand-and-design/RESPONSIVE_DESIGN.md) | RSP-1 to RSP-10 | Verified | All layouts at every matrix width; [report](../07-development/PHASE_02_REPORT.md#e-responsive-checks). Repeats for each new screen |

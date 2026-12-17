@@ -1,6 +1,6 @@
 # Roles and permissions
 
-**Status:** Role-based access with fine-grained permissions is Approved (P001 §12). The default tenant roles and their matrix are Approved (D-231, D-028; approvals changed by D-029) and are built in P03-M5. Custom roles, the role names of Development Prompt 004 and seven platform roles are also Approved (D-138 to D-140, D-031); the tables below are brought up to date with the code, in P03-M5 for tenant roles and P03-M10 for platform roles.
+**Status:** Role-based access with fine-grained permissions is Approved (P001 §12), as are the ten default roles and their matrix (D-028, D-139), approvals (D-029), custom roles (D-138) and eight platform roles (D-140, D-146). Tenant roles are Implemented in the API (P03-M5). Platform roles follow in P03-M10.
 
 ## Model
 
@@ -11,40 +11,66 @@
 
 ## Permission names
 
-`area.object.action`, in lower case. Code holds a name only once something checks it (P004 §22).
+`area.object.action`, in lower case. A name exists only once something checks it (P004 §22); the database refuses any other.
 
 | State | Names |
 |---|---|
-| First set, P03-M5 and P03-M9 | `tenant.settings.read`, `.update`; `tenant.members.read`, `.invite`, `.suspend`, `.revoke`; `tenant.roles.read`, `.create`, `.update`, `.assign`; `tenant.security.read`, `.update`; `tenant.audit.read` |
-| Reserved for later phases | `events.*`, `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*`. For staff, `platform.*` as listed in P005 §41: the boundary in P03-M10, the rest in P04 |
+| In use (P03-M5) | `tenant.settings.update`; `tenant.roles.read`, `.create`, `.update`, `.assign` |
+| P03-M9 | `tenant.members.read`, `.invite`, `.suspend`, `.revoke`; `tenant.audit.read`; `tenant.security.read`, `.update` |
+| Reserved for later phases | `tenant.settings.read`, `events.*`, `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*`. For staff, `platform.*` as listed in P005 §41: the boundary in P03-M10, the rest in P04 |
 
 ## Default tenant roles
 
-| Permission area | Owner | Admin | Event manager | Finance | Marketing | Support | Gate supervisor | Gate agent | Viewer |
-|---|---|---|---|---|---|---|---|---|---|
-| Workspace settings | Full | Full | – | – | – | – | – | – | – |
-| Members and roles | Full | Below own level | – | – | – | – | – | – | – |
-| Create and edit events | Full | Full | Assigned | – | – | – | – | – | – |
-| Publish events | Yes | Yes | Assigned | – | – | – | – | – | – |
-| Design and pages | Full | Full | Assigned | – | Edit | – | – | – | – |
-| Orders and tickets | Full | Full | Assigned | View | – | View, resend | – | – | View |
-| Attendee personal data | View | View | Assigned | – | – | View | – | Name at scan | – |
-| Export personal data | Yes | Grantable | Grantable | – | – | – | – | – | – |
-| Request refund | Yes | Yes | Yes | Yes | – | Yes | – | – | – |
-| Approve requests, such as refunds | Yes | Yes | – | Refunds | – | – | – | – | – |
-| Payment connection, payout details | Yes | – | – | View | – | – | – | – | – |
-| Finance and reconciliation | Full | View | – | Full | – | – | – | – | – |
-| Gates and agents | Full | Full | Assigned | – | – | – | Assigned | – | – |
-| Scan | Yes | Yes | Assigned | – | – | – | Assigned | Assigned | – |
-| Override | – | – | – | – | – | – | Assigned | – | – |
-| Audit log | View | View | Assigned | View money | – | – | – | – | – |
-| Billing | Full | View | – | View | – | – | – | – | – |
+What each role is for. Today only the first two rows exist, so every role except owner and administrator can open the workspace and nothing more. The other rows take effect with the phase that builds them.
 
-Owners and admins do not get override by default. They can assign themselves a supervisor role for an event, which leaves a record.
+| Permission area | Owner | Administrator | Event manager | Finance | Marketing | Event operations | Support | Admission supervisor | Scanner agent | Auditor |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Workspace settings | Full | Full | – | – | – | – | – | – | – | – |
+| Members and roles | Full | Below own level | – | – | – | – | – | – | – | – |
+| Create and edit events | Full | Full | Assigned | – | – | – | – | – | – | – |
+| Publish events | Yes | Yes | Assigned | – | – | – | – | – | – | – |
+| Design and pages | Full | Full | Assigned | – | Edit | – | – | – | – | – |
+| Orders and tickets | Full | Full | Assigned | View | – | – | View, resend | – | – | View |
+| Attendee personal data | View | View | Assigned | – | – | Assigned | View | – | Name at scan | – |
+| Export personal data | Yes | Grantable | Grantable | – | – | – | – | – | – | – |
+| Request refund | Yes | Yes | Yes | Yes | – | – | Yes | – | – | – |
+| Approve requests, such as refunds | Yes | Yes | – | Refunds | – | – | – | – | – | – |
+| Payment connection, payout details | Yes | – | – | View | – | – | – | – | – | – |
+| Finance and reconciliation | Full | View | – | Full | – | – | – | – | – | – |
+| Gates and agents | Full | Full | Assigned | – | – | – | – | Assigned | – | – |
+| Scan | Yes | Yes | Assigned | – | – | – | – | Assigned | Assigned | – |
+| Override | – | – | – | – | – | – | – | Assigned | – | – |
+| Audit log | View | View | Assigned | View money | – | – | – | – | – | – |
+| Billing | Full | View | – | View | – | – | – | – | – | – |
+
+Owners and administrators do not get override by default. They can assign themselves a supervisor role for an event, which leaves a record.
+
+## How rights are worked out
+
+1. A member's rights are the union of their default roles, the workspace's own roles and single rights given to them alone. Each may have an end.
+2. An archived role and anything past its end give nothing.
+3. Every request loads them again, in the transaction that does the work (`Workspaces::open`). A change therefore counts from the next request.
+4. Limits to one event or gate arrive with events (P06) and gates (P10). They will narrow a role and never widen it.
+
+## Who may change them
+
+Implemented in P03-M5, each with a test that fails when the rule is removed.
+
+| Rule | Detail |
+|---|---|
+| Not more than one's own | Giving needs every right involved, and for at least as long. Taking away needs the same rights |
+| Roles outlive their author | Writing a role needs each right in it, old and new, without an end |
+| Administrators | Only an owner makes, changes or removes one |
+| One's own access | Only an owner may change their own, and never their ownership |
+| Ownership | Neither given nor taken here. Transfer needs both people (P03-M9), so a workspace always keeps an owner |
+| Two people at once | The second change is refused and must look again |
+| The workspace's own roles | At most 50. A name is free of any default role's name. Archiving replaces deleting, so history stays readable |
+
+A phase that adds a right to a default role gives it to everyone who already has that role. Its plan must say who is affected.
 
 ## Who approves
 
-Approved (D-029); built with the permissions in P03-M5 and used from the first feature that needs an approval.
+Approved (D-029). Single rights for one member are built (P03-M5); the approval rights themselves arrive with the first feature that needs one.
 
 - Owners and admins approve by default. Finance also approves refunds.
 - An owner or admin can give approval to any other member, for all requests or one kind, and take it away again. It is a grant on the membership, so it ends with the membership and leaves an audit record.
@@ -53,13 +79,18 @@ Approved (D-029); built with the permissions in P03-M5 and used from the first f
 
 ## Platform roles
 
+Approved (D-140, D-146); built in P03-M10.
+
 | Role | Purpose |
 |---|---|
-| Platform administrator | Staff, configuration, tenant status |
-| Platform operations | Health, jobs, tenant support without personal data |
-| Platform finance | Rates, billing, payment exceptions |
-| Platform security | Audit, incidents, access reviews |
-| Platform support | Time-limited access to tenant data, with a reason |
+| Platform owner | Governs the platform and appoints the others. The last one cannot be removed |
+| Platform super administrator | Staff, configuration, workspace status |
+| Platform operations administrator | Health, jobs, workspace support without personal data |
+| Platform security administrator | Audit, incidents, access reviews |
+| Platform finance administrator | Plans, rates, billing, payment exceptions |
+| Platform support administrator | Support cases. Any access to a workspace is limited in time, has a reason and is visible to it (D-217) |
+| Platform compliance administrator | Organizer verification and legal documents, without money or security settings |
+| Platform auditor | Reads, changes nothing |
 
 Platform roles and tenant roles never mix in one account.
 

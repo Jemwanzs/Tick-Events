@@ -29,8 +29,8 @@ Where each group of P004 §41 is tested. P03-M8 checks them one by one (P03-A13)
 | Authentication, 15 scenarios | P03-M4 | Active (`accounts.rs`) |
 | Sessions, 6 | P03-M4 | Active (`accounts.rs`) |
 | Two-step sign-in, 9 | P03-M6; staff in P03-M10 | Planned |
-| Tenant isolation, 9 | P03-M1 in the database; P03-M5 for requests; P03-M11 for the browser | Partly active (`tenancy.rs`) |
-| Authorization, 8 | P03-M5, P03-M9, P03-M10 | Planned |
+| Tenant isolation, 9 | P03-M1 in the database; P03-M5 for requests; P03-M11 for the browser | Active for the database and requests (`tenancy.rs`, `workspaces.rs`) |
+| Authorization, 8 | P03-M5, P03-M9, P03-M10 | Active for roles and rights (`workspaces.rs`); last owner and staff planned |
 | Invitations, 7 | P03-M9 | Planned |
 | Abuse prevention, 8 | P03-M4; invitations in P03-M9; redirects in P03-M7 | Partly active (`accounts.rs`, `limits.rs`) |
 

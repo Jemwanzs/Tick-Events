@@ -20,6 +20,7 @@ use tickevents_server::{
     http::{self, AppState},
     notices, telemetry, worker,
 };
+use tickevents_workspaces::Workspaces;
 use tokio::{net::TcpListener, sync::watch};
 
 const USAGE: &str = "Usage: tickevents <command> [arguments]
@@ -82,17 +83,20 @@ async fn api() -> Result<(), Box<dyn Error>> {
         }
     };
     let ids: Arc<dyn IdSource> = Arc::new(TimeOrderedIds(SystemClock));
+    let limiter = Limiter::new(pool.clone(), &limits_key);
     let accounts = Accounts::new(
         pool.clone(),
         Arc::new(SystemClock),
         ids.clone(),
-        Limiter::new(pool.clone(), &limits_key),
+        limiter.clone(),
     )?;
+    let workspaces = Workspaces::new(pool.clone(), Arc::new(SystemClock), ids.clone(), limiter);
     let state = AppState {
         pool: pool.clone(),
         environment: config.environment,
         ids,
         accounts: Arc::new(accounts),
+        workspaces: Arc::new(workspaces),
         web_origin: config.web_origin,
         client_address: config.client_address,
     };

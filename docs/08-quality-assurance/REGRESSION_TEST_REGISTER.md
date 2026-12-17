@@ -9,7 +9,7 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | ID | Behaviour | Criteria | Active from | State |
 |---|---|---|---|---|
 | REG-01 | Browser, API and database stay connected, and outages are reported correctly | P01-A2, P01-A3 | P01 | Active. The original check passed in CI; the outage checks run in the browser tests |
-| REG-02 | Tenant isolation holds for every table and endpoint | TEN-1 to TEN-7 | P03 | Active for tables (`tenancy.rs`, `database.rs`); endpoints from P03-M5 |
+| REG-02 | Tenant isolation holds for every table and endpoint | TEN-1 to TEN-7 | P03 | Active for tables (`tenancy.rs`, `database.rs`) and endpoints (`workspaces.rs`) |
 | REG-03 | Revoked access stops at once | S-5 | P03 | Planned |
 | REG-04 | Audit and ledger records cannot be altered | S-6, FIN-E | P03, P09 | Active for audit (`audit.rs`); ledger in P09 |
 | REG-05 | Private events stay private | FR-MKT-002 | P07 | Planned |

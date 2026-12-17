@@ -1,6 +1,6 @@
 # Multi-tenancy
 
-**Status:** Strict tenant isolation is Approved (P001 §12). The mechanism is Approved (D-103, [ADR 0005](../adr/0005-tenant-isolation.md)) and Implemented for the first tables in [0002_tenancy.sql](../../backend/migrations/0002_tenancy.sql).
+**Status:** Strict tenant isolation is Approved (P001 §12). The mechanism is Approved (D-103, [ADR 0005](../adr/0005-tenant-isolation.md)) and Implemented in the database since [0002_tenancy.sql](../../backend/migrations/0002_tenancy.sql) and for the first endpoints since P03-M5.
 
 ## Definition
 
@@ -18,7 +18,7 @@ A shared database and schema, with `tenant_id` on every tenant-owned row and Pos
 
 ## Two independent layers
 
-**1. Backend.** The tenant comes from the signed-in user's membership, never from an unchecked request field. Services receive a `TenantTx` from the `tenancy` crate; repository functions require it. It opens only for an active member of an active workspace.
+**1. Backend.** The tenant comes from the signed-in user's membership, never from an unchecked request field. Services receive a `TenantTx` from the `tenancy` crate; repository functions require it. It opens only for an active member, and not when the workspace is suspended or closed. Features do not open it themselves: `Workspaces::open` does, and checks the permission in the same step.
 
 **2. Database.**
 
@@ -88,7 +88,7 @@ The active tenant is never taken from a header alone. The address names a worksp
 
 | Prepared | Not implemented |
 |---|---|
-| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles, the audit trail and jobs, under forced policies. Confirmed access through `TenantTx`. TEN-1 and TEN-3 to TEN-7 pass, and TEN-2 at the database | Endpoints inside a workspace and their half of TEN-2 (P03-M5), platform and public roles |
+| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles, the audit trail and jobs, under forced policies. Confirmed access through `TenantTx`. TEN-1 to TEN-7 pass, TEN-2 for each of the seven endpoints inside a workspace | Platform and public roles |
 
 Isolation is not complete until every endpoint passes TEN-2 and the independent review in P03-M8 is done.
 

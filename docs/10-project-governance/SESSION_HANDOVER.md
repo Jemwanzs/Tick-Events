@@ -71,7 +71,11 @@ Newest session first. Replace details that are out of date; keep a short history
 - P004 record merged (#24); D-136 to D-145 approved (D-031).
 - Development Prompt 005 received and recorded on `docs/p005-phase-04`: text in [prompts/P005.md](prompts/P005.md), [section map](PROMPT_REGISTER.md#p005-section-map), proposed [Phase 04 plan](../07-development/PHASE_04_PLAN.md), D-146 to D-154, GAP-041 and GAP-042. The owner will keep sending a prompt for each phase; record each the same way, and do not start its phase before the one before it is approved. No code changed.
 
-**Next step:** P03-M5, roles, permissions and workspaces, as the [amendment](../07-development/PHASE_03_PLAN.md#order-of-work-from-here) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P005 record merged (#25). Phase 04 plan and its decisions approved; the owner approves alone (D-032).
+- P03-M5 on `feat/p03-m5-roles-workspaces`: migration 0006, `workspaces` crate, nine endpoints. Ten protections were removed one at a time. The tests noticed nine; the tenth, an administrator adding a right to another one without touching their role, got its own case. D-155 proposed.
+- For every later feature: open a workspace only through `Workspaces::open`; add its permissions to `Permission` and to `is_permission` in a new migration; list its endpoints in `ENDPOINTS` of `workspaces.rs`. For P03-M6: ask to confirm identity on `PUT …/access` and the role endpoints. For P03-M9: members, invitations, ownership transfer, `tenant.audit.read`, archiving and closing; names of fellow members need their own policy on `users`.
+
+**Next step:** owner merges P03-M5; then P03-M6, account security, as the [amendment](../07-development/PHASE_03_PLAN.md#order-of-work-from-here) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

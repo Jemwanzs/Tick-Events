@@ -1,6 +1,6 @@
 # Platform owner console (X05)
 
-**Status:** Outline. A separate console for authorized SyncScore administrators is Approved (P001 §10). Details Proposed in the [Phase 04 plan](../07-development/PHASE_04_PLAN.md). Built in P04; extended in P05, P06, P09, P11, P12 and P13.
+**Status:** Outline. A separate console for authorized SyncScore administrators is Approved (P001 §10). Details are in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md). Built in P04; extended in P05, P06, P09, P11, P12 and P13.
 
 ## Purpose
 
@@ -21,7 +21,7 @@ Requested in detail by Development Prompt 005; milestones are in [PHASE_04_PLAN]
 | Governance | Security centre, audit search, legal document versions | Monitoring and alerts (P13) |
 | Reports | Counts of organizers, people and cases | Events (P06), platform revenue from the ledger (P12) |
 
-## Navigation (Proposed, D-152)
+## Navigation (D-152)
 
 | Group | Items |
 |---|---|

@@ -58,9 +58,9 @@ const SEED: &str = "
       ('00000000-0000-0000-0000-00000000000a', 'Ana', 'ana@example.test'),
       ('00000000-0000-0000-0000-00000000000b', 'Ben', 'ben@example.test'),
       ('00000000-0000-0000-0000-00000000000c', 'Cat', 'cat@example.test');
-    INSERT INTO tenants (id, name) VALUES
-      ('00000000-0000-0000-0000-000000000001', 'North'),
-      ('00000000-0000-0000-0000-000000000002', 'South');
+    INSERT INTO tenants (id, name, status) VALUES
+      ('00000000-0000-0000-0000-000000000001', 'North', 'active'),
+      ('00000000-0000-0000-0000-000000000002', 'South', 'active');
     INSERT INTO memberships (id, tenant_id, user_id) VALUES
       ('00000000-0000-0000-0001-00000000000a', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a'),
       ('00000000-0000-0000-0001-00000000000c', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000c'),
@@ -304,7 +304,7 @@ async fn ten_5_a_foreign_key_cannot_join_two_tenants() {
     // Names South's membership from a row that is correctly marked as North's.
     let error = sqlx::query(
         "INSERT INTO membership_roles (id, tenant_id, membership_id, role)
-         VALUES (gen_random_uuid(), $1, '00000000-0000-0000-0002-00000000000b', 'admin')",
+         VALUES (gen_random_uuid(), $1, '00000000-0000-0000-0002-00000000000b', 'administrator')",
     )
     .bind(NORTH.0)
     .execute(north.connection())

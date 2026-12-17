@@ -224,6 +224,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own workspaces, by name. */
+        get: operations["list"];
+        put?: never;
+        /** Create a workspace. It starts as a draft, and the caller owns it. */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open a workspace. Every member may. */
+        get: operations["open"];
+        /** Rename a workspace. Needs `tenant.settings.update`. */
+        put: operations["rename"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/members/{membershipId}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A member's roles and own permissions. Needs `tenant.roles.read`. */
+        get: operations["member_access"];
+        /**
+         * Replace a member's roles and own permissions. Needs `tenant.roles.assign`, and
+         *     nobody gives or takes what they do not hold. Ownership cannot be moved here.
+         */
+        put: operations["set_member_access"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The default roles and the workspace's own. Needs `tenant.roles.read`. */
+        get: operations["roles"];
+        put?: never;
+        /** Define a role. Needs `tenant.roles.create` and every permission in the role. */
+        post: operations["create_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/roles/{roleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change, archive or restore one of the workspace's own roles. Needs
+         *     `tenant.roles.update` and every permission the role has or gets.
+         */
+        put: operations["change_role"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -262,17 +357,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AccessInput: {
+            permissions: components["schemas"]["PermissionGrant"][];
+            roles: components["schemas"]["RoleGrant"][];
+            /** Format: int32 */
+            version: number;
+        };
         Account: {
             email: string;
             /** Format: uuid */
             id: string;
             name: string;
         };
+        Created: {
+            /** Format: uuid */
+            id: string;
+        };
         Credentials: {
             /** Format: email */
             email: string;
             /** Format: password */
             password: string;
+        };
+        CustomRole: {
+            /** @description Grants nothing while archived. */
+            archived: boolean;
+            description: string;
+            name: string;
+            /** Format: int32 */
+            version: number;
         };
         EmailOnly: {
             /** Format: email */
@@ -294,6 +407,15 @@ export interface components {
             /** @description The part of the link after `#`. */
             token: string;
         };
+        MemberAccess: {
+            /** Format: uuid */
+            membershipId: string;
+            /** @description Given to this member alone, besides what the roles allow. */
+            permissions: components["schemas"]["PermissionGrant"][];
+            roles: components["schemas"]["RoleGrant"][];
+            /** Format: int32 */
+            version: number;
+        };
         NewAccount: {
             /** Format: email */
             email: string;
@@ -303,6 +425,28 @@ export interface components {
              * @description 12 to 128 characters, and not a common breached password.
              */
             password: string;
+        };
+        NewWorkspace: {
+            name: string;
+        };
+        /** @description A role one has oneself. */
+        OwnRole: {
+            /**
+             * @description The key of a default role, or the id of one of the workspace's own.
+             * @example event_manager
+             */
+            id: string;
+            /** @description Only for the workspace's own roles. */
+            name?: string | null;
+        };
+        PermissionGrant: {
+            /**
+             * Format: date-time
+             * @description Absent when it has no end.
+             */
+            expiresAt?: string | null;
+            /** @example tenant.roles.read */
+            permission: string;
         };
         /** @description The body of every error response. */
         Problem: {
@@ -316,6 +460,50 @@ export interface components {
             status: number;
             /** @description Short description for developers. Clients translate `code` instead. */
             title: string;
+        };
+        Role: {
+            custom?: components["schemas"]["CustomRole"] | null;
+            /**
+             * @description The key of a default role, or the id of one of the workspace's own.
+             * @example event_manager
+             */
+            id: string;
+            /**
+             * Format: int64
+             * @description Active members who have it.
+             */
+            memberCount: number;
+            permissions: string[];
+        };
+        RoleGrant: {
+            /**
+             * Format: date-time
+             * @description Absent when it has no end.
+             */
+            expiresAt?: string | null;
+            /**
+             * @description The key of a default role, or the id of one of the workspace's own.
+             * @example event_manager
+             */
+            role: string;
+        };
+        RoleInput: {
+            description?: string;
+            name: string;
+            permissions: string[];
+        };
+        RoleUpdate: {
+            archived: boolean;
+            description: string;
+            name: string;
+            permissions: string[];
+            /** Format: int32 */
+            version: number;
+        };
+        Roles: {
+            items: components["schemas"]["Role"][];
+            /** @description Every permission a role can hold. */
+            permissions: string[];
         };
         ServiceStatus: {
             /** @example available */
@@ -352,6 +540,47 @@ export interface components {
             product: string;
             /** Format: int64 */
             schemaVersion: number;
+        };
+        Workspace: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The caller's own membership.
+             */
+            membershipId: string;
+            name: string;
+            /**
+             * @description What the caller may do here now. For showing the right controls only; every
+             *     request is checked again.
+             * @example [
+             *       "tenant.roles.read"
+             *     ]
+             */
+            permissions: string[];
+            /** @example draft */
+            status: string;
+            /** Format: int32 */
+            version: number;
+        };
+        WorkspaceChange: {
+            name: string;
+            /**
+             * Format: int32
+             * @description The version that was read. An older one is refused.
+             */
+            version: number;
+        };
+        WorkspaceSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            roles: components["schemas"]["OwnRole"][];
+            /** @example draft */
+            status: string;
+        };
+        Workspaces: {
+            items: components["schemas"]["WorkspaceSummary"][];
         };
     };
     responses: never;
@@ -785,6 +1014,467 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Workspaces"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewWorkspace"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Workspace"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceChange"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    member_access: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                membershipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberAccess"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_member_access: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                membershipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccessInput"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    roles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Roles"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Created"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                roleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

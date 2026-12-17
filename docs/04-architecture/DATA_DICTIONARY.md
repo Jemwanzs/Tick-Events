@@ -11,9 +11,12 @@
 | `user_passwords` | Argon2id hash. Apart from `users`, so that reading a person never brings it along | That person |
 | `sessions` | Hash of the cookie's value, browser and system names, start, last use (to the minute) and end. Deleted when ended | That person; the worker, to clear expired ones |
 | `email_tokens` | Hash of a link's value, its purpose and when it expires. Deleted when used | That person; the worker, to clear expired ones |
-| `tenants` | Workspace name, `active` or `suspended` | Its members |
-| `memberships` | Links a person to a tenant; `active` or `ended`. One per person and tenant, never deleted | The tenant; the person for their own |
-| `membership_roles` | Role names held by a membership. Their permissions live in code | The tenant |
+| `tenants` | Workspace name, version, and one of seven [states](../07-development/PHASE_03_PLAN.md#workspace-states-d-142). The database allows only the approved moves between them | Its members |
+| `memberships` | Links a person to a tenant; `active` or `ended`; a version for changes to their access. One per person and tenant, never deleted | The tenant; the person for their own |
+| `membership_roles` | A default role by name, or one of the workspace's own, with an optional end. What default roles allow is in code | The tenant; the person for their own |
+| `membership_permissions` | One right given to one member without a role, with an optional end | The tenant |
+| `roles` | Roles an organizer defined: name, description, `active` or `archived`, version. Never deleted | The tenant; the people who have them |
+| `role_permissions` | What each of those roles allows | The tenant |
 | `audit_events` | What was done in a workspace, by whom, to what, when and why. Nobody named as actor means the system | The tenant; add and read only |
 | `account_events` | What happened to a person's account, such as a sign-in | That person; add and read only |
 | `rate_limits` | Attempts counted per rule and keyed hash, with any delay. Not personal data on its own | The application |
@@ -21,7 +24,7 @@
 
 Before anyone is signed in, a transaction can look up one row in `users`, `sessions` or `email_tokens` by the exact address or hash it was given.
 
-A disabled person, an ended membership and a suspended workspace each stop access at the next request. What members of a suspended workspace may still see is decided in P04.
+A disabled person, an ended membership, and a suspended or closed workspace each stop access at the next request. An archived workspace opens, and the database refuses every change in it. What members of a suspended workspace may still see is decided in P04.
 
 ## Entities
 

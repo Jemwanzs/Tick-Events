@@ -8,6 +8,7 @@ use axum::{
 use serde::Serialize;
 use thiserror::Error;
 use tickevents_accounts::AccountError;
+use time::Duration;
 use utoipa::ToSchema;
 
 use crate::http::request_id;
@@ -25,6 +26,13 @@ pub enum ApiError {
     WrongCredentials,
     #[error("Sign in first")]
     NotSignedIn,
+    /// For a member without the right. Everyone else gets [`ApiError::NotFound`].
+    #[error("You do not have permission to do this")]
+    NotAllowed,
+    #[error("This workspace is archived. Nothing in it can be changed")]
+    WorkspaceReadOnly,
+    #[error("Someone else changed this in the meantime. Load it again")]
+    Stale,
     #[error("This page may not make changes here")]
     OriginNotAllowed,
     /// Try again after this many seconds.
@@ -69,6 +77,12 @@ pub struct FieldProblem {
 }
 
 impl ApiError {
+    /// Rounded up, so that the next attempt is not a moment too early.
+    pub fn too_many(wait: Duration) -> Self {
+        let part = i64::from(wait.subsec_nanoseconds() > 0);
+        Self::TooManyAttempts(wait.whole_seconds() + part)
+    }
+
     fn parts(&self) -> (StatusCode, &'static str) {
         match self {
             Self::Malformed => (StatusCode::BAD_REQUEST, "MALFORMED"),
@@ -76,6 +90,9 @@ impl ApiError {
             Self::LinkNotValid => (StatusCode::UNPROCESSABLE_ENTITY, "LINK_NOT_VALID"),
             Self::WrongCredentials => (StatusCode::UNAUTHORIZED, "WRONG_CREDENTIALS"),
             Self::NotSignedIn => (StatusCode::UNAUTHORIZED, "NOT_SIGNED_IN"),
+            Self::NotAllowed => (StatusCode::FORBIDDEN, "NOT_ALLOWED"),
+            Self::WorkspaceReadOnly => (StatusCode::CONFLICT, "WORKSPACE_READ_ONLY"),
+            Self::Stale => (StatusCode::CONFLICT, "STALE_VERSION"),
             Self::OriginNotAllowed => (StatusCode::FORBIDDEN, "ORIGIN_NOT_ALLOWED"),
             Self::TooManyAttempts(_) => (StatusCode::TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS"),
             Self::NotFound => (StatusCode::NOT_FOUND, "NOT_FOUND"),
@@ -131,11 +148,7 @@ impl From<AccountError> for ApiError {
             AccountError::WrongCredentials => Self::WrongCredentials,
             AccountError::LinkNotValid => Self::LinkNotValid,
             AccountError::NotFound => Self::NotFound,
-            // Rounded up, so that the next attempt is not a moment too early.
-            AccountError::TooMany(wait) => {
-                let part = i64::from(wait.subsec_nanoseconds() > 0);
-                Self::TooManyAttempts(wait.whole_seconds() + part)
-            }
+            AccountError::TooMany(wait) => Self::too_many(wait),
             AccountError::Internal(code) => {
                 tracing::error!(code, "account error");
                 Self::Internal

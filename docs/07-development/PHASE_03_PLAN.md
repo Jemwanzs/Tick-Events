@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -208,6 +208,14 @@ P004 §7 asks to adapt its list to what exists.
 | Closed | No access. Data is kept until its period ends (D-215), never deleted at once | None |
 
 Business verification, subscription, payment provider and security restriction each get their own field, added by the phase that uses it (P05, P12, P09 and P04). Which checks move a workspace from draft to active is decided with onboarding in P05. What suspension does to public pages, tickets and refunds is D-227.
+
+The moves are enforced by the database (P03-M5). Until a workspace can be opened by its onboarding (P05) or by staff (P04), it stays a draft, and the application has no right to change the state. Archiving and closing by the owner come with P03-M9, because they need the person to confirm who they are (P03-M6).
+
+### Decided while building P03-M5
+
+- Inviting, listing and removing members, and reading the audit trail, are in P03-M9. P03-M5 changes what existing members may do.
+- The server keeps no "current workspace": each request names it. Changing workspace is therefore not an event to record; what is done inside each one is. This also keeps several browser tabs apart.
+- Changing roles should ask the person to confirm who they are. That is added to these endpoints in P03-M6.
 
 ### Added acceptance criteria
 

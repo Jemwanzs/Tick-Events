@@ -1,0 +1,865 @@
+//! Workspaces, roles and permissions through HTTP, against real PostgreSQL: S-1,
+//! S-2 and TEN-2 for every endpoint inside a workspace.
+
+use std::collections::BTreeMap;
+
+use axum::http::{Method, StatusCode};
+use serde_json::{Value, json};
+use tickevents_core::id::TenantId;
+use tickevents_tenancy::{AccessError, TenantTx};
+use tickevents_workspaces::{DefaultRole, Permission};
+use time::{Duration, format_description::well_known::Rfc3339};
+use uuid::Uuid;
+
+use crate::{
+    accounts::{Reply, START, Site},
+    tenancy::code,
+};
+
+/// Who may use an endpoint. Every endpoint of the API is listed here, so adding
+/// one without deciding this fails the build (S-2).
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Access {
+    Public,
+    SignedIn,
+    Member,
+    Needs(Permission),
+}
+
+use Access::{Member, Needs, Public, SignedIn};
+
+const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
+
+const ENDPOINTS: [(&str, &str, Access); 24] = [
+    ("get", "/health/live", Public),
+    ("get", "/health/ready", Public),
+    ("get", "/api/v1/status", Public),
+    // Does not exist in production.
+    ("get", "/api/v1/system/status", Public),
+    ("post", "/api/v1/registrations", Public),
+    ("post", "/api/v1/email-verifications", Public),
+    ("post", "/api/v1/email-verifications/confirm", Public),
+    ("post", "/api/v1/password-resets", Public),
+    ("post", "/api/v1/password-resets/confirm", Public),
+    ("post", "/api/v1/sessions", Public),
+    // Signing out works without a session too.
+    ("delete", "/api/v1/sessions/current", Public),
+    ("get", "/api/v1/sessions", SignedIn),
+    ("delete", "/api/v1/sessions/others", SignedIn),
+    ("delete", "/api/v1/sessions/{id}", SignedIn),
+    ("get", "/api/v1/account", SignedIn),
+    ("get", "/api/v1/workspaces", SignedIn),
+    ("post", "/api/v1/workspaces", SignedIn),
+    ("get", "/api/v1/workspaces/{workspaceId}", Member),
+    (
+        "put",
+        "/api/v1/workspaces/{workspaceId}",
+        Needs(Permission::SettingsUpdate),
+    ),
+    (
+        "get",
+        "/api/v1/workspaces/{workspaceId}/roles",
+        Needs(Permission::RolesRead),
+    ),
+    (
+        "post",
+        "/api/v1/workspaces/{workspaceId}/roles",
+        Needs(Permission::RolesCreate),
+    ),
+    (
+        "put",
+        "/api/v1/workspaces/{workspaceId}/roles/{roleId}",
+        Needs(Permission::RolesUpdate),
+    ),
+    (
+        "get",
+        "/api/v1/workspaces/{workspaceId}/members/{membershipId}/access",
+        Needs(Permission::RolesRead),
+    ),
+    (
+        "put",
+        "/api/v1/workspaces/{workspaceId}/members/{membershipId}/access",
+        Needs(Permission::RolesAssign),
+    ),
+];
+
+/// A signed-in person.
+struct Someone {
+    email: &'static str,
+    session: String,
+}
+
+/// A workspace and the people in it. Members are added past the API, because
+/// invitations come later (P03-M9).
+struct Team {
+    site: Site,
+    id: String,
+    owner: Someone,
+}
+
+impl Team {
+    async fn new() -> Self {
+        let site = Site::open().await;
+        let owner = someone(&site, "owner@example.test").await;
+        let id = create(&site, &owner, "North").await;
+        Self { site, id, owner }
+    }
+
+    /// Adds a person with these default roles and returns their membership.
+    async fn join(&self, email: &'static str, roles: &[&str]) -> (Someone, String) {
+        let person = someone(&self.site, email).await;
+        let membership = Uuid::now_v7().to_string();
+        let user = self.site.user_id(email).await.0;
+        let tenant = &self.id;
+        let mut sql = format!(
+            "INSERT INTO memberships (id, tenant_id, user_id)
+             VALUES ('{membership}', '{tenant}', '{user}');"
+        );
+        for role in roles {
+            sql += &format!(
+                "INSERT INTO membership_roles (id, tenant_id, membership_id, role)
+                 VALUES (gen_random_uuid(), '{tenant}', '{membership}', '{role}');"
+            );
+        }
+        self.site.database.as_admin(sql).await;
+        (person, membership)
+    }
+
+    async fn call(&self, who: &Someone, method: Method, path: &str, body: Option<Value>) -> Reply {
+        let path = format!("workspaces/{}{path}", self.id);
+        self.site.call(method, &path, &who.session, body).await
+    }
+
+    async fn get(&self, who: &Someone, path: &str) -> Reply {
+        self.call(who, Method::GET, path, None).await
+    }
+
+    async fn status(&self, who: &Someone, path: &str) -> StatusCode {
+        self.get(who, path).await.status
+    }
+
+    /// What this person may do now.
+    async fn permissions(&self, who: &Someone) -> Vec<String> {
+        let body = self.get(who, "").await.body;
+        let items = body["permissions"].as_array().unwrap().iter();
+        items
+            .map(|item| item.as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    async fn membership_of(&self, who: &Someone) -> String {
+        let body = self.get(who, "").await.body;
+        body["membershipId"].as_str().unwrap().to_owned()
+    }
+
+    async fn new_role(&self, who: &Someone, name: &str, permissions: &[&str]) -> Reply {
+        let body = json!({ "name": name, "permissions": permissions });
+        self.call(who, Method::POST, "/roles", Some(body)).await
+    }
+
+    async fn custom_role(&self, name: &str, permissions: &[&str]) -> String {
+        let reply = self.new_role(&self.owner, name, permissions).await;
+        assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
+        reply.body["id"].as_str().unwrap().to_owned()
+    }
+
+    /// Gives a member exactly this, with the version they have now.
+    async fn give(&self, who: &Someone, membership: &str, roles: Value, rights: Value) -> Reply {
+        let path = format!("/members/{membership}/access");
+        let version = self.get(&self.owner, &path).await.body["version"].clone();
+        let body = json!({ "version": version, "roles": roles, "permissions": rights });
+        self.call(who, Method::PUT, &path, Some(body)).await
+    }
+
+    async fn audit(&self) -> Vec<(String, Value)> {
+        let tenant = TenantId(self.id.parse().unwrap());
+        let user = self.site.user_id(self.owner.email).await;
+        let mut tx = TenantTx::begin(&self.site.database.pool, user, tenant)
+            .await
+            .unwrap();
+        sqlx::query_as::<_, (String, String)>(
+            "SELECT action, changes::text FROM audit_events
+              WHERE request_id IS NOT NULL ORDER BY id",
+        )
+        .fetch_all(tx.connection())
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|(action, changes)| (action, serde_json::from_str(&changes).unwrap()))
+        .collect()
+    }
+}
+
+async fn someone(site: &Site, email: &'static str) -> Someone {
+    let session = site.member(email).await;
+    Someone { email, session }
+}
+
+async fn create(site: &Site, who: &Someone, name: &str) -> String {
+    let body = Some(json!({ "name": name }));
+    let reply = site
+        .call(Method::POST, "workspaces", &who.session, body)
+        .await;
+    assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
+    reply.body["id"].as_str().unwrap().to_owned()
+}
+
+fn role(id: &str) -> Value {
+    json!([{ "role": id }])
+}
+
+fn right(permission: Permission) -> Value {
+    json!([{ "permission": permission.name() }])
+}
+
+/// A body that the endpoint would accept from someone allowed to send it.
+fn body_for(method: &str, path: &str) -> Option<Value> {
+    if method == "get" {
+        return None;
+    }
+    Some(match path.rsplit('/').next().unwrap() {
+        "{workspaceId}" => json!({ "version": 1, "name": "Taken" }),
+        "roles" => json!({ "name": "Taken", "permissions": [] }),
+        "{roleId}" => json!({
+            "version": 1, "archived": false, "name": "Taken", "description": "", "permissions": []
+        }),
+        "access" => json!({ "version": 1, "roles": role("auditor"), "permissions": [] }),
+        other => panic!("no body for {other}"),
+    })
+}
+
+#[tokio::test]
+async fn s_2_every_endpoint_says_who_may_use_it() {
+    let document: Value =
+        serde_json::from_str(&tickevents_server::http::openapi_json().unwrap()).unwrap();
+    let paths = document["paths"].as_object().unwrap();
+    let mut documented = Vec::new();
+    for (path, operations) in paths {
+        for method in operations.as_object().unwrap().keys() {
+            documented.push((method.as_str(), path.as_str()));
+        }
+    }
+    documented.sort_unstable();
+    let mut listed: Vec<_> = ENDPOINTS
+        .iter()
+        .map(|(method, path, _)| (*method, *path))
+        .collect();
+    listed.sort_unstable();
+    assert_eq!(documented, listed);
+
+    // Nothing is served that the document leaves out.
+    let source = include_str!("../../src/http/mod.rs");
+    let served: Vec<&str> = source
+        .split('"')
+        .filter(|text| text.starts_with("/api/") || text.starts_with("/health/"))
+        .collect();
+    assert_eq!(served.len(), paths.len());
+    for path in served {
+        assert!(paths.contains_key(path), "{path}");
+    }
+}
+
+/// S-1 and TEN-2: for each endpoint, a stranger, the owner of another workspace
+/// and a member without rights.
+#[tokio::test]
+async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
+    let team = Team::new().await;
+    let stranger = someone(&team.site, "stranger@example.test").await;
+    create(&team.site, &stranger, "South").await;
+    let (helper, membership) = team.join("helper@example.test", &["support"]).await;
+    let custom = team.custom_role("Desk", &[]).await;
+    let before = team.audit().await.len();
+    let nobody = Someone {
+        email: "",
+        session: String::new(),
+    };
+    let address = |path: &str| {
+        path.strip_prefix(INSIDE).map(|rest| {
+            rest.replace("{roleId}", &custom)
+                .replace("{membershipId}", &membership)
+        })
+    };
+
+    let mut checked = 0;
+    for (method, path, access) in ENDPOINTS {
+        let Some(address) = address(path) else {
+            continue;
+        };
+        let label = format!("{method} {path}");
+        let verb: Method = method.to_uppercase().parse().unwrap();
+        let expected_of_helper = match access {
+            Needs(_) => (StatusCode::FORBIDDEN, json!("NOT_ALLOWED")),
+            Member => (StatusCode::OK, Value::Null),
+            Public | SignedIn => panic!("{label} is inside a workspace"),
+        };
+        for (who, expected) in [
+            (&nobody, (StatusCode::UNAUTHORIZED, json!("NOT_SIGNED_IN"))),
+            (&stranger, (StatusCode::NOT_FOUND, json!("NOT_FOUND"))),
+            (&helper, expected_of_helper),
+        ] {
+            let body = body_for(method, path);
+            let reply = team.call(who, verb.clone(), &address, body).await;
+            let found = (reply.status, reply.body["code"].clone());
+            assert_eq!(found, expected, "{label}");
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 7);
+    assert_eq!(team.audit().await.len(), before, "nothing was changed");
+
+    // The one permission an endpoint names is enough for it, and no other is.
+    for (method, path, access) in ENDPOINTS {
+        let (Needs(needed), Some(address)) = (access, address(path)) else {
+            continue;
+        };
+        for permission in Permission::ALL {
+            let given = team
+                .give(&team.owner, &membership, json!([]), right(permission))
+                .await;
+            assert_eq!(given.status, StatusCode::NO_CONTENT);
+            // Never acceptable, so that nothing really changes.
+            let body = body_for(method, path).map(|mut body| {
+                if body.get("version").is_some() {
+                    body["version"] = json!(-1);
+                } else {
+                    body["name"] = json!("");
+                }
+                body
+            });
+            let verb: Method = method.to_uppercase().parse().unwrap();
+            let reply = team.call(&helper, verb, &address, body).await;
+            let refused = reply.body["code"] == "NOT_ALLOWED";
+            // Nobody changes their own access, even with the right to assign.
+            let own = needed == Permission::RolesAssign;
+            assert_eq!(
+                refused,
+                permission != needed || own,
+                "{method} {path} with {}",
+                permission.name()
+            );
+        }
+    }
+    team.site.close().await;
+}
+
+#[tokio::test]
+async fn ten_2_records_of_another_workspace_do_not_exist_here() {
+    let team = Team::new().await;
+    let south = someone(&team.site, "south@example.test").await;
+    let other = create(&team.site, &south, "South").await;
+    let custom = team.custom_role("Desk", &[]).await;
+    let membership = team.membership_of(&team.owner).await;
+    let before = team.audit().await.len();
+
+    // South's owner asks at their own address for North's records.
+    let ask = |method: Method, rest: String, body: Option<Value>| {
+        let path = format!("workspaces/{other}{rest}");
+        let session = south.session.clone();
+        let site = &team.site;
+        async move { site.call(method, &path, &session, body).await }
+    };
+    let change = json!({
+        "version": 1, "archived": true, "name": "Taken", "description": "", "permissions": []
+    });
+    let access = json!({ "version": 1, "roles": [], "permissions": [] });
+    let theirs = format!("/members/{membership}/access");
+    for (method, rest, body) in [
+        (Method::PUT, format!("/roles/{custom}"), Some(change)),
+        (Method::GET, theirs.clone(), None),
+        (Method::PUT, theirs, Some(access)),
+        (Method::GET, "/members/not-an-id/access".to_owned(), None),
+        (Method::GET, "x".to_owned(), None),
+    ] {
+        let reply = ask(method.clone(), rest.clone(), body).await;
+        assert_eq!(reply.status, StatusCode::NOT_FOUND, "{method} {rest}");
+    }
+    // And cannot give North's role to their own member.
+    let own = ask(Method::GET, String::new(), None).await;
+    let own = own.body["membershipId"].as_str().unwrap().to_owned();
+    let body = json!({
+        "version": 1, "permissions": [], "roles": [{ "role": "owner" }, { "role": custom }]
+    });
+    let reply = ask(Method::PUT, format!("/members/{own}/access"), Some(body)).await;
+    assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
+    let roles = ask(Method::GET, "/roles".to_owned(), None).await;
+    assert_eq!(roles.status, StatusCode::OK);
+    assert!(!roles.body.to_string().contains(&custom));
+    assert_eq!(team.audit().await.len(), before);
+    team.site.close().await;
+}
+
+#[tokio::test]
+async fn a_new_workspace_is_a_draft_with_one_owner() {
+    let site = Site::open().await;
+    let owner = someone(&site, "owner@example.test").await;
+    let id = create(&site, &owner, "  Zebra Nights ").await;
+    create(&site, &owner, "apple fair").await;
+    let team = Team { site, id, owner };
+    let outside = |method: Method, body: Option<Value>| {
+        team.site
+            .call(method, "workspaces", &team.owner.session, body)
+    };
+
+    let list = outside(Method::GET, None).await.body;
+    assert_eq!(list["items"][0]["name"], "apple fair");
+    assert_eq!(
+        list["items"][1],
+        json!({
+            "id": team.id, "name": "Zebra Nights", "status": "draft", "roles": [{ "id": "owner" }]
+        })
+    );
+    assert_eq!(team.permissions(&team.owner).await.len(), 5);
+
+    for (name, problem) in [
+        ("  ".to_owned(), "REQUIRED"),
+        ("a".repeat(201), "TOO_LONG"),
+        ("a\u{7}b".to_owned(), "NOT_VALID"),
+    ] {
+        let reply = outside(Method::POST, Some(json!({ "name": name }))).await;
+        assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(reply.body["errors"][0]["code"], problem);
+    }
+
+    // Renaming needs the version that was read.
+    let rename = |name: &str| {
+        let body = json!({ "version": 1, "name": name });
+        team.call(&team.owner, Method::PUT, "", Some(body))
+    };
+    assert_eq!(rename("Zebra").await.status, StatusCode::NO_CONTENT);
+    let stale = rename("Lion").await;
+    assert_eq!(stale.status, StatusCode::CONFLICT);
+    assert_eq!(stale.body["code"], "STALE_VERSION");
+    assert_eq!(team.get(&team.owner, "").await.body["name"], "Zebra");
+    assert_eq!(
+        team.audit().await,
+        [
+            ("workspace.created".to_owned(), json!({})),
+            (
+                "workspace.renamed".to_owned(),
+                json!({ "name": { "from": "Zebra Nights", "to": "Zebra" } })
+            ),
+        ]
+    );
+
+    // Ten a day: two exist, and the refused names did not count.
+    for number in 0..8 {
+        create(&team.site, &team.owner, &format!("More {number}")).await;
+    }
+    let reply = outside(Method::POST, Some(json!({ "name": "Too many" }))).await;
+    assert_eq!(reply.status, StatusCode::TOO_MANY_REQUESTS);
+    team.site.close().await;
+}
+
+/// The approved matrix, as far as its features exist.
+#[tokio::test]
+async fn the_default_roles_allow_what_the_matrix_says() {
+    let team = Team::new().await;
+    let (person, membership) = team.join("person@example.test", &[]).await;
+    assert!(team.permissions(&person).await.is_empty());
+    let full = [
+        "tenant.settings.update",
+        "tenant.roles.read",
+        "tenant.roles.create",
+        "tenant.roles.update",
+        "tenant.roles.assign",
+    ];
+    assert_eq!(team.permissions(&team.owner).await, full);
+    for default in DefaultRole::ALL {
+        if default == DefaultRole::Owner {
+            continue;
+        }
+        let given = team
+            .give(&team.owner, &membership, role(default.key()), json!([]))
+            .await;
+        assert_eq!(given.status, StatusCode::NO_CONTENT, "{default:?}");
+        let expected: &[&str] = match default {
+            DefaultRole::Administrator => &full,
+            _ => &[],
+        };
+        assert_eq!(team.permissions(&person).await, expected, "{default:?}");
+    }
+    team.site.close().await;
+}
+
+#[tokio::test]
+async fn an_own_role_works_changes_and_ends_at_the_next_request() {
+    let team = Team::new().await;
+    let (person, membership) = team.join("person@example.test", &["support"]).await;
+    let desk = team.custom_role("Front desk", &["tenant.roles.read"]).await;
+    let both = json!([{ "role": "support" }, { "role": desk }]);
+    let given = team.give(&team.owner, &membership, both, json!([])).await;
+    assert_eq!(given.status, StatusCode::NO_CONTENT);
+    assert_eq!(team.permissions(&person).await, ["tenant.roles.read"]);
+
+    // The person sees the role by name in their own list.
+    let list = team
+        .site
+        .call(Method::GET, "workspaces", &person.session, None)
+        .await;
+    let roles = list.body["items"][0]["roles"].as_array().unwrap();
+    assert_eq!(roles.len(), 2);
+    assert!(roles.contains(&json!({ "id": desk, "name": "Front desk" })));
+    assert!(roles.contains(&json!({ "id": "support" })));
+
+    let listed = team.get(&person, "/roles").await.body;
+    let items = listed["items"].as_array().unwrap();
+    assert_eq!(items.len(), DefaultRole::ALL.len() + 1);
+    let counts: BTreeMap<_, _> = items
+        .iter()
+        .map(|item| (item["id"].as_str().unwrap(), item["memberCount"].clone()))
+        .collect();
+    for (id, count) in [
+        ("owner", 1),
+        ("support", 1),
+        (desk.as_str(), 1),
+        ("auditor", 0),
+    ] {
+        assert_eq!(counts[id], count, "{id}");
+    }
+
+    let path = format!("/roles/{desk}");
+    let put = |version: i32, archived: bool| {
+        let body = json!({
+            "version": version, "archived": archived, "name": "Front desk", "description": "Door",
+            "permissions": ["tenant.roles.read", "tenant.settings.update"]
+        });
+        team.call(&team.owner, Method::PUT, &path, Some(body))
+    };
+    assert_eq!(put(1, false).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(team.permissions(&person).await.len(), 2);
+    assert_eq!(put(1, true).await.status, StatusCode::CONFLICT);
+    assert_eq!(put(2, true).await.status, StatusCode::NO_CONTENT);
+    assert!(team.permissions(&person).await.is_empty(), "archived");
+    let ending = json!([{ "role": desk, "expiresAt": "2027-03-01T00:00:00Z" }]);
+    let refused = team.give(&team.owner, &membership, ending, json!([])).await;
+    assert_eq!(refused.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(put(3, false).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(team.permissions(&person).await.len(), 2, "restored");
+
+    let actions: Vec<_> = team.audit().await.into_iter().map(|(a, _)| a).collect();
+    assert_eq!(
+        actions,
+        [
+            "workspace.created",
+            "role.created",
+            "access.changed",
+            "role.changed",
+            "role.changed",
+            "role.changed"
+        ]
+    );
+    team.site.close().await;
+}
+
+#[tokio::test]
+async fn a_role_needs_a_free_name_and_known_permissions() {
+    let team = Team::new().await;
+    team.custom_role("Desk", &[]).await;
+    for (name, permissions, field, problem) in [
+        ("desk", vec![], "name", "TAKEN"),
+        ("Event Manager", vec![], "name", "TAKEN"),
+        ("", vec![], "name", "REQUIRED"),
+        (
+            "Pay",
+            vec!["payments.refund.approve"],
+            "permissions",
+            "NOT_VALID",
+        ),
+    ] {
+        let reply = team.new_role(&team.owner, name, &permissions).await;
+        assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY, "{name}");
+        let found = &reply.body["errors"][0];
+        assert_eq!(*found, json!({ "field": field, "code": problem }));
+    }
+    // Another workspace may use the same name.
+    let south = someone(&team.site, "south@example.test").await;
+    let other = create(&team.site, &south, "South").await;
+    let body = Some(json!({ "name": "Desk", "permissions": [] }));
+    let path = format!("workspaces/{other}/roles");
+    let reply = team
+        .site
+        .call(Method::POST, &path, &south.session, body)
+        .await;
+    assert_eq!(reply.status, StatusCode::CREATED);
+
+    let many = format!(
+        "INSERT INTO roles (id, tenant_id, name)
+         SELECT gen_random_uuid(), '{}', 'r' || n FROM generate_series(1, 49) AS n",
+        team.id
+    );
+    team.site.database.as_admin(many).await;
+    let reply = team.new_role(&team.owner, "One more", &[]).await;
+    assert_eq!(reply.body["errors"][0]["code"], "TOO_MANY_ROLES");
+    team.site.close().await;
+}
+
+/// The rules about who may give what (P03-A10).
+#[tokio::test]
+async fn nobody_gives_or_takes_more_than_they_hold() {
+    let team = Team::new().await;
+    let (admin, admin_id) = team.join("admin@example.test", &["administrator"]).await;
+    let (second, second_id) = team.join("second@example.test", &["administrator"]).await;
+    let (lead, lead_id) = team.join("lead@example.test", &[]).await;
+    let (_, helper) = team.join("helper@example.test", &[]).await;
+    let owner_id = team.membership_of(&team.owner).await;
+    let none = || json!([]);
+
+    // The lead may assign and write roles, but not change settings.
+    let delegated = json!([
+        { "permission": "tenant.roles.assign" },
+        { "permission": "tenant.roles.create" },
+        { "permission": "tenant.roles.update" },
+    ]);
+    let given = team.give(&admin, &lead_id, none(), delegated.clone()).await;
+    assert_eq!(given.status, StatusCode::NO_CONTENT, "an admin delegates");
+    let settings = team
+        .custom_role("Settings", &["tenant.settings.update"])
+        .await;
+    let editor = team.custom_role("Editor", &["tenant.roles.create"]).await;
+
+    let ending = json!([{ "role": "owner", "expiresAt": "2027-03-01T00:00:00Z" }]);
+    let read = right(Permission::RolesRead);
+    let refused = [
+        // What the giver does not hold, directly or inside a role.
+        (&lead, &helper, none(), right(Permission::SettingsUpdate)),
+        (&lead, &helper, role(&settings), none()),
+        // Administrators are made and changed by owners only.
+        (&lead, &helper, role("administrator"), none()),
+        (&admin, &helper, role("administrator"), none()),
+        (&admin, &second_id, none(), none()),
+        // Not even when their role stays as it is.
+        (&admin, &second_id, role("administrator"), read.clone()),
+        (&lead, &admin_id, none(), none()),
+        // Nobody changes their own access.
+        (&admin, &admin_id, role("administrator"), read),
+        (&lead, &lead_id, role(&editor), delegated),
+        // Ownership does not move here, in either direction, and gets no end.
+        (&team.owner, &helper, role("owner"), none()),
+        (&team.owner, &owner_id, none(), none()),
+        (&team.owner, &owner_id, ending, none()),
+        (&admin, &owner_id, none(), none()),
+        (&admin, &helper, role("owner"), none()),
+    ];
+    for (number, (who, target, roles, rights)) in refused.into_iter().enumerate() {
+        let reply = team.give(who, target, roles, rights).await;
+        assert_eq!(reply.status, StatusCode::FORBIDDEN, "case {number}");
+    }
+
+    // Writing a role follows the same rule.
+    let reply = team
+        .new_role(&lead, "Sneaky", &["tenant.settings.update"])
+        .await;
+    assert_eq!(reply.status, StatusCode::FORBIDDEN);
+    for (id, name, permissions) in [
+        (&settings, "Settings", json!([])),
+        (&editor, "Editor", json!(["tenant.settings.update"])),
+    ] {
+        let body = json!({
+            "version": 1, "archived": false, "name": name, "description": "",
+            "permissions": permissions
+        });
+        let path = format!("/roles/{id}");
+        let reply = team.call(&lead, Method::PUT, &path, Some(body)).await;
+        assert_eq!(reply.status, StatusCode::FORBIDDEN, "{name}");
+    }
+
+    // What the lead does hold, they may give. What they lack, they cannot take.
+    let reply = team.give(&lead, &helper, role(&editor), none()).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT);
+    let both = json!([{ "role": editor }, { "role": settings }]);
+    let reply = team.give(&admin, &helper, both, none()).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT);
+    let reply = team.give(&lead, &helper, role(&editor), none()).await;
+    assert_eq!(reply.status, StatusCode::FORBIDDEN);
+
+    // An owner makes and unmakes administrators.
+    let reply = team.give(&team.owner, &second_id, none(), none()).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT);
+    assert_eq!(team.status(&second, "/roles").await, StatusCode::FORBIDDEN);
+    team.site.close().await;
+}
+
+#[tokio::test]
+async fn a_grant_with_an_end_stops_by_itself() {
+    let team = Team::new().await;
+    let (lead, lead_id) = team.join("lead@example.test", &[]).await;
+    let (helper, helper_id) = team.join("helper@example.test", &[]).await;
+    let at = |hours: i64| (START + Duration::hours(hours)).format(&Rfc3339).unwrap();
+    let read_until =
+        |hours: i64| json!([{ "permission": "tenant.roles.read", "expiresAt": at(hours) }]);
+    let rights = json!([
+        { "permission": "tenant.roles.assign", "expiresAt": at(5) },
+        { "permission": "tenant.roles.read", "expiresAt": at(5) },
+        { "permission": "tenant.roles.create", "expiresAt": at(5) },
+    ]);
+    let given = team.give(&team.owner, &lead_id, json!([]), rights).await;
+    assert_eq!(given.status, StatusCode::NO_CONTENT);
+
+    let give = |rights: Value| team.give(&lead, &helper_id, json!([]), rights);
+    // Not for longer than the lead has it, and no role that would outlive it.
+    for rights in [read_until(6), right(Permission::RolesRead)] {
+        assert_eq!(give(rights).await.status, StatusCode::FORBIDDEN);
+    }
+    let reply = team
+        .new_role(&lead, "Lasting", &["tenant.roles.read"])
+        .await;
+    assert_eq!(reply.status, StatusCode::FORBIDDEN);
+    let reply = give(read_until(-1)).await;
+    assert_eq!(reply.body["errors"][0]["code"], "IN_THE_PAST");
+
+    assert_eq!(give(read_until(2)).await.status, StatusCode::NO_CONTENT);
+    team.site.clock.advance(Duration::minutes(119));
+    assert_eq!(team.status(&helper, "/roles").await, StatusCode::OK);
+    team.site.clock.advance(Duration::minutes(1));
+    assert_eq!(team.status(&helper, "/roles").await, StatusCode::FORBIDDEN);
+    // It can be given again although the old one was never removed.
+    assert_eq!(give(read_until(4)).await.status, StatusCode::NO_CONTENT);
+    assert_eq!(team.status(&helper, "/roles").await, StatusCode::OK);
+
+    let (_, last) = team.audit().await.pop().unwrap();
+    let given = format!("tenant.roles.read until {}", at(4));
+    assert_eq!(last, json!({ "access": { "from": [], "to": [given] } }));
+    team.site.close().await;
+}
+
+#[tokio::test]
+async fn of_two_changes_at_once_the_second_must_look_again() {
+    let team = Team::new().await;
+    let (_, helper) = team.join("helper@example.test", &[]).await;
+    let path = format!("/members/{helper}/access");
+    let send = |role: &str| {
+        let body = json!({ "version": 1, "roles": [{ "role": role }], "permissions": [] });
+        team.call(&team.owner, Method::PUT, &path, Some(body))
+    };
+    let (a, b) = tokio::join!(send("support"), send("auditor"));
+    let mut found = [a.status, b.status];
+    found.sort();
+    assert_eq!(found, [StatusCode::NO_CONTENT, StatusCode::CONFLICT]);
+    let access = team.get(&team.owner, &path).await.body;
+    assert_eq!(access["roles"].as_array().unwrap().len(), 1);
+    assert_eq!(access["version"], 2);
+
+    // The same right twice would leave its end unclear.
+    let twice = json!([
+        { "role": "support" },
+        { "role": "support", "expiresAt": "2027-03-01T00:00:00Z" }
+    ]);
+    let reply = team.give(&team.owner, &helper, twice, json!([])).await;
+    assert_eq!(reply.body["errors"][0]["code"], "REPEATED");
+    team.site.close().await;
+}
+
+const STATES: [&str; 7] = [
+    "draft",
+    "pending_verification",
+    "active",
+    "restricted",
+    "suspended",
+    "archived",
+    "closed",
+];
+
+#[tokio::test]
+async fn each_state_opens_or_closes_the_workspace() {
+    let team = Team::new().await;
+    let user = team.site.user_id(team.owner.email).await;
+    let tenant = TenantId(team.id.parse().unwrap());
+    for state in STATES {
+        // Past the rule about moves, which the next test covers.
+        let sql = format!(
+            "ALTER TABLE tenants DISABLE TRIGGER tenants_status;
+             UPDATE tenants SET status = '{state}';
+             ALTER TABLE tenants ENABLE TRIGGER tenants_status;"
+        );
+        team.site.database.as_admin(sql).await;
+        let (opens, changes) = match state {
+            "suspended" | "closed" => (StatusCode::NOT_FOUND, StatusCode::NOT_FOUND),
+            "archived" => (StatusCode::OK, StatusCode::CONFLICT),
+            _ => (StatusCode::OK, StatusCode::CREATED),
+        };
+        assert_eq!(team.status(&team.owner, "/roles").await, opens, "{state}");
+        let made = team
+            .new_role(&team.owner, &format!("In {state}"), &[])
+            .await;
+        assert_eq!(made.status, changes, "{state}");
+
+        let list = team
+            .site
+            .call(Method::GET, "workspaces", &team.owner.session, None)
+            .await;
+        let shown = list.body["items"].as_array().unwrap().len();
+        assert_eq!(shown, usize::from(state != "closed"), "{state}");
+
+        let open = TenantTx::begin(&team.site.database.pool, user, tenant).await;
+        if state == "archived" {
+            // Not only the service: the database refuses as well.
+            let mut open = open.unwrap();
+            let error = sqlx::query("UPDATE tenants SET name = 'Changed'")
+                .execute(open.connection())
+                .await
+                .unwrap_err();
+            assert_eq!(code(&error), "25006");
+        } else if opens == StatusCode::NOT_FOUND {
+            assert!(matches!(open, Err(AccessError::NotFound)));
+        }
+    }
+    team.site.close().await;
+}
+
+#[tokio::test]
+async fn only_the_approved_moves_between_states_are_possible() {
+    let team = Team::new().await;
+    let moves: [(&str, &[&str]); 7] = [
+        ("draft", &["pending_verification", "active", "closed"]),
+        ("pending_verification", &["active", "draft", "closed"]),
+        ("active", &["restricted", "suspended", "archived", "closed"]),
+        ("restricted", &["active", "suspended"]),
+        ("suspended", &["active", "restricted", "closed"]),
+        ("archived", &["active", "closed"]),
+        ("closed", &[]),
+    ];
+    for (from, allowed) in moves {
+        for to in STATES {
+            let expected = from == to || allowed.contains(&to);
+            let sql = format!(
+                "ALTER TABLE tenants DISABLE TRIGGER tenants_status;
+                 UPDATE tenants SET status = '{from}';
+                 ALTER TABLE tenants ENABLE TRIGGER tenants_status;
+                 DO $$ DECLARE worked boolean := true; BEGIN
+                   BEGIN
+                     UPDATE tenants SET status = '{to}';
+                   EXCEPTION WHEN check_violation THEN
+                     worked := false;
+                   END;
+                   ASSERT worked = {expected}, '{from} to {to}';
+                 END $$;"
+            );
+            team.site.database.as_admin(sql).await;
+        }
+    }
+    // The application itself cannot move a workspace at all yet.
+    let error = sqlx::query("UPDATE tenants SET status = 'active'")
+        .execute(&team.site.database.pool)
+        .await
+        .unwrap_err();
+    assert_eq!(code(&error), "42501");
+    team.site.close().await;
+}
+
+#[tokio::test]
+async fn the_database_knows_exactly_the_permissions_of_the_code() {
+    let site = Site::open().await;
+    let source: String = sqlx::query_scalar("SELECT pg_get_functiondef('is_permission'::regproc)")
+        .fetch_one(&site.database.pool)
+        .await
+        .unwrap();
+    let mut listed: Vec<&str> = source
+        .split('\'')
+        .filter(|text| text.starts_with("tenant."))
+        .collect();
+    listed.sort_unstable();
+    let mut known: Vec<&str> = Permission::ALL.iter().map(|one| one.name()).collect();
+    known.sort_unstable();
+    assert_eq!(listed, known);
+    site.close().await;
+}

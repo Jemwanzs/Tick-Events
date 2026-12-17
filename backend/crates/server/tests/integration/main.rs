@@ -11,3 +11,4 @@ mod http;
 mod jobs;
 mod limits;
 mod tenancy;
+mod workspaces;
