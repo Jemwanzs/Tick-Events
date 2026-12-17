@@ -12,11 +12,15 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 6] = [
+const NOT_TENANT_OWNED: [(&str, &str); 7] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
         "a person's own account; policies use the person",
+    ),
+    (
+        "jobs",
+        "some belong to a person alone; only the queue reads them",
     ),
     ("rate_limits", "counts for keyed hashes"),
     ("system_info", "product identifier"),
@@ -120,6 +124,8 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
          UNION ALL
          SELECT tablename || ': policy ' || policyname || ' does not check the tenant' FROM pg_policies
           WHERE schemaname = 'public' AND tablename <> ALL ($3)
+            -- The queue works for every tenant, and only in its own transactions.
+            AND NOT (tablename = 'jobs' AND qual = 'is_worker()' AND cmd <> 'INSERT')
             AND (coalesce(qual, with_check) NOT LIKE '%current_tenant_id()%'
                  OR coalesce(with_check, qual) NOT LIKE '%current_tenant_id()%')
          UNION ALL

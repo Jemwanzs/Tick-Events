@@ -30,16 +30,21 @@ Read from environment variables. [.env.example](../../.env.example) holds names 
 
 | Variable | Service | Required | Development | Staging and production |
 |---|---|---|---|---|
-| `APP_ENV` | API, migrate | Yes | `development` | `staging` or `production` |
+| `APP_ENV` | API, worker, migrate | Yes | `development` | `staging` or `production` |
 | `PORT` | API, web | No | 8080 | Set by Railway |
-| `DATABASE_URL` | API | Yes | Local login | Secret: the `tickevents_app` login |
+| `DATABASE_URL` | API, worker | Yes | Local login | Secret: the `tickevents_app` login |
 | `MIGRATION_DATABASE_URL` | Migrate | Yes | Local login | Secret: the `tickevents_migrator` login |
-| `DATABASE_MAX_CONNECTIONS` | API | No | 10 | Set from the database's own limit |
-| `DATABASE_CONNECT_TIMEOUT_SECONDS` | API | No | 3 | 3 |
+| `DATABASE_MAX_CONNECTIONS` | API, worker | No | 10 | Set from the database's own limit |
+| `DATABASE_CONNECT_TIMEOUT_SECONDS` | API, worker | No | 3 | 3 |
 | `REQUEST_TIMEOUT_SECONDS` | API | No | 15 | 15 |
 | `REQUEST_MAX_BODY_BYTES` | API | No | 65536 | 65536 until uploads exist |
-| `LOG_LEVEL` | API, migrate | No | `info` | `info` |
+| `LOG_LEVEL` | API, worker, migrate | No | `info` | `info` |
 | `ALLOWED_ORIGINS` | API | No | Empty | Empty while the web service passes on `/api` |
+| `EMAIL_TRANSPORT` | Worker | Outside development | `folder` | `resend` |
+| `EMAIL_FOLDER` | Worker | No | `../.local/mail` | Not used |
+| `RESEND_API_KEY` | Worker | With `resend` | Not used | Secret: a key limited to sending |
+| `EMAIL_FROM` | Worker | With `resend` | Not used | Sender on the verified domain |
+| `EMAIL_TEST_RECIPIENTS` | Worker | With `resend`, outside production | Not used | Staging: the only addresses that receive email. Production: not used |
 | `API_UPSTREAM` | Web | Yes | Not used | The API's private address |
 | `WEB_DIAGNOSTICS` | Web build | No | On in the development server | Never set |
 | `TEST_ADMIN_DATABASE_URL` | Tests | Tests only | Local administrator | Never set |

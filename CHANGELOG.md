@@ -19,6 +19,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Event Design Studio patterns, the Phase 02 completion report and a Phase 03 plan.
 - Workspaces, people and memberships in the database, kept apart by forced row-level security, with tests that fail if any table lacks it.
 - An audit trail the application cannot alter, and limits on repeated attempts. Nothing uses them yet.
+- A background worker that sends email, through Resend or into a local folder. Nothing asks it to yet.
 
 ### Fixed
 

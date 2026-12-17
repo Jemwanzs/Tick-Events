@@ -17,6 +17,7 @@
     "db:reset": "node scripts/local-db.mjs reset",
     "db:migrate": "node --env-file=.env scripts/backend.mjs run -- migrate",
     "dev:api": "node --env-file=.env scripts/backend.mjs run -- api",
+    "dev:worker": "node --env-file=.env scripts/backend.mjs run -- worker",
     "dev:web": "npm run dev -w @tickevents/web",
     "api:generate": "node scripts/backend.mjs openapi && npm run api:types -w @tickevents/web",
     "lint": "eslint . && prettier --check . && npm run check:colours && npm run check:market && npm run types --workspaces",

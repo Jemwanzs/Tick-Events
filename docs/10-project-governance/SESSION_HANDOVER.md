@@ -58,7 +58,10 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M1 merged (#20). Default roles approved (D-028).
 - P03-M2 on `feat/p03-m2-audit-limits`: migration 0003, `audit` and `limits` crates. Still to do with sign-in (P03-M4): a setting for the limiter's key, client address behind the proxy, figures per endpoint, and the 429 answer with `Retry-After`. Clearing expired `rate_limits` rows comes with the worker (P03-M3).
 
-**Next step:** owner merges P03-M2; then P03-M3, background worker and email adapter. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M2 merged (#21). Approvals, assignment to people and Resend decided (D-029).
+- P03-M3 on `feat/p03-m3-worker-email`: migration 0004, `jobs` and `email` crates, `worker` and `email-check` commands, first notice (`account.email`). Checked by hand: a killed and restarted worker, and Resend refusing a false key. Nothing adds a job yet. For P03-M4: make a link's token inside the job, never in its payload, and let an earlier token keep working until it expires, because a retry may make a second one after the first was sent.
+
+**Next step:** owner merges P03-M3; then P03-M4, accounts and sessions. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

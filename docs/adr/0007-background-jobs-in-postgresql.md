@@ -1,6 +1,6 @@
 # 0007. Queue background jobs in PostgreSQL
 
-- **Status:** Accepted. Built in P03-M3
+- **Status:** Accepted and built (P03-M3)
 - **Date:** 2026-12-17
 - **Decision ID:** D-112
 - **Approved by:** Product owner, owner message 2026-12-17 (D-027)
@@ -29,9 +29,11 @@ A job can run more than once, for example after a crash, so every handler must b
 
 A tenant's job stores its tenant and sets it before it runs. Payloads hold references, never secrets or message text. Payment jobs rely on the same rule that repeating is harmless.
 
-## How it will be checked
+Workers use the application's login and switch on `app.worker` for the queue's own transactions, as tenants are switched on with `app.tenant_id`. This guards against mistakes in our code, not against someone who already holds the login. A separate login would add that, at the price of another secret; the independent review (P03-M8) should weigh it.
 
-Tests with two workers competing, a worker stopped in mid-job, and a job whose change was rolled back.
+## How it is checked
+
+[Tests](../../backend/crates/server/tests/integration/jobs.rs) with two workers competing, a worker stopped in mid-job, and a job whose change was rolled back.
 
 ## Revisit when
 

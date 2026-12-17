@@ -6,7 +6,7 @@ Tick'Events is a multi-tenant event management, ticketing and access control pla
 
 ## Status
 
-**Phase 01: full-stack foundation.** The repository runs a connected skeleton: a branded web page, API and database. It has no product features yet. The current position is in [PROJECT_STATUS.md](docs/10-project-governance/PROJECT_STATUS.md).
+**Phase 03: authentication, tenancy and security.** The foundation and the design system are done. There are no product features yet. The current position is in [PROJECT_STATUS.md](docs/10-project-governance/PROJECT_STATUS.md).
 
 ## Where to start
 
@@ -43,6 +43,7 @@ Before the first browser test, run `npx playwright install chromium` in `tests/e
 | `docker compose up -d --wait` | The same database through Docker. Use one or the other |
 | `npm run db:migrate` | Applies migrations |
 | `npm run dev:api` | API on port 8080 |
+| `npm run dev:worker` | Background jobs. Email is saved to `.local/mail` and not sent |
 | `npm run dev:web` | Web app on port 5173; `/gallery` shows tokens and components |
 | `npm run test:backend` | Rust tests; needs the database |
 | `npm test` | Frontend unit tests |

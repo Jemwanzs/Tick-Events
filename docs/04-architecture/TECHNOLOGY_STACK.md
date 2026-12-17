@@ -62,7 +62,8 @@ Approved for Phase 02 (D-021, [ADR 0004](../adr/0004-frontend-libraries.md)): Ta
 | Infrastructure definition | `railway` package (MIT) with `.railway/railway.ts` | Staging | Replaces Railway's older `railway.json` |
 | Password hashing | argon2 | P03 | Cost parameters tuned on the host |
 | Sessions | Server-side opaque sessions (D-111) | P03 | Library or small module |
-| Background jobs | PostgreSQL queue (D-112) | P03 | apalis or a small module |
+| Background jobs | PostgreSQL queue (D-112) | P03 | Built in P03-M3 as a small module. A library would bring its own tables, outside our isolation rules |
+| Calling providers over HTTPS | `hyper` 1.13 with `hyper-rustls` 0.27 (D-131) | P03 | In use since P03-M3 |
 | Object storage | S3-compatible bucket | P05 | Provider, region, cost |
 | Pass rendering | QR crate, SVG to PNG or PDF | P08 | Fonts, scripts, print size |
 | QR scanning | Native `BarcodeDetector` with a ZXing WebAssembly fallback | P10 | iOS Safari has no default `BarcodeDetector`, so the fallback is required |

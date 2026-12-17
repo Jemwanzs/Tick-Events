@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO jobs (id, kind, tenant_id, user_id, payload, run_at, request_id)\n         VALUES ($1, $2, current_tenant_id(), current_user_id(), $3, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Jsonb",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "020f0016d0f5199d95c940240c88923a74fb0134c7b86f590f68a500c0466b85"
+}

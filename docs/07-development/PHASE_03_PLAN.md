@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 Implemented, in review. D-231 approved (D-028). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 Implemented, in review. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -34,7 +34,7 @@ Approving this plan approves the decisions marked "with this plan".
 | D-129 Breached-password check | A list of common breached passwords kept on our server, so nothing about a password leaves it | With this plan |
 | D-130 Session limits | Sign out after 12 hours unused and after 7 days at most; stricter for platform staff in P04 (30 minutes and 12 hours) | With this plan |
 | D-231 Default roles | The matrix in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md). The second approver for solo owners can wait until refunds (P09) | Before P03-M5 |
-| D-216 Email provider | Compare providers in P03-M3. Needs a domain (DEP-009) and may cost money | Before real email is sent |
+| D-216 Email provider | Resend, chosen by the owner (D-029). Needs a domain (DEP-009); its free plan may be enough at first | Before real email is sent |
 | New Rust libraries | Password hashing (Argon2id), one-time codes, encryption, email. Each is submitted under the [dependency policy](DEPENDENCY_POLICY.md) before use | In the milestone that needs it |
 
 **Not needed to build and test this phase:** Railway changes. Everything runs locally and in CI. Hosting the API and database needs its own approval, with D-107, D-119 and D-203 settled.
@@ -101,7 +101,7 @@ In order; each is one pull request from `main`, reviewed before the next.
 | P03-M2 | Audit trail and rate limits | S-6 passes; limits hold under parallel requests |
 | P03-M3 | Background worker and email adapter. Development keeps messages in a local folder; provider comparison for D-216 | A job survives a restart and runs once; no address appears in logs |
 | P03-M4 | Accounts: register, verify, sign in, sign out, recover, sessions | S-5 and the abuse tests pass |
-| P03-M5 | Roles and permissions, route declarations, workspaces and switching | S-1, S-2 and the role matrix pass, including refusals |
+| P03-M5 | Roles and permissions, approval and other grants to any member (D-029), route declarations, workspaces and switching | S-1, S-2 and the role matrix pass, including refusals |
 | P03-M6 | Two-step sign-in and recovery codes; confirming identity again before sensitive changes | Codes cannot be reused; bypass tests pass |
 | P03-M7 | Screens for every journey, with the P02 components; password field added | Journeys pass in three browsers at 320 and 1280px, by keyboard, in both themes |
 | P03-M8 | Review of the isolation design by someone who did not build it; documentation; completion report and Phase 04 plan | Findings closed or recorded; work stops for approval |
@@ -129,7 +129,7 @@ In order; each is one pull request from `main`, reviewed before the next.
 
 | Risk | Response |
 |---|---|
-| No email provider or domain yet | Build against the adapter with local messages; real sending waits for D-216 and DEP-009 |
+| No domain yet | Build with local messages; real sending waits for DEP-009 |
 | A table is added later without isolation | TEN-1 fails the build |
 | No independent reviewer | Name one before P03-M8. A second automated review does not count as independent |
 | Lost phone locks an owner out | Recovery codes; a staffed recovery process is decided in P04 |

@@ -75,6 +75,7 @@ Setup is in [README.md](README.md#run-it-locally).
 ```sh
 npm run db:start && npm run db:migrate   # project database, port 5433
 npm run dev:api                          # port 8080
+npm run dev:worker                       # background jobs; email goes to .local/mail
 npm run dev:web                          # port 5173
 npm run lint && npm test                 # frontend
 npm run test:backend                     # Rust, needs the database

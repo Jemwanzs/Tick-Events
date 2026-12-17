@@ -23,9 +23,11 @@ Tick-Events/
 │   ├── .sqlx/                Committed query checks
 │   ├── openapi.json          Generated API contract
 │   ├── crates/
-│   │   ├── server/           Binary: `api`, `migrate`, `openapi`; `worker` from P03
+│   │   ├── server/           Binary: `api`, `worker`, `migrate`, `openapi`, `email-check`
 │   │   ├── core/             Money, time and identifiers
 │   │   ├── audit/            Records of who did what
+│   │   ├── email/            Sending email, and the provider's adapter
+│   │   ├── jobs/             Background job queue
 │   │   ├── limits/           Limits on repeated attempts
 │   │   ├── tenancy/          Workspace access and isolation
 │   │   └── <module>/         identity, events… (added by phase)
@@ -74,7 +76,7 @@ crates/events/src/
 └── model.rs      Domain types and states
 ```
 
-So far there are `server`, `core`, `tenancy`, `audit` and `limits`; configuration, database access and error handling live in `server` until a second crate needs them. Add a crate when its module starts.
+So far there are `server`, `core`, `tenancy`, `audit`, `limits`, `jobs` and `email`; configuration, database access and error handling live in `server` until a second crate needs them. Add a crate when its module starts.
 
 ## Feature shape in the frontend
 

@@ -58,7 +58,7 @@ Most leaks happen here, so each has a designed route:
 | Marketplace | Public view exposing approved columns only |
 | Attendee portal | Policies keyed to the verified attendee identity, not a tenant |
 | Payment callbacks | Look up the payment by provider reference through one narrow function, then set its tenant |
-| Background jobs | Each job stores its tenant and sets it before running |
+| Background jobs | The database allows a job only for the tenant and person of the transaction that adds it. The job runs with exactly those (`JobTx`). Only the queue's own transactions see the table, and they see nothing else |
 | Scanner | Device and agent are bound to a tenant and event |
 | Console | Platform role, reason required for personal data, audited |
 | Agency users | Switch between memberships; one active tenant per request |
@@ -86,7 +86,7 @@ The active tenant is never taken from a header alone. The address names a worksp
 
 | Prepared | Not implemented |
 |---|---|
-| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles and the audit trail, under forced policies. Confirmed access through `TenantTx`. TEN-1 and TEN-3 to TEN-7 pass, and TEN-2 at the database | Sign-in, endpoints and their half of TEN-2 (P03-M5), jobs (P03-M3), platform and public roles |
+| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles, the audit trail and jobs, under forced policies. Confirmed access through `TenantTx`. TEN-1 and TEN-3 to TEN-7 pass, and TEN-2 at the database | Sign-in, endpoints and their half of TEN-2 (P03-M5), platform and public roles |
 
 Isolation is not complete until every endpoint passes TEN-2 and the independent review in P03-M8 is done.
 

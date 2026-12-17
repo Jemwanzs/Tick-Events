@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-029 | **Approvals, assignment and email.** (1) Approvals inside a workspace go to its admins by default, and can be given to any member instead. (2) Responsibilities such as approver or reviewer are assigned to people in the system, never fixed in code. (3) Resend is the email provider (D-216). How each part is applied is in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md#who-approves) and [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md#email) | Owner message, 2026-12-17: "Default approvals to the admin of a tenant but again; approvals can be mapped to any user created", "let us be dynamic mostly in all areas", "Email provider for me is 'Resend'" |
 | D-028 | The default roles and their permissions (D-231) are approved as listed in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md). The second approver for workspaces with one owner stays open until refunds (D-207) | Owner message, 2026-12-17: "Approved the default roles (D-231)" |
 | D-027 | Phase 02 approved, with the manual screen reader, phone and Safari checks left as an open gap until the first pilot (GAP-032). Phase 03 approved under its [plan](../07-development/PHASE_03_PLAN.md), with D-103, D-111, D-112, D-116, D-129 and D-130 | Owner message, 2026-12-17: "Let us continue", after merging pull request #19, in reply to the question whether they approve exactly this. Read as yes; the owner was told so |
 | D-026 | D-127 (attendee portal menu) and D-128 (organizer designs stored as choices and templates) approved | Owner message, 2026-12-17: "approve D-127 and D-128" |
@@ -77,6 +78,8 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-127 | Attendee portal menu | P003 §15 lists ten areas; a phone bar holds five. Proposed: My tickets, History, Messages, Support, Profile. Purchase steps are flows, not menu items | P08 | Approved 2026-12-17 (D-026) |
 | D-128 | How organizer designs are stored | As choices (brand kit and template) filled from the event record, not as free drawings, HTML or CSS. One set of choices produces the page, pass and images; nothing unsafe is stored; no canvas library is needed for the MVP. A free-form editor is evaluated after the MVP. See [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md) | P07 | Approved 2026-12-17 (D-026) |
 | D-129 | How to refuse breached passwords | Compare with a list of common breached passwords kept on our server. The alternative, an outside lookup service, knows far more passwords but adds a dependency to every registration | P03 | Approved 2026-12-17 (D-027) |
+| D-131 | HTTPS client for calling providers | `hyper` with `hyper-rustls`. Adds four small packages (MIT, Apache-2.0 or ISC), because it uses the HTTP and TLS code already in the API and the database driver. `reqwest` does the same with many more. Its cryptography, `ring`, lacks post-quantum key exchange (GAP-034) | P03 | Proposed with P03-M3 |
+| D-132 | Roles that an organizer defines | Not in P03, which has the default roles and lets single permissions marked "Grantable", and approvals, be given to any member. Add custom roles with the workspace settings in P05 | P05 | Proposed, following D-029 |
 | D-130 | Session limits | Workspace users: 12 hours unused, 7 days at most. Platform staff: 30 minutes and 12 hours | P03 | Approved 2026-12-17 (D-027) |
 
 ## Product, commercial, legal and operational
@@ -93,14 +96,14 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-204 | MVP boundary | Accept [MVP_SCOPE](../01-product/MVP_SCOPE.md) | Owner | P05 | Awaiting approval |
 | D-205 | Controller and processor roles | Organizer controls attendee data; SyncScore processes it | Counsel | P05 | Open |
 | D-206 | GitHub plan | No longer needed for branch rules while the repository is public (D-019). Revisit if it becomes private again | Owner | P01-M7 | Closed |
-| D-207 | Refund rules, fee return and approval thresholds | None yet; needs policy | Management | P08 policy, P09 build | Open |
+| D-207 | Refund rules, fee return and approval thresholds. Also who approves when a workspace has only one person, since nobody approves their own request | None yet; needs policy. Admins approve by default (D-029) | Management | P08 policy, P09 build | Open |
 | D-208 | Name, domain and social handles | Run trademark and domain checks before spending on branding | Management | Public branding | Open |
 | D-209 | Who pays the platform fee by default? | Organizer's choice; default open | Management | P09 | Open |
 | D-210 | Default personal data on passes | Name shown, phone masked, nationality off | Owner | P08 | Proposed |
 | D-212 | Event states | Store decisions, calculate time and stock labels | Owner | P06 | Proposed |
 | D-214 | Repository ownership | The repository is under a personal account. Consider moving it to a SyncScore organization | Owner | Before more contributors join | Open |
 | D-215 | Retention periods | Periods in [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md) | Counsel | P08 | Open |
-| D-216 | Email, SMS and WhatsApp providers | Evaluate email in P03, others in P11 | Owner | P03, P11 | Open |
+| D-216 | Email, SMS and WhatsApp providers | Email: Resend. Evaluate the others in P11 | Owner | P03, P11 | Email decided 2026-12-17 (D-029); others open |
 | D-217 | Staff access to tenant data | Time-limited, with a reason, visible to the tenant; no signing in as a customer | Owner | P04 | Proposed |
 | D-218 | Ticket hold and late payment | 15 minutes; late payment issues if stock remains, otherwise refunds | Owner | P08 | Proposed |
 | D-219 | Rounding of fees | None yet; ask the accountant | Management | P09 | Open |
@@ -114,7 +117,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-228 | Private event access | Unguessable link, optional code | Owner | P07 | Proposed |
 | D-229 | Attendee sign-in | Personal link plus one-time code; no password to buy | Owner | P08 | Proposed |
 | D-230 | What supervisors can override | Hours, gate and already used only | Owner | P10 | Proposed |
-| D-231 | Default roles and second approver for solo owners | Matrix in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | Owner | P03 | Roles approved 2026-12-17 (D-028); second approver open, with D-207 |
+| D-231 | Default roles and second approver for solo owners | Matrix in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | Owner | P03 | Roles approved 2026-12-17 (D-028); approvers settled (D-029), except for a workspace with one person (D-207) |
 | D-232 | Recovery targets | Values in [BACKUP_AND_RECOVERY](../09-infrastructure/BACKUP_AND_RECOVERY.md) | Owner | First pilot | Proposed |
 
 ## Conflicts found in source material

@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | DEP-001 | GitHub repository `Jemwanzs/Tick-Events` | Everything | None | None | Public since 2026-12-13 (D-019), in use |
 | DEP-002 | Railway account and plan | Staging, production | Short | Yes; needs approval | One web service in Amsterdam, owner's project (D-126). No API, database or address |
-| DEP-003 | Email provider | P03 | Days; domain setup needed | Likely | Not evaluated |
+| DEP-003 | Email provider: Resend (D-029) | P03 | Days; domain setup needed | Free plan to start; a paid one needs approval | Chosen. Connection built and answered by Resend; no account key or verified domain yet |
 | DEP-004 | M-Pesa business account and developer access | P09 | Unknown; start early | Transaction fees | Not started |
 | DEP-005 | Card or split-settlement provider agreement | P09 | Unknown; start early | Transaction fees | Not started |
 | DEP-006 | Legal adviser: payments, data, consumer law, trademark | P05, P09, launch | Start now | Yes | Not engaged |
