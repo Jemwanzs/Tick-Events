@@ -12,6 +12,6 @@ pub(super) async fn scope<F: Future>(id: Uuid, work: F) -> F::Output {
 }
 
 /// The ID of the request being handled, if any.
-pub fn current() -> Option<String> {
-    REQUEST_ID.try_with(ToString::to_string).ok()
+pub fn current() -> Option<Uuid> {
+    REQUEST_ID.try_with(|id| *id).ok()
 }

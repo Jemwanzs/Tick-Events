@@ -40,6 +40,9 @@ Read from environment variables. [.env.example](../../.env.example) holds names 
 | `REQUEST_MAX_BODY_BYTES` | API | No | 65536 | 65536 until uploads exist |
 | `LOG_LEVEL` | API, worker, migrate | No | `info` | `info` |
 | `ALLOWED_ORIGINS` | API | No | Empty | Empty while the web service passes on `/api` |
+| `WEB_ORIGIN` | API, worker | Outside development | `http://127.0.0.1:5173` | The site's address, such as `https://example.com`. Links in emails start with it, and only its pages may make changes |
+| `LIMITS_KEY` | API | Outside development | A new one at each start | Secret: 64 random hexadecimal digits, the same for every copy of the API. Make one with `openssl rand -hex 32` |
+| `CLIENT_ADDRESS` | API | Outside development | `connection` | `x-real-ip`, which Railway documents as the visitor's address. Check it first (GAP-036) |
 | `EMAIL_TRANSPORT` | Worker | Outside development | `folder` | `resend` |
 | `EMAIL_FOLDER` | Worker | No | `../.local/mail` | Not used |
 | `RESEND_API_KEY` | Worker | With `resend` | Not used | Secret: a key limited to sending |

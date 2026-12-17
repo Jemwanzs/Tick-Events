@@ -23,9 +23,13 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-13 | No page-level horizontal scroll at matrix widths | RSP-1 | P02 | Active |
 | REG-14 | Approved colour pairs keep their contrast | A11Y-3 | P02 | Active |
 | REG-15 | Every layout survives doubled text, can be walked by keyboard with focus in sight, and keeps its meaning in high-contrast mode | RSP-6, A11Y-1, A11Y-2 | P02 | Active (`reach.spec.ts`) |
-| REG-16 | Limits on attempts hold under parallel requests, and delays end | SEC-007 | P03 | Active (`limits.rs`); endpoints from P03-M4 |
+| REG-16 | Limits on attempts hold under parallel requests, and delays end | SEC-007 | P03 | Active (`limits.rs`, `accounts.rs`) |
 | REG-17 | A saved job runs once, survives a dead worker, stays in its tenant, and a failure stays visible | ADR 0007 | P03 | Active (`jobs.rs`) |
-| REG-18 | No email address reaches the logs | S-9 | P03 | Active for email (`logs.rs`); sign-in adds its own in P03-M4 |
+| REG-18 | No address, password, link or session value reaches the logs | S-9 | P03 | Active (`logs.rs`) |
+| REG-19 | An ended or expired session fails on the next request, and nobody reaches another person's | S-5 | P03 | Active (`accounts.rs`) |
+| REG-20 | No answer shows whether an address has an account | P03-A5 | P03 | Active (`accounts.rs`) |
+| REG-21 | Links work once, in time and for their purpose; a stranger cannot prepare an account for someone else; recovery ends every session, even one starting at that moment | SEC-005 | P03 | Active (`accounts.rs`) |
+| REG-22 | Changes are accepted only from our own pages | P03 plan | P03 | Active (`accounts.rs`) |
 
 ## From defects
 

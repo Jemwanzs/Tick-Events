@@ -5,7 +5,7 @@ use std::{
 
 use axum::{
     extract::{MatchedPath, Request, State},
-    http::{HeaderName, HeaderValue, StatusCode, header},
+    http::{HeaderName, HeaderValue, Method, StatusCode, header},
     middleware::Next,
     response::{IntoResponse, Response},
 };
@@ -72,6 +72,27 @@ pub(super) async fn security_headers(
         );
     }
     response
+}
+
+/// Refuses a change that another site's page asks for with this person's cookie.
+/// Browsers always say which page a change comes from. Payment providers have no
+/// page, so their future endpoints need their own check instead.
+pub(super) async fn same_origin(
+    State(state): State<AppState>,
+    request: Request,
+    next: Next,
+) -> Response {
+    let changes = !matches!(
+        *request.method(),
+        Method::GET | Method::HEAD | Method::OPTIONS
+    );
+    let origin = request.headers().get(header::ORIGIN);
+    let own =
+        origin.is_some_and(|origin| origin.as_bytes() == state.web_origin.as_str().as_bytes());
+    if changes && !own && request.uri().path().starts_with("/api/") {
+        return ApiError::OriginNotAllowed.into_response();
+    }
+    next.run(request).await
 }
 
 pub(super) async fn time_limit(

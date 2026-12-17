@@ -12,19 +12,22 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 7] = [
+const NOT_TENANT_OWNED: [(&str, &str); 10] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
         "a person's own account; policies use the person",
     ),
+    ("email_tokens", "links sent to a person"),
     (
         "jobs",
         "some belong to a person alone; only the queue reads them",
     ),
     ("rate_limits", "counts for keyed hashes"),
+    ("sessions", "a session identifies a person, never a tenant"),
     ("system_info", "product identifier"),
     ("tenants", "is the tenant; policies use its id"),
+    ("user_passwords", "a person's own password hash"),
     (
         "users",
         "a person may join several tenants; policies use the person",
@@ -35,7 +38,13 @@ const NOT_TENANT_OWNED: [(&str, &str); 7] = [
 const WITHOUT_POLICIES: [&str; 3] = ["_sqlx_migrations", "rate_limits", "system_info"];
 
 /// Those whose policies check the person instead of the tenant.
-const PERSON_OWNED: [&str; 2] = ["account_events", "users"];
+const PERSON_OWNED: [&str; 5] = [
+    "account_events",
+    "email_tokens",
+    "sessions",
+    "user_passwords",
+    "users",
+];
 
 pub const ANA: UserId = UserId(Uuid::from_u128(0xa));
 pub const BEN: UserId = UserId(Uuid::from_u128(0xb));
@@ -131,6 +140,14 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
          UNION ALL
          SELECT tablename || ': policy ' || policyname || ' does not check the person' FROM pg_policies
           WHERE schemaname = 'public' AND tablename = ANY ($3)
+            -- Before anyone is signed in, a transaction may look up the one row that
+            -- matches what it was given. The worker clears what has expired.
+            AND NOT (cmd = 'SELECT' AND (tablename, qual) IN (
+                ('users', '(lower(email) = lower(current_email()))'),
+                ('sessions', '(secret_hash = current_secret())'),
+                ('email_tokens', '(secret_hash = current_secret())')))
+            AND NOT (tablename IN ('sessions', 'email_tokens') AND cmd IN ('SELECT', 'DELETE')
+                     AND qual = 'is_worker()')
             AND (coalesce(qual, with_check) NOT LIKE '%current_user_id()%'
                  OR coalesce(with_check, qual) NOT LIKE '%current_user_id()%')
          UNION ALL

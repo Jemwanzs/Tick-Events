@@ -9,8 +9,8 @@ use std::{
     time::Duration,
 };
 
-use axum::http::HeaderValue;
-use secrecy::SecretString;
+use axum::http::{HeaderName, HeaderValue};
+use secrecy::{ExposeSecret, SecretBox, SecretString};
 use thiserror::Error;
 use tickevents_email::{Address, Delivery, Sender};
 
@@ -64,6 +64,50 @@ pub struct ApiConfig {
     pub log_level: String,
     pub allowed_origins: Vec<HeaderValue>,
     pub limits: RequestLimits,
+    pub web_origin: WebOrigin,
+    /// Keeps addresses in the limit counts unreadable. Missing only in
+    /// development, where a new one for each start will do.
+    pub limits_key: Option<SecretBox<[u8; 32]>>,
+    pub client_address: ClientAddress,
+}
+
+/// Where people open the web app, such as `https://example.com`. Links in emails
+/// start with it, and only its pages may make changes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WebOrigin(String);
+
+impl WebOrigin {
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl FromStr for WebOrigin {
+    type Err = ();
+
+    fn from_str(text: &str) -> Result<Self, ()> {
+        is_origin(text).then(|| Self(text.to_owned())).ok_or(())
+    }
+}
+
+/// Where the network address of the person comes from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ClientAddress {
+    /// The other end of the connection.
+    Connection,
+    /// A header that the host's proxy always sets itself.
+    Header(HeaderName),
+}
+
+impl FromStr for ClientAddress {
+    type Err = ();
+
+    fn from_str(text: &str) -> Result<Self, ()> {
+        if text == "connection" {
+            return Ok(Self::Connection);
+        }
+        text.parse().map(Self::Header).map_err(|_| ())
+    }
 }
 
 /// Bounds on every request, so that one caller cannot exhaust the server.
@@ -104,6 +148,18 @@ impl ApiConfig {
             Some("65536"),
             "a whole number above zero",
         );
+        let web_origin = environment.and_then(|environment| reader.web_origin(environment));
+        let limits_key = environment.and_then(|environment| reader.limits_key(environment));
+        let client_address = environment.and_then(|environment| {
+            // Behind a proxy every connection comes from the proxy. A wrong guess
+            // would make all visitors share one limit, so it must be stated.
+            let default = (environment == Environment::Development).then_some("connection");
+            reader.parsed(
+                "CLIENT_ADDRESS",
+                default,
+                "connection or the name of a header",
+            )
+        });
         match (
             environment,
             port,
@@ -114,6 +170,9 @@ impl ApiConfig {
             allowed_origins,
             time,
             body_bytes,
+            web_origin,
+            limits_key,
+            client_address,
         ) {
             (
                 Some(environment),
@@ -125,6 +184,9 @@ impl ApiConfig {
                 Some(allowed_origins),
                 Some(time),
                 Some(body_bytes),
+                Some(web_origin),
+                Some(limits_key),
+                Some(client_address),
             ) => Ok(Self {
                 environment,
                 port,
@@ -137,6 +199,9 @@ impl ApiConfig {
                     time,
                     body_bytes: body_bytes.get(),
                 },
+                web_origin,
+                limits_key,
+                client_address,
             }),
             _ => Err(ConfigError(reader.problems)),
         }
@@ -151,6 +216,7 @@ pub struct WorkerConfig {
     pub database_wait: Duration,
     pub log_level: String,
     pub delivery: Delivery,
+    pub web_origin: WebOrigin,
 }
 
 impl WorkerConfig {
@@ -170,6 +236,7 @@ impl WorkerConfig {
         let database_wait = reader.seconds("DATABASE_CONNECT_TIMEOUT_SECONDS", "3");
         let log_level = reader.log_level();
         let delivery = environment.and_then(|environment| reader.delivery(environment));
+        let web_origin = environment.and_then(|environment| reader.web_origin(environment));
         match (
             environment,
             database_url,
@@ -177,6 +244,7 @@ impl WorkerConfig {
             database_wait,
             log_level,
             delivery,
+            web_origin,
         ) {
             (
                 Some(environment),
@@ -185,6 +253,7 @@ impl WorkerConfig {
                 Some(database_wait),
                 Some(log_level),
                 Some(delivery),
+                Some(web_origin),
             ) => Ok(Self {
                 environment,
                 database_url,
@@ -192,6 +261,7 @@ impl WorkerConfig {
                 database_wait,
                 log_level,
                 delivery,
+                web_origin,
             }),
             _ => Err(ConfigError(reader.problems)),
         }
@@ -300,6 +370,34 @@ impl<L: Fn(&str) -> Option<String>> Reader<L> {
         None
     }
 
+    /// Outside development the cookie needs HTTPS, so the address must use it.
+    fn web_origin(&mut self, environment: Environment) -> Option<WebOrigin> {
+        let development = environment == Environment::Development;
+        let default = development.then_some("http://127.0.0.1:5173");
+        let expected = "an address such as https://example.com, without a path";
+        let origin: WebOrigin = self.parsed("WEB_ORIGIN", default, expected)?;
+        if development || origin.0.starts_with("https://") {
+            return Some(origin);
+        }
+        self.problems
+            .push("WEB_ORIGIN must start with https://".to_owned());
+        None
+    }
+
+    /// The inner value is missing only in development.
+    fn limits_key(&mut self, environment: Environment) -> Option<Option<SecretBox<[u8; 32]>>> {
+        if environment == Environment::Development && self.optional("LIMITS_KEY").is_none() {
+            return Some(None);
+        }
+        let text: SecretString = self.required("LIMITS_KEY")?.into();
+        let key = key_from_hex(text.expose_secret());
+        if key.is_none() {
+            self.problems
+                .push("LIMITS_KEY must be 64 hexadecimal digits".to_owned());
+        }
+        key.map(|key| Some(SecretBox::new(Box::new(key))))
+    }
+
     /// Development keeps messages in a folder unless told otherwise. Elsewhere a
     /// folder would lose them, so it is refused.
     fn delivery(&mut self, environment: Environment) -> Option<Delivery> {
@@ -364,11 +462,9 @@ impl<L: Fn(&str) -> Option<String>> Reader<L> {
             .map(str::trim)
             .filter(|origin| !origin.is_empty())
             .map(|origin| {
-                let host = origin
-                    .strip_prefix("https://")
-                    .or_else(|| origin.strip_prefix("http://"))?;
-                let plain = !host.is_empty() && !host.contains(['/', '*']);
-                plain.then(|| HeaderValue::from_str(origin).ok()).flatten()
+                is_origin(origin)
+                    .then(|| HeaderValue::from_str(origin).ok())
+                    .flatten()
             })
             .collect();
         if origins.is_none() {
@@ -380,11 +476,44 @@ impl<L: Fn(&str) -> Option<String>> Reader<L> {
     }
 }
 
+/// A scheme and a host, written the way browsers write it in `Origin`.
+fn is_origin(text: &str) -> bool {
+    let host = text
+        .strip_prefix("https://")
+        .or_else(|| text.strip_prefix("http://"));
+    host.is_some_and(|host| {
+        !host.is_empty()
+            && !host.contains(['/', '*', '@', '?', '#'])
+            && !host.contains(|c: char| c.is_whitespace() || c.is_uppercase())
+    })
+}
+
+fn key_from_hex(text: &str) -> Option<[u8; 32]> {
+    let mut key = [0; 32];
+    if text.len() != 64 || !text.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return None;
+    }
+    for (index, byte) in key.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(text.get(index * 2..index * 2 + 2)?, 16).ok()?;
+    }
+    Some(key)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     const URL: &str = "postgres://app:do-not-print@localhost/db";
+
+    /// What every environment but development needs as well.
+    const HOSTED: [(&str, &str); 3] = [
+        ("WEB_ORIGIN", "https://app.example.test"),
+        (
+            "LIMITS_KEY",
+            "0011223344556677001122334455667700112233445566770011223344556677",
+        ),
+        ("CLIENT_ADDRESS", "x-real-ip"),
+    ];
 
     fn read(pairs: &[(&str, &str)]) -> Result<ApiConfig, ConfigError> {
         ApiConfig::read(|name| {
@@ -405,6 +534,43 @@ mod tests {
         assert_eq!(config.limits.body_bytes, 64 * 1024);
         assert_eq!(config.log_level, "info");
         assert!(config.allowed_origins.is_empty());
+        assert_eq!(config.web_origin.as_str(), "http://127.0.0.1:5173");
+        assert!(config.limits_key.is_none());
+        assert_eq!(config.client_address, ClientAddress::Connection);
+    }
+
+    #[test]
+    fn hosted_environments_state_what_sign_in_depends_on() {
+        let with = |more: &[(&'static str, &'static str)]| {
+            let base = [("APP_ENV", "staging"), ("DATABASE_URL", URL)];
+            read(&[more, &base[..]].concat())
+        };
+        let ConfigError(problems) = with(&[]).unwrap_err();
+        assert_eq!(
+            problems,
+            [
+                "WEB_ORIGIN is missing",
+                "LIMITS_KEY is missing",
+                "CLIENT_ADDRESS is missing"
+            ]
+        );
+        let config = with(&HOSTED).unwrap();
+        assert_eq!(config.limits_key.unwrap().expose_secret()[1], 0x11);
+        assert_eq!(
+            config.client_address,
+            ClientAddress::Header(HeaderName::from_static("x-real-ip"))
+        );
+        for (name, value) in [
+            ("WEB_ORIGIN", "http://app.example.test"),
+            ("WEB_ORIGIN", "https://app.example.test/"),
+            ("WEB_ORIGIN", "https://App.example.test"),
+            ("LIMITS_KEY", "do-not-print"),
+            ("CLIENT_ADDRESS", "not a header"),
+        ] {
+            let error = with(&[&[(name, value)], &HOSTED[..]].concat()).unwrap_err();
+            assert_eq!(error.0.len(), 1, "{name} {value}");
+            assert!(!error.to_string().contains("do-not-print"));
+        }
     }
 
     #[test]
@@ -429,8 +595,11 @@ mod tests {
 
     #[test]
     fn never_prints_secrets() {
-        let config = read(&[("APP_ENV", "staging"), ("DATABASE_URL", URL)]).unwrap();
-        assert!(!format!("{config:?}").contains("do-not-print"));
+        let config = [("APP_ENV", "staging"), ("DATABASE_URL", URL)];
+        let config = read(&[&config[..], &HOSTED[..]].concat()).unwrap();
+        let printed = format!("{config:?}");
+        // 17 and 34 are the second and third bytes of the key.
+        assert!(!printed.contains("do-not-print") && !printed.contains("17, 34"));
 
         let error = read(&[
             ("APP_ENV", "staging"),
@@ -442,7 +611,7 @@ mod tests {
 
     fn read_delivery(pairs: &[(&str, &str)]) -> Result<Delivery, ConfigError> {
         WorkerConfig::read(|name| {
-            [("DATABASE_URL", URL)]
+            [("DATABASE_URL", URL), HOSTED[0]]
                 .iter()
                 .chain(pairs)
                 .find(|(key, _)| *key == name)
@@ -508,7 +677,7 @@ mod tests {
             "https://",
         ] {
             let result = read(&[
-                ("APP_ENV", "staging"),
+                ("APP_ENV", "development"),
                 ("DATABASE_URL", URL),
                 ("ALLOWED_ORIGINS", origin),
             ]);

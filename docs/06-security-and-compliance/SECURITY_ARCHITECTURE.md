@@ -1,6 +1,6 @@
 # Security architecture
 
-**Status:** Required control areas are Approved (P001 §12). Specific choices are Proposed. The Phase 01 baseline exists (security headers, limits, an unprivileged database login, supply-chain checks), and tenant isolation in the database since P03-M1. Sign-in follows in [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md). Threats are in [THREAT_MODEL](THREAT_MODEL.md); tests are in [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md).
+**Status:** Required control areas are Approved (P001 §12). Specific choices are Proposed. The Phase 01 baseline exists (security headers, limits, an unprivileged database login, supply-chain checks), and tenant isolation in the database since P03-M1, and accounts and sessions since P03-M4. Two-step sign-in and permissions follow in [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md). Threats are in [THREAT_MODEL](THREAT_MODEL.md); tests are in [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md).
 
 ## Identity
 
@@ -14,6 +14,28 @@
 | Activity | Users see devices and sign-ins, and can end sessions | P03 |
 
 Server-side sessions are preferred over self-contained tokens because access can be withdrawn at once, for example for a dismissed gate agent.
+
+### How accounts work (P03-M4)
+
+The `accounts` crate holds the rules; `http/accounts.rs` holds the endpoints.
+
+| Rule | Reason |
+|---|---|
+| Register, sign-in, recovery and link requests answer the same with and without an account, and take at least half a second | Nobody can find out who has an account, from the text or the time |
+| An unconfirmed address gets the answer of a wrong password | Otherwise registering an address and then signing in would tell |
+| Confirming an address needs the link **and** the chosen password | Otherwise a stranger could register your address, wait for you to open the link, and use the account with their password |
+| Registering an unconfirmed address again replaces its name and password | The first registrant never showed that the address is theirs |
+| Recovery sets the password, confirms the address, ends every session and tells the owner. It does not sign in | A second step still applies afterwards |
+| Links hold 32 random bytes after `#`, work once, and last 24 hours (confirm) or 1 hour (recover) | Browsers never send that part to a server. The value is made when the email is sent, so no queue holds it |
+| A session starts only if the password just checked is still the password | A sign-in that overlaps a recovery cannot leave a session behind |
+| The cookie is `__Host-tickevents-session`: `Secure`, `HttpOnly`, `SameSite=Strict`, this host only | Development has no HTTPS, so there it has a plain name and no `Secure` |
+| Every change must come from a page at `WEB_ORIGIN` | Stops forged requests from other sites. Provider callbacks will need their own check |
+
+**Passwords** are 12 to 128 characters and hashed with Argon2id (19 MiB, two passes). They are refused if they are the person's own address or one of 72,540 common breached passwords. That list comes from [SecLists](https://github.com/danielmiessler/SecLists) (MIT), holds fingerprints only and ships with the server (`scripts/breached-passwords.mjs`). Measure the hashing on the host and raise it before launch.
+
+**The database** lets a transaction without a signed-in person see one row: the account with the address it was given, or the session or link with the hash it was given. Password hashes live in their own table.
+
+**Not recorded:** failed sign-ins are counted for the limits, but not added to the account's history.
 
 ## Authorization
 
@@ -43,7 +65,19 @@ The `limits` crate offers two rules, counted in PostgreSQL so that every running
 - **Quota:** so many uses in a period, for ordinary traffic.
 - **Backoff:** a few free attempts, then delays that double up to a longest one, for guessing passwords and codes. Attempts made during a delay are refused and do not lengthen it, so nobody is locked out for good.
 
-An attempt counts before its outcome is known, so parallel requests cannot pass together. Addresses and accounts are stored only as keyed hashes. The worker removes expired counts every hour. The endpoints, their figures, the key's setting and the 429 answer arrive with sign-in in P03-M4.
+An attempt counts before its outcome is known, so parallel requests cannot pass together. Addresses and accounts are stored only as keyed hashes. The worker removes expired counts every hour. The key is `LIMITS_KEY`, and the visitor's address comes from where `CLIENT_ADDRESS` says. An IPv6 block (/64) counts as one address.
+
+| What | Counted for | Limit (D-134, Proposed) |
+|---|---|---|
+| Sign-in | One address at one account | 5 free, then waits from 30 seconds to 15 minutes |
+| Sign-in | One account, from anywhere | 20 free, then waits from 1 second to 1 minute |
+| Sign-in | One address | 300 in 10 minutes |
+| Registering, or asking for a link | One account, each kind apart | 5 an hour |
+| Registering, or asking for a link | One address | 100 an hour |
+| Opening a link | One address | 300 an hour |
+| The password asked for with a link | One account | As the first row |
+
+The waits that a stranger can cause for someone else are short on purpose. A constant attack can still make the owner wait up to a minute at a time; recovery by email stays open and clears the wait. A refusal is a 429 with `Retry-After`, the same with and without an account.
 
 ## Data protection
 
@@ -62,7 +96,7 @@ Records actor, tenant, action, target, time, source, reason and changed values, 
 
 ## Email and jobs
 
-Addresses and messages have types that cannot be printed, jobs hold references only, and errors are reduced to fixed codes. A test captures every log line at the most detailed level while a message is sent and while one fails, and finds no address. The provider's key is never printed, and its connection refuses plain HTTP. (P03-M3)
+Addresses and messages have types that cannot be printed, jobs hold references only, and errors are reduced to fixed codes. A test captures every log line at the most detailed level while a message is sent and while one fails, and finds no address. Another walks through registration and sign-in, and finds no password, link, session value, name or network address. The provider's key is never printed, and its connection refuses plain HTTP. (P03-M3)
 
 ## Supply chain
 

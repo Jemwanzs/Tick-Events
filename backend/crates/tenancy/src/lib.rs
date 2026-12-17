@@ -45,6 +45,45 @@ impl UserTx {
     }
 }
 
+/// A transaction for someone who is not signed in yet. It sees the one row that
+/// matches what they presented, and nothing else. Use it to find out who they
+/// are, and then go on as that person with [`UserTx`].
+#[derive(Debug)]
+pub struct LookupTx(Transaction<'static, Postgres>);
+
+impl LookupTx {
+    /// Sees the person with this address. Capitals make no difference.
+    pub async fn email(pool: &PgPool, email: &str) -> Result<Self, sqlx::Error> {
+        let mut tx = pool.begin().await?;
+        sqlx::query!("SELECT set_config('app.email', $1, true) AS email", email)
+            .fetch_one(&mut *tx)
+            .await?;
+        Ok(Self(tx))
+    }
+
+    /// Sees the session, or the link sent by email, with this hash.
+    pub async fn secret(pool: &PgPool, hash: &[u8; 32]) -> Result<Self, sqlx::Error> {
+        let mut tx = pool.begin().await?;
+        sqlx::query!(
+            "SELECT set_config('app.secret', encode($1, 'hex'), true) AS secret",
+            &hash[..],
+        )
+        .fetch_one(&mut *tx)
+        .await?;
+        Ok(Self(tx))
+    }
+
+    pub fn connection(&mut self) -> &mut PgConnection {
+        &mut self.0
+    }
+
+    /// Goes on as the person the row belongs to, in the same transaction.
+    pub async fn into_user(mut self, user: UserId) -> Result<UserTx, sqlx::Error> {
+        set_context(&mut self.0, Some(user), None).await?;
+        Ok(UserTx { tx: self.0, user })
+    }
+}
+
 /// A transaction for one member inside one workspace. Dropping it rolls back.
 #[derive(Debug)]
 pub struct TenantTx {

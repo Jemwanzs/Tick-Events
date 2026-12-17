@@ -1,16 +1,16 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT email FROM users WHERE id = $1 AND status = 'active'",
+  "query": "SELECT hash FROM user_passwords WHERE user_id = $1",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "email",
+        "name": "hash",
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "users",
-            "name": "email"
+            "table": "user_passwords",
+            "name": "hash"
           }
         }
       }
@@ -24,5 +24,5 @@
       false
     ]
   },
-  "hash": "85d61905e5db861cc0e0d1e108f08fe8f0812040d6c684b052e09c98953c1636"
+  "hash": "4f989a049224a79cdcd4f2c0f886df03974e447ffc1e61b4ca314ee3075e6541"
 }

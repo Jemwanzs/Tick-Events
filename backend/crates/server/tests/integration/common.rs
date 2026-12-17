@@ -5,13 +5,21 @@ use std::{env, str::FromStr, sync::Arc, time::Duration};
 use axum::Router;
 use secrecy::SecretString;
 use sqlx::{Connection, PgConnection, PgPool, postgres::PgConnectOptions};
-use tickevents_core::{clock::SystemClock, id::TimeOrderedIds};
+use tickevents_accounts::Accounts;
+use tickevents_core::{
+    clock::{Clock, SystemClock},
+    id::TimeOrderedIds,
+};
+use tickevents_limits::Limiter;
 use tickevents_server::{
-    config::{Environment, RequestLimits},
+    config::{ClientAddress, Environment, RequestLimits},
     db,
     http::{AppState, router},
 };
 use uuid::Uuid;
+
+/// Where the web app would be. Changes must come from here.
+pub const WEB_ORIGIN: &str = "https://app.example.test";
 
 pub struct TestDatabase {
     name: String,
@@ -106,18 +114,39 @@ impl TestDatabase {
     }
 
     pub fn app(&self, environment: Environment) -> Router {
+        self.app_at(environment, Arc::new(SystemClock))
+    }
+
+    /// With a clock that the test controls.
+    pub fn app_at(&self, environment: Environment, clock: Arc<dyn Clock>) -> Router {
         let limits = RequestLimits {
-            time: Duration::from_secs(15),
+            // Long, because many tests share one computer.
+            time: Duration::from_secs(60),
             body_bytes: 64 * 1024,
         };
-        self.app_with_limits(environment, limits)
+        self.build(environment, limits, clock)
     }
 
     pub fn app_with_limits(&self, environment: Environment, limits: RequestLimits) -> Router {
+        self.build(environment, limits, Arc::new(SystemClock))
+    }
+
+    fn build(
+        &self,
+        environment: Environment,
+        limits: RequestLimits,
+        clock: Arc<dyn Clock>,
+    ) -> Router {
+        let ids = Arc::new(TimeOrderedIds(SystemClock));
+        let limiter = Limiter::new(self.pool.clone(), &[7; 32]);
+        let accounts = Accounts::new(self.pool.clone(), clock, ids.clone(), limiter).unwrap();
         let state = AppState {
             pool: self.pool.clone(),
             environment,
-            ids: Arc::new(TimeOrderedIds(SystemClock)),
+            ids,
+            accounts: Arc::new(accounts),
+            web_origin: WEB_ORIGIN.parse().unwrap(),
+            client_address: ClientAddress::Header("x-real-ip".parse().unwrap()),
         };
         router(state, &["https://allowed.example".parse().unwrap()], limits)
     }

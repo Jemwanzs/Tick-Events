@@ -1,71 +1,142 @@
-//! Emails to a person about their own account.
-//!
-//! A job names the notice, and the person is the one the job belongs to. The
-//! address and the text are looked up when it runs, so neither is ever queued.
+//! Sends the emails about a person's own account.
 
 use std::sync::Arc;
 
-use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
+use tickevents_accounts::{
+    AccountError, Secret,
+    link::{self, Purpose},
+    notice::Notice,
+};
+use tickevents_core::clock::Clock;
 use tickevents_email::{Address, Mailer, Message, SendError};
 use tickevents_jobs::{Failure, Job};
+use uuid::Uuid;
 
-pub const KIND: &str = "account.email";
+use crate::config::WebOrigin;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "notice", rename_all = "snake_case")]
-pub enum Notice {
-    /// Someone tried to register an address that already has an account. The
-    /// screen does not say so; only the owner is told.
-    AccountExists,
+pub struct Notices {
+    pub pool: PgPool,
+    pub clock: Arc<dyn Clock>,
+    pub mailer: Mailer,
+    pub web_origin: WebOrigin,
 }
 
-pub async fn send(pool: PgPool, mailer: Arc<Mailer>, job: Job) -> Result<(), Failure> {
-    let notice: Notice = serde_json::from_value(job.payload.clone())
-        .map_err(|_| Failure::Permanent("payload_not_valid"))?;
-    let user = job.user.ok_or(Failure::Permanent("no_recipient"))?;
+impl Notices {
+    pub async fn send(&self, job: Job) -> Result<(), Failure> {
+        let notice: Notice = serde_json::from_value(job.payload.clone())
+            .map_err(|_| Failure::Permanent("payload_not_valid"))?;
+        let user = job.user.ok_or(Failure::Permanent("no_recipient"))?;
 
-    let mut tx = job.begin(&pool).await?;
-    let email = sqlx::query_scalar!(
-        "SELECT email FROM users WHERE id = $1 AND status = 'active'",
-        user.0
-    )
-    .fetch_optional(tx.connection())
-    .await?
-    .ok_or(Failure::Permanent("no_recipient"))?;
-    // Not held open while the provider answers.
-    tx.commit().await?;
+        let mut tx = job.begin(&self.pool).await?;
+        let person = sqlx::query!(
+            r#"SELECT email, email_verified_at IS NOT NULL AS "verified!"
+                 FROM users WHERE id = $1 AND status = 'active'"#,
+            user.0
+        )
+        .fetch_optional(tx.connection())
+        .await?
+        .ok_or(Failure::Permanent("no_recipient"))?;
+        if notice == Notice::VerifyEmail && person.verified {
+            // Confirmed in the meantime, or asked for without need.
+            return Ok(());
+        }
+        // Made here and not when the job was saved, because a job holds no
+        // secrets. If sending fails, the next attempt makes another.
+        let secret = match purpose(notice) {
+            Some(purpose) => {
+                let (id, now) = (Uuid::now_v7(), self.clock.now());
+                let made = link::create(tx.connection(), user, purpose, id, now).await;
+                Some(made.map_err(|error| match error {
+                    AccountError::Database(error) => error.into(),
+                    _ => Failure::Retry("no_link"),
+                })?)
+            }
+            None => None,
+        };
+        // Not held open while the provider answers.
+        tx.commit().await?;
 
-    let to = email
-        .parse()
-        .map_err(|_| Failure::Permanent("address_not_valid"))?;
-    mailer
-        .send(job.id, &text(notice, to))
-        .await
-        .map_err(|error| match error {
-            SendError::Temporary(code) => Failure::Retry(code),
-            SendError::Permanent(code) => Failure::Permanent(code),
-        })
+        let to = person
+            .email
+            .parse()
+            .map_err(|_| Failure::Permanent("address_not_valid"))?;
+        self.mailer
+            .send(job.id, &self.message(notice, to, secret.as_ref()))
+            .await
+            .map_err(|error| match error {
+                SendError::Temporary(code) => Failure::Retry(code),
+                SendError::Permanent(code) => Failure::Permanent(code),
+            })
+    }
+
+    // English only for now. People have no language setting yet. No message
+    // repeats a name, because a stranger may have typed it.
+    fn message(&self, notice: Notice, to: Address, secret: Option<&Secret>) -> Message {
+        // After `#`, so that the browser never sends the value to a server.
+        let link = |path: &str| {
+            let secret = secret.map(Secret::expose).unwrap_or_default();
+            format!("{}/{path}#{secret}", self.web_origin.as_str())
+        };
+        let (subject, text) = match notice {
+            Notice::AccountExists => (
+                "You already have a Tick'Events account",
+                "Someone tried to create a Tick'Events account with this email address, \
+                 but you already have one.\n\n\
+                 If it was you, sign in with your existing password, or reset it if you \
+                 have forgotten it.\n\n\
+                 If it was not you, you don't need to do anything. Your account has not \
+                 changed."
+                    .to_owned(),
+            ),
+            Notice::VerifyEmail => (
+                "Confirm your email address",
+                format!(
+                    "Open this link to confirm your email address and finish creating your \
+                     Tick'Events account:\n\n{}\n\n\
+                     The link works once, for {} hours. You will be asked for the password \
+                     you chose.\n\n\
+                     If you did not create an account, ignore this message. Without the \
+                     link the account cannot be used.",
+                    link("confirm-email"),
+                    Purpose::VerifyEmail.lifetime().whole_hours(),
+                ),
+            ),
+            Notice::ResetPassword => (
+                "Set a new Tick'Events password",
+                format!(
+                    "Open this link to set a new password for your Tick'Events account:\
+                     \n\n{}\n\n\
+                     The link works once, for {} minutes. You will then be signed out \
+                     everywhere.\n\n\
+                     If you did not ask for this, ignore this message. Your password has \
+                     not changed.",
+                    link("reset-password"),
+                    Purpose::ResetPassword.lifetime().whole_minutes(),
+                ),
+            ),
+            Notice::PasswordChanged => (
+                "Your Tick'Events password was changed",
+                "The password of your Tick'Events account was just changed, and every \
+                 device was signed out.\n\n\
+                 If it was not you, set a new password now, and change the password of \
+                 your email account too."
+                    .to_owned(),
+            ),
+        };
+        Message {
+            to,
+            subject: subject.to_owned(),
+            text,
+        }
+    }
 }
 
-// English only for now. People have no language setting yet.
-
-fn text(notice: Notice, to: Address) -> Message {
-    let (subject, text) = match notice {
-        Notice::AccountExists => (
-            "You already have a Tick'Events account",
-            "Someone tried to create a Tick'Events account with this email address, \
-             but you already have one.\n\n\
-             If it was you, sign in with your existing password, or reset it if you \
-             have forgotten it.\n\n\
-             If it was not you, you don't need to do anything. Your account has not \
-             changed.",
-        ),
-    };
-    Message {
-        to,
-        subject: subject.to_owned(),
-        text: text.to_owned(),
+fn purpose(notice: Notice) -> Option<Purpose> {
+    match notice {
+        Notice::VerifyEmail => Some(Purpose::VerifyEmail),
+        Notice::ResetPassword => Some(Purpose::ResetPassword),
+        Notice::AccountExists | Notice::PasswordChanged => None,
     }
 }
 

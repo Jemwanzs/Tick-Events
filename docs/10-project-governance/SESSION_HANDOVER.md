@@ -61,7 +61,11 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M2 merged (#21). Approvals, assignment to people and Resend decided (D-029).
 - P03-M3 on `feat/p03-m3-worker-email`: migration 0004, `jobs` and `email` crates, `worker` and `email-check` commands, first notice (`account.email`). Checked by hand: a killed and restarted worker, and Resend refusing a false key. Nothing adds a job yet. For P03-M4: make a link's token inside the job, never in its payload, and let an earlier token keep working until it expires, because a retry may make a second one after the first was sent.
 
-**Next step:** owner merges P03-M3; then P03-M4, accounts and sessions. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M3 merged (#22), which approves D-131.
+- P03-M4 on `feat/p03-m4-accounts-sessions`: migration 0005, `accounts` crate, eleven account endpoints, `WEB_ORIGIN`, `LIMITS_KEY` and `CLIENT_ADDRESS`. Walked through by hand with the API, worker and web server running. Disabling four protections one at a time showed that the tests notice each; the one for parallel use of a link did not at first and was made stricter. GAP-036 to GAP-039 opened.
+- For P03-M5: `http/caller.rs` has `Person` (signed in) and `Anyone`; S-2 needs each route to declare a permission or say it is public. For P03-M6: `sign_in` starts the session itself, so a second step goes between the password check and `start_session`; recovery must not touch the factors. For P03-M7: emails link to `/confirm-email#…` and `/reset-password#…`; browser tests run on port 4173 and need `WEB_ORIGIN` set to it; the sign-in error must mention an unconfirmed address, because the API does not tell them apart.
+
+**Next step:** owner merges P03-M4; then P03-M5, roles, permissions and workspaces. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

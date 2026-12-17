@@ -80,11 +80,11 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FIN-009 | MVP | P09 | [Business model](../02-business/BUSINESS_MODEL.md) | – | Planned | – |
 | SEC-001 | MVP | P03 | [Multi-tenancy](../04-architecture/MULTI_TENANCY.md) | TEN-1 to TEN-7 | In progress | [Migration](../../backend/migrations/0002_tenancy.sql) and [tests](../../backend/crates/server/tests/integration/tenancy.rs) pass; endpoints and independent review outstanding |
 | SEC-002 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-1, S-2 | Planned | – |
-| SEC-003 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
+| SEC-003 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Implemented | Argon2id, in [password.rs](../../backend/crates/accounts/src/password.rs). Cost to be tuned on the host |
 | SEC-004 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
-| SEC-005 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-5 | Planned | – |
+| SEC-005 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-5 | In progress | S-5 passes: [tests](../../backend/crates/server/tests/integration/accounts.rs). Screens follow in P03-M7 |
 | SEC-006 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-6 | In progress | Trail is append-only: [tests](../../backend/crates/server/tests/integration/audit.rs). Each sensitive action adds its record as it is built |
-| SEC-007 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | Counting works: [tests](../../backend/crates/server/tests/integration/limits.rs). Not applied to an endpoint yet |
+| SEC-007 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | Counting works: [tests](../../backend/crates/server/tests/integration/limits.rs). Applied to every account endpoint: [tests](../../backend/crates/server/tests/integration/accounts.rs). Checkout and public search follow with those features |
 | SEC-008 | MVP | P05 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-8 | Planned | – |
 | SEC-009 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | TLS support in place; applies from first hosting |
 | SEC-010 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-3 | Under testing | Configuration tests; secret scan clean |

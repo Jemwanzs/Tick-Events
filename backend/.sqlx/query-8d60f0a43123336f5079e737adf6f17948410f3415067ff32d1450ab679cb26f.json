@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM email_tokens\n          WHERE secret_hash = $1 AND purpose = $2 AND expires_at > $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8d60f0a43123336f5079e737adf6f17948410f3415067ff32d1450ab679cb26f"
+}

@@ -1,5 +1,7 @@
 //! Routes and the rules applied to every request.
 
+mod accounts;
+mod caller;
 mod health;
 mod middleware;
 pub mod request_id;
@@ -12,15 +14,16 @@ use axum::{
     Router,
     http::{HeaderValue, Method, header},
     middleware::from_fn_with_state,
-    routing::get,
+    routing::{delete, get, post},
 };
 use sqlx::PgPool;
+use tickevents_accounts::Accounts;
 use tickevents_core::id::IdSource;
 use tower_http::{catch_panic::CatchPanicLayer, cors::CorsLayer, limit::RequestBodyLimitLayer};
 use utoipa::OpenApi;
 
 use crate::{
-    config::{Environment, RequestLimits},
+    config::{ClientAddress, Environment, RequestLimits, WebOrigin},
     error::ApiError,
 };
 
@@ -29,6 +32,9 @@ pub struct AppState {
     pub pool: PgPool,
     pub environment: Environment,
     pub ids: Arc<dyn IdSource>,
+    pub accounts: Arc<Accounts>,
+    pub web_origin: WebOrigin,
+    pub client_address: ClientAddress,
 }
 
 #[derive(OpenApi)]
@@ -37,7 +43,23 @@ pub struct AppState {
         title = "Tick'Events API",
         description = "Private API for Tick'Events clients."
     ),
-    paths(health::live, health::ready, status::status, system::status),
+    paths(
+        health::live,
+        health::ready,
+        status::status,
+        system::status,
+        accounts::register,
+        accounts::request_verification,
+        accounts::verify_email,
+        accounts::request_reset,
+        accounts::reset_password,
+        accounts::sign_in,
+        accounts::sign_out,
+        accounts::sessions,
+        accounts::end_session,
+        accounts::end_other_sessions,
+        accounts::account,
+    ),
     components(schemas(crate::error::Problem))
 )]
 struct ApiDoc;
@@ -50,7 +72,32 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
     let mut routes = Router::new()
         .route("/health/live", get(health::live))
         .route("/health/ready", get(health::ready))
-        .route("/api/v1/status", get(status::status));
+        .route("/api/v1/status", get(status::status))
+        .route("/api/v1/registrations", post(accounts::register))
+        .route(
+            "/api/v1/email-verifications",
+            post(accounts::request_verification),
+        )
+        .route(
+            "/api/v1/email-verifications/confirm",
+            post(accounts::verify_email),
+        )
+        .route("/api/v1/password-resets", post(accounts::request_reset))
+        .route(
+            "/api/v1/password-resets/confirm",
+            post(accounts::reset_password),
+        )
+        .route(
+            "/api/v1/sessions",
+            get(accounts::sessions).post(accounts::sign_in),
+        )
+        .route("/api/v1/sessions/current", delete(accounts::sign_out))
+        .route(
+            "/api/v1/sessions/others",
+            delete(accounts::end_other_sessions),
+        )
+        .route("/api/v1/sessions/{id}", delete(accounts::end_session))
+        .route("/api/v1/account", get(accounts::account));
 
     // A developer tool. It does not exist in production.
     if state.environment != Environment::Production {
@@ -60,6 +107,7 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
     let mut routes = routes
         .fallback(|| async { ApiError::NotFound })
         .method_not_allowed_fallback(|| async { ApiError::MethodNotAllowed })
+        .layer(from_fn_with_state(state.clone(), middleware::same_origin))
         .layer(RequestBodyLimitLayer::new(limits.body_bytes))
         .layer(from_fn_with_state(limits.time, middleware::time_limit))
         .layer(CatchPanicLayer::custom(middleware::panic_response));

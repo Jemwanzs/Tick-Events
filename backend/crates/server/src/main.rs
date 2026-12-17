@@ -1,10 +1,19 @@
-use std::{error::Error, io::Write, net::Ipv4Addr, process::ExitCode, sync::Arc};
+use std::{
+    error::Error,
+    io::Write,
+    net::{Ipv4Addr, SocketAddr},
+    process::ExitCode,
+    sync::Arc,
+};
 
+use secrecy::ExposeSecret;
+use tickevents_accounts::Accounts;
 use tickevents_core::{
     clock::SystemClock,
     id::{IdSource, TimeOrderedIds},
 };
 use tickevents_email::{Address, Mailer};
+use tickevents_limits::Limiter;
 use tickevents_server::{
     config::{self, ApiConfig, Environment, MigrateConfig, WorkerConfig},
     db,
@@ -64,14 +73,33 @@ async fn api() -> Result<(), Box<dyn Error>> {
     let listener = TcpListener::bind((address, config.port)).await?;
     tracing::info!(port = config.port, environment = %config.environment, "api listening");
 
+    let limits_key = match &config.limits_key {
+        Some(key) => *key.expose_secret(),
+        None => {
+            let mut key = [0; 32];
+            getrandom::fill(&mut key)?;
+            key
+        }
+    };
+    let ids: Arc<dyn IdSource> = Arc::new(TimeOrderedIds(SystemClock));
+    let accounts = Accounts::new(
+        pool.clone(),
+        Arc::new(SystemClock),
+        ids.clone(),
+        Limiter::new(pool.clone(), &limits_key),
+    )?;
     let state = AppState {
         pool: pool.clone(),
         environment: config.environment,
-        ids: Arc::new(TimeOrderedIds(SystemClock)),
+        ids,
+        accounts: Arc::new(accounts),
+        web_origin: config.web_origin,
+        client_address: config.client_address,
     };
+    let app = http::router(state, &config.allowed_origins, config.limits);
     axum::serve(
         listener,
-        http::router(state, &config.allowed_origins, config.limits),
+        app.into_make_service_with_connect_info::<SocketAddr>(),
     )
     .with_graceful_shutdown(shutdown_signal())
     .await?;
@@ -102,7 +130,7 @@ async fn run_worker() -> Result<(), Box<dyn Error>> {
         std::future::pending::<()>().await;
     };
     tokio::select! {
-        () = worker::run(pool.clone(), Arc::new(SystemClock), mailer, stopped) => {}
+        () = worker::run(pool.clone(), Arc::new(SystemClock), mailer, config.web_origin, stopped) => {}
         () = pass_on_signal => {}
     }
 

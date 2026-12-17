@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 Implemented, in review. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 Implemented, in review. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -46,11 +46,11 @@ Merging to `main` deploys the web app, which has no API on Railway. Sign-in page
 ## User journeys
 
 1. **Register:** name, email, password. The answer is the same whether or not the address is already in use; the owner of an existing account is told by email instead.
-2. **Verify:** a link that works once and for a limited time. A new one can be requested.
+2. **Verify:** a link that works once and for a limited time, together with the chosen password. A new one can be requested.
 3. **Sign in:** email and password, then a code if turned on. A wrong attempt never says which part was wrong.
 4. **Recover:** a link by email, a new password, and every other session ended. Two-step codes still apply afterwards.
 5. **Turn on two-step sign-in:** scan a code or type the key, confirm with a code, and save ten recovery codes.
-6. **See and end sessions:** device, approximate time and place of use; end one or all others.
+6. **See and end sessions:** device and approximate time of use; end one or all others. Place is left out for now (GAP-037).
 7. **Create a workspace:** name only. The creator is its owner.
 8. **Change workspace:** choose from a list of one's own. The address names the workspace; the backend confirms membership each time.
 9. **Lose access:** a removed member, or one whose role changed, is stopped at the next request.
@@ -64,8 +64,8 @@ Each screen works at 320px, by keyboard, with password managers and paste allowe
 | `users` | Name, email, verified time, state | Not tenant-owned: reached only for the signed-in person, or through narrow sign-in functions |
 | `user_passwords` | Argon2id hash and its settings | As above; never read outside sign-in |
 | `user_factors`, `recovery_codes` | Encrypted authenticator secret; hashed single-use codes | As above |
-| `email_tokens` | Hash, purpose, expiry, used time | As above |
-| `sessions` | Hash of the cookie value, user, created, last used, device summary, ended time | As above |
+| `email_tokens` | Hash, purpose, expiry. Deleted when used | As above |
+| `sessions` | Hash of the cookie value, user, created, last used, device summary. Deleted when ended; `account_events` keeps the record | As above |
 | `tenants` | Name, state | Visible to its members only |
 | `memberships` | Tenant, user, state | `tenant_id` with forced policies; a person may also list their own |
 | `membership_roles` | Role and scope for a membership | `tenant_id`; tenant included in the foreign key |
@@ -102,7 +102,7 @@ In order; each is one pull request from `main`, reviewed before the next.
 | P03-M3 | Background worker and email adapter. Development keeps messages in a local folder; provider comparison for D-216 | A job survives a restart and runs once; no address appears in logs |
 | P03-M4 | Accounts: register, verify, sign in, sign out, recover, sessions | S-5 and the abuse tests pass |
 | P03-M5 | Roles and permissions, approval and other grants to any member (D-029), route declarations, workspaces and switching | S-1, S-2 and the role matrix pass, including refusals |
-| P03-M6 | Two-step sign-in and recovery codes; confirming identity again before sensitive changes | Codes cannot be reused; bypass tests pass |
+| P03-M6 | Two-step sign-in and recovery codes; confirming identity again before sensitive changes; changing the password while signed in (GAP-039) | Codes cannot be reused; bypass tests pass |
 | P03-M7 | Screens for every journey, with the P02 components; password field added | Journeys pass in three browsers at 320 and 1280px, by keyboard, in both themes |
 | P03-M8 | Review of the isolation design by someone who did not build it; documentation; completion report and Phase 04 plan | Findings closed or recorded; work stops for approval |
 

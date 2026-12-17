@@ -11,17 +11,18 @@ use std::{
 
 use serde_json::json;
 use sqlx::PgPool;
+use tickevents_accounts::notice;
 use tickevents_core::clock::ManualClock;
 use tickevents_email::{Delivery, Mailer};
 use tickevents_jobs::{Failure, Job, LEASE, MAX_ATTEMPTS, NewJob, Worker, enqueue};
-use tickevents_server::{notices, worker};
+use tickevents_server::worker;
 use tickevents_tenancy::{TenantTx, UserTx};
 use time::{Duration, OffsetDateTime, macros::datetime};
 use tokio::sync::{Notify, watch};
 use uuid::Uuid;
 
 use crate::{
-    common::TestDatabase,
+    common::{TestDatabase, WEB_ORIGIN},
     tenancy::{ANA, BEN, NORTH, SOUTH, code, count, seeded},
 };
 
@@ -360,8 +361,8 @@ fn folder() -> PathBuf {
 
 fn notice() -> NewJob {
     NewJob {
-        payload: serde_json::to_value(notices::Notice::AccountExists).unwrap(),
-        ..job(notices::KIND)
+        payload: serde_json::to_value(notice::Notice::AccountExists).unwrap(),
+        ..job(notice::KIND)
     }
 }
 
@@ -372,9 +373,14 @@ async fn a_notice_without_a_usable_recipient_is_not_tried_again() {
         .as_admin("UPDATE users SET status = 'disabled'")
         .await;
     let mailer = Mailer::new(Delivery::Folder(folder())).unwrap();
-    let work = worker::jobs(database.pool.clone(), clock(), mailer);
+    let work = worker::jobs(
+        database.pool.clone(),
+        clock(),
+        mailer,
+        WEB_ORIGIN.parse().unwrap(),
+    );
     add(&database.pool, notice()).await;
-    add(&database.pool, job(notices::KIND)).await;
+    add(&database.pool, job(notice::KIND)).await;
     assert_eq!(drain(&work).await, 2);
     assert_eq!(
         rows(&database.pool).await,
@@ -398,7 +404,13 @@ async fn the_worker_clears_expired_limits_and_stops_when_told() {
         .await;
     let (stop, stopped) = watch::channel(false);
     let mailer = Mailer::new(Delivery::Folder(folder())).unwrap();
-    let running = tokio::spawn(worker::run(database.pool.clone(), clock(), mailer, stopped));
+    let running = tokio::spawn(worker::run(
+        database.pool.clone(),
+        clock(),
+        mailer,
+        WEB_ORIGIN.parse().unwrap(),
+        stopped,
+    ));
     let limit = std::time::Duration::from_secs(10);
     tokio::time::timeout(limit, async {
         loop {
