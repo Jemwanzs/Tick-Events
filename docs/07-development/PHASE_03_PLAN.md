@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 Implemented, in review. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase; see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -134,3 +134,90 @@ In order; each is one pull request from `main`, reviewed before the next.
 | No independent reviewer | Name one before P03-M8. A second automated review does not count as independent |
 | Lost phone locks an owner out | Recovery codes; a staffed recovery process is decided in P04 |
 | Argon2id slows sign-in on small servers | Measure on the host before launch and tune |
+
+## Amendment: Development Prompt 004
+
+Received 2026-12-17 and recorded as D-030. P004 restates Phase 03 and adds to it. P03-M1 to M4 meet the parts it repeats and are kept. Every section is mapped in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p004-section-map).
+
+### Order of work from here
+
+Milestone numbers stay stable, so the new ones continue after M8. They are built in this order:
+
+| Order | ID | Content | P004 | Done when |
+|---|---|---|---|---|
+| 1 | P03-M5 | Roles, permissions and workspaces: the role templates, custom roles, grants and approvals to any member, an optional end time for a grant, workspace states, creating and changing workspace, a permission declared on every route | 03.5; §6, §19 to §22, §28, §36 | S-1, S-2 and the role matrix pass, including refusals. Nobody can grant more than they hold |
+| 2 | P03-M6 | Account security: authenticator codes and recovery codes; confirming identity again; changing password and address; devices; sign out everywhere; profile and preferences; security notices; HTML emails; the changes to P03-M4 listed below | 03.4; §9, §12, §15 to §17, §30, §32, §33 | Codes cannot be reused; bypass tests pass; each notice is sent once |
+| 3 | P03-M9 | People: invitations, the user register, suspending and restoring members, history, ownership transfer, two-step sign-in required by a workspace | 03.6; §18, §24, §25, §27 | Every invitation scenario of P004 §41 passes; the last owner cannot leave |
+| 4 | P03-M10 | Platform boundary: staff roles kept apart from workspaces, a command that creates the first owner, required two-step sign-in, shorter sessions, staff audit trail | 03.7; §26, §27 | A workspace owner gets 404 from every staff route; staff without two-step sign-in reach nothing |
+| 5 | P03-M7 | Account screens: register, confirm, sign in, recover, two-step sign-in, My Account | §9 to §17, §30, §39 | Journeys pass in three browsers, at 320 and 1280px, by keyboard, in both themes |
+| 6 | P03-M11 | Workspace screens: switcher, users, invitations, roles and permissions, workspace security | §19, §23 to §25, §35, §39 | As P03-M7; changing workspace leaves nothing of the last one behind, in several tabs too |
+| 7 | P03-M8 | Independent review, regression, report with screenshots, Phase 04 plan | 03.8; §41 to §47 | Findings closed or recorded; work stops for approval |
+
+P004 §40 starts with design and database milestones. P03-M1 to M3 did that work, with ADRs 0005 to 0007.
+
+### What moves into this phase
+
+| Moved | From | Reason |
+|---|---|---|
+| Invitations, user register, membership states | P05 | P004 §18, §24, §25 |
+| Custom roles | P05 (D-132, superseded by D-138) | P004 §20, §23 |
+| Staff roles, first platform owner, required two-step sign-in for staff | P04 | P004 §26 |
+
+P04 keeps the console, the list of tenants, market profiles and feature switches. P05 keeps onboarding, business verification, branding, file storage and locale settings.
+
+### Changes to what P03-M4 built
+
+Small, and made in P03-M6:
+
+- Password minimum from 12 to 15 characters (D-136). No real accounts exist, so nobody is affected.
+- First name, and an optional last name and display name, in place of one name (D-137).
+- A choice to stay signed in (D-143), recognized devices and a notice for new ones (D-144).
+- Failed sign-ins in the account's own history (D-145).
+- A hash made with older settings is replaced at the next sign-in.
+- Accept the terms and privacy notice at registration, once those documents exist (GAP-040).
+
+### Tables
+
+P004 §7 asks to adapt its list to what exists.
+
+| P004 table | Here |
+|---|---|
+| `users`, `user_profiles` | `users`. Profile columns join it in P03-M6; a second table would hold one row for each person and gain nothing |
+| `user_credentials` | `user_passwords` |
+| `email_verifications`, `password_reset_tokens` | `email_tokens`, with a purpose |
+| `user_sessions` | `sessions` |
+| `user_devices` | `devices`, P03-M6 |
+| `mfa_methods`, `mfa_recovery_codes` | `user_factors`, `recovery_codes`, P03-M6 |
+| `tenants`, `tenant_memberships`, `membership_roles` | `tenants`, `memberships`, `membership_roles` |
+| `tenant_invitations` | `invitations`, P03-M9 |
+| `roles`, `role_permissions` | For custom roles, P03-M5. The templates live in code, where tests check them |
+| `permissions` | In code: a permission means something only where code checks it. The database refuses an unknown name |
+| `platform_admin_assignments` | `staff_roles`, P03-M10 |
+| `security_events`, `audit_logs` | `account_events` (a person), `audit_events` (a workspace) |
+
+### Workspace states (D-142, Proposed)
+
+| State | Meaning | May go to |
+|---|---|---|
+| Draft | Just created. Members and settings work; nothing can be published | Pending verification, active, closed |
+| Pending verification | Waiting for checks | Active, draft, closed |
+| Active | Normal use | Restricted, suspended, archived, closed |
+| Restricted | Works, with named limits set by staff | Active, suspended |
+| Suspended | Members are stopped at the next request | Active, restricted, closed |
+| Archived | Read only, by the owner's choice | Active, closed |
+| Closed | No access. Data is kept until its period ends (D-215), never deleted at once | None |
+
+Business verification, subscription, payment provider and security restriction each get their own field, added by the phase that uses it (P05, P12, P09 and P04). Which checks move a workspace from draft to active is decided with onboarding in P05. What suspension does to public pages, tickets and refunds is D-227.
+
+### Added acceptance criteria
+
+- **P03-A9** Invitations work for new and existing people, only for the invited address, once, in time, and only if the inviter may still invite.
+- **P03-A10** Nobody can grant a permission they do not hold, change a protected role, or remove the last owner.
+- **P03-A11** Platform rights come only from a separate assignment, made by an authorized person, and never from registration or a workspace.
+- **P03-A12** A person can change their profile, password and address, and see their sessions, devices and recent security activity.
+- **P03-A13** Every scenario in P004 §41 has an automated test, or a recorded reason why not.
+- **P03-A14** The completion report covers P004 §47, parts A to N.
+
+### Unchanged
+
+The stack; no event, ticket or payment function (P004 §44); sign-in stays out of the live site until the API is hosted; nothing is deployed or bought without approval; work stops after the report.

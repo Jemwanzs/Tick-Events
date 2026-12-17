@@ -13,7 +13,7 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | FR-ONB-003 | Organizers configure country, currency, timezone and branding | MVP | P05 | P001 §10 |
 | FR-ONB-004 | Organizers connect supported payment services themselves | MVP | P09 | P001 §10 |
 | FR-ONB-005 | Agencies manage several client workspaces with separate branding, permissions and finances | Post-MVP | P15 | P001 §10 |
-| FR-USR-001 | Workspace owners invite members and assign roles | MVP | P05 | P001 §9 |
+| FR-USR-001 | Workspace owners invite members and assign roles | MVP | P03 | P001 §9, P004 §24 |
 | FR-EVT-001 | Quick and Advanced creation use one event engine | MVP | P06 | P001 §10 |
 | FR-EVT-002 | Creation is guided and saves automatically | MVP | P06 | IMG-06 |
 | FR-EVT-003 | Events can be free, paid or mixed | MVP | P06 | P001 §10 |
@@ -98,6 +98,10 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | SEC-014 | Online admission is atomic and prevents concurrent duplicates | MVP | P10 | P001 §10 |
 | SEC-015 | Personal data can be exported, corrected, deleted or anonymized, within legal retention duties | MVP | P08, P13 | P001 §12 |
 | SEC-016 | Backups exist and restoration has been tested | MVP | P13 | P001 §12 |
+| SEC-017 | A person manages their own profile, password, address, devices and sessions | MVP | P03 | P004 §15, §16, §30 |
+| SEC-018 | Organizers define their own roles, and nobody grants more than they hold | MVP | P03 | P004 §20, §23 |
+| SEC-019 | Platform rights are separate from workspaces, given explicitly, and need two-step sign-in | MVP | P03 | P004 §26 |
+| SEC-020 | People are told by email about important changes to their account | MVP | P03 | P004 §33 |
 
 ## Non-functional
 

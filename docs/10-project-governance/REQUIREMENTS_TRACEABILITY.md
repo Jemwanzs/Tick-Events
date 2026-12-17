@@ -1,6 +1,6 @@
 # Requirements traceability
 
-**Status:** Current on 2026-12-13. 91 requirements are tracked. None is Verified yet: Phase 01 items await the first CI run and approval.
+**Status:** Current on 2026-12-17. 95 requirements are tracked. None is Verified yet: Phase 01 items await the first CI run and approval.
 
 Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md). This matrix links each one to its specification, acceptance criteria and evidence.
 
@@ -19,7 +19,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-ONB-003 | MVP | P05 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-ONB-004 | MVP | P09 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-ONB-005 | Post-MVP | P15 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
-| FR-USR-001 | MVP | P05 | [Roles](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | – | Planned | – |
+| FR-USR-001 | MVP | P03 | [Roles](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | – | Planned | – |
 | FR-EVT-001 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-EVT-002 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-EVT-003 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
@@ -94,6 +94,10 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | SEC-014 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-1, ACC-2 | Planned | – |
 | SEC-015 | MVP | P08, P13 | [Data privacy](../06-security-and-compliance/DATA_PRIVACY.md) | – | Planned | – |
 | SEC-016 | MVP | P13 | [Backup and recovery](../09-infrastructure/BACKUP_AND_RECOVERY.md) | – | Planned | – |
+| SEC-017 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | P03-A12 | Planned | – |
+| SEC-018 | MVP | P03 | [Roles and permissions](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A10 | Planned | – |
+| SEC-019 | MVP | P03 | [Roles and permissions](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A11 | Planned | – |
+| SEC-020 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | Password change by recovery is notified (`accounts.rs`) |
 | NFR-RSP-001 | MVP | P02 | [Responsive design](../03-brand-and-design/RESPONSIVE_DESIGN.md) | RSP-1 to RSP-10 | Verified | All layouts at every matrix width; [report](../07-development/PHASE_02_REPORT.md#e-responsive-checks). Repeats for each new screen |
 | NFR-ACC-001 | MVP | P02 | [Accessibility](../03-brand-and-design/ACCESSIBILITY.md) | A11Y-1 to A11Y-14 | In progress | Automated and keyboard checks pass; manual checks outstanding (GAP-032); [report](../07-development/PHASE_02_REPORT.md#f-accessibility) |
 | NFR-THM-001 | MVP | P02 | [Design system](../03-brand-and-design/DESIGN_SYSTEM.md) | – | Verified | Light, dark and system themes, remembered in the browser |

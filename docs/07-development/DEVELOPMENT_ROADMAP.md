@@ -9,7 +9,7 @@
 | P00 | Project planning and initialization | – | Verified; approved 2026-12-12 |
 | P01 | Full-stack foundation | P00 | Verified; approved 2026-12-13 (D-018) |
 | P02 | Brand identity, responsive design system and application experience | P01 | Approved 2026-12-17 with manual checks open ([report](PHASE_02_REPORT.md), D-027) |
-| P03 | Authentication, tenancy and security | P01, P02 | In progress ([plan](PHASE_03_PLAN.md), D-027) |
+| P03 | Authentication, tenancy and security | P01, P02 | In progress ([plan](PHASE_03_PLAN.md), D-027; extended by P004, D-030) |
 | P04 | Platform owner console foundation | P03 | Planned |
 | P05 | Organizer onboarding and workspace | P03 | Planned |
 | P06 | Event Book and Event Studio | P05 | Planned |
@@ -70,8 +70,8 @@ The sections below add what is specific.
 ## P03 Authentication, tenancy and security
 
 - **Objective:** safe identity and proven isolation before business data exists.
-- **Scope:** registration, email verification, sign-in, recovery, multi-factor, sessions, tenants, memberships, roles, row-level security, audit, rate limits, email adapter, job worker.
-- **Exclusions:** social sign-in, single sign-on, custom roles.
+- **Scope:** registration, email verification, sign-in, recovery, multi-factor, sessions, tenants, memberships, roles, row-level security, audit, rate limits, email adapter, job worker. Added by Development Prompt 004 (D-030): custom roles, invitations, user management, devices, account settings, and the security boundary for platform staff.
+- **Exclusions:** social sign-in, single sign-on, passkeys, the platform console, organizer onboarding.
 - **Dependencies:** D-103, D-111, D-112, D-231; an email provider (D-216).
 - **Testing:** isolation suite TEN-1 to TEN-7, role matrix, session and recovery abuse cases.
 - **Acceptance:** S-1, S-2, S-5 and S-6 pass; an independent review of the isolation design is completed.
@@ -79,7 +79,7 @@ The sections below add what is specific.
 ## P04 Platform owner console foundation
 
 - **Objective:** SyncScore can manage the platform without casual access to customer data.
-- **Scope:** staff accounts, tenant list and status, market profiles, feature switches, audit search.
+- **Scope:** tenant list and status, market profiles, feature switches, audit search, security centre. Staff accounts and their required two-step sign-in come from P03 (D-141).
 - **Exclusions:** billing, payment exceptions, signing in as a customer.
 - **Dependencies:** D-217, D-227.
 - **Testing:** tenant users cannot reach any console endpoint; reason and time limit enforced.
@@ -88,10 +88,10 @@ The sections below add what is specific.
 ## P05 Organizer onboarding and workspace
 
 - **Objective:** an organizer sets up a workspace alone.
-- **Scope:** onboarding, profile, branding, locale settings, invitations, file storage, navigation shell, setup checklist.
+- **Scope:** onboarding, business verification, profile, branding, locale settings, file storage, navigation shell, setup checklist.
 - **Exclusions:** agency multi-workspace tools, payment connection.
 - **Dependencies:** D-204; storage approval; user validation (GAP-010).
-- **Security:** upload rules (S-8); invitation links expire and are single-use.
+- **Security:** upload rules (S-8). Invitations come from P03 (D-141).
 - **Testing:** onboarding end to end at 320px; a second market with other currency and timezone.
 - **Acceptance:** five people unfamiliar with the product finish setup without help (Proposed).
 

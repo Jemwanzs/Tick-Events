@@ -1,6 +1,6 @@
 # Development prompt register
 
-**Status:** Current on 2026-12-14.
+**Status:** Current on 2026-12-17.
 
 Each main development prompt from the product owner gets the next sequential reference. Its sections are cited as P00n §n throughout the documents. Requirements taken from a prompt are in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md) and traced in [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md). Conflicts between prompts are settled in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).
 
@@ -9,6 +9,7 @@ Each main development prompt from the product owner gets the next sequential ref
 | P001 | Project planning and initialization | 2026-12-12 | P00, and the baseline for all phases | Complete: Phase 00 approved (D-015) |
 | P002 | Full-stack foundation, brand foundation and deployment preparation | 2026-12-13 | P01 | Complete: Phase 01 approved (D-018) |
 | P003 | Brand identity, responsive design system and application experience foundation | 2026-12-14 | P02 | Built; approved (D-027). Extends the approved [Phase 02 plan](../07-development/PHASE_02_PLAN.md) (D-024) |
+| P004 | Authentication, multi-tenancy, identity management and security | 2026-12-17 | P03 | In progress. Extends the approved [Phase 03 plan](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004) (D-030). [Full text](prompts/P004.md) |
 
 ## P003 section map
 
@@ -51,3 +52,74 @@ P003 asks for Phase 02 to continue under a revised brand direction, with two mor
 | 33 | Git and release | D-020, D-117 | Unchanged |
 | 34 | Completion report, screenshots, Phase 03 plan | P02-M13 | Not started |
 | Preamble | Railway project linked to the repository; custom domains to come | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project); D-126 | Corrected (D-126): tested web image, Amsterdam, waits for CI. Domain steps ready |
+
+## P004 section map
+
+P004 restates Phase 03 and widens it. Four milestones were already merged when it arrived; they meet the parts it repeats and are kept. The amendment, with the new milestones, is in [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004). "Merged" below means built in the API and tested; screens follow in P03-M7 and P03-M11.
+
+| § | Subject | Where it is handled | State on 2026-12-17 |
+|---|---|---|---|
+| 1, 48 | Standing instructions, approved stack | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged; no substitution |
+| 2 | Review Phases 00 to 02 | [PROJECT_STATUS](PROJECT_STATUS.md), [PHASE_02_REPORT](../07-development/PHASE_02_REPORT.md) | All three approved. Open from P02: screen reader, real phones, real Safari (GAP-032) |
+| 3 | Objective, 20 items | Amended plan | 9 merged at least in part, the rest planned |
+| 4 | One identity per person; rights per workspace | [0002_tenancy.sql](../../backend/migrations/0002_tenancy.sql), [0005_accounts.sql](../../backend/migrations/0005_accounts.sql) | Merged. No role is stored on a person. Staff accounts: D-140 |
+| 5 | Workspace as tenant; organizer types | P03-M5; types with onboarding in P05 | Table merged; types planned |
+| 6 | Tenant lifecycle and separate statuses | P03-M5, D-142 | Only active and suspended so far. Effects on public pages, tickets and refunds: D-227 |
+| 7 | Tables and migrations | [DATA_DICTIONARY](../04-architecture/DATA_DICTIONARY.md) | Our names differ where the content is the same; see the amendment |
+| 8 | Tenant isolation | [MULTI_TENANCY](../04-architecture/MULTI_TENANCY.md), ADR 0005 | Merged in the database; endpoints with P03-M5 |
+| 9 | Registration | P03-M4; form in P03-M7 | Merged. First and last name: D-137. Terms: GAP-040 |
+| 10 | Email verification | P03-M4; changing an address in P03-M6 | Merged except the change of address |
+| 11 | Sign-in | P03-M4; screen in P03-M7 | Merged. Remember me: D-143 |
+| 12 | Passwords | P03-M4; P03-M6 | Merged, with a minimum of 12. P004 asks for 15: D-136. Upgrading old hashes: P03-M6 |
+| 13 | Password recovery | P03-M4 | Merged in full |
+| 14 | Session architecture | ADR 0006, P03-M4 | Merged in full |
+| 15 | Session management | P03-M4; "all sessions" in P03-M6; screen in P03-M7 | Merged without place (D-135). Ending a member's sessions as an administrator: P03-M9 |
+| 16 | Devices and security preferences | P03-M6; workspace policies later | Planned (D-144). Device-only access and session limits per workspace are prepared, not built |
+| 17 | Two-step sign-in | P03-M6; enforced per workspace in P03-M9, for staff in P03-M10 | Planned |
+| 18 | Membership and its history | P03-M9 | Active and ended merged; the other states planned |
+| 19 | Workspace switcher | API in P03-M5; screen in P03-M11 | Planned |
+| 20 | Roles, custom roles | P03-M5, D-138 | Planned |
+| 21 | Nine role templates | P03-M5, D-139 | Eight match the approved roles (D-028); one differs |
+| 22 | Permission names | P03-M5 | Planned. Names for later modules are reserved in the documents, not in code |
+| 23 | Roles and permissions screen | P03-M11 | Planned |
+| 24 | Invitations | P03-M9 (moved from P05, D-141) | Planned |
+| 25 | User register | API in P03-M9; screen in P03-M11 (moved from P05, D-141) | Planned |
+| 26 | Platform owner boundary | P03-M10 (moved from P04, D-141), D-140 | Planned. The console itself stays in P04 |
+| 27 | Ownership protection | P03-M9 | Planned. Approval by a second person for staff changes: P03-M10 |
+| 28 | Temporary event personnel | P03-M5 gives role grants an end time; events and gates in P06 and P10 | Planned; no event tables |
+| 29 | Attendee identity | [ATTENDEE_PORTAL](../05-functional-modules/ATTENDEE_PORTAL.md#getting-in), D-229 | Documented; built in P08 |
+| 30 | My Account | P03-M6 (API), P03-M7 (screens) | Planned. Photo waits for file storage in P05; notification preferences wait for optional messages |
+| 31 | Global readiness | [GLOBALIZATION](../04-architecture/GLOBALIZATION.md) | Holds so far; language, time zone and country settings in P03-M6 |
+| 32 | Transactional email | P03-M3; templates in P03-M6 | Merged with plain text, retries and one delivery per message. HTML versions planned. Real sending waits for a domain (DEP-009) |
+| 33 | Security notifications | P03-M4 (password); P03-M6 and M9 (the rest) | First one merged |
+| 34 | Audit trail | P03-M2; each action adds its own | Merged. Failed sign-ins and outcome: D-145 |
+| 35 | Security centre | P03-M11 for a workspace; staff view in P04 | Planned; real figures only |
+| 36 | Authorization in the API | P03-M4 (signed in), P03-M5 (membership, permission, resource) | First half merged |
+| 37 | Abuse prevention | P03-M4; invitations in P03-M9 | Merged for accounts. Trusting the host's address header: GAP-036 |
+| 38 | Privacy | [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md), D-203, D-215 | Documented; needs legal advice. No compliance is claimed |
+| 39 | Mobile-first screens | P03-M7, P03-M11 | Planned, with the P02 components |
+| 40 | Sequence | Amended plan | Mapped to our milestones |
+| 41 | Test scenarios | [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md#p004-scenarios) | Each has a milestone |
+| 42 | Regression | CI's five checks on every pull request | Running |
+| 43 | Documents | [Where each one lives](#documents-named-in-p004) | Existing documents are extended, not copied |
+| 44 | Scope boundaries | Amended plan | Same as our own exclusions |
+| 45 | Acceptance criteria | P03-A1 to A8, plus P03-A9 to A14 | Planned |
+| 46 | Git and release | D-020 | Unchanged. One pull request for each milestone |
+| 47 | Completion report | P03-M8 | Planned; then work stops for approval of P04 |
+
+### Documents named in P004
+
+P004 §43 asks to adapt existing paths rather than copy documents.
+
+| P004 name | Here |
+|---|---|
+| IDENTITY_ARCHITECTURE, AUTHENTICATION, SESSION_MANAGEMENT, DEVICE_MANAGEMENT, MFA_SECURITY, ACCOUNT_RECOVERY, AUDIT_TRAIL | [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md), one section each |
+| AUTHORIZATION, ROLE_PERMISSION_MATRIX | [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) |
+| PLATFORM_ADMIN_SECURITY | [PLATFORM_OWNER_CONSOLE](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md) |
+| SECURITY_THREAT_MODEL | [THREAT_MODEL](../06-security-and-compliance/THREAT_MODEL.md) |
+| EMAIL_ARCHITECTURE | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md#email) |
+| PRIVACY_AND_DATA_PROTECTION | [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md) |
+| DATABASE_SCHEMA | [DATABASE_ARCHITECTURE](../04-architecture/DATABASE_ARCHITECTURE.md), [DATA_DICTIONARY](../04-architecture/DATA_DICTIONARY.md) |
+| API_SPECIFICATION | [API_STANDARDS](../04-architecture/API_STANDARDS.md) and the generated [openapi.json](../../backend/openapi.json) |
+| BUG_REGISTER | The defects section of [PROJECT_STATUS](PROJECT_STATUS.md#defects) |
+| The others | Under the same name |
