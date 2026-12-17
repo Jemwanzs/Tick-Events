@@ -38,12 +38,12 @@ Use the RFC 9457 problem format:
 }
 ```
 
-Phase 01 omits `type` and `errors`, which are optional, until there are error pages and validated input. `code` is stable and translated by the client. The server always creates the request ID and ignores one sent by a caller. Responses never include stack traces, SQL or internal names.
+`type` is left out until there are error pages. `errors` names each field to correct, with a stable code such as `TOO_SHORT`. `code` is stable and translated by the client. The server always creates the request ID and ignores one sent by a caller. Responses never include stack traces, SQL or internal names.
 
 | Status | Use |
 |---|---|
 | 400 / 422 | Malformed / fails validation |
-| 401 / 403 | Not signed in / not permitted in own tenant |
+| 401 / 403 | Not signed in, or wrong credentials / not permitted in own tenant, or asked for by another site |
 | 404 | Missing, or belongs to another tenant |
 | 409 | Conflict, stale version, or idempotency key reused with different content |
 | 429 | Rate limited, with `Retry-After` |
@@ -61,7 +61,21 @@ Editable resources return a version. Updates send it back, and a mismatch return
 
 ## Authentication
 
-Browser clients use a secure, HTTP-only session cookie plus cross-site request forgery protection (D-111, approved; built in P03-M4). Tokens are not kept in browser storage. Webhook endpoints use the provider's own verification.
+Browser clients use a secure, HTTP-only session cookie plus cross-site request forgery protection (D-111): the cookie is `SameSite=Strict`, and every request under `/api` other than `GET` must carry the `Origin` of `WEB_ORIGIN`, or it gets 403 `ORIGIN_NOT_ALLOWED`. Tokens are not kept in browser storage. Webhook endpoints use the provider's own verification.
+
+| Endpoint | Does |
+|---|---|
+| `POST /api/v1/registrations` | Creates an account. Always 202 for valid input |
+| `POST /api/v1/email-verifications` | Sends another link. Always 202 |
+| `POST /api/v1/email-verifications/confirm` | Confirms with the link and the password, and signs in |
+| `POST /api/v1/password-resets` | Sends a link. Always 202 |
+| `POST /api/v1/password-resets/confirm` | Sets a new password and ends every session |
+| `POST /api/v1/sessions` | Signs in |
+| `GET /api/v1/sessions` | Lists one's own open sessions |
+| `DELETE /api/v1/sessions/current`, `/others`, `/{id}` | Signs out here, everywhere else, or of one |
+| `GET /api/v1/account` | One's own name and address |
+
+The rules behind them are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md#how-accounts-work-p03-m4).
 
 ## Tenant context
 

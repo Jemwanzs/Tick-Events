@@ -25,12 +25,13 @@ Tick-Events/
 │   ├── crates/
 │   │   ├── server/           Binary: `api`, `worker`, `migrate`, `openapi`, `email-check`
 │   │   ├── core/             Money, time and identifiers
+│   │   ├── accounts/         Registration, sign-in, recovery, sessions
 │   │   ├── audit/            Records of who did what
 │   │   ├── email/            Sending email, and the provider's adapter
 │   │   ├── jobs/             Background job queue
 │   │   ├── limits/           Limits on repeated attempts
 │   │   ├── tenancy/          Workspace access and isolation
-│   │   └── <module>/         identity, events… (added by phase)
+│   │   └── <module>/         events, ticketing… (added by phase)
 │   └── migrations/
 ├── packages/                 Shared frontend code, when a second app needs it
 ├── scripts/                  Development and checking commands
@@ -76,7 +77,7 @@ crates/events/src/
 └── model.rs      Domain types and states
 ```
 
-So far there are `server`, `core`, `tenancy`, `audit`, `limits`, `jobs` and `email`; configuration, database access and error handling live in `server` until a second crate needs them. Add a crate when its module starts.
+So far there are `server`, `core`, `accounts`, `tenancy`, `audit`, `limits`, `jobs` and `email`. Routes live in `server/src/http/` for now; configuration, database access and error handling live in `server` until a second crate needs them. Add a crate when its module starts.
 
 ## Feature shape in the frontend
 

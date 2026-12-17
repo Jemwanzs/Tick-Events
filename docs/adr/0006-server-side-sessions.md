@@ -1,6 +1,6 @@
 # 0006. Keep sessions on the server
 
-- **Status:** Accepted. Built in P03-M4
+- **Status:** Accepted. Built in P03-M4 (`accounts` crate)
 - **Date:** 2026-12-17
 - **Decision ID:** D-111, D-130
 - **Approved by:** Product owner, owner message 2026-12-17 (D-027)
@@ -23,7 +23,7 @@ The browser holds a random value in a `Secure`, `HttpOnly`, `SameSite` cookie. T
 
 ## Consequences
 
-Every signed-in request reads the database, which it does anyway to confirm membership. Expired sessions must be cleared by a background job.
+Every signed-in request reads the database, which it does anyway to confirm membership. The worker clears expired sessions every hour. An ended session is deleted at once; the account's history keeps the record.
 
 ## Security, tenancy and money
 

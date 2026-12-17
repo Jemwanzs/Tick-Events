@@ -64,6 +64,8 @@ Most leaks happen here, so each has a designed route:
 | Agency users | Switch between memberships; one active tenant per request |
 | Reports across tenants | Aggregates without attendee data |
 
+Signing in comes before any of these. It uses `LookupTx`, which sees only the one account, session or link that matches what was presented, and no workspace.
+
 ## Beyond the database
 
 - Object storage keys start with the tenant ID, and access uses short-lived signed links.
@@ -86,7 +88,7 @@ The active tenant is never taken from a header alone. The address names a worksp
 
 | Prepared | Not implemented |
 |---|---|
-| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles, the audit trail and jobs, under forced policies. Confirmed access through `TenantTx`. TEN-1 and TEN-3 to TEN-7 pass, and TEN-2 at the database | Sign-in, endpoints and their half of TEN-2 (P03-M5), platform and public roles |
+| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles, the audit trail and jobs, under forced policies. Confirmed access through `TenantTx`. TEN-1 and TEN-3 to TEN-7 pass, and TEN-2 at the database | Endpoints inside a workspace and their half of TEN-2 (P03-M5), platform and public roles |
 
 Isolation is not complete until every endpoint passes TEN-2 and the independent review in P03-M8 is done.
 

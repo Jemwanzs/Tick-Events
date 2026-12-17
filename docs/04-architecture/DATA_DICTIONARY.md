@@ -8,6 +8,9 @@
 |---|---|---|
 | `system_info` | One row with the product identifier, to prove connectivity | The application |
 | `users` | Name, email (unique, ignoring case), when verified, `active` or `disabled` | That person |
+| `user_passwords` | Argon2id hash. Apart from `users`, so that reading a person never brings it along | That person |
+| `sessions` | Hash of the cookie's value, browser and system names, start, last use (to the minute) and end. Deleted when ended | That person; the worker, to clear expired ones |
+| `email_tokens` | Hash of a link's value, its purpose and when it expires. Deleted when used | That person; the worker, to clear expired ones |
 | `tenants` | Workspace name, `active` or `suspended` | Its members |
 | `memberships` | Links a person to a tenant; `active` or `ended`. One per person and tenant, never deleted | The tenant; the person for their own |
 | `membership_roles` | Role names held by a membership. Their permissions live in code | The tenant |
@@ -15,6 +18,8 @@
 | `account_events` | What happened to a person's account, such as a sign-in | That person; add and read only |
 | `rate_limits` | Attempts counted per rule and keyed hash, with any delay. Not personal data on its own | The application |
 | `jobs` | Work to do: its kind, the person and workspace it is for, references, attempts, and a short code for the last failure. No secrets, addresses or message text | Anyone may add one for themselves; only the queue reads them |
+
+Before anyone is signed in, a transaction can look up one row in `users`, `sessions` or `email_tokens` by the exact address or hash it was given.
 
 A disabled person, an ended membership and a suspended workspace each stop access at the next request. What members of a suspended workspace may still see is decided in P04.
 

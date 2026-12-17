@@ -1,0 +1,46 @@
+//! Emails to a person about their own account. A job names the notice, and the
+//! person is the one the job belongs to. The address, the text and any link are
+//! made when it runs, so none of them is ever queued.
+
+use serde::{Deserialize, Serialize};
+use sqlx::PgConnection;
+use time::OffsetDateTime;
+use uuid::Uuid;
+
+use tickevents_jobs::{NewJob, enqueue};
+
+pub const KIND: &str = "account.email";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "notice", rename_all = "snake_case")]
+pub enum Notice {
+    /// Someone tried to register an address that already has an account. The
+    /// screen does not say so; only the owner is told.
+    AccountExists,
+    /// A link that confirms the address.
+    VerifyEmail,
+    /// A link that sets a new password.
+    ResetPassword,
+    /// So that the owner notices a change they did not make.
+    PasswordChanged,
+}
+
+/// Saves the notice with the caller's change, for the person it acts for.
+pub(crate) async fn queue(
+    connection: &mut PgConnection,
+    notice: Notice,
+    id: Uuid,
+    now: OffsetDateTime,
+    request_id: Option<Uuid>,
+) -> Result<(), sqlx::Error> {
+    let payload =
+        serde_json::to_value(notice).map_err(|error| sqlx::Error::Encode(error.into()))?;
+    let job = NewJob {
+        id,
+        kind: KIND,
+        payload,
+        run_at: now,
+        request_id,
+    };
+    enqueue(connection, job).await
+}

@@ -3,22 +3,29 @@
 use std::{sync::Arc, time::Duration};
 
 use sqlx::PgPool;
+use tickevents_accounts::notice::KIND;
 use tickevents_core::clock::Clock;
 use tickevents_email::Mailer;
 use tickevents_jobs::Worker;
 use tokio::{sync::watch, task::JoinSet};
 
-use crate::notices;
+use crate::{config::WebOrigin, notices::Notices};
 
 /// Jobs run at once by one copy of the worker.
 const AT_ONCE: usize = 4;
 const CLEANING: Duration = Duration::from_secs(60 * 60);
 
 /// Every kind of job and its handler.
-pub fn jobs(pool: PgPool, clock: Arc<dyn Clock>, mailer: Mailer) -> Worker {
-    let mailer = Arc::new(mailer);
-    Worker::new(pool.clone(), clock).handle(notices::KIND, move |job| {
-        notices::send(pool.clone(), mailer.clone(), job)
+pub fn jobs(pool: PgPool, clock: Arc<dyn Clock>, mailer: Mailer, web_origin: WebOrigin) -> Worker {
+    let notices = Arc::new(Notices {
+        pool: pool.clone(),
+        clock: clock.clone(),
+        mailer,
+        web_origin,
+    });
+    Worker::new(pool, clock).handle(KIND, move |job| {
+        let notices = notices.clone();
+        async move { notices.send(job).await }
     })
 }
 
@@ -27,9 +34,10 @@ pub async fn run(
     pool: PgPool,
     clock: Arc<dyn Clock>,
     mailer: Mailer,
+    web_origin: WebOrigin,
     mut stop: watch::Receiver<bool>,
 ) {
-    let worker = Arc::new(jobs(pool.clone(), clock.clone(), mailer));
+    let worker = Arc::new(jobs(pool.clone(), clock.clone(), mailer, web_origin));
     let mut tasks = JoinSet::new();
     for _ in 0..AT_ONCE {
         let (worker, stop) = (worker.clone(), stop.clone());
@@ -40,6 +48,12 @@ pub async fn run(
             match tickevents_limits::purge_expired(&pool, clock.now()).await {
                 Ok(removed) => tracing::info!(removed, "expired limits removed"),
                 Err(error) => tracing::error!(%error, "cannot remove expired limits"),
+            }
+            match tickevents_accounts::purge_expired(&pool, clock.now()).await {
+                Ok(removed) => tracing::info!(removed, "expired sessions and links removed"),
+                Err(error) => {
+                    tracing::error!(%error, "cannot remove expired sessions and links");
+                }
             }
             tokio::select! {
                 changed = stop.changed() => if changed.is_err() { return },

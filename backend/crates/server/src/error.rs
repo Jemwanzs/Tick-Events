@@ -7,12 +7,29 @@ use axum::{
 };
 use serde::Serialize;
 use thiserror::Error;
+use tickevents_accounts::AccountError;
 use utoipa::ToSchema;
 
 use crate::http::request_id;
 
 #[derive(Debug, Error)]
 pub enum ApiError {
+    #[error("The request cannot be read")]
+    Malformed,
+    /// Each field that cannot be accepted, with a code for the client.
+    #[error("Some values cannot be accepted")]
+    Invalid(Vec<(&'static str, &'static str)>),
+    #[error("The link does not work. It may have been used already or be too old")]
+    LinkNotValid,
+    #[error("Wrong email address or password, or the address is not confirmed yet")]
+    WrongCredentials,
+    #[error("Sign in first")]
+    NotSignedIn,
+    #[error("This page may not make changes here")]
+    OriginNotAllowed,
+    /// Try again after this many seconds.
+    #[error("Too many attempts. Try again later")]
+    TooManyAttempts(i64),
     #[error("Not found")]
     NotFound,
     #[error("Method not allowed")]
@@ -38,11 +55,29 @@ pub struct Problem {
     pub code: &'static str,
     /// Quote this when reporting a problem.
     pub request_id: Option<String>,
+    /// Which fields to correct.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub errors: Option<Vec<FieldProblem>>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct FieldProblem {
+    #[schema(example = "password")]
+    pub field: &'static str,
+    #[schema(example = "TOO_SHORT")]
+    pub code: &'static str,
 }
 
 impl ApiError {
     fn parts(&self) -> (StatusCode, &'static str) {
         match self {
+            Self::Malformed => (StatusCode::BAD_REQUEST, "MALFORMED"),
+            Self::Invalid(_) => (StatusCode::UNPROCESSABLE_ENTITY, "NOT_VALID"),
+            Self::LinkNotValid => (StatusCode::UNPROCESSABLE_ENTITY, "LINK_NOT_VALID"),
+            Self::WrongCredentials => (StatusCode::UNAUTHORIZED, "WRONG_CREDENTIALS"),
+            Self::NotSignedIn => (StatusCode::UNAUTHORIZED, "NOT_SIGNED_IN"),
+            Self::OriginNotAllowed => (StatusCode::FORBIDDEN, "ORIGIN_NOT_ALLOWED"),
+            Self::TooManyAttempts(_) => (StatusCode::TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS"),
             Self::NotFound => (StatusCode::NOT_FOUND, "NOT_FOUND"),
             Self::MethodNotAllowed => (StatusCode::METHOD_NOT_ALLOWED, "METHOD_NOT_ALLOWED"),
             Self::PayloadTooLarge => (StatusCode::PAYLOAD_TOO_LARGE, "PAYLOAD_TOO_LARGE"),
@@ -56,18 +91,57 @@ impl ApiError {
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         let (status, code) = self.parts();
+        let title = self.to_string();
+        let retry_after = match &self {
+            Self::TooManyAttempts(seconds) => Some(HeaderValue::from(*seconds)),
+            _ => None,
+        };
+        let errors = match self {
+            Self::Invalid(fields) => Some(
+                fields
+                    .into_iter()
+                    .map(|(field, code)| FieldProblem { field, code })
+                    .collect(),
+            ),
+            _ => None,
+        };
         let problem = Problem {
-            title: self.to_string(),
+            title,
             status: status.as_u16(),
             code,
-            request_id: request_id::current(),
+            request_id: request_id::current().map(|id| id.to_string()),
+            errors,
         };
         let mut response = (status, Json(problem)).into_response();
         response.headers_mut().insert(
             header::CONTENT_TYPE,
             HeaderValue::from_static("application/problem+json"),
         );
+        if let Some(seconds) = retry_after {
+            response.headers_mut().insert(header::RETRY_AFTER, seconds);
+        }
         response
+    }
+}
+
+impl From<AccountError> for ApiError {
+    fn from(error: AccountError) -> Self {
+        match error {
+            AccountError::Invalid(fields) => Self::Invalid(fields),
+            AccountError::WrongCredentials => Self::WrongCredentials,
+            AccountError::LinkNotValid => Self::LinkNotValid,
+            AccountError::NotFound => Self::NotFound,
+            // Rounded up, so that the next attempt is not a moment too early.
+            AccountError::TooMany(wait) => {
+                let part = i64::from(wait.subsec_nanoseconds() > 0);
+                Self::TooManyAttempts(wait.whole_seconds() + part)
+            }
+            AccountError::Internal(code) => {
+                tracing::error!(code, "account error");
+                Self::Internal
+            }
+            AccountError::Database(error) => error.into(),
+        }
     }
 }
 

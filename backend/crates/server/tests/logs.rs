@@ -12,16 +12,23 @@ use std::{
     sync::{Arc, Mutex},
 };
 
+use axum::{
+    body::Body,
+    http::{Request, StatusCode},
+};
+use serde_json::json;
 use sqlx::PgPool;
+use tickevents_accounts::notice;
 use tickevents_core::{clock::ManualClock, id::UserId};
 use tickevents_email::{Delivery, Mailer};
 use tickevents_jobs::{NewJob, enqueue};
-use tickevents_server::{notices, worker};
+use tickevents_server::{config::Environment, worker};
 use tickevents_tenancy::UserTx;
 use time::{OffsetDateTime, macros::datetime};
+use tower::ServiceExt;
 use uuid::Uuid;
 
-use common::TestDatabase;
+use common::{TestDatabase, WEB_ORIGIN};
 
 const START: OffsetDateTime = datetime!(2027-02-20 06:00 UTC);
 
@@ -47,8 +54,8 @@ async fn add_notice(pool: &PgPool) -> Uuid {
         .unwrap();
     let job = NewJob {
         id,
-        kind: notices::KIND,
-        payload: serde_json::to_value(notices::Notice::AccountExists).unwrap(),
+        kind: notice::KIND,
+        payload: serde_json::to_value(notice::Notice::AccountExists).unwrap(),
         run_at: START,
         request_id: None,
     };
@@ -79,7 +86,12 @@ async fn a_notice_reaches_its_person_and_leaves_no_address_in_the_logs() {
     let folder = std::env::temp_dir().join(format!("tickevents-mail-{}", Uuid::now_v7()));
     let mailer = Mailer::new(Delivery::Folder(folder.clone())).unwrap();
     let clock = Arc::new(ManualClock::new(START));
-    let work = worker::jobs(database.pool.clone(), clock.clone(), mailer);
+    let work = worker::jobs(
+        database.pool.clone(),
+        clock.clone(),
+        mailer,
+        WEB_ORIGIN.parse().unwrap(),
+    );
     let id = add_notice(&database.pool).await;
     assert!(work.run_next().await.unwrap());
 
@@ -103,5 +115,79 @@ async fn a_notice_reaches_its_person_and_leaves_no_address_in_the_logs() {
         "{text}"
     );
     assert!(!text.contains("example.test"), "{text}");
+    database.drop().await;
+}
+
+/// S-9 for accounts: every credential is used, rightly and wrongly, and none of
+/// them reaches the logs.
+#[tokio::test]
+async fn credentials_never_reach_the_logs() {
+    let database = TestDatabase::migrated().await;
+    let log = Log::default();
+    let writer = log.clone();
+    let subscriber = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::TRACE)
+        .with_writer(move || writer.clone())
+        .finish();
+    let _guard = tracing::subscriber::set_default(subscriber);
+
+    let clock = Arc::new(ManualClock::new(START));
+    let app = database.app_at(Environment::Staging, clock.clone());
+    let folder = std::env::temp_dir().join(format!("tickevents-mail-{}", Uuid::now_v7()));
+    let mailer = Mailer::new(Delivery::Folder(folder.clone())).unwrap();
+    let work = worker::jobs(
+        database.pool.clone(),
+        clock,
+        mailer,
+        WEB_ORIGIN.parse().unwrap(),
+    );
+    let call = |method: &str, path: &str, cookie: &str, body: serde_json::Value| {
+        let request = Request::builder()
+            .method(method)
+            .uri(format!("/api/v1/{path}"))
+            .header("origin", WEB_ORIGIN)
+            .header("x-real-ip", "192.0.2.77")
+            .header("cookie", cookie)
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        let app = app.clone();
+        async move { app.oneshot(request).await.unwrap() }
+    };
+    let (email, password) = ("ana@example.test", "plum kettle orbit");
+    let new = json!({ "name": "Ana Banana", "email": email, "password": password });
+    call("POST", "registrations", "", new).await;
+    assert!(work.run_next().await.unwrap());
+    let file = std::fs::read_dir(&folder).unwrap().next().unwrap().unwrap();
+    let message = std::fs::read_to_string(file.path()).unwrap();
+    let token = &message.split_once('#').unwrap().1[..64];
+    let confirm = json!({ "token": token, "password": password });
+    let reply = call("POST", "email-verifications/confirm", "", confirm).await;
+    assert_eq!(reply.status(), StatusCode::NO_CONTENT);
+    let cookie = reply.headers()["set-cookie"].to_str().unwrap().to_owned();
+    let cookie = cookie.split(';').next().unwrap();
+    let reply = call("GET", "account", cookie, json!(null)).await;
+    assert_eq!(reply.status(), StatusCode::OK);
+    let wrong = json!({ "email": email, "password": "wrong lantern ferry" });
+    call("POST", "sessions", cookie, wrong).await;
+    let broken = json!({ "email": email, "password": [password] });
+    call("POST", "sessions", cookie, broken).await;
+    std::fs::remove_dir_all(&folder).unwrap();
+
+    let text = String::from_utf8(log.0.lock().unwrap().clone()).unwrap();
+    assert!(text.contains("request finished"), "{text}");
+    let session = cookie.split_once('=').unwrap().1;
+    for secret in [
+        email,
+        password,
+        token,
+        session,
+        "Banana",
+        "wrong lantern ferry",
+        "192.0.2.77",
+        "$argon2id",
+    ] {
+        assert!(!text.contains(secret), "{secret} in the logs");
+    }
     database.drop().await;
 }

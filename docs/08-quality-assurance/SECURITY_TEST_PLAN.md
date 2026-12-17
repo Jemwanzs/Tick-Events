@@ -1,6 +1,6 @@
 # Security test plan
 
-**Status:** Proposed. The Phase 01 baseline (headers, limits, database login, supply chain) tenant isolation in the database, the audit trail and the counting of attempts are tested. Identity tests follow in Phase 03. Controls are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md).
+**Status:** Proposed. The Phase 01 baseline (headers, limits, database login, supply chain), tenant isolation in the database, the audit trail, limits, accounts and sessions are tested. Permissions and two-step sign-in follow in Phase 03. Controls are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md).
 
 ## Automated, every change
 
@@ -13,6 +13,7 @@
 | Tenant table audit (TEN-1) | T-01 | P03 |
 | Cross-tenant read, write and delete for each endpoint | T-01 | P03 |
 | Every route has a permission or is declared public | T-07 | P03 |
+| Sessions, recovery, account discovery, forged requests (`accounts.rs`) | T-06 | P03 |
 | Role matrix, including refusals | T-07, T-08 | P03 |
 | Log content patterns | T-09 | P03 |
 | Upload rejection samples | T-10 | P05 |
