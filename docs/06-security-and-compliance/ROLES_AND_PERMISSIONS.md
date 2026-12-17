@@ -1,6 +1,6 @@
 # Roles and permissions
 
-**Status:** Role-based access with fine-grained permissions is Approved (P001 §12). The default tenant roles and their matrix are Approved (D-231, D-028) and are built in P03-M5. Platform roles are settled in P04.
+**Status:** Role-based access with fine-grained permissions is Approved (P001 §12). The default tenant roles and their matrix are Approved (D-231, D-028; approvals changed by D-029) and are built in P03-M5. Platform roles are settled in P04.
 
 ## Model
 
@@ -22,7 +22,7 @@
 | Attendee personal data | View | View | Assigned | – | – | View | – | Name at scan | – |
 | Export personal data | Yes | Grantable | Grantable | – | – | – | – | – | – |
 | Request refund | Yes | Yes | Yes | Yes | – | Yes | – | – | – |
-| Approve refund | Yes | Grantable | – | Yes | – | – | – | – | – |
+| Approve requests, such as refunds | Yes | Yes | – | Refunds | – | – | – | – | – |
 | Payment connection, payout details | Yes | – | – | View | – | – | – | – | – |
 | Finance and reconciliation | Full | View | – | Full | – | – | – | – | – |
 | Gates and agents | Full | Full | Assigned | – | – | – | Assigned | – | – |
@@ -32,6 +32,15 @@
 | Billing | Full | View | – | View | – | – | – | – | – |
 
 Owners and admins do not get override by default. They can assign themselves a supervisor role for an event, which leaves a record.
+
+## Who approves
+
+Approved (D-029); built with the permissions in P03-M5 and used from the first feature that needs an approval.
+
+- Owners and admins approve by default. Finance also approves refunds.
+- An owner or admin can give approval to any other member, for all requests or one kind, and take it away again. It is a grant on the membership, so it ends with the membership and leaves an audit record.
+- Rules 1 and 2 below still apply: people give only what they hold, and nobody approves their own request.
+- The same holds for other responsibilities, such as reviewing: they are assigned to people in the system, never written into code as a name.
 
 ## Platform roles
 
@@ -57,4 +66,4 @@ Platform roles and tenant roles never mix in one account.
 
 ## Maker-checker candidates
 
-Refunds above a threshold; payout detail changes; rate and fee changes; manual payment resolution; tenant suspension; bulk voiding; export of large attendee lists. Thresholds and what one-person workspaces do are open (D-207, D-231). A single owner cannot supply a second approver, so they may need a delay plus multi-factor confirmation instead.
+Refunds above a threshold; payout detail changes; rate and fee changes; manual payment resolution; tenant suspension; bulk voiding; export of large attendee lists. Admins approve by default (D-029). Thresholds and what one-person workspaces do are open (D-207). A single owner cannot supply a second approver, so they may need a delay plus multi-factor confirmation instead.

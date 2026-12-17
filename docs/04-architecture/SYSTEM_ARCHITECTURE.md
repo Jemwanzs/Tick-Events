@@ -53,6 +53,19 @@ Discipline keeps the option to split later:
 
 Business changes and their follow-up jobs are committed in the same PostgreSQL transaction (transactional outbox). Workers claim jobs with `FOR UPDATE SKIP LOCKED`, retry with increasing delays and move repeated failures to a visible failed state. Jobs can run more than once, so every handler is idempotent. (D-112)
 
+Built in P03-M3 as the `jobs` crate and the `worker` command:
+
+| Rule | Value |
+|---|---|
+| Jobs at once in one copy | 4; several copies can run together |
+| Longest run | 60 seconds |
+| Taken over from a worker that died | After 150 seconds |
+| Attempts | 10, with delays from 30 seconds up to an hour: about three hours in all |
+| Finished jobs | Deleted |
+| Failed jobs | Kept with a short code until someone deals with them; a screen for this comes in P04 |
+
+A job runs as the person and workspace it was saved for. A worker leaves kinds it does not know waiting, so old and new versions can run side by side. The worker also clears expired attempt counts every hour. When told to stop, it finishes the jobs in hand.
+
 ## Live updates
 
 Server-Sent Events suit dashboards and gate counters, because data flows one way. Clients fall back to polling. WebSockets are used only if two-way messaging becomes necessary. (D-113)

@@ -28,7 +28,7 @@ pub struct UserTx {
 impl UserTx {
     pub async fn begin(pool: &PgPool, user: UserId) -> Result<Self, sqlx::Error> {
         let mut tx = pool.begin().await?;
-        set_context(&mut tx, user, None).await?;
+        set_context(&mut tx, Some(user), None).await?;
         Ok(Self { tx, user })
     }
 
@@ -58,7 +58,7 @@ impl TenantTx {
     /// access ends with the next request.
     pub async fn begin(pool: &PgPool, user: UserId, tenant: TenantId) -> Result<Self, AccessError> {
         let mut tx = pool.begin().await?;
-        set_context(&mut tx, user, Some(tenant)).await?;
+        set_context(&mut tx, Some(user), Some(tenant)).await?;
         let allowed = sqlx::query_scalar!(
             r#"SELECT EXISTS (
                    SELECT 1
@@ -97,17 +97,46 @@ impl TenantTx {
     }
 }
 
+/// A transaction for background work. It reaches what the person or workspace
+/// that asked for the work could reach.
+///
+/// Membership was confirmed when the job was saved and is not checked again: a
+/// receipt must go out even if its sender has left since. Open one only with the
+/// values stored on a job.
+#[derive(Debug)]
+pub struct JobTx(Transaction<'static, Postgres>);
+
+impl JobTx {
+    pub async fn begin(
+        pool: &PgPool,
+        tenant: Option<TenantId>,
+        user: Option<UserId>,
+    ) -> Result<Self, sqlx::Error> {
+        let mut tx = pool.begin().await?;
+        set_context(&mut tx, user, tenant).await?;
+        Ok(Self(tx))
+    }
+
+    pub fn connection(&mut self) -> &mut PgConnection {
+        &mut self.0
+    }
+
+    pub async fn commit(self) -> Result<(), sqlx::Error> {
+        self.0.commit().await
+    }
+}
+
 /// Sets both values every time. `true` limits them to this transaction, so
 /// nothing is left on a pooled connection.
 async fn set_context(
     connection: &mut PgConnection,
-    user: UserId,
+    user: Option<UserId>,
     tenant: Option<TenantId>,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
         "SELECT set_config('app.user_id', $1, true) AS user_id,
                 set_config('app.tenant_id', $2, true) AS tenant_id",
-        user.0.to_string(),
+        user.map(|id| id.0.to_string()).unwrap_or_default(),
         tenant.map(|id| id.0.to_string()).unwrap_or_default(),
     )
     .fetch_one(connection)

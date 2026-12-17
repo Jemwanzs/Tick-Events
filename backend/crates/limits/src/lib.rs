@@ -176,6 +176,14 @@ impl Limiter {
     }
 }
 
+/// Removes counts that no longer matter. Returns how many.
+pub async fn purge_expired(pool: &PgPool, now: OffsetDateTime) -> Result<u64, sqlx::Error> {
+    let removed = sqlx::query!("DELETE FROM rate_limits WHERE expires_at <= $1", now)
+        .execute(pool)
+        .await?;
+    Ok(removed.rows_affected())
+}
+
 fn milliseconds(duration: Duration) -> i64 {
     i64::try_from(duration.whole_milliseconds()).unwrap_or(i64::MAX)
 }

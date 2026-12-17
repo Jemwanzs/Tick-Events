@@ -43,7 +43,7 @@ The `limits` crate offers two rules, counted in PostgreSQL so that every running
 - **Quota:** so many uses in a period, for ordinary traffic.
 - **Backoff:** a few free attempts, then delays that double up to a longest one, for guessing passwords and codes. Attempts made during a delay are refused and do not lengthen it, so nobody is locked out for good.
 
-An attempt counts before its outcome is known, so parallel requests cannot pass together. Addresses and accounts are stored only as keyed hashes. The endpoints, their figures, the key's setting and the 429 answer arrive with sign-in in P03-M4.
+An attempt counts before its outcome is known, so parallel requests cannot pass together. Addresses and accounts are stored only as keyed hashes. The worker removes expired counts every hour. The endpoints, their figures, the key's setting and the 429 answer arrive with sign-in in P03-M4.
 
 ## Data protection
 
@@ -59,6 +59,10 @@ Held in the host's environment settings, different for each environment, and nev
 ## Audit trail
 
 Records actor, tenant, action, target, time, source, reason and changed values, without secrets. Append-only for the application: it can add and read, not change or remove. The database sets the time and ties the actor to the signed-in person, so neither can be forged by our code. A record is saved in the same transaction as its change, or not at all. Workspace events and personal account events are separate tables. The request ID links a record to the logs; network addresses are not stored here. (`audit` crate, P03-M2.) No record is ever removed until a retention period is approved (D-215). Required for sign-in events, roles, publishing, prices, orders changed by staff, refunds, payouts, overrides, exports, code reveals, platform staff access and configuration.
+
+## Email and jobs
+
+Addresses and messages have types that cannot be printed, jobs hold references only, and errors are reduced to fixed codes. A test captures every log line at the most detailed level while a message is sent and while one fails, and finds no address. The provider's key is never printed, and its connection refuses plain HTTP. (P03-M3)
 
 ## Supply chain
 

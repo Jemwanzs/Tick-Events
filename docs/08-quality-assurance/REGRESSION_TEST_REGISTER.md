@@ -24,6 +24,8 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-14 | Approved colour pairs keep their contrast | A11Y-3 | P02 | Active |
 | REG-15 | Every layout survives doubled text, can be walked by keyboard with focus in sight, and keeps its meaning in high-contrast mode | RSP-6, A11Y-1, A11Y-2 | P02 | Active (`reach.spec.ts`) |
 | REG-16 | Limits on attempts hold under parallel requests, and delays end | SEC-007 | P03 | Active (`limits.rs`); endpoints from P03-M4 |
+| REG-17 | A saved job runs once, survives a dead worker, stays in its tenant, and a failure stays visible | ADR 0007 | P03 | Active (`jobs.rs`) |
+| REG-18 | No email address reaches the logs | S-9 | P03 | Active for email (`logs.rs`); sign-in adds its own in P03-M4 |
 
 ## From defects
 

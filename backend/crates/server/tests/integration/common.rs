@@ -54,7 +54,8 @@ impl TestDatabase {
         let app_url: SecretString = with_database(&setting("DATABASE_URL"), &name).into();
         Self {
             migrator_url: with_database(&setting("MIGRATION_DATABASE_URL"), &name),
-            pool: db::connect(&app_url, 5.try_into().unwrap(), Duration::from_secs(3))
+            // Long, because many tests share one computer.
+            pool: db::connect(&app_url, 5.try_into().unwrap(), Duration::from_secs(30))
                 .await
                 .unwrap(),
             app_url,

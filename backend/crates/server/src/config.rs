@@ -4,6 +4,7 @@
 use std::{
     fmt,
     num::{NonZeroU32, NonZeroUsize},
+    path::PathBuf,
     str::FromStr,
     time::Duration,
 };
@@ -11,6 +12,7 @@ use std::{
 use axum::http::HeaderValue;
 use secrecy::SecretString;
 use thiserror::Error;
+use tickevents_email::{Address, Delivery, Sender};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Environment {
@@ -141,6 +143,70 @@ impl ApiConfig {
     }
 }
 
+#[derive(Debug)]
+pub struct WorkerConfig {
+    pub environment: Environment,
+    pub database_url: SecretString,
+    pub max_connections: NonZeroU32,
+    pub database_wait: Duration,
+    pub log_level: String,
+    pub delivery: Delivery,
+}
+
+impl WorkerConfig {
+    pub fn from_env() -> Result<Self, ConfigError> {
+        Self::read(|name| std::env::var(name).ok())
+    }
+
+    pub fn read(lookup: impl Fn(&str) -> Option<String>) -> Result<Self, ConfigError> {
+        let mut reader = Reader::new(lookup);
+        let environment = reader.parsed("APP_ENV", None, "development, staging or production");
+        let database_url = reader.postgres_url("DATABASE_URL");
+        let max_connections = reader.parsed(
+            "DATABASE_MAX_CONNECTIONS",
+            Some("10"),
+            "a whole number above zero",
+        );
+        let database_wait = reader.seconds("DATABASE_CONNECT_TIMEOUT_SECONDS", "3");
+        let log_level = reader.log_level();
+        let delivery = environment.and_then(|environment| reader.delivery(environment));
+        match (
+            environment,
+            database_url,
+            max_connections,
+            database_wait,
+            log_level,
+            delivery,
+        ) {
+            (
+                Some(environment),
+                Some(database_url),
+                Some(max_connections),
+                Some(database_wait),
+                Some(log_level),
+                Some(delivery),
+            ) => Ok(Self {
+                environment,
+                database_url,
+                max_connections,
+                database_wait,
+                log_level,
+                delivery,
+            }),
+            _ => Err(ConfigError(reader.problems)),
+        }
+    }
+}
+
+/// How `email-check` sends, without the rest of the worker's settings.
+pub fn delivery_from_env() -> Result<Delivery, ConfigError> {
+    let mut reader = Reader::new(|name: &str| std::env::var(name).ok());
+    let environment = reader.parsed("APP_ENV", None, "development, staging or production");
+    environment
+        .and_then(|environment| reader.delivery(environment))
+        .ok_or(ConfigError(reader.problems))
+}
+
 impl MigrateConfig {
     pub fn from_env() -> Result<Self, ConfigError> {
         Self::read(|name| std::env::var(name).ok())
@@ -234,6 +300,63 @@ impl<L: Fn(&str) -> Option<String>> Reader<L> {
         None
     }
 
+    /// Development keeps messages in a folder unless told otherwise. Elsewhere a
+    /// folder would lose them, so it is refused.
+    fn delivery(&mut self, environment: Environment) -> Option<Delivery> {
+        let development = environment == Environment::Development;
+        match self.optional("EMAIL_TRANSPORT").as_deref() {
+            None | Some("folder") if development => {
+                let folder = self.optional("EMAIL_FOLDER");
+                let folder = folder.as_deref().unwrap_or("../.local/mail");
+                Some(Delivery::Folder(PathBuf::from(folder)))
+            }
+            Some("resend") => self.resend(environment),
+            _ => {
+                let expected = if development {
+                    "folder or resend"
+                } else {
+                    "resend outside development"
+                };
+                self.problems
+                    .push(format!("EMAIL_TRANSPORT must be {expected}"));
+                None
+            }
+        }
+    }
+
+    fn resend(&mut self, environment: Environment) -> Option<Delivery> {
+        let api_key = self.required("RESEND_API_KEY");
+        let from = self.parsed::<Sender>(
+            "EMAIL_FROM",
+            None,
+            "an address, such as Tick'Events <tickets@example.com>",
+        );
+        let only_to = if environment == Environment::Production {
+            Some(None)
+        } else {
+            self.addresses("EMAIL_TEST_RECIPIENTS").map(Some)
+        };
+        Some(Delivery::Resend {
+            api_key: api_key?.into(),
+            from: from?,
+            only_to: only_to?,
+        })
+    }
+
+    fn addresses(&mut self, name: &str) -> Option<Vec<Address>> {
+        let addresses: Option<Vec<_>> = self
+            .required(name)?
+            .split(',')
+            .map(|address| address.trim().parse().ok())
+            .collect();
+        if addresses.is_none() {
+            self.problems.push(format!(
+                "{name} must be a comma-separated list of addresses"
+            ));
+        }
+        addresses
+    }
+
     fn origins(&mut self, name: &str) -> Option<Vec<HeaderValue>> {
         let text = self.optional(name).unwrap_or_default();
         let origins: Option<Vec<_>> = text
@@ -315,6 +438,64 @@ mod tests {
         ])
         .unwrap_err();
         assert!(!error.to_string().contains("do-not-print"));
+    }
+
+    fn read_delivery(pairs: &[(&str, &str)]) -> Result<Delivery, ConfigError> {
+        WorkerConfig::read(|name| {
+            [("DATABASE_URL", URL)]
+                .iter()
+                .chain(pairs)
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| (*value).to_owned())
+        })
+        .map(|config| config.delivery)
+    }
+
+    #[test]
+    fn only_development_keeps_email_in_a_folder() {
+        assert!(matches!(
+            read_delivery(&[("APP_ENV", "development")]),
+            Ok(Delivery::Folder(_))
+        ));
+        for environment in ["staging", "production"] {
+            for transport in ["", "folder"] {
+                let result =
+                    read_delivery(&[("APP_ENV", environment), ("EMAIL_TRANSPORT", transport)]);
+                assert!(result.is_err(), "{environment} {transport}");
+            }
+        }
+    }
+
+    #[test]
+    fn only_production_may_send_to_everyone() {
+        let with = |more: &[(&'static str, &'static str)]| {
+            let resend = [
+                ("EMAIL_TRANSPORT", "resend"),
+                ("RESEND_API_KEY", "do-not-print"),
+                ("EMAIL_FROM", "Tick'Events <tickets@example.test>"),
+            ];
+            read_delivery(&[&resend[..], more].concat())
+        };
+        for environment in ["development", "staging"] {
+            let error = with(&[("APP_ENV", environment)]).unwrap_err();
+            assert_eq!(error.0, ["EMAIL_TEST_RECIPIENTS is missing"]);
+            let delivery = with(&[
+                ("APP_ENV", environment),
+                (
+                    "EMAIL_TEST_RECIPIENTS",
+                    "ana@example.test, ben@example.test",
+                ),
+            ])
+            .unwrap();
+            assert!(!format!("{delivery:?}").contains("do-not-print"));
+            assert!(
+                matches!(delivery, Delivery::Resend { only_to: Some(list), .. } if list.len() == 2)
+            );
+        }
+        assert!(matches!(
+            with(&[("APP_ENV", "production")]),
+            Ok(Delivery::Resend { only_to: None, .. })
+        ));
     }
 
     #[test]

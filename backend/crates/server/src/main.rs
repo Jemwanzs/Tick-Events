@@ -1,20 +1,26 @@
 use std::{error::Error, io::Write, net::Ipv4Addr, process::ExitCode, sync::Arc};
 
-use tickevents_core::{clock::SystemClock, id::TimeOrderedIds};
+use tickevents_core::{
+    clock::SystemClock,
+    id::{IdSource, TimeOrderedIds},
+};
+use tickevents_email::{Address, Mailer};
 use tickevents_server::{
-    config::{ApiConfig, Environment, MigrateConfig},
+    config::{self, ApiConfig, Environment, MigrateConfig, WorkerConfig},
     db,
     http::{self, AppState},
-    telemetry,
+    notices, telemetry, worker,
 };
-use tokio::net::TcpListener;
+use tokio::{net::TcpListener, sync::watch};
 
-const USAGE: &str = "Usage: tickevents <command>
+const USAGE: &str = "Usage: tickevents <command> [arguments]
 
 Commands:
-  api       Serve HTTP requests
-  migrate   Apply pending database migrations
-  openapi   Print the OpenAPI document
+  api                     Serve HTTP requests
+  worker                  Run background jobs
+  migrate                 Apply pending database migrations
+  openapi                 Print the OpenAPI document
+  email-check <address>   Send one test message with the email settings
 ";
 
 #[tokio::main]
@@ -22,6 +28,8 @@ async fn main() -> ExitCode {
     let command = std::env::args().nth(1);
     let result = match command.as_deref() {
         Some("api") => api().await,
+        Some("worker") => run_worker().await,
+        Some("email-check") => email_check().await,
         Some("migrate") => migrate().await,
         Some("openapi") => openapi(),
         _ => Err(USAGE.into()),
@@ -70,6 +78,45 @@ async fn api() -> Result<(), Box<dyn Error>> {
 
     pool.close().await;
     tracing::info!("api stopped");
+    Ok(())
+}
+
+async fn run_worker() -> Result<(), Box<dyn Error>> {
+    let config = WorkerConfig::from_env()?;
+    telemetry::init(config.environment, &config.log_level)?;
+    let mailer = Mailer::new(config.delivery)?;
+    let pool = db::connect(
+        &config.database_url,
+        config.max_connections,
+        config.database_wait,
+    )
+    .await?;
+    db::ensure_unprivileged(&pool).await?;
+    tracing::info!(environment = %config.environment, "worker started");
+
+    let (stop, stopped) = watch::channel(false);
+    let pass_on_signal = async {
+        shutdown_signal().await;
+        let _ = stop.send(true);
+        // The work below decides when it is finished.
+        std::future::pending::<()>().await;
+    };
+    tokio::select! {
+        () = worker::run(pool.clone(), Arc::new(SystemClock), mailer, stopped) => {}
+        () = pass_on_signal => {}
+    }
+
+    pool.close().await;
+    tracing::info!("worker stopped");
+    Ok(())
+}
+
+async fn email_check() -> Result<(), Box<dyn Error>> {
+    let address: Address = std::env::args().nth(2).ok_or(USAGE)?.parse()?;
+    let mailer = Mailer::new(config::delivery_from_env()?)?;
+    let key = TimeOrderedIds(SystemClock).next_id();
+    mailer.send(key, &notices::check(address)).await?;
+    writeln!(std::io::stdout(), "The message was accepted for delivery.")?;
     Ok(())
 }
 

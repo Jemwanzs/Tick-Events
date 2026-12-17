@@ -49,7 +49,7 @@ When a domain arrives:
 | Service | Source | Public | Notes |
 |---|---|---|---|
 | `api` | Backend image, `api` command | No | Reached through `web`. Health check on `/health/ready` |
-| `worker` | Same image, `worker` command | No | From P03 |
+| `worker` | Same image, `worker` command | No | Needed as soon as `api` sends email. Its variables are in [ENVIRONMENT_STRATEGY](ENVIRONMENT_STRATEGY.md#configuration) |
 | `web` | Web image: the built app and Caddy | Yes | Passes `/api` to `api` over the private network (D-118) |
 | `postgres` | Railway PostgreSQL | No | Private network only |
 | Storage | Bucket | Through signed links | From P05 |

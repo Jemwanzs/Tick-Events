@@ -14,6 +14,7 @@
 | `audit_events` | What was done in a workspace, by whom, to what, when and why. Nobody named as actor means the system | The tenant; add and read only |
 | `account_events` | What happened to a person's account, such as a sign-in | That person; add and read only |
 | `rate_limits` | Attempts counted per rule and keyed hash, with any delay. Not personal data on its own | The application |
+| `jobs` | Work to do: its kind, the person and workspace it is for, references, attempts, and a short code for the last failure. No secrets, addresses or message text | Anyone may add one for themselves; only the queue reads them |
 
 A disabled person, an ended membership and a suspended workspace each stop access at the next request. What members of a suspended workspace may still see is decided in P04.
 

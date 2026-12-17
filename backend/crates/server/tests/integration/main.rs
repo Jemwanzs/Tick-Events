@@ -7,5 +7,6 @@ mod audit;
 mod common;
 mod database;
 mod http;
+mod jobs;
 mod limits;
 mod tenancy;

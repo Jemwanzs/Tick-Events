@@ -1,6 +1,6 @@
 # Integration architecture
 
-**Status:** Provider-independent payments are Approved (P001 §10). Patterns are Proposed. No provider has been chosen or contacted.
+**Status:** Provider-independent payments are Approved (P001 §10). Patterns are Proposed. Email goes through Resend (D-029); no other provider has been chosen or contacted.
 
 ## Pattern
 
@@ -9,7 +9,7 @@ Each kind of integration has an interface owned by Tick'Events and one adapter p
 | Kind | Interface covers | First providers to evaluate | Phase |
 |---|---|---|---|
 | Payments | Start, query, verify callback, refund, fetch statement | M-Pesa; a licensed card provider | P09 |
-| Email | Send, delivery status, bounces | To be evaluated (D-216) | P03 |
+| Email | Send. Delivery status and bounces later (GAP-035) | Resend (D-029) | P03 |
 | SMS, WhatsApp | Send, status, opt-out | To be evaluated (D-216) | P11 |
 | File storage | Put, signed link, delete | S3-compatible storage | P05 |
 | Maps and addresses | Look up, display | To be evaluated | P06 |
@@ -20,6 +20,25 @@ Provider capabilities differ. The interface exposes a capability list, such as "
 ## Outgoing calls
 
 Timeouts on every call; limited retries with increasing, varied delays and only where safe; idempotency references sent where supported; a circuit breaker for repeated failure. Never hold a database transaction open during a network call.
+
+## Email
+
+The `email` crate has one `Mailer` with two ways to deliver, chosen by [settings](../09-infrastructure/ENVIRONMENT_STRATEGY.md#configuration):
+
+- **Folder:** saves each message as a text file. Development only; other environments refuse to start with it.
+- **Resend:** outside production it sends only to the addresses listed in `EMAIL_TEST_RECIPIENTS`.
+
+Messages are plain text and leave through the [job queue](SYSTEM_ARCHITECTURE.md#background-work). The job's id is sent as the idempotency key. Resend ignores a repeat for 24 hours and our retries end after about three, so a retry does not deliver twice.
+
+| Resend answers | We |
+|---|---|
+| Accepted, or "same key, different message" | Finish: one was sent |
+| Key refused or domain not verified; quota used; busy; unreachable; slower than 20 seconds | Try again later |
+| Anything else | Stop and keep the job visible |
+
+Only our own short codes are stored and logged, because the provider's text can repeat an address.
+
+**To send real email:** verify a domain with Resend (DEP-009), create a key limited to sending, set the variables, and run `tickevents email-check <address>`. Resend's free plan, seen 2026-12-17, allows 3,000 emails a month and 100 a day. Moving to a paid plan needs approval. Resend handles names and addresses, so it belongs in the privacy review (D-203, D-205).
 
 ## Incoming callbacks
 
