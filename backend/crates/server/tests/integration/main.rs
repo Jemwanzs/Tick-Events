@@ -3,7 +3,9 @@
 // Clippy exempts test functions from this rule, but not their helpers.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+mod audit;
 mod common;
 mod database;
 mod http;
+mod limits;
 mod tenancy;

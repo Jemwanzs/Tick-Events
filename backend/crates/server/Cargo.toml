@@ -27,6 +27,8 @@ utoipa.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+tickevents-audit.workspace = true
+tickevents-limits.workspace = true
 tickevents-tenancy.workspace = true
 http-body-util.workspace = true
 tower.workspace = true

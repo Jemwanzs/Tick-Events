@@ -11,7 +11,7 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-01 | Browser, API and database stay connected, and outages are reported correctly | P01-A2, P01-A3 | P01 | Active. The original check passed in CI; the outage checks run in the browser tests |
 | REG-02 | Tenant isolation holds for every table and endpoint | TEN-1 to TEN-7 | P03 | Active for tables (`tenancy.rs`, `database.rs`); endpoints from P03-M5 |
 | REG-03 | Revoked access stops at once | S-5 | P03 | Planned |
-| REG-04 | Audit and ledger records cannot be altered | S-6, FIN-E | P03, P09 | Planned |
+| REG-04 | Audit and ledger records cannot be altered | S-6, FIN-E | P03, P09 | Active for audit (`audit.rs`); ledger in P09 |
 | REG-05 | Private events stay private | FR-MKT-002 | P07 | Planned |
 | REG-06 | Tickets are never oversold | TKT-1 | P08 | Planned |
 | REG-07 | Confirming twice issues once | TKT-5 | P08 | Planned |
@@ -23,6 +23,7 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-13 | No page-level horizontal scroll at matrix widths | RSP-1 | P02 | Active |
 | REG-14 | Approved colour pairs keep their contrast | A11Y-3 | P02 | Active |
 | REG-15 | Every layout survives doubled text, can be walked by keyboard with focus in sight, and keeps its meaning in high-contrast mode | RSP-6, A11Y-1, A11Y-2 | P02 | Active (`reach.spec.ts`) |
+| REG-16 | Limits on attempts hold under parallel requests, and delays end | SEC-007 | P03 | Active (`limits.rs`); endpoints from P03-M4 |
 
 ## From defects
 

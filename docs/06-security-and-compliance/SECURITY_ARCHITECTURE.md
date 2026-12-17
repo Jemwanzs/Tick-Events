@@ -38,6 +38,13 @@ Check real content, not only the extension. Limit type, size and image dimension
 
 Limit by account, address, device and tenant as suitable. Strictest on sign-in, recovery, one-time codes, manual admission codes, checkout and public search. Many people in Kenya may share one mobile network address, so address alone must not block buyers.
 
+The `limits` crate offers two rules, counted in PostgreSQL so that every running copy shares them (P03-M2):
+
+- **Quota:** so many uses in a period, for ordinary traffic.
+- **Backoff:** a few free attempts, then delays that double up to a longest one, for guessing passwords and codes. Attempts made during a delay are refused and do not lengthen it, so nobody is locked out for good.
+
+An attempt counts before its outcome is known, so parallel requests cannot pass together. Addresses and accounts are stored only as keyed hashes. The endpoints, their figures, the key's setting and the 429 answer arrive with sign-in in P03-M4.
+
 ## Data protection
 
 - TLS for all external traffic. Database traffic stays on the private network.
@@ -51,7 +58,7 @@ Held in the host's environment settings, different for each environment, and nev
 
 ## Audit trail
 
-Records actor, tenant, action, target, time, source, reason and changed values, without secrets. Append-only for the application. Required for sign-in events, roles, publishing, prices, orders changed by staff, refunds, payouts, overrides, exports, code reveals, platform staff access and configuration.
+Records actor, tenant, action, target, time, source, reason and changed values, without secrets. Append-only for the application: it can add and read, not change or remove. The database sets the time and ties the actor to the signed-in person, so neither can be forged by our code. A record is saved in the same transaction as its change, or not at all. Workspace events and personal account events are separate tables. The request ID links a record to the logs; network addresses are not stored here. (`audit` crate, P03-M2.) No record is ever removed until a retention period is approved (D-215). Required for sign-in events, roles, publishing, prices, orders changed by staff, refunds, payouts, overrides, exports, code reveals, platform staff access and configuration.
 
 ## Supply chain
 

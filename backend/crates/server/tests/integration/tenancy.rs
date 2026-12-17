@@ -12,8 +12,13 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 4] = [
+const NOT_TENANT_OWNED: [(&str, &str); 6] = [
     ("_sqlx_migrations", "migration history"),
+    (
+        "account_events",
+        "a person's own account; policies use the person",
+    ),
+    ("rate_limits", "counts for keyed hashes"),
     ("system_info", "product identifier"),
     ("tenants", "is the tenant; policies use its id"),
     (
@@ -23,14 +28,17 @@ const NOT_TENANT_OWNED: [(&str, &str); 4] = [
 ];
 
 /// Of those, the ones that hold nothing about any person or workspace.
-const WITHOUT_POLICIES: [&str; 2] = ["_sqlx_migrations", "system_info"];
+const WITHOUT_POLICIES: [&str; 3] = ["_sqlx_migrations", "rate_limits", "system_info"];
 
-const ANA: UserId = UserId(Uuid::from_u128(0xa));
-const BEN: UserId = UserId(Uuid::from_u128(0xb));
+/// Those whose policies check the person instead of the tenant.
+const PERSON_OWNED: [&str; 2] = ["account_events", "users"];
+
+pub const ANA: UserId = UserId(Uuid::from_u128(0xa));
+pub const BEN: UserId = UserId(Uuid::from_u128(0xb));
 /// Belongs to both workspaces.
 const CAT: UserId = UserId(Uuid::from_u128(0xc));
-const NORTH: TenantId = TenantId(Uuid::from_u128(0x1));
-const SOUTH: TenantId = TenantId(Uuid::from_u128(0x2));
+pub const NORTH: TenantId = TenantId(Uuid::from_u128(0x1));
+pub const SOUTH: TenantId = TenantId(Uuid::from_u128(0x2));
 
 const SEED: &str = "
     INSERT INTO users (id, name, email) VALUES
@@ -50,13 +58,13 @@ const SEED: &str = "
       ('00000000-0000-0000-0012-00000000000b', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0002-00000000000b', 'owner');
 ";
 
-async fn seeded() -> TestDatabase {
+pub async fn seeded() -> TestDatabase {
     let database = TestDatabase::migrated().await;
     database.as_admin(SEED).await;
     database
 }
 
-async fn count(connection: &mut PgConnection, table: &str) -> i64 {
+pub async fn count(connection: &mut PgConnection, table: &str) -> i64 {
     sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT count(*) FROM {table}")))
         .fetch_one(connection)
         .await
@@ -78,7 +86,7 @@ async fn visible(connection: &mut PgConnection, table: &str) -> Vec<Uuid> {
     .unwrap()
 }
 
-fn code(error: &sqlx::Error) -> String {
+pub fn code(error: &sqlx::Error) -> String {
     error
         .as_database_error()
         .and_then(|e| e.code())
@@ -111,9 +119,14 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
           WHERE relname <> ALL ($2) AND oid NOT IN (SELECT polrelid FROM pg_policy)
          UNION ALL
          SELECT tablename || ': policy ' || policyname || ' does not check the tenant' FROM pg_policies
-          WHERE schemaname = 'public' AND tablename <> 'users'
+          WHERE schemaname = 'public' AND tablename <> ALL ($3)
             AND (coalesce(qual, with_check) NOT LIKE '%current_tenant_id()%'
                  OR coalesce(with_check, qual) NOT LIKE '%current_tenant_id()%')
+         UNION ALL
+         SELECT tablename || ': policy ' || policyname || ' does not check the person' FROM pg_policies
+          WHERE schemaname = 'public' AND tablename = ANY ($3)
+            AND (coalesce(qual, with_check) NOT LIKE '%current_user_id()%'
+                 OR coalesce(with_check, qual) NOT LIKE '%current_user_id()%')
          UNION ALL
          -- A key between two tenant-owned tables must pair their tenant columns.
          SELECT o.relname || ': foreign key ' || f.conname || ' leaves out the tenant'
@@ -140,6 +153,7 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
     )
     .bind(&names)
     .bind(&WITHOUT_POLICIES[..])
+    .bind(&PERSON_OWNED[..])
     .fetch_all(pool)
     .await
     .unwrap()
@@ -165,6 +179,7 @@ async fn ten_1_the_check_finds_each_kind_of_fault() {
              ALTER TABLE loose ENABLE ROW LEVEL SECURITY;
              CREATE POLICY everyone ON loose USING (true);
              CREATE POLICY writes ON loose FOR INSERT WITH CHECK (true);
+             CREATE POLICY anyone ON users USING (true);
              GRANT TRUNCATE ON loose TO tickevents_app;
              CREATE VIEW everything AS SELECT * FROM memberships;
              CREATE FUNCTION sneak() RETURNS int LANGUAGE sql SECURITY DEFINER RETURN 1;",
@@ -183,6 +198,7 @@ async fn ten_1_the_check_finds_each_kind_of_fault() {
             "loose: row-level security is not enabled and forced",
             "loose: the application may TRUNCATE",
             "sneak: function with its owner's rights",
+            "users: policy anyone does not check the person",
         ]
     );
     database.drop().await;

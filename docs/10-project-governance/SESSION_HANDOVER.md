@@ -55,7 +55,10 @@ Newest session first. Replace details that are out of date; keep a short history
 - P02-M13 merged (#19). Phase 02 and the Phase 03 plan approved (D-027).
 - P03-M1 on `feat/p03-m1-tenancy`: migration 0002, `tenancy` crate (`UserTx`, `TenantTx`), TEN tests, ADRs 0005 to 0007. Nothing calls the crate yet; sign-in and endpoints follow. `users` has read rights only until P03-M4.
 
-**Next step:** owner merges P03-M1; then P03-M2, audit trail and rate limits. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M1 merged (#20). Default roles approved (D-028).
+- P03-M2 on `feat/p03-m2-audit-limits`: migration 0003, `audit` and `limits` crates. Still to do with sign-in (P03-M4): a setting for the limiter's key, client address behind the proxy, figures per endpoint, and the 429 answer with `Retry-After`. Clearing expired `rate_limits` rows comes with the worker (P03-M3).
+
+**Next step:** owner merges P03-M2; then P03-M3, background worker and email adapter. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

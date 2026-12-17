@@ -1,0 +1,16 @@
+[package]
+name = "tickevents-limits"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hmac.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+time.workspace = true
+
+[lints]
+workspace = true

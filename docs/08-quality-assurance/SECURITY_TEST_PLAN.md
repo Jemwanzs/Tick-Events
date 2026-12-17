@@ -1,6 +1,6 @@
 # Security test plan
 
-**Status:** Proposed. The Phase 01 baseline (headers, limits, database login, supply chain) and tenant isolation in the database are tested. Identity tests follow in Phase 03. Controls are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md).
+**Status:** Proposed. The Phase 01 baseline (headers, limits, database login, supply chain) tenant isolation in the database, the audit trail and the counting of attempts are tested. Identity tests follow in Phase 03. Controls are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md).
 
 ## Automated, every change
 
