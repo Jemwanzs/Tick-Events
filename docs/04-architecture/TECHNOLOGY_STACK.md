@@ -68,7 +68,7 @@ Approved for Phase 02 (D-021, [ADR 0004](../adr/0004-frontend-libraries.md)): Ta
 | QR scanning | Native `BarcodeDetector` with a ZXing WebAssembly fallback | P10 | iOS Safari has no default `BarcodeDetector`, so the fallback is required |
 | PWA | vite-plugin-pwa or a hand-written service worker | P10 | Update behaviour during an event |
 | Live updates | Server-Sent Events (D-113) | P10 | Proxy timeouts |
-| Cache and rate limits across replicas | PostgreSQL first, Redis if measured need | P03 onwards | Added cost and operations |
+| Cache and rate limits across replicas | PostgreSQL first, Redis if measured need. Limits use it since P03-M2, with `hmac` and `sha2` (RustCrypto, MIT or Apache-2.0), which SQLx already brought in | P03 onwards | Added cost and operations |
 
 ## Package and runtime choices
 

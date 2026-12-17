@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 Implemented, in review. Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 Implemented, in review. D-231 approved (D-028). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -69,7 +69,8 @@ Each screen works at 320px, by keyboard, with password managers and paste allowe
 | `tenants` | Name, state | Visible to its members only |
 | `memberships` | Tenant, user, state | `tenant_id` with forced policies; a person may also list their own |
 | `membership_roles` | Role and scope for a membership | `tenant_id`; tenant included in the foreign key |
-| `audit_events` | Actor, action, target, time, source, changed values without secrets | Tenant events under policies; the application can add, never change or delete |
+| `audit_events` | Actor, action, target, time, request, reason, changed values without secrets | `tenant_id`; the application can add, never change or delete |
+| `account_events` | The same for a person's own account. Added in P03-M2, so that `audit_events` can always require a tenant | That person; add only |
 | `jobs` | Kind, tenant, payload, attempts | Sets its tenant before running; payloads hold no secrets |
 | `rate_limits` | Key, window, count | Not tenant data; holds hashes, not addresses |
 

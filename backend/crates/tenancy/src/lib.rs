@@ -22,13 +22,18 @@ pub enum AccessError {
 #[derive(Debug)]
 pub struct UserTx {
     tx: Transaction<'static, Postgres>,
+    user: UserId,
 }
 
 impl UserTx {
     pub async fn begin(pool: &PgPool, user: UserId) -> Result<Self, sqlx::Error> {
         let mut tx = pool.begin().await?;
         set_context(&mut tx, user, None).await?;
-        Ok(Self { tx })
+        Ok(Self { tx, user })
+    }
+
+    pub fn user(&self) -> UserId {
+        self.user
     }
 
     pub fn connection(&mut self) -> &mut PgConnection {

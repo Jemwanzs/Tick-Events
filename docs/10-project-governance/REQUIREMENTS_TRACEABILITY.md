@@ -83,8 +83,8 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | SEC-003 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
 | SEC-004 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
 | SEC-005 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-5 | Planned | – |
-| SEC-006 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-6 | Planned | – |
-| SEC-007 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Planned | – |
+| SEC-006 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-6 | In progress | Trail is append-only: [tests](../../backend/crates/server/tests/integration/audit.rs). Each sensitive action adds its record as it is built |
+| SEC-007 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | Counting works: [tests](../../backend/crates/server/tests/integration/limits.rs). Not applied to an endpoint yet |
 | SEC-008 | MVP | P05 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-8 | Planned | – |
 | SEC-009 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | TLS support in place; applies from first hosting |
 | SEC-010 | MVP | P01 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-3 | Under testing | Configuration tests; secret scan clean |

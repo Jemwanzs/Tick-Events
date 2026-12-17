@@ -11,6 +11,9 @@
 | `tenants` | Workspace name, `active` or `suspended` | Its members |
 | `memberships` | Links a person to a tenant; `active` or `ended`. One per person and tenant, never deleted | The tenant; the person for their own |
 | `membership_roles` | Role names held by a membership. Their permissions live in code | The tenant |
+| `audit_events` | What was done in a workspace, by whom, to what, when and why. Nobody named as actor means the system | The tenant; add and read only |
+| `account_events` | What happened to a person's account, such as a sign-in | That person; add and read only |
+| `rate_limits` | Attempts counted per rule and keyed hash, with any delay. Not personal data on its own | The application |
 
 A disabled person, an ended membership and a suspended workspace each stop access at the next request. What members of a suspended workspace may still see is decided in P04.
 

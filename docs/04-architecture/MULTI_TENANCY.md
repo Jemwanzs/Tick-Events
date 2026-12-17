@@ -86,7 +86,7 @@ The active tenant is never taken from a header alone. The address names a worksp
 
 | Prepared | Not implemented |
 |---|---|
-| Separate logins; the application refuses a privileged one. Users, tenants, memberships and their roles, under forced policies. Confirmed access through `TenantTx`. TEN-1 and TEN-3 to TEN-7 pass, and TEN-2 at the database | Sign-in, endpoints and their half of TEN-2 (P03-M5), jobs (P03-M3), platform and public roles |
+| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles and the audit trail, under forced policies. Confirmed access through `TenantTx`. TEN-1 and TEN-3 to TEN-7 pass, and TEN-2 at the database | Sign-in, endpoints and their half of TEN-2 (P03-M5), jobs (P03-M3), platform and public roles |
 
 Isolation is not complete until every endpoint passes TEN-2 and the independent review in P03-M8 is done.
 

@@ -24,6 +24,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-012 | Offline admission needs its own design, risk assessment and approval | §10 |
 | D-013 | Superseded by D-017. Logo concept: ticket shape with checkmark | §8 |
 | D-014 | Each phase needs approval before the next begins. No push before Phase 00 approval | §2, §19 |
+| D-028 | The default roles and their permissions (D-231) are approved as listed in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md). The second approver for workspaces with one owner stays open until refunds (D-207) | Owner message, 2026-12-17: "Approved the default roles (D-231)" |
 | D-027 | Phase 02 approved, with the manual screen reader, phone and Safari checks left as an open gap until the first pilot (GAP-032). Phase 03 approved under its [plan](../07-development/PHASE_03_PLAN.md), with D-103, D-111, D-112, D-116, D-129 and D-130 | Owner message, 2026-12-17: "Let us continue", after merging pull request #19, in reply to the question whether they approve exactly this. Read as yes; the owner was told so |
 | D-026 | D-127 (attendee portal menu) and D-128 (organizer designs stored as choices and templates) approved | Owner message, 2026-12-17: "approve D-127 and D-128" |
 | D-025 | The P02-M9 colour values are approved (D-125): the TE palette tokens in [DESIGN_TOKENS](../03-brand-and-design/DESIGN_TOKENS.md). Building continues along the roadmap with P02-M10 | Owner message, 2026-12-15: "All approved: keep building and documenting; respecting our road-map" |
@@ -113,7 +114,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-228 | Private event access | Unguessable link, optional code | Owner | P07 | Proposed |
 | D-229 | Attendee sign-in | Personal link plus one-time code; no password to buy | Owner | P08 | Proposed |
 | D-230 | What supervisors can override | Hours, gate and already used only | Owner | P10 | Proposed |
-| D-231 | Default roles and second approver for solo owners | Matrix in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | Owner | P03 | Proposed |
+| D-231 | Default roles and second approver for solo owners | Matrix in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | Owner | P03 | Roles approved 2026-12-17 (D-028); second approver open, with D-207 |
 | D-232 | Recovery targets | Values in [BACKUP_AND_RECOVERY](../09-infrastructure/BACKUP_AND_RECOVERY.md) | Owner | First pilot | Proposed |
 
 ## Conflicts found in source material

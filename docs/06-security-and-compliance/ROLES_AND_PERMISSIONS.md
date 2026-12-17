@@ -1,6 +1,6 @@
 # Roles and permissions
 
-**Status:** Role-based access with fine-grained permissions is Approved (P001 §12). Roles and matrix are Proposed and need approval before P03 (D-231).
+**Status:** Role-based access with fine-grained permissions is Approved (P001 §12). The default tenant roles and their matrix are Approved (D-231, D-028) and are built in P03-M5. Platform roles are settled in P04.
 
 ## Model
 
