@@ -186,3 +186,4 @@ Decisions needed:
 Next step:
 Branch and commit:
 ```
+- Development Prompt 006 received on 2026-12-18 and recorded on `docs/p006-phase-05`: text in [prompts/P006.md](prompts/P006.md), [section map](PROMPT_REGISTER.md#p006-section-map), proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md), new [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md), D-158 to D-166, D-237 to D-243, GAP-044 to GAP-046, R-021 to R-024, DEP-015, IMG-27 to IMG-31, and an attendee rule in CLAUDE.md. Attendees now prove a mobile number per event and keep no account; D-229 is to be replaced by D-240. No code changed. Phase 05 starts only after Phases 03 and 04 are approved.

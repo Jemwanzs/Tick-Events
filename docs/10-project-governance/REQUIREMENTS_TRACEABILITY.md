@@ -19,6 +19,12 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-ONB-003 | MVP | P05 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-ONB-004 | MVP | P09 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-ONB-005 | Post-MVP | P15 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-ONB-006 | MVP | P05 | [Phase 05 plan](../07-development/PHASE_05_PLAN.md) | – | Planned | – |
+| FR-ONB-007 | MVP | P05 | [Phase 05 plan](../07-development/PHASE_05_PLAN.md) | – | Planned | – |
+| FR-ONB-008 | MVP | P05 | [Phase 05 plan](../07-development/PHASE_05_PLAN.md) | – | Planned | – |
+| FR-ONB-009 | MVP | P05 | [Phase 05 plan](../07-development/PHASE_05_PLAN.md) | – | Planned | – |
+| FR-ONB-010 | MVP | P05 | [Phase 05 plan](../07-development/PHASE_05_PLAN.md) | – | Planned | – |
+| FR-ONB-011 | MVP | P05 | [Phase 05 plan](../07-development/PHASE_05_PLAN.md) | – | Planned | – |
 | FR-USR-001 | MVP | P03 | [Roles](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | – | Planned | – |
 | FR-EVT-001 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-EVT-002 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
@@ -51,6 +57,9 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-PAS-003 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
 | FR-PAS-004 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
 | FR-ATT-001 | MVP | P08 | [Attendee portal](../05-functional-modules/ATTENDEE_PORTAL.md) | – | Planned | – |
+| FR-ATT-002 | MVP | P05, P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
+| FR-ATT-003 | MVP | P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
+| FR-ATT-004 | MVP | P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
 | FR-ACC-001 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
 | FR-ACC-002 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-6, ACC-7 | Planned | – |
 | FR-ACC-003 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
@@ -106,6 +115,9 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | SEC-018 | MVP | P03 | [Roles and permissions](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A10 | In progress | API done (`workspaces.rs`); screens in P03-M11 |
 | SEC-019 | MVP | P03 | [Roles and permissions](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A11 | Planned | – |
 | SEC-020 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | Password change by recovery is notified (`accounts.rs`) |
+| SEC-021 | MVP | P05 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
+| SEC-022 | MVP | P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
+| SEC-023 | MVP | P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
 | NFR-RSP-001 | MVP | P02 | [Responsive design](../03-brand-and-design/RESPONSIVE_DESIGN.md) | RSP-1 to RSP-10 | Verified | All layouts at every matrix width; [report](../07-development/PHASE_02_REPORT.md#e-responsive-checks). Repeats for each new screen |
 | NFR-ACC-001 | MVP | P02 | [Accessibility](../03-brand-and-design/ACCESSIBILITY.md) | A11Y-1 to A11Y-14 | In progress | Automated and keyboard checks pass; manual checks outstanding (GAP-032); [report](../07-development/PHASE_02_REPORT.md#f-accessibility) |
 | NFR-THM-001 | MVP | P02 | [Design system](../03-brand-and-design/DESIGN_SYSTEM.md) | – | Verified | Light, dark and system themes, remembered in the browser |
@@ -150,5 +162,10 @@ P001 is Development Prompt 001, received 2026-12-12. P002 is Development Prompt 
 | IMG-24 | "TE" monogram with wordmark, for dark backgrounds |
 | IMG-25 | The same file as IMG-24, sent again as the approved logo |
 | IMG-26 | The owner's 16-step roadmap, 2026-12-17: one development prompt for each phase. Recorded in the [roadmap](../07-development/DEVELOPMENT_ROADMAP.md#sequence); picture not stored |
+| IMG-27 | P006 concept: one verified number with three events; the completed one is cleaned up, the others keep access, and the number stays free for future events. Recorded in [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md); picture not stored |
+| IMG-28 | P006 concept: an interactive demonstration of three event accesses for one number, completed one by one. Labelled by its author as a demonstration that creates no records; picture not stored |
+| IMG-29 | P006 concept: modules from organizer and attendee onboarding through the Event Book to cleanup and retention. Matches the plan's design rules; picture not stored |
+| IMG-30 | P006 concept: the attendee's mobile screen, with event photo, mobile number and "no password or permanent account required". Its photo has no recorded licence (GAP-003), its wordmark is not the approved logo, and it preselects Kenya; see the conflicts in the decision log. Picture not stored |
+| IMG-31 | P006 concept: organizer onboarding, step 2 of 9, with four organizer groups. Basis for D-164; picture not stored |
 
 Where sources disagree, the newer prompt's text takes precedence, then the older prompt, then images. Conflicts are listed in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).

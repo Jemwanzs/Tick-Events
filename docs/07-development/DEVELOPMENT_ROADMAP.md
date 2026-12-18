@@ -11,7 +11,7 @@
 | P02 | 003 | Brand identity, responsive design system and application experience | P01 | Approved 2026-12-17 with manual checks open ([report](PHASE_02_REPORT.md), D-027) |
 | P03 | 004 | Authentication, tenancy and security | P01, P02 | In progress ([plan](PHASE_03_PLAN.md), D-027; extended by P004, D-030; D-136 to D-145 approved) |
 | P04 | 005 | Platform owner console, global administration and SaaS governance | P03 | Planned; plan approved ([plan](PHASE_04_PLAN.md), P005, D-032) |
-| P05 | 006 | Organizer onboarding and workspace | P03 | Planned |
+| P05 | 006 | Organizer onboarding, workspace and attendee identity | P03, P04 | Planned; plan proposed ([plan](PHASE_05_PLAN.md), P006) |
 | P06 | 007 | Event Book and Event Studio | P05 | Planned |
 | P07 | 008 | Design Studio and public marketplace | P06 | Planned |
 | P08 | 009 | Registration, ticketing and attendee management | P06, P07 | Planned |
@@ -87,23 +87,25 @@ The sections below add what is specific.
 - **Testing:** tenant users cannot reach any console endpoint; reason and time limit enforced.
 - **Acceptance:** criteria in [PLATFORM_OWNER_CONSOLE](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md).
 
-## P05 Organizer onboarding and workspace
+## P05 Organizer onboarding, workspace and attendee identity
 
-- **Objective:** an organizer sets up a workspace alone.
-- **Scope:** onboarding, business verification, profile, branding, locale settings, file storage, navigation shell, setup checklist.
-- **Exclusions:** agency multi-workspace tools, payment connection.
-- **Dependencies:** D-204; storage approval; user validation (GAP-010).
-- **Security:** upload rules (S-8). Invitations come from P03 (D-141).
-- **Testing:** onboarding end to end at 320px; a second market with other currency and timezone.
-- **Acceptance:** five people unfamiliar with the product finish setup without help (Proposed).
+Detailed in the proposed [Phase 05 plan](PHASE_05_PLAN.md) (P006).
+
+- **Objective:** an organizer sets up a workspace alone; attendees can prove a mobile number without an account.
+- **Scope:** registration and the onboarding wizard, organizer types and requirements, business details, market and plan choice, verification documents, file storage, address, branding, preferences, team step, integration status, checklist, activation, dashboard; phone numbers, one-time codes, attendee identities, and the contract for event access and cleanup ([ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md)).
+- **Exclusions:** agency multi-workspace tools, payment connection, events, live text messages until a provider is approved (D-238).
+- **Dependencies:** Phase 04; D-158 to D-166, D-204, D-237 to D-243; storage approval; user validation (GAP-010).
+- **Security:** upload rules (S-8); code limits and SMS pumping (R-021). Invitations come from P03 (D-141).
+- **Testing:** onboarding end to end at 320px; a second market with other currency and timezone; P006 §54 and §55.
+- **Acceptance:** P05-A1 to A12; five people unfamiliar with the product finish setup without help (Proposed).
 
 ## P06 Event Book and Event Studio
 
 - **Objective:** create and manage events safely.
-- **Scope:** event engine, lifecycle, Quick and Advanced modes, autosave, schedule, venue, templates, Event Book, Event 360 shell.
+- **Scope:** event engine, lifecycle, Quick and Advanced modes, autosave, schedule, venue, templates, Event Book, Event 360 shell. With the lifecycle: attendee event access, attendee sessions, the completion trigger and cleanup of temporary identities, built to the contract in [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md) (D-158, P006 §45). Event defaults come from the workspace preferences of P05.
 - **Exclusions:** ticket sales, payments, gates, recurring events.
-- **Dependencies:** D-212, D-223.
-- **Testing:** lifecycle rules, simultaneous editing, daylight saving, lost connection during autosave.
+- **Dependencies:** D-212, D-223, D-158, D-166, D-239; an SMS provider before attendee sign-in is hosted (D-238).
+- **Testing:** lifecycle rules, simultaneous editing, daylight saving, lost connection during autosave; every scenario of P006 §55 that needs an event, and all of §56.
 - **Acceptance:** no work is lost on refresh; invalid transitions are refused by the backend.
 
 ## P07 Design Studio and public marketplace
@@ -120,7 +122,7 @@ The sections below add what is specific.
 - **Objective:** people register and receive secure passes.
 - **Scope:** forms, categories, holds, orders, free checkout, tickets, credentials, passes, attendee portal, Ticket Book, Attendee Book, exports.
 - **Exclusions:** paid checkout, transfers, promotion codes.
-- **Dependencies:** D-114, D-218, D-229; legal input C-07 and C-11.
+- **Dependencies:** D-114, D-218, D-240 (replacing D-229); attendee identity from P05 and P06, with no sign-in of its own; legal input C-07 and C-11.
 - **Testing:** overselling under load, credential uniqueness, printed QR quality.
 - **Acceptance:** TKT-1 to TKT-6; a free registration works from link to pass.
 

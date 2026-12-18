@@ -1,6 +1,6 @@
 # Gap register
 
-**Status:** Current on 2026-12-17. Gaps are missing facts, assets or access. Choices to be made are in the [decision log](DECISION_LOG.md).
+**Status:** Current on 2026-12-18. Gaps are missing facts, assets or access. Choices to be made are in the [decision log](DECISION_LOG.md).
 
 | ID | Gap | Effect | Needed by | Owner | Status |
 |---|---|---|---|---|---|
@@ -46,3 +46,6 @@
 | GAP-040 | There are no terms of service or privacy notice. P004 §9 asks people to accept them at registration | Nobody outside the team should register without them. A box linking to nothing would be misleading | Before the first real account: texts from a legal adviser. The version accepted is then recorded with the account, apart from marketing consent | Product owner, counsel | Open |
 | GAP-041 | SyncScore has one person who could hold platform rights | Nobody can be the second approver, and losing that person's access stops administration | Done | Owner | Closed 2026-12-17: the owner decided to approve alone (D-032). The waiting period of D-148 and recovery codes reduce the risk |
 | GAP-042 | No monitoring service records whether the platform was up | The console can show the present state, but no availability percentage, and an outage is noticed only by looking | Chosen in P13, or earlier with the first hosted API | Engineering, owner for any cost | Open |
+| GAP-044 | No SMS provider. One-time codes for attendees (P006 §27) can be sent only to a local folder | Attendees cannot sign in on hosting, and live delivery cannot be claimed | Before attendee sign-in is hosted (P06) | Owner (D-238) | Open |
+| GAP-045 | No object storage (DEP-014) | Verification documents and logos cannot be uploaded (P006 §13, §16) | P05-M4 | Owner (D-237) | Open |
+| GAP-046 | No legal review of how long attendee data is kept and when it is deleted (P006 §39) | The deletion rules are built with proposed periods and cannot be switched on for real data | Before real attendee data | Owner, counsel (D-242) | Open |

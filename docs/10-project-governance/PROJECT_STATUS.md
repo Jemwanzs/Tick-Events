@@ -22,6 +22,7 @@
 5. Supply vector, light and single-colour versions of the logo (GAP-001).
 6. Start legal advice on ticket money and data transfer (D-201, D-203), and have terms of service and a privacy notice written (GAP-040).
 7. Before P07: which fonts organizers may choose (D-236).
+8. Development Prompt 006 is recorded with a proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md). To decide before Phase 05 starts: when attendee access and cleanup are built (D-158, recommended in P06), the attendee identity model, phone library, code figures, storage, onboarding, organizer types and address (D-159 to D-165), and the product questions D-237 to D-243. Paid services to choose: file storage (D-237) and an SMS provider (D-238). Legal review of attendee data retention (GAP-046).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 
