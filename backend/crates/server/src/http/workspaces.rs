@@ -6,7 +6,8 @@ use axum::{
     http::{StatusCode, request::Parts},
 };
 use serde::{Deserialize, Serialize};
-use tickevents_core::id::{TenantId, UserId};
+use tickevents_accounts::SignedIn;
+use tickevents_core::id::TenantId;
 use tickevents_workspaces::{
     Actor, Grant, NewAccess, NewRole, Permission, Right, RoleChange, RoleId, WorkspaceError,
 };
@@ -24,7 +25,7 @@ use crate::error::{ApiError, Problem};
 /// A signed-in person at an address inside a workspace. The address only names
 /// it: the service confirms membership before anything else.
 pub(super) struct Inside {
-    user: UserId,
+    person: SignedIn,
     workspace: TenantId,
     /// The record inside the workspace that the address names, if it does.
     record: Option<Uuid>,
@@ -32,7 +33,7 @@ pub(super) struct Inside {
 
 impl Inside {
     fn actor(&self) -> Actor {
-        actor(self.user)
+        actor(self.person)
     }
 
     fn record(&self) -> Result<Uuid, ApiError> {
@@ -53,16 +54,17 @@ impl FromRequestParts<AppState> for Inside {
             .into_iter()
             .map(|(_, id)| id.parse::<Uuid>().map_err(|_| ApiError::NotFound));
         Ok(Self {
-            user: person.user,
+            person,
             workspace: TenantId(ids.next().ok_or(ApiError::NotFound)??),
             record: ids.next().transpose()?,
         })
     }
 }
 
-fn actor(user: UserId) -> Actor {
+fn actor(person: SignedIn) -> Actor {
     Actor {
-        user,
+        user: person.user,
+        confirmed: person.confirmed,
         request_id: request_id::current(),
     }
 }
@@ -246,10 +248,7 @@ pub(super) async fn create(
     Person(person): Person,
     Input(input): Input<NewWorkspace>,
 ) -> Result<(StatusCode, Json<Created>), ApiError> {
-    let id = state
-        .workspaces
-        .create(actor(person.user), &input.name)
-        .await?;
+    let id = state.workspaces.create(actor(person), &input.name).await?;
     Ok((StatusCode::CREATED, Json(Created { id })))
 }
 
@@ -301,7 +300,10 @@ pub(super) async fn open(
     State(state): State<AppState>,
     inside: Inside,
 ) -> Result<Json<Workspace>, ApiError> {
-    let workspace = state.workspaces.get(inside.user, inside.workspace).await?;
+    let workspace = state
+        .workspaces
+        .get(inside.actor(), inside.workspace)
+        .await?;
     Ok(Json(Workspace {
         id: workspace.id,
         name: workspace.name,
@@ -357,7 +359,7 @@ pub(super) async fn roles(
 ) -> Result<Json<Roles>, ApiError> {
     let roles = state
         .workspaces
-        .roles(inside.user, inside.workspace)
+        .roles(inside.actor(), inside.workspace)
         .await?;
     let items = roles
         .into_iter()
@@ -464,7 +466,7 @@ pub(super) async fn member_access(
 ) -> Result<Json<MemberAccess>, ApiError> {
     let access = state
         .workspaces
-        .member_access(inside.user, inside.workspace, inside.record()?)
+        .member_access(inside.actor(), inside.workspace, inside.record()?)
         .await?;
     let (mut roles, mut permissions) = (Vec::new(), Vec::new());
     for Grant { right, until } in access.grants {
@@ -548,6 +550,7 @@ impl From<WorkspaceError> for ApiError {
         match error {
             WorkspaceError::NotFound => Self::NotFound,
             WorkspaceError::NotAllowed => Self::NotAllowed,
+            WorkspaceError::NotConfirmed => Self::NotConfirmed,
             WorkspaceError::ReadOnly => Self::WorkspaceReadOnly,
             WorkspaceError::Stale => Self::Stale,
             WorkspaceError::Invalid(fields) => Self::Invalid(fields),

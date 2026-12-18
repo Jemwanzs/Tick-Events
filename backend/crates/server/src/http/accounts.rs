@@ -8,7 +8,7 @@ use axum::{
     http::{HeaderName, HeaderValue, StatusCode, header},
     response::{AppendHeaders, IntoResponse},
 };
-use secrecy::SecretString;
+use secrecy::{ExposeSecret, SecretString};
 use serde::{Deserialize, Serialize};
 use tickevents_accounts::{AccountError, Registration, Secret};
 use time::OffsetDateTime;
@@ -44,8 +44,8 @@ pub(super) struct NewAccount {
     name: String,
     #[schema(format = "email")]
     email: String,
-    /// 12 to 128 characters, and not a common breached password.
-    #[schema(value_type = String, format = "password", min_length = 12, max_length = 128)]
+    /// 15 to 128 characters, and not a common breached password.
+    #[schema(value_type = String, format = "password", min_length = 15, max_length = 128)]
     password: SecretString,
 }
 
@@ -63,6 +63,10 @@ pub(super) struct Credentials {
     email: String,
     #[schema(value_type = String, format = "password")]
     password: SecretString,
+    /// From the authenticator app, or a recovery code. Asked for with
+    /// `SECOND_STEP_NEEDED`; then send all of it again.
+    #[schema(value_type = Option<String>, example = "123456")]
+    code: Option<SecretString>,
 }
 
 #[derive(Deserialize, ToSchema)]
@@ -81,6 +85,57 @@ pub(super) struct Account {
     id: Uuid,
     name: String,
     email: String,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Identity {
+    #[schema(value_type = String, format = "password")]
+    password: SecretString,
+    /// As when signing in.
+    #[schema(value_type = Option<String>, example = "123456")]
+    code: Option<SecretString>,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct PasswordChange {
+    #[schema(value_type = String, format = "password")]
+    current_password: SecretString,
+    /// As when signing in.
+    #[schema(value_type = Option<String>, example = "123456")]
+    code: Option<SecretString>,
+    /// 15 to 128 characters, and not a common breached password.
+    #[schema(value_type = String, format = "password", min_length = 15, max_length = 128)]
+    new_password: SecretString,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct AppCode {
+    #[schema(value_type = String, example = "123456")]
+    code: SecretString,
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct SecondStep {
+    enabled: bool,
+    /// Recovery codes not used yet.
+    recovery_codes_left: i64,
+}
+
+#[derive(Serialize, ToSchema)]
+pub(super) struct AppSecret {
+    /// Base32, for an authenticator app with the usual settings: SHA-1, six
+    /// digits, 30 seconds. Shown once.
+    secret: String,
+}
+
+#[derive(Serialize, ToSchema)]
+pub(super) struct RecoveryCodes {
+    /// Each works once. Shown only now.
+    codes: Vec<String>,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -225,7 +280,8 @@ pub(super) async fn reset_password(
 }
 
 /// Sign in. One answer covers a wrong password, an unknown address and an address
-/// that is not confirmed yet.
+/// that is not confirmed yet. With the right password, an account that uses
+/// two-step sign-in answers `SECOND_STEP_NEEDED` until a code is sent too.
 #[utoipa::path(
     post,
     path = "/api/v1/sessions",
@@ -243,7 +299,7 @@ pub(super) async fn sign_in(
 ) -> Result<impl IntoResponse, ApiError> {
     let work = state
         .accounts
-        .sign_in(&caller, &input.email, &input.password);
+        .sign_in(&caller, &input.email, &input.password, input.code.as_ref());
     let secret = steady(work).await?;
     Ok((StatusCode::NO_CONTENT, cookie(&state, Some(&secret))?))
 }
@@ -362,4 +418,167 @@ pub(super) async fn account(
         name: account.name,
         email: account.email,
     }))
+}
+
+/// Confirm who is using this session, before a sensitive change. Counts for 15
+/// minutes, as signing in does. The session gets a new cookie.
+#[utoipa::path(
+    post,
+    path = "/api/v1/sessions/current/confirm",
+    request_body = Identity,
+    responses(
+        (status = 204, description = "Confirmed. The session is in a new cookie"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+        (status = 429, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn confirm_identity(
+    State(state): State<AppState>,
+    Anyone(caller): Anyone,
+    Person(person): Person,
+    Input(input): Input<Identity>,
+) -> Result<impl IntoResponse, ApiError> {
+    let secret = state
+        .accounts
+        .confirm_identity(&caller, person, &input.password, input.code.as_ref())
+        .await?;
+    Ok((StatusCode::NO_CONTENT, cookie(&state, Some(&secret))?))
+}
+
+/// Change the password. Ends every other session, and gives this one a new cookie.
+#[utoipa::path(
+    put,
+    path = "/api/v1/account/password",
+    request_body = PasswordChange,
+    responses(
+        (status = 204, description = "Changed. The session is in a new cookie"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+        (status = 429, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn change_password(
+    State(state): State<AppState>,
+    Anyone(caller): Anyone,
+    Person(person): Person,
+    Input(input): Input<PasswordChange>,
+) -> Result<impl IntoResponse, ApiError> {
+    let (current, code) = (&input.current_password, input.code.as_ref());
+    let secret = state
+        .accounts
+        .change_password(&caller, person, current, code, &input.new_password)
+        .await?;
+    Ok((StatusCode::NO_CONTENT, cookie(&state, Some(&secret))?))
+}
+
+/// Whether the person uses two-step sign-in.
+#[utoipa::path(
+    get,
+    path = "/api/v1/account/second-step",
+    responses(
+        (status = 200, body = SecondStep),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn second_step(
+    State(state): State<AppState>,
+    Person(person): Person,
+) -> Result<Json<SecondStep>, ApiError> {
+    let step = state.accounts.second_step(person.user).await?;
+    Ok(Json(SecondStep {
+        enabled: step.enabled,
+        recovery_codes_left: step.recovery_codes,
+    }))
+}
+
+/// Get a secret for an authenticator app. Nothing changes until a code from the
+/// app is confirmed. Needs a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/account/second-step",
+    responses(
+        (status = 200, body = AppSecret),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn prepare_second_step(
+    State(state): State<AppState>,
+    Person(person): Person,
+) -> Result<Json<AppSecret>, ApiError> {
+    let secret = state.accounts.prepare_second_step(person).await?;
+    Ok(Json(AppSecret {
+        secret: secret.expose_secret().to_owned(),
+    }))
+}
+
+/// Turn two-step sign-in on with a code from the app. Ends every other session and
+/// returns the recovery codes. Needs a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/account/second-step/confirm",
+    request_body = AppCode,
+    responses(
+        (status = 200, body = RecoveryCodes),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+        (status = 429, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn enable_second_step(
+    State(state): State<AppState>,
+    Anyone(caller): Anyone,
+    Person(person): Person,
+    Input(input): Input<AppCode>,
+) -> Result<Json<RecoveryCodes>, ApiError> {
+    let codes = state
+        .accounts
+        .enable_second_step(&caller, person, &input.code)
+        .await?;
+    Ok(Json(RecoveryCodes { codes }))
+}
+
+/// Turn two-step sign-in off. Needs a confirmed identity.
+#[utoipa::path(
+    delete,
+    path = "/api/v1/account/second-step",
+    responses(
+        (status = 204, description = "Off"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn disable_second_step(
+    State(state): State<AppState>,
+    Anyone(caller): Anyone,
+    Person(person): Person,
+) -> Result<StatusCode, ApiError> {
+    state.accounts.disable_second_step(&caller, person).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Replace the recovery codes. Needs a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/account/recovery-codes",
+    responses(
+        (status = 200, body = RecoveryCodes),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn renew_recovery_codes(
+    State(state): State<AppState>,
+    Anyone(caller): Anyone,
+    Person(person): Person,
+) -> Result<Json<RecoveryCodes>, ApiError> {
+    let codes = state.accounts.renew_recovery_codes(&caller, person).await?;
+    Ok(Json(RecoveryCodes { codes }))
 }

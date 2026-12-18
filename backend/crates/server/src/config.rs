@@ -68,6 +68,9 @@ pub struct ApiConfig {
     /// Keeps addresses in the limit counts unreadable. Missing only in
     /// development, where a new one for each start will do.
     pub limits_key: Option<SecretBox<[u8; 32]>>,
+    /// For the secrets of authenticator apps. The first encrypts; the others still
+    /// read what they encrypted before.
+    pub encryption_keys: Vec<SecretBox<[u8; 32]>>,
     pub client_address: ClientAddress,
 }
 
@@ -150,6 +153,8 @@ impl ApiConfig {
         );
         let web_origin = environment.and_then(|environment| reader.web_origin(environment));
         let limits_key = environment.and_then(|environment| reader.limits_key(environment));
+        let encryption_keys =
+            environment.and_then(|environment| reader.encryption_keys(environment));
         let client_address = environment.and_then(|environment| {
             // Behind a proxy every connection comes from the proxy. A wrong guess
             // would make all visitors share one limit, so it must be stated.
@@ -172,6 +177,7 @@ impl ApiConfig {
             body_bytes,
             web_origin,
             limits_key,
+            encryption_keys,
             client_address,
         ) {
             (
@@ -186,6 +192,7 @@ impl ApiConfig {
                 Some(body_bytes),
                 Some(web_origin),
                 Some(limits_key),
+                Some(encryption_keys),
                 Some(client_address),
             ) => Ok(Self {
                 environment,
@@ -201,6 +208,7 @@ impl ApiConfig {
                 },
                 web_origin,
                 limits_key,
+                encryption_keys,
                 client_address,
             }),
             _ => Err(ConfigError(reader.problems)),
@@ -398,6 +406,34 @@ impl<L: Fn(&str) -> Option<String>> Reader<L> {
         key.map(|key| Some(SecretBox::new(Box::new(key))))
     }
 
+    /// Needed in development too: with a new key at each start, nobody could use
+    /// the authenticator app they set up before.
+    fn encryption_keys(&mut self, environment: Environment) -> Option<Vec<SecretBox<[u8; 32]>>> {
+        let text: SecretString = self.required("ENCRYPTION_KEYS")?.into();
+        let keys: Option<Vec<_>> = text
+            .expose_secret()
+            .split(',')
+            .map(|key| key_from_hex(key.trim()))
+            .collect();
+        let Some(keys) = keys else {
+            self.problems.push(
+                "ENCRYPTION_KEYS must be 64 hexadecimal digits, or several such keys with commas"
+                    .to_owned(),
+            );
+            return None;
+        };
+        if environment != Environment::Development && keys.contains(&[0; 32]) {
+            self.problems
+                .push("ENCRYPTION_KEYS must not be the example outside development".to_owned());
+            return None;
+        }
+        Some(
+            keys.into_iter()
+                .map(|key| SecretBox::new(Box::new(key)))
+                .collect(),
+        )
+    }
+
     /// Development keeps messages in a folder unless told otherwise. Elsewhere a
     /// folder would lose them, so it is refused.
     fn delivery(&mut self, environment: Environment) -> Option<Delivery> {
@@ -505,14 +541,15 @@ mod tests {
 
     const URL: &str = "postgres://app:do-not-print@localhost/db";
 
+    const KEY: &str = "0011223344556677001122334455667700112233445566770011223344556677";
+    const ZEROS: &str = "0000000000000000000000000000000000000000000000000000000000000000";
+
     /// What every environment but development needs as well.
-    const HOSTED: [(&str, &str); 3] = [
+    const HOSTED: [(&str, &str); 4] = [
         ("WEB_ORIGIN", "https://app.example.test"),
-        (
-            "LIMITS_KEY",
-            "0011223344556677001122334455667700112233445566770011223344556677",
-        ),
+        ("LIMITS_KEY", KEY),
         ("CLIENT_ADDRESS", "x-real-ip"),
+        ("ENCRYPTION_KEYS", KEY),
     ];
 
     fn read(pairs: &[(&str, &str)]) -> Result<ApiConfig, ConfigError> {
@@ -526,7 +563,12 @@ mod tests {
 
     #[test]
     fn uses_defaults_for_optional_values() {
-        let config = read(&[("APP_ENV", "development"), ("DATABASE_URL", URL)]).unwrap();
+        let config = read(&[
+            ("APP_ENV", "development"),
+            ("DATABASE_URL", URL),
+            ("ENCRYPTION_KEYS", ZEROS),
+        ])
+        .unwrap();
         assert_eq!(config.port, 8080);
         assert_eq!(config.max_connections.get(), 10);
         assert_eq!(config.database_wait, Duration::from_secs(3));
@@ -551,6 +593,7 @@ mod tests {
             [
                 "WEB_ORIGIN is missing",
                 "LIMITS_KEY is missing",
+                "ENCRYPTION_KEYS is missing",
                 "CLIENT_ADDRESS is missing"
             ]
         );
@@ -565,6 +608,16 @@ mod tests {
             ("WEB_ORIGIN", "https://app.example.test/"),
             ("WEB_ORIGIN", "https://App.example.test"),
             ("LIMITS_KEY", "do-not-print"),
+            ("ENCRYPTION_KEYS", "do-not-print"),
+            ("ENCRYPTION_KEYS", ZEROS),
+            // A second key that is empty.
+            (
+                "ENCRYPTION_KEYS",
+                concat!(
+                    "0011223344556677001122334455667700112233445566770011223344556677",
+                    ","
+                ),
+            ),
             ("CLIENT_ADDRESS", "not a header"),
         ] {
             let error = with(&[&[(name, value)], &HOSTED[..]].concat()).unwrap_err();

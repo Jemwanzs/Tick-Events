@@ -50,6 +50,26 @@ pub const LINK_PASSWORD: Backoff = Backoff {
     forget: HOUR,
 };
 
+/// Codes of the second step. Whoever gets this far knows the password, so a
+/// stranger cannot use it to keep the owner waiting. At most some 100 guesses a
+/// day, of a million.
+pub const CODE: Backoff = Backoff {
+    scope: "second_step.code",
+    free: 5,
+    first: Duration::seconds(30),
+    longest: Duration::minutes(15),
+    forget: Duration::DAY,
+};
+
+/// The password asked for again inside a session.
+pub const CONFIRM: Backoff = Backoff {
+    scope: "confirm.password",
+    free: 5,
+    first: Duration::seconds(30),
+    longest: Duration::minutes(15),
+    forget: HOUR,
+};
+
 const fn quota(scope: &'static str, limit: i32, per: Duration) -> Quota {
     Quota { scope, limit, per }
 }

@@ -6,11 +6,14 @@
 //! - An address counts only once its owner has opened a link sent to it.
 //! - Attempts are counted before anything else is done with them.
 
+mod code;
 mod device;
 mod figures;
 pub mod link;
 pub mod notice;
 mod password;
+mod sealed;
+mod second_step;
 mod secret;
 mod session;
 
@@ -33,8 +36,10 @@ pub use device::Device;
 use link::Purpose;
 use notice::Notice;
 use password::Passwords;
+pub use sealed::Keys;
+pub use second_step::SecondStep;
 pub use secret::Secret;
-pub use session::{IDLE, LONGEST, Session, SignedIn, purge_expired};
+pub use session::{CONFIRMED, IDLE, LONGEST, Session, SignedIn, purge_expired};
 
 #[derive(Debug, Error)]
 pub enum AccountError {
@@ -44,6 +49,18 @@ pub enum AccountError {
     /// Says nothing about which part was wrong, or whether there is an account.
     #[error("Wrong credentials")]
     WrongCredentials,
+    /// The password was right, and the account asks for a code as well.
+    #[error("A code is needed")]
+    SecondStepNeeded,
+    /// Not the right code now, or used before.
+    #[error("Wrong code")]
+    WrongCode,
+    /// The session is valid, but too much time has passed since the person
+    /// showed who they are.
+    #[error("Identity must be confirmed")]
+    NotConfirmed,
+    #[error("Two-step sign-in is on already")]
+    AlreadyOn,
     /// Unknown, used already or too old.
     #[error("The link does not work")]
     LinkNotValid,
@@ -89,6 +106,7 @@ pub struct Accounts {
     ids: Arc<dyn IdSource>,
     limiter: Limiter,
     passwords: Passwords,
+    keys: Keys,
 }
 
 impl Accounts {
@@ -97,6 +115,7 @@ impl Accounts {
         clock: Arc<dyn Clock>,
         ids: Arc<dyn IdSource>,
         limiter: Limiter,
+        keys: Keys,
     ) -> Result<Self, AccountError> {
         Ok(Self {
             pool,
@@ -104,6 +123,7 @@ impl Accounts {
             ids,
             limiter,
             passwords: Passwords::new()?,
+            keys,
         })
     }
 
@@ -268,7 +288,9 @@ impl Accounts {
         .execute(tx.connection())
         .await?;
         self.note(&mut tx, caller, "email.verified").await?;
-        let secret = self.start_session(&mut tx, caller).await?;
+        // An old link to an account that has a second step by now signs nobody in.
+        let passed = self.pass_second_step(&mut tx, caller, None).await?;
+        let secret = self.start_session(&mut tx, caller, passed).await?;
         tx.commit().await?;
         self.limiter
             .succeeded(figures::LINK_PASSWORD, &subject)
@@ -277,7 +299,9 @@ impl Accounts {
         Ok(secret)
     }
 
-    /// Signs in with an address and a password.
+    /// Signs in with an address and a password, and a code if the account has a
+    /// second step. Without the code the answer is
+    /// [`AccountError::SecondStepNeeded`], and all of it is sent again with one.
     ///
     /// An address that is not confirmed yet gets the answer of a wrong password.
     /// Anything else would let a stranger register an address and learn from the
@@ -287,6 +311,7 @@ impl Accounts {
         caller: &Caller,
         email: &str,
         password: &SecretString,
+        code: Option<&SecretString>,
     ) -> Result<Secret, AccountError> {
         let email = email.trim();
         self.use_quota(figures::SIGN_IN_BY_ADDRESS, &caller.address)
@@ -309,14 +334,31 @@ impl Accounts {
         let Some(user) = user.filter(|_| right) else {
             return Err(AccountError::WrongCredentials);
         };
+        self.count_code(user, code).await?;
+        let outdated = hash
+            .as_deref()
+            .is_some_and(|hash| self.passwords.is_outdated(hash));
+        let new_hash = if outdated {
+            Some(self.passwords.hash(password).await?)
+        } else {
+            None
+        };
 
         let mut tx = UserTx::begin(&self.pool, user).await?;
         let verified = self.lock_unchanged(&mut tx, hash.as_deref()).await?;
         if !verified {
             return Err(AccountError::WrongCredentials);
         }
-        let secret = self.start_session(&mut tx, caller).await?;
+        let passed = self.pass_second_step(&mut tx, caller, code).await?;
+        if let Some(hash) = new_hash {
+            set_password(&mut tx, &hash).await?;
+        }
+        let secret = self.start_session(&mut tx, caller, passed).await?;
         tx.commit().await?;
+        if code.is_some() {
+            let subject = user.0.to_string();
+            self.limiter.succeeded(figures::CODE, &subject).await?;
+        }
         self.limiter.succeeded(figures::SIGN_IN_PAIR, &pair).await?;
         self.limiter
             .succeeded(figures::SIGN_IN_ACCOUNT, &account)
@@ -326,7 +368,8 @@ impl Accounts {
     }
 
     /// Sets a new password with the link sent by email, and ends every session.
-    /// Does not sign in, so that a second step still applies.
+    /// Neither signs in nor changes the second step: whoever reads the email does
+    /// not get past that.
     pub async fn reset_password(
         &self,
         caller: &Caller,
@@ -414,22 +457,31 @@ impl Accounts {
         hash: Option<&str>,
     ) -> Result<bool, AccountError> {
         let user = tx.user();
-        let verified = sqlx::query_scalar!(
-            r#"SELECT email_verified_at IS NOT NULL AS "verified!" FROM users
-                WHERE id = $1 AND status = 'active' FOR UPDATE"#,
-            user.0,
-        )
-        .fetch_optional(tx.connection())
-        .await?;
+        let verified = self.lock(tx).await?;
         // A separate statement, so that it sees what the lock waited for.
         let current =
             sqlx::query_scalar!("SELECT hash FROM user_passwords WHERE user_id = $1", user.0)
                 .fetch_optional(tx.connection())
                 .await?;
-        match verified {
-            Some(verified) if current.as_deref() == hash => Ok(verified),
-            _ => Err(AccountError::WrongCredentials),
+        if current.as_deref() == hash {
+            Ok(verified)
+        } else {
+            Err(AccountError::WrongCredentials)
         }
+    }
+
+    /// Holds the account still: only one change to it, or sign-in, at a time.
+    /// Answers whether the address is confirmed.
+    async fn lock(&self, tx: &mut UserTx) -> Result<bool, AccountError> {
+        let user = tx.user();
+        sqlx::query_scalar!(
+            r#"SELECT email_verified_at IS NOT NULL AS "verified!" FROM users
+                WHERE id = $1 AND status = 'active' FOR UPDATE"#,
+            user.0,
+        )
+        .fetch_optional(tx.connection())
+        .await?
+        .ok_or(AccountError::WrongCredentials)
     }
 
     /// A new sign-in replaces the session this browser had.

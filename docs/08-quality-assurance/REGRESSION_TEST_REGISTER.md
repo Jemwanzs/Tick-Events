@@ -30,6 +30,8 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-20 | No answer shows whether an address has an account | P03-A5 | P03 | Active (`accounts.rs`) |
 | REG-21 | Links work once, in time and for their purpose; a stranger cannot prepare an account for someone else; recovery ends every session, even one starting at that moment | SEC-005 | P03 | Active (`accounts.rs`) |
 | REG-22 | Changes are accepted only from our own pages | P03 plan | P03 | Active (`accounts.rs`) |
+| REG-23 | No way in skips the second step, and no code works twice | SEC-004 | P03 | Active (`second_step.rs`) |
+| REG-24 | Sensitive changes need a recent proof of identity | SEC-004 | P03 | Active (`second_step.rs`, `workspaces.rs`) |
 
 ## From defects
 

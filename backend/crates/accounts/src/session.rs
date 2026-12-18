@@ -7,11 +7,15 @@ use tickevents_tenancy::{LookupTx, UserTx};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
-use crate::{AccountError, Accounts, Caller, Secret};
+use crate::{AccountError, Accounts, Caller, Secret, second_step::Passed};
 
 /// A session ends after this long without use, and after the second at most (D-130).
 pub const IDLE: Duration = Duration::hours(12);
 pub const LONGEST: Duration = Duration::days(7);
+
+/// For this long after giving their password, and code, a person may make
+/// sensitive changes without being asked again (D-156).
+pub const CONFIRMED: Duration = Duration::minutes(15);
 
 /// The time of last use is saved this often, not on every request.
 const NOTED_EVERY: Duration = Duration::minutes(1);
@@ -21,6 +25,18 @@ const NOTED_EVERY: Duration = Duration::minutes(1);
 pub struct SignedIn {
     pub user: UserId,
     pub session: Uuid,
+    /// Whether they showed who they are within [`CONFIRMED`].
+    pub confirmed: bool,
+}
+
+impl SignedIn {
+    pub(crate) fn must_be_confirmed(self) -> Result<(), AccountError> {
+        if self.confirmed {
+            Ok(())
+        } else {
+            Err(AccountError::NotConfirmed)
+        }
+    }
 }
 
 /// One of a person's own sessions, as shown to them.
@@ -41,7 +57,7 @@ impl Accounts {
         let hash = secret.hash();
         let mut tx = LookupTx::secret(&self.pool, &hash).await?;
         let row = sqlx::query!(
-            "SELECT id, user_id, last_used_at FROM sessions
+            "SELECT id, user_id, last_used_at, confirmed_at FROM sessions
               WHERE secret_hash = $1 AND expires_at > $2 AND last_used_at > $3",
             &hash[..],
             now,
@@ -79,6 +95,7 @@ impl Accounts {
         Ok(Some(SignedIn {
             user,
             session: row.id,
+            confirmed: now - row.confirmed_at < CONFIRMED,
         }))
     }
 
@@ -130,18 +147,53 @@ impl Accounts {
         current: SignedIn,
     ) -> Result<(), AccountError> {
         let mut tx = UserTx::begin(&self.pool, current.user).await?;
-        let ended = sqlx::query!(
-            "DELETE FROM sessions WHERE user_id = $1 AND id <> $2",
-            current.user.0,
-            current.session,
-        )
-        .execute(tx.connection())
-        .await?;
-        if ended.rows_affected() > 0 {
+        let ended = self.delete_other_sessions(&mut tx, current.session).await?;
+        if ended > 0 {
             self.note(&mut tx, caller, "session.others_ended").await?;
         }
         tx.commit().await?;
         Ok(())
+    }
+
+    /// Returns how many there were.
+    pub(crate) async fn delete_other_sessions(
+        &self,
+        tx: &mut UserTx,
+        current: Uuid,
+    ) -> Result<u64, sqlx::Error> {
+        let user = tx.user();
+        let ended = sqlx::query!(
+            "DELETE FROM sessions WHERE user_id = $1 AND id <> $2",
+            user.0,
+            current,
+        )
+        .execute(tx.connection())
+        .await?;
+        Ok(ended.rows_affected())
+    }
+
+    /// Gives a session a new value and marks its person as confirmed now.
+    pub(crate) async fn renew_session(
+        &self,
+        tx: &mut UserTx,
+        session: Uuid,
+    ) -> Result<Secret, AccountError> {
+        let secret = Secret::generate().map_err(|_| AccountError::Internal("random"))?;
+        let user = tx.user();
+        let renewed = sqlx::query!(
+            "UPDATE sessions SET secret_hash = $3, confirmed_at = $4 WHERE id = $1 AND user_id = $2",
+            session,
+            user.0,
+            &secret.hash()[..],
+            self.clock.now(),
+        )
+        .execute(tx.connection())
+        .await?;
+        if renewed.rows_affected() == 0 {
+            // It was ended a moment ago.
+            return Err(AccountError::NotFound);
+        }
+        Ok(secret)
     }
 
     /// Starts a session in the caller's transaction, always with a new value.
@@ -149,14 +201,16 @@ impl Accounts {
         &self,
         tx: &mut UserTx,
         caller: &Caller,
+        _passed: Passed,
     ) -> Result<Secret, AccountError> {
         let now = self.clock.now();
         let secret = Secret::generate().map_err(|_| AccountError::Internal("random"))?;
         let user = tx.user();
         sqlx::query!(
             "INSERT INTO sessions
-                 (id, user_id, secret_hash, browser, system, created_at, last_used_at, expires_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $6, $7)",
+                 (id, user_id, secret_hash, browser, system,
+                  created_at, last_used_at, confirmed_at, expires_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $6, $6, $7)",
             self.ids.next_id(),
             user.0,
             &secret.hash()[..],
