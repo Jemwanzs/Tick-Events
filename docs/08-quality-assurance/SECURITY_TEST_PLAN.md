@@ -1,6 +1,6 @@
 # Security test plan
 
-**Status:** Proposed. The Phase 01 baseline (headers, limits, database login, supply chain), tenant isolation in the database, the audit trail, limits, accounts and sessions are tested. Permissions and two-step sign-in follow in Phase 03. Controls are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md).
+**Status:** Proposed. The Phase 01 baseline (headers, limits, database login, supply chain), tenant isolation in the database, the audit trail, limits, accounts, sessions, permissions and two-step sign-in are tested. Controls are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md).
 
 ## Automated, every change
 
@@ -14,6 +14,7 @@
 | Cross-tenant read, write and delete for each endpoint | T-01 | P03 |
 | Every route has a permission or is declared public | T-07 | P03 |
 | Sessions, recovery, account discovery, forged requests (`accounts.rs`) | T-06 | P03 |
+| Second step: every way around it, reuse, guessing, confirming identity (`second_step.rs`) | T-06 | P03 |
 | Role matrix, including refusals | T-07, T-08 | P03 |
 | Log content patterns | T-09 | P03 |
 | Upload rejection samples | T-10 | P05 |
@@ -28,7 +29,7 @@ Where each group of P004 §41 is tested. P03-M8 checks them one by one (P03-A13)
 |---|---|---|
 | Authentication, 15 scenarios | P03-M4 | Active (`accounts.rs`) |
 | Sessions, 6 | P03-M4 | Active (`accounts.rs`) |
-| Two-step sign-in, 9 | P03-M6; staff in P03-M10 | Planned |
+| Two-step sign-in, 9 | P03-M6; staff in P03-M10 | Active (`second_step.rs`); staff planned |
 | Tenant isolation, 9 | P03-M1 in the database; P03-M5 for requests; P03-M11 for the browser | Active for the database and requests (`tenancy.rs`, `workspaces.rs`) |
 | Authorization, 8 | P03-M5, P03-M9, P03-M10 | Active for roles and rights (`workspaces.rs`); last owner and staff planned |
 | Invitations, 7 | P03-M9 | Planned |

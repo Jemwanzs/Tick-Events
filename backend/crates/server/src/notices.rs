@@ -15,6 +15,9 @@ use uuid::Uuid;
 
 use crate::config::WebOrigin;
 
+const NOT_YOU: &str = "If it was not you, set a new password now: choose \"Forgot password\" \
+                       where you sign in. Then check your account's security settings.";
+
 pub struct Notices {
     pub pool: PgPool,
     pub clock: Arc<dyn Clock>,
@@ -117,11 +120,44 @@ impl Notices {
             ),
             Notice::PasswordChanged => (
                 "Your Tick'Events password was changed",
-                "The password of your Tick'Events account was just changed, and every \
-                 device was signed out.\n\n\
+                "The password of your Tick'Events account was just changed, and other \
+                 devices were signed out.\n\n\
                  If it was not you, set a new password now, and change the password of \
                  your email account too."
                     .to_owned(),
+            ),
+            Notice::SecondStepOn => (
+                "Two-step sign-in is on",
+                format!(
+                    "Signing in to your Tick'Events account now takes a code from your \
+                     authenticator app as well as your password. Other devices were signed \
+                     out.\n\n\
+                     Keep your recovery codes somewhere safe. You need one if you lose your \
+                     phone.\n\n{NOT_YOU}"
+                ),
+            ),
+            Notice::SecondStepOff => (
+                "Two-step sign-in is off",
+                format!(
+                    "Signing in to your Tick'Events account now takes only your password. \
+                     Your recovery codes no longer work.\n\n{NOT_YOU}"
+                ),
+            ),
+            Notice::RecoveryCodesReplaced => (
+                "You have new recovery codes",
+                format!(
+                    "New recovery codes were made for your Tick'Events account. The old ones \
+                     no longer work.\n\n{NOT_YOU}"
+                ),
+            ),
+            Notice::RecoveryCodeUsed => (
+                "A recovery code was used",
+                format!(
+                    "One of your recovery codes was just used in place of a code from your \
+                     authenticator app. It does not work again.\n\n\
+                     If you have lost your phone, turn two-step sign-in off and on again with \
+                     your new one.\n\n{NOT_YOU}"
+                ),
             ),
         };
         Message {
@@ -136,7 +172,12 @@ fn purpose(notice: Notice) -> Option<Purpose> {
     match notice {
         Notice::VerifyEmail => Some(Purpose::VerifyEmail),
         Notice::ResetPassword => Some(Purpose::ResetPassword),
-        Notice::AccountExists | Notice::PasswordChanged => None,
+        Notice::AccountExists
+        | Notice::PasswordChanged
+        | Notice::SecondStepOn
+        | Notice::SecondStepOff
+        | Notice::RecoveryCodesReplaced
+        | Notice::RecoveryCodeUsed => None,
     }
 }
 

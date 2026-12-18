@@ -12,7 +12,7 @@ use time::{Duration, format_description::well_known::Rfc3339};
 use uuid::Uuid;
 
 use crate::{
-    accounts::{Reply, START, Site},
+    accounts::{PASSWORD, Reply, START, Site},
     tenancy::code,
 };
 
@@ -30,7 +30,7 @@ use Access::{Member, Needs, Public, SignedIn};
 
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 
-const ENDPOINTS: [(&str, &str, Access); 24] = [
+const ENDPOINTS: [(&str, &str, Access); 31] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -47,7 +47,14 @@ const ENDPOINTS: [(&str, &str, Access); 24] = [
     ("get", "/api/v1/sessions", SignedIn),
     ("delete", "/api/v1/sessions/others", SignedIn),
     ("delete", "/api/v1/sessions/{id}", SignedIn),
+    ("post", "/api/v1/sessions/current/confirm", SignedIn),
     ("get", "/api/v1/account", SignedIn),
+    ("put", "/api/v1/account/password", SignedIn),
+    ("get", "/api/v1/account/second-step", SignedIn),
+    ("post", "/api/v1/account/second-step", SignedIn),
+    ("delete", "/api/v1/account/second-step", SignedIn),
+    ("post", "/api/v1/account/second-step/confirm", SignedIn),
+    ("post", "/api/v1/account/recovery-codes", SignedIn),
     ("get", "/api/v1/workspaces", SignedIn),
     ("post", "/api/v1/workspaces", SignedIn),
     ("get", "/api/v1/workspaces/{workspaceId}", Member),
@@ -193,6 +200,17 @@ impl Team {
 async fn someone(site: &Site, email: &'static str) -> Someone {
     let session = site.member(email).await;
     Someone { email, session }
+}
+
+/// The same person, after giving their password again.
+async fn confirmed(site: &Site, who: &Someone) -> Someone {
+    let body = Some(json!({ "password": PASSWORD }));
+    let path = "sessions/current/confirm";
+    let reply = site.call(Method::POST, path, &who.session, body).await;
+    Someone {
+        email: who.email,
+        session: reply.cookie(),
+    }
 }
 
 async fn create(site: &Site, who: &Someone, name: &str) -> String {
@@ -713,7 +731,9 @@ async fn a_grant_with_an_end_stops_by_itself() {
     team.site.clock.advance(Duration::minutes(1));
     assert_eq!(team.status(&helper, "/roles").await, StatusCode::FORBIDDEN);
     // It can be given again although the old one was never removed.
-    assert_eq!(give(read_until(4)).await.status, StatusCode::NO_CONTENT);
+    let lead = confirmed(&team.site, &lead).await;
+    let reply = team.give(&lead, &helper_id, json!([]), read_until(4)).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT);
     assert_eq!(team.status(&helper, "/roles").await, StatusCode::OK);
 
     let (_, last) = team.audit().await.pop().unwrap();
@@ -862,4 +882,49 @@ async fn the_database_knows_exactly_the_permissions_of_the_code() {
     known.sort_unstable();
     assert_eq!(listed, known);
     site.close().await;
+}
+
+/// Changing what people may do needs a recent proof of identity. Looking does not,
+/// and nobody is asked to prove who they are only to be refused afterwards.
+#[tokio::test]
+async fn changing_roles_asks_who_you_are_again() {
+    let team = Team::new().await;
+    let (member, membership) = team.join("ben@example.test", &["support"]).await;
+    let stranger = someone(&team.site, "eve@example.test").await;
+    let role = team.custom_role("Door", &[]).await;
+    team.site.clock.advance(Duration::minutes(15));
+
+    let changed = json!({
+        "version": 1, "archived": false, "name": "Gate", "description": "", "permissions": []
+    });
+    let access = json!({ "version": 1, "roles": [], "permissions": [] });
+    let calls = [
+        (
+            Method::POST,
+            "/roles".to_owned(),
+            json!({ "name": "New", "permissions": [] }),
+        ),
+        (Method::PUT, format!("/roles/{role}"), changed),
+        (Method::PUT, format!("/members/{membership}/access"), access),
+    ];
+    for (method, path, body) in &calls {
+        for (who, code) in [
+            (&team.owner, "NOT_CONFIRMED"),
+            (&member, "NOT_ALLOWED"),
+            (&stranger, "NOT_FOUND"),
+        ] {
+            let reply = team
+                .call(who, method.clone(), path, Some(body.clone()))
+                .await;
+            assert_eq!(reply.body["code"], code, "{method} {path} {}", who.email);
+        }
+    }
+    assert_eq!(team.status(&team.owner, "/roles").await, StatusCode::OK);
+
+    let owner = confirmed(&team.site, &team.owner).await;
+    for (method, path, body) in calls {
+        let reply = team.call(&owner, method, &path, Some(body)).await;
+        assert!(reply.status.is_success(), "{path} {}", reply.body);
+    }
+    team.site.close().await;
 }

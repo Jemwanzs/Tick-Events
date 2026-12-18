@@ -7,7 +7,7 @@ use std::{
 };
 
 use secrecy::ExposeSecret;
-use tickevents_accounts::Accounts;
+use tickevents_accounts::{Accounts, Keys};
 use tickevents_core::{
     clock::SystemClock,
     id::{IdSource, TimeOrderedIds},
@@ -89,6 +89,7 @@ async fn api() -> Result<(), Box<dyn Error>> {
         Arc::new(SystemClock),
         ids.clone(),
         limiter.clone(),
+        Keys::new(&config.encryption_keys)?,
     )?;
     let workspaces = Workspaces::new(pool.clone(), Arc::new(SystemClock), ids.clone(), limiter);
     let state = AppState {

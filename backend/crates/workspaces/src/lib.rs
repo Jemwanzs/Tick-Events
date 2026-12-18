@@ -43,6 +43,9 @@ pub enum WorkspaceError {
     /// A member, but without the right to do this.
     #[error("Not allowed")]
     NotAllowed,
+    /// The right is there, and the person must first show who they are again.
+    #[error("Identity must be confirmed")]
+    NotConfirmed,
     #[error("The workspace is archived")]
     ReadOnly,
     /// Someone else changed it since it was read.
@@ -70,6 +73,8 @@ impl From<AccessError> for WorkspaceError {
 #[derive(Debug, Clone, Copy)]
 pub struct Actor {
     pub user: UserId,
+    /// Whether they showed who they are in the last minutes.
+    pub confirmed: bool,
     pub request_id: Option<Uuid>,
 }
 
@@ -133,11 +138,11 @@ impl Workspaces {
 
     async fn open(
         &self,
-        user: UserId,
+        actor: Actor,
         tenant: TenantId,
         need: Need,
     ) -> Result<(TenantTx, Access), WorkspaceError> {
-        let mut tx = TenantTx::begin(&self.pool, user, tenant).await?;
+        let mut tx = TenantTx::begin(&self.pool, actor.user, tenant).await?;
         let membership = tx.membership();
         let access = Access::load(&mut tx, membership, self.clock.now()).await?;
         if let Need::Permission(permission) = need {
@@ -146,6 +151,9 @@ impl Workspaces {
             }
             if permission.changes() && tx.is_read_only() {
                 return Err(WorkspaceError::ReadOnly);
+            }
+            if permission.is_sensitive() && !actor.confirmed {
+                return Err(WorkspaceError::NotConfirmed);
             }
         }
         Ok((tx, access))
@@ -221,8 +229,8 @@ impl Workspaces {
     }
 
     /// Opens one workspace: what it is, and what the person may do there.
-    pub async fn get(&self, user: UserId, tenant: TenantId) -> Result<Workspace, WorkspaceError> {
-        let (mut tx, access) = self.open(user, tenant, Need::Membership).await?;
+    pub async fn get(&self, actor: Actor, tenant: TenantId) -> Result<Workspace, WorkspaceError> {
+        let (mut tx, access) = self.open(actor, tenant, Need::Membership).await?;
         let row = sqlx::query!(
             "SELECT name, status, version FROM tenants WHERE id = $1",
             tenant.0,
@@ -247,7 +255,7 @@ impl Workspaces {
         name: &str,
     ) -> Result<(), WorkspaceError> {
         let need = Need::Permission(Permission::SettingsUpdate);
-        let (mut tx, _) = self.open(actor.user, tenant, need).await?;
+        let (mut tx, _) = self.open(actor, tenant, need).await?;
         let name = checked_name(name, 200)?;
         let old = sqlx::query!(
             "SELECT name, version FROM tenants WHERE id = $1 FOR UPDATE",

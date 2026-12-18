@@ -43,6 +43,15 @@ impl Permission {
             }
         }
     }
+
+    /// Whether using it decides what people may do. A session left open must not
+    /// be enough for that, so the person confirms who they are first.
+    pub(crate) fn is_sensitive(self) -> bool {
+        match self {
+            Self::SettingsUpdate | Self::RolesRead => false,
+            Self::RolesCreate | Self::RolesUpdate | Self::RolesAssign => true,
+        }
+    }
 }
 
 /// The roles every workspace has (D-139). Most have no permissions yet, because

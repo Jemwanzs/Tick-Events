@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use tickevents_audit::{Changes, record};
-use tickevents_core::id::{TenantId, UserId};
+use tickevents_core::id::TenantId;
 use tickevents_tenancy::TenantTx;
 use uuid::Uuid;
 
@@ -109,9 +109,9 @@ impl Access {
 
 impl Workspaces {
     /// The default roles, then the workspace's own by name.
-    pub async fn roles(&self, user: UserId, tenant: TenantId) -> Result<Vec<Role>, WorkspaceError> {
+    pub async fn roles(&self, actor: Actor, tenant: TenantId) -> Result<Vec<Role>, WorkspaceError> {
         let need = Need::Permission(Permission::RolesRead);
-        let (mut tx, _) = self.open(user, tenant, need).await?;
+        let (mut tx, _) = self.open(actor, tenant, need).await?;
         let now = self.clock.now();
         let counts = sqlx::query!(
             r#"SELECT r.role, r.role_id, count(*) AS "members!"
@@ -164,7 +164,7 @@ impl Workspaces {
         new: NewRole,
     ) -> Result<Uuid, WorkspaceError> {
         let need = Need::Permission(Permission::RolesCreate);
-        let (mut tx, access) = self.open(actor.user, tenant, need).await?;
+        let (mut tx, access) = self.open(actor, tenant, need).await?;
         let new = new.check()?;
         access.may_write(&new.permissions)?;
         // One at a time in a workspace, so that the count below is right.
@@ -209,7 +209,7 @@ impl Workspaces {
         change: RoleChange,
     ) -> Result<(), WorkspaceError> {
         let need = Need::Permission(Permission::RolesUpdate);
-        let (mut tx, access) = self.open(actor.user, tenant, need).await?;
+        let (mut tx, access) = self.open(actor, tenant, need).await?;
         let new = change.role.check()?;
         let old = sqlx::query!(
             "SELECT name, description, status, version FROM roles WHERE id = $1 FOR UPDATE",

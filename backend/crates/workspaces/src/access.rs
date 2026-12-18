@@ -9,7 +9,7 @@ use std::{
 };
 
 use tickevents_audit::{Changes, record};
-use tickevents_core::id::{TenantId, UserId};
+use tickevents_core::id::TenantId;
 use tickevents_tenancy::TenantTx;
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 use uuid::Uuid;
@@ -218,12 +218,12 @@ async fn permissions_of(
 impl Workspaces {
     pub async fn member_access(
         &self,
-        user: UserId,
+        actor: Actor,
         tenant: TenantId,
         membership: Uuid,
     ) -> Result<MemberAccess, WorkspaceError> {
         let need = Need::Permission(Permission::RolesRead);
-        let (mut tx, _) = self.open(user, tenant, need).await?;
+        let (mut tx, _) = self.open(actor, tenant, need).await?;
         let version = sqlx::query_scalar!(
             "SELECT access_version FROM memberships WHERE id = $1 AND status = 'active'",
             membership,
@@ -255,7 +255,7 @@ impl Workspaces {
         new: NewAccess,
     ) -> Result<(), WorkspaceError> {
         let need = Need::Permission(Permission::RolesAssign);
-        let (mut tx, own) = self.open(actor.user, tenant, need).await?;
+        let (mut tx, own) = self.open(actor, tenant, need).await?;
         let now = self.clock.now();
         // Locked, so that two changes to one member follow each other.
         let member = sqlx::query!(

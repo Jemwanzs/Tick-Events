@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 10] = [
+const NOT_TENANT_OWNED: [(&str, &str); 12] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -24,9 +24,11 @@ const NOT_TENANT_OWNED: [(&str, &str); 10] = [
         "some belong to a person alone; only the queue reads them",
     ),
     ("rate_limits", "counts for keyed hashes"),
+    ("recovery_codes", "a person's own codes, as hashes"),
     ("sessions", "a session identifies a person, never a tenant"),
     ("system_info", "product identifier"),
     ("tenants", "is the tenant; policies use its id"),
+    ("user_factors", "a person's own authenticator app"),
     ("user_passwords", "a person's own password hash"),
     (
         "users",
@@ -38,10 +40,12 @@ const NOT_TENANT_OWNED: [(&str, &str); 10] = [
 const WITHOUT_POLICIES: [&str; 3] = ["_sqlx_migrations", "rate_limits", "system_info"];
 
 /// Those whose policies check the person instead of the tenant.
-const PERSON_OWNED: [&str; 5] = [
+const PERSON_OWNED: [&str; 7] = [
     "account_events",
     "email_tokens",
+    "recovery_codes",
     "sessions",
+    "user_factors",
     "user_passwords",
     "users",
 ];

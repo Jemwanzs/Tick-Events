@@ -9,7 +9,9 @@
 | `system_info` | One row with the product identifier, to prove connectivity | The application |
 | `users` | Name, email (unique, ignoring case), when verified, `active` or `disabled` | That person |
 | `user_passwords` | Argon2id hash. Apart from `users`, so that reading a person never brings it along | That person |
-| `sessions` | Hash of the cookie's value, browser and system names, start, last use (to the minute) and end. Deleted when ended | That person; the worker, to clear expired ones |
+| `sessions` | Hash of the cookie's value, browser and system names, start, last use (to the minute), when the person last confirmed who they are, and end. Deleted when ended | That person; the worker, to clear expired ones |
+| `user_factors` | The encrypted secret of a person's authenticator app, the name of its key, the last code used, and when it was turned on | That person |
+| `recovery_codes` | Hashes of codes not used yet. Deleted when used | That person |
 | `email_tokens` | Hash of a link's value, its purpose and when it expires. Deleted when used | That person; the worker, to clear expired ones |
 | `tenants` | Workspace name, version, and one of seven [states](../07-development/PHASE_03_PLAN.md#workspace-states-d-142). The database allows only the approved moves between them | Its members |
 | `memberships` | Links a person to a tenant; `active` or `ended`; a version for changes to their access. One per person and tenant, never deleted | The tenant; the person for their own |

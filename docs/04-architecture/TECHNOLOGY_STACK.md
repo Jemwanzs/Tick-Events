@@ -61,6 +61,7 @@ Approved for Phase 02 (D-021, [ADR 0004](../adr/0004-frontend-libraries.md)): Ta
 |---|---|---|---|
 | Infrastructure definition | `railway` package (MIT) with `.railway/railway.ts` | Staging | Replaces Railway's older `railway.json` |
 | Password hashing | `argon2` 0.6 (RustCrypto, MIT or Apache-2.0) (D-133) | P03 | In use since P03-M4, with `getrandom` and `unicode-normalization`, which were already present. Tune the cost on the host before launch |
+| Encryption and one-time codes | `ring` 0.17 (Apache-2.0 and ISC) (D-157) | P03 | In use since P03-M6. Already present for TLS, so nothing was added to the build. The codes are tested against the published examples of RFC 6238 |
 | Sessions | Server-side opaque sessions (D-111) | P03 | Built in P03-M4 as a small module. A library would not fit our row-level policies |
 | Background jobs | PostgreSQL queue (D-112) | P03 | Built in P03-M3 as a small module. A library would bring its own tables, outside our isolation rules |
 | Calling providers over HTTPS | `hyper` 1.13 with `hyper-rustls` 0.27 (D-131) | P03 | In use since P03-M3 |

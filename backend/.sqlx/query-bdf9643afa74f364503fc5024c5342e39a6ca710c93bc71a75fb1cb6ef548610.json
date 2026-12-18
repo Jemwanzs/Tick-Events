@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, user_id, last_used_at FROM sessions\n              WHERE secret_hash = $1 AND expires_at > $2 AND last_used_at > $3",
+  "query": "SELECT id, user_id, last_used_at, confirmed_at FROM sessions\n              WHERE secret_hash = $1 AND expires_at > $2 AND last_used_at > $3",
   "describe": {
     "columns": [
       {
@@ -35,6 +35,17 @@
             "name": "last_used_at"
           }
         }
+      },
+      {
+        "ordinal": 3,
+        "name": "confirmed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "sessions",
+            "name": "confirmed_at"
+          }
+        }
       }
     ],
     "parameters": {
@@ -47,8 +58,9 @@
     "nullable": [
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "99df81a9d92bc469062ae0a1c90f5ec2cfdbeae377c48c7e034a04693114554c"
+  "hash": "bdf9643afa74f364503fc5024c5342e39a6ca710c93bc71a75fb1cb6ef548610"
 }
