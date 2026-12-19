@@ -624,8 +624,8 @@ pub(super) async fn second_step(
     }))
 }
 
-/// Get a secret for an authenticator app. Nothing changes until a code from the
-/// app is confirmed. Needs a confirmed identity.
+/// Get a secret for an authenticator app, the first one or one to replace it. Nothing
+/// changes until a code from the app is confirmed. Needs a confirmed identity.
 #[utoipa::path(
     post,
     path = "/api/v1/account/second-step",
@@ -633,7 +633,6 @@ pub(super) async fn second_step(
         (status = 200, body = AppSecret),
         (status = 401, body = Problem, content_type = "application/problem+json"),
         (status = 403, body = Problem, content_type = "application/problem+json"),
-        (status = 409, body = Problem, content_type = "application/problem+json"),
     )
 )]
 pub(super) async fn prepare_second_step(
@@ -646,8 +645,8 @@ pub(super) async fn prepare_second_step(
     }))
 }
 
-/// Turn two-step sign-in on with a code from the app. Ends every other session and
-/// returns the recovery codes. Needs a confirmed identity.
+/// Turn two-step sign-in on with a code from the app, or replace the app in use. Ends
+/// every other session and returns new recovery codes. Needs a confirmed identity.
 #[utoipa::path(
     post,
     path = "/api/v1/account/second-step/confirm",
@@ -657,7 +656,6 @@ pub(super) async fn prepare_second_step(
         (status = 401, body = Problem, content_type = "application/problem+json"),
         (status = 403, body = Problem, content_type = "application/problem+json"),
         (status = 404, body = Problem, content_type = "application/problem+json"),
-        (status = 409, body = Problem, content_type = "application/problem+json"),
         (status = 422, body = Problem, content_type = "application/problem+json"),
         (status = 429, body = Problem, content_type = "application/problem+json"),
     )
@@ -675,7 +673,7 @@ pub(super) async fn enable_second_step(
     Ok(Json(RecoveryCodes { codes }))
 }
 
-/// Turn two-step sign-in off. Needs a confirmed identity.
+/// Turn two-step sign-in off. Needs a confirmed identity. Staff cannot.
 #[utoipa::path(
     delete,
     path = "/api/v1/account/second-step",
@@ -684,6 +682,7 @@ pub(super) async fn enable_second_step(
         (status = 401, body = Problem, content_type = "application/problem+json"),
         (status = 403, body = Problem, content_type = "application/problem+json"),
         (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
     )
 )]
 pub(super) async fn disable_second_step(

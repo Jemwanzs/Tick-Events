@@ -27,14 +27,16 @@ enum Access {
     /// A part in the offer that the address names.
     Offered,
     Needs(Permission),
+    /// Those who run Tick'Events itself. `staff.rs` tests the refusals.
+    PlatformStaff,
 }
 
-use Access::{Member, Needs, Offered, Owner, Public, SignedIn};
+use Access::{Member, Needs, Offered, Owner, PlatformStaff, Public, SignedIn};
 
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 61] = [
+const ENDPOINTS: [(&str, &str, Access); 63] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -178,6 +180,8 @@ const ENDPOINTS: [(&str, &str, Access); 61] = [
     ),
     ("post", "/api/v1/invitations/open", Public),
     ("post", "/api/v1/invitations/accept", SignedIn),
+    ("get", "/api/v1/staff/access", PlatformStaff),
+    ("get", "/api/v1/staff/audit", PlatformStaff),
 ];
 
 /// A signed-in person.
@@ -424,7 +428,7 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
             Needs(_) | Owner => (StatusCode::FORBIDDEN, json!("NOT_ALLOWED")),
             Offered => (StatusCode::NOT_FOUND, json!("NOT_FOUND")),
             Member => (StatusCode::OK, Value::Null),
-            Public | SignedIn => panic!("{label} is inside a workspace"),
+            Public | SignedIn | PlatformStaff => panic!("{label} is inside a workspace"),
         };
         for (who, expected) in [
             (&nobody, (StatusCode::UNAUTHORIZED, json!("NOT_SIGNED_IN"))),

@@ -49,6 +49,7 @@ A person adds an authenticator app (RFC 6238: six digits, every 30 seconds) and 
 | After 5 wrong codes, waits from 30 seconds to 15 minutes, for the account as a whole | About 100 guesses a day, of a million |
 | Recovery codes have 80 random bits, work once, and are stored as hashes | Too many to try, even with a copy of the database |
 | Turning it on ends every other session | They started without it |
+| A new app is set up next to the one in use, which works until the new one gives a right code. Then other sessions end and there are new recovery codes (D-175) | Moving to a new phone never leaves the password alone in between |
 | Recovery by email leaves the second step as it is | Reading someone's email is not enough |
 | Each change, and each use of a recovery code, sends the owner one email | They notice what they did not do |
 
@@ -69,6 +70,27 @@ To replace the key: put the new one first, keep the old one after a comma, and r
 **Members who are suspended or removed** are stopped at their next request, because membership is read again each time. Their own account and other workspaces are not affected.
 
 **Someone who has lost both phone and recovery codes** cannot get in. Staff help them in P04, with a check of who they are.
+
+### Platform staff (P03-M10)
+
+The `staff` crate holds the rules. `Staff::open` is the only way in.
+
+| Rule | Where it holds |
+|---|---|
+| A staff account belongs to no workspace and never did (D-140) | Foreign keys: `memberships` can only point at an account that is not staff, `staff_roles` only at one that is |
+| Staff always have two-step sign-in and a confirmed address | A constraint on `users`. Turning the second step off is refused, past the API too |
+| The running application cannot make anyone staff | Its login may read `staff_roles` and `platform_events` and write neither |
+| Staff routes answer 404 to everyone else | `StaffTx` reads the roles again in the transaction that does the work, so a lost role ends with the next request |
+| Staff reach no customer's data | `StaffTx` opens no workspace. The database shows staff only their own roles, the platform's history and the names of fellow staff |
+| Sessions end after 30 minutes unused, 12 hours at most, and with the browser (D-130, D-173) | `session.rs` in the `accounts` crate |
+
+**The first platform owner (D-174).** There is no default account and no password to hand over.
+
+1. Register an address that is used for nothing else here, confirm it, and turn on two-step sign-in. Keep the recovery codes apart from the phone (GAP-048).
+2. On the server, with `APP_ENV` and `MIGRATION_DATABASE_URL` set, run `tickevents appoint-platform-owner <address>`. Locally: `npm run staff:owner -- <address>`.
+3. Sign in again. The account was signed out everywhere, and got an email. Its own history and the platform's both show the appointment.
+
+The command refuses an account that is unknown, disabled, unconfirmed, without a second step, or in a workspace, and it refuses everyone once there is a platform owner. Appointing others, and changing or ending roles, comes with P04-M2 and its approvals. Keep the login of the migrations out of the services that run all the time (D-119): whoever holds it can do what this command does.
 
 ### Profile, address, devices and activity (P03-M6)
 

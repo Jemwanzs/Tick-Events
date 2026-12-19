@@ -561,6 +561,7 @@ impl From<WorkspaceError> for ApiError {
             WorkspaceError::LinkNotValid => Self::LinkNotValid,
             WorkspaceError::OtherAddress => Self::OtherAddress,
             WorkspaceError::AlreadyMember => Self::AlreadyMember,
+            WorkspaceError::Staff => Self::StaffAccount,
             WorkspaceError::Stale => Self::Stale,
             WorkspaceError::Invalid(fields) => Self::Invalid(fields),
             WorkspaceError::TooMany(wait) => Self::too_many(wait),

@@ -80,6 +80,9 @@ pub enum WorkspaceError {
     OtherAddress,
     #[error("Already a member")]
     AlreadyMember,
+    /// A staff account belongs to no workspace (D-140).
+    #[error("This is a staff account")]
+    Staff,
     /// Someone else changed it since it was read.
     #[error("Changed in the meantime")]
     Stale,
@@ -96,6 +99,7 @@ impl From<AccessError> for WorkspaceError {
     fn from(error: AccessError) -> Self {
         match error {
             AccessError::NotFound => Self::NotFound,
+            AccessError::Staff => Self::Staff,
             AccessError::Database(error) => Self::Database(error),
         }
     }

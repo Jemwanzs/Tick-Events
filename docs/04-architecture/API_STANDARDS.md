@@ -117,6 +117,15 @@ Workspaces (P03-M5). The last column is checked on every request; everyone outsi
 
 Any endpoint of a workspace can answer 403 `SECOND_STEP_REQUIRED`, when the workspace requires two-step sign-in and the person has none, and 403 `NOT_CONFIRMED`, when they were signed out of it. The client leads to the account's security page, or asks for the password, and tries again.
 
+**Staff** (P03-M10). Everyone who is not staff gets 404, as for an address that does not exist.
+
+| Endpoint | Does | Needs |
+|---|---|---|
+| `GET /api/v1/staff/access` | One's own platform roles and what they allow | Any staff role |
+| `GET /api/v1/staff/audit` | What was done to the platform, newest first, 50 at a time. `before` | `platform.audit.read` |
+
+A staff account gets 409 `STAFF_ACCOUNT` when it would create or join a workspace, or turn two-step sign-in off.
+
 A test lists every endpoint with who may use it, and fails for one that is missing. Add new ones there (`workspaces.rs`).
 
 The rules behind them are in [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md#how-accounts-work-p03-m4).

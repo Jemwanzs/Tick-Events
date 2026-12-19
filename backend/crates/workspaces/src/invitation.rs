@@ -421,7 +421,7 @@ impl Workspaces {
                 .await
                 .map_err(|error| match error {
                     AccessError::NotFound => WorkspaceError::LinkNotValid,
-                    AccessError::Database(error) => error.into(),
+                    other => other.into(),
                 })?;
         let (invitation, now) = (tx.invitation(), self.clock.now());
         let connection = tx.connection();

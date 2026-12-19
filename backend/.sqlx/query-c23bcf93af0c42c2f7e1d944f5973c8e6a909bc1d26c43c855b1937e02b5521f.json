@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT set_config('app.staff', 'on', true) AS staff",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "staff",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "c23bcf93af0c42c2f7e1d944f5973c8e6a909bc1d26c43c855b1937e02b5521f"
+}

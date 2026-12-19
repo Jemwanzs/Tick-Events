@@ -16,6 +16,7 @@ use tickevents_server::{
     db,
     http::{AppState, router},
 };
+use tickevents_staff::Staff;
 use tickevents_workspaces::Workspaces;
 use uuid::Uuid;
 
@@ -154,6 +155,7 @@ impl TestDatabase {
             ids,
             accounts: Arc::new(accounts),
             workspaces: Arc::new(workspaces),
+            staff: Arc::new(Staff::new(self.pool.clone())),
             web_origin: WEB_ORIGIN.parse().unwrap(),
             client_address: ClientAddress::Header("x-real-ip".parse().unwrap()),
         };

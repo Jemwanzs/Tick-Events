@@ -2,8 +2,10 @@ use std::{
     error::Error,
     io::Write,
     net::{Ipv4Addr, SocketAddr},
+    num::NonZeroU32,
     process::ExitCode,
     sync::Arc,
+    time::Duration,
 };
 
 use secrecy::ExposeSecret;
@@ -20,17 +22,19 @@ use tickevents_server::{
     http::{self, AppState},
     notices, telemetry, worker,
 };
+use tickevents_staff::{Staff, appoint_first_owner};
 use tickevents_workspaces::Workspaces;
 use tokio::{net::TcpListener, sync::watch};
 
 const USAGE: &str = "Usage: tickevents <command> [arguments]
 
 Commands:
-  api                     Serve HTTP requests
-  worker                  Run background jobs
-  migrate                 Apply pending database migrations
-  openapi                 Print the OpenAPI document
-  email-check <address>   Send one test message with the email settings
+  api                               Serve HTTP requests
+  worker                            Run background jobs
+  migrate                           Apply pending database migrations
+  openapi                           Print the OpenAPI document
+  email-check <address>             Send one test message with the email settings
+  appoint-platform-owner <address>  Make an existing account the first platform owner
 ";
 
 #[tokio::main]
@@ -41,6 +45,7 @@ async fn main() -> ExitCode {
         Some("worker") => run_worker().await,
         Some("email-check") => email_check().await,
         Some("migrate") => migrate().await,
+        Some("appoint-platform-owner") => appoint_platform_owner().await,
         Some("openapi") => openapi(),
         _ => Err(USAGE.into()),
     };
@@ -98,6 +103,7 @@ async fn api() -> Result<(), Box<dyn Error>> {
         ids,
         accounts: Arc::new(accounts),
         workspaces: Arc::new(workspaces),
+        staff: Arc::new(Staff::new(pool.clone())),
         web_origin: config.web_origin,
         client_address: config.client_address,
     };
@@ -161,6 +167,28 @@ async fn migrate() -> Result<(), Box<dyn Error>> {
         schema_version = db::expected_schema_version(),
         "migrations applied"
     );
+    Ok(())
+}
+
+/// Uses the login of the migrations. The application's own cannot appoint anyone.
+async fn appoint_platform_owner() -> Result<(), Box<dyn Error>> {
+    let email = std::env::args().nth(2).ok_or(USAGE)?;
+    let config = MigrateConfig::from_env()?;
+    telemetry::init(config.environment, &config.log_level)?;
+    let pool = db::connect(
+        &config.database_url,
+        NonZeroU32::MIN,
+        Duration::from_secs(10),
+    )
+    .await?;
+    let appointed =
+        appoint_first_owner(&pool, &email, &SystemClock, &TimeOrderedIds(SystemClock)).await;
+    pool.close().await;
+    appointed?;
+    writeln!(
+        std::io::stdout(),
+        "The account is now the platform owner. It was signed out everywhere."
+    )?;
     Ok(())
 }
 
