@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT $1 = 'UTC' OR ($1 ~ '^[A-Z][A-Za-z]+/' AND EXISTS (\n                       SELECT 1 FROM pg_timezone_names WHERE name = $1)) AS \"known!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "known!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a5fa163333dd8cbf9a33cdfc67b8e47c44f71e2be318ef22f49774fa16543e53"
+}

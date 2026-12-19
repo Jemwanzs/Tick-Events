@@ -63,6 +63,14 @@ pub struct AppState {
         accounts::end_other_sessions,
         accounts::confirm_identity,
         accounts::account,
+        accounts::change_account,
+        accounts::request_email_change,
+        accounts::confirm_email_change,
+        accounts::devices,
+        accounts::name_device,
+        accounts::forget_device,
+        accounts::activity,
+        accounts::end_all_sessions,
         accounts::change_password,
         accounts::second_step,
         accounts::prepare_second_step,
@@ -108,7 +116,9 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         )
         .route(
             "/api/v1/sessions",
-            get(accounts::sessions).post(accounts::sign_in),
+            get(accounts::sessions)
+                .post(accounts::sign_in)
+                .delete(accounts::end_all_sessions),
         )
         .route("/api/v1/sessions/current", delete(accounts::sign_out))
         .route(
@@ -120,7 +130,24 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
             "/api/v1/sessions/current/confirm",
             post(accounts::confirm_identity),
         )
-        .route("/api/v1/account", get(accounts::account))
+        .route(
+            "/api/v1/account",
+            get(accounts::account).put(accounts::change_account),
+        )
+        .route(
+            "/api/v1/account/email",
+            post(accounts::request_email_change),
+        )
+        .route(
+            "/api/v1/account/email/confirm",
+            post(accounts::confirm_email_change),
+        )
+        .route("/api/v1/account/devices", get(accounts::devices))
+        .route(
+            "/api/v1/account/devices/{id}",
+            put(accounts::name_device).delete(accounts::forget_device),
+        )
+        .route("/api/v1/account/activity", get(accounts::activity))
         .route("/api/v1/account/password", put(accounts::change_password))
         .route(
             "/api/v1/account/second-step",

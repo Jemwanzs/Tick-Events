@@ -6,12 +6,16 @@
 //! - An address counts only once its owner has opened a link sent to it.
 //! - Attempts are counted before anything else is done with them.
 
+mod activity;
+mod address;
 mod code;
 mod device;
 mod figures;
+mod known_device;
 pub mod link;
 pub mod notice;
 mod password;
+mod profile;
 mod sealed;
 mod second_step;
 mod secret;
@@ -32,14 +36,18 @@ use tickevents_tenancy::{LookupTx, UserTx};
 use time::Duration;
 use uuid::Uuid;
 
+pub use activity::{Activity, PAGE};
 pub use device::Device;
+pub use known_device::{KnownDevice, REMEMBERED};
 use link::Purpose;
 use notice::Notice;
 use password::Passwords;
+pub use profile::Profile;
 pub use sealed::Keys;
 pub use second_step::SecondStep;
 pub use secret::Secret;
-pub use session::{CONFIRMED, IDLE, LONGEST, Session, SignedIn, purge_expired};
+use session::Start;
+pub use session::{CONFIRMED, IDLE, LONGEST, Opened, Session, SignedIn, purge_expired};
 
 #[derive(Debug, Error)]
 pub enum AccountError {
@@ -82,12 +90,15 @@ pub struct Caller {
     pub device: Device,
     /// What the browser's cookie held. Ends when someone signs in over it.
     pub previous: Option<Secret>,
+    /// What the cookie of a known device held.
+    pub known_device: Option<Secret>,
     pub request_id: Option<Uuid>,
 }
 
 #[derive(Debug)]
 pub struct Registration {
-    pub name: String,
+    pub first_name: String,
+    pub last_name: Option<String>,
     pub email: String,
     pub password: SecretString,
 }
@@ -96,8 +107,13 @@ pub struct Registration {
 #[derive(Debug)]
 pub struct Account {
     pub id: Uuid,
-    pub name: String,
+    pub first_name: String,
+    pub last_name: Option<String>,
+    pub display_name: Option<String>,
     pub email: String,
+    pub language: Option<String>,
+    pub time_zone: Option<String>,
+    pub country: Option<String>,
 }
 
 pub struct Accounts {
@@ -133,24 +149,20 @@ impl Accounts {
     /// never confirmed takes the new name and password: its first registrant has
     /// not shown that the address is theirs.
     pub async fn register(&self, caller: &Caller, new: Registration) -> Result<(), AccountError> {
-        let (name, email) = (new.name.trim(), new.email.trim());
-        let mut problems = Vec::new();
-        if name.is_empty() {
-            problems.push(("name", "REQUIRED"));
-        } else if name.chars().count() > 200 {
-            problems.push(("name", "TOO_LONG"));
-        } else if name.contains(char::is_control) {
-            problems.push(("name", "NOT_VALID"));
-        }
+        let email = new.email.trim();
+        let first = profile::required_name("firstName", &new.first_name, 200);
+        let last = profile::optional_name("lastName", new.last_name.as_deref(), 200);
+        let mut problems: Vec<_> = [first.err(), last.err()].into_iter().flatten().collect();
         if email.parse::<Address>().is_err() {
             problems.push(("email", "NOT_VALID"));
         }
         if let Some(code) = password::problem(&new.password, Some(email)) {
             problems.push(("password", code));
         }
-        if !problems.is_empty() {
+        let (Ok(first), Ok(last), true) = (first, last, problems.is_empty()) else {
             return Err(AccountError::Invalid(problems));
-        }
+        };
+        let name = (first, last);
         self.use_quota(figures::OPEN_BY_ADDRESS, &caller.address)
             .await?;
         self.use_quota(figures::REGISTER, &email.to_lowercase())
@@ -163,9 +175,11 @@ impl Accounts {
         let user = UserId(self.ids.next_id());
         let mut tx = UserTx::begin(&self.pool, user).await?;
         let added = sqlx::query!(
-            "INSERT INTO users (id, name, email) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+            "INSERT INTO users (id, first_name, last_name, email) VALUES ($1, $2, $3, $4)
+             ON CONFLICT DO NOTHING",
             user.0,
-            name,
+            first,
+            last,
             email,
         )
         .execute(tx.connection())
@@ -188,16 +202,17 @@ impl Accounts {
         &self,
         caller: &Caller,
         user: UserId,
-        name: &str,
+        (first, last): (&str, Option<&str>),
         hash: &str,
     ) -> Result<(), AccountError> {
         let mut tx = UserTx::begin(&self.pool, user).await?;
         // Also locks the row, so that a link opened now sees one state or the other.
         let pending = sqlx::query!(
-            "UPDATE users SET name = $2, updated_at = now()
+            "UPDATE users SET first_name = $2, last_name = $3, updated_at = now()
               WHERE id = $1 AND email_verified_at IS NULL AND status = 'active'",
             user.0,
-            name,
+            first,
+            last,
         )
         .execute(tx.connection())
         .await?;
@@ -260,7 +275,7 @@ impl Accounts {
         caller: &Caller,
         link: &SecretString,
         password: &SecretString,
-    ) -> Result<Secret, AccountError> {
+    ) -> Result<Opened, AccountError> {
         self.use_quota(figures::LINK_BY_ADDRESS, &caller.address)
             .await?;
         let link: Secret = link
@@ -290,18 +305,24 @@ impl Accounts {
         self.note(&mut tx, caller, "email.verified").await?;
         // An old link to an account that has a second step by now signs nobody in.
         let passed = self.pass_second_step(&mut tx, caller, None).await?;
-        let secret = self.start_session(&mut tx, caller, passed).await?;
+        // Nobody needs telling that the device they just registered with is new.
+        let start = Start {
+            stay: false,
+            tell: false,
+        };
+        let opened = self.start_session(&mut tx, caller, passed, start).await?;
         tx.commit().await?;
         self.limiter
             .succeeded(figures::LINK_PASSWORD, &subject)
             .await?;
         self.end_previous(caller).await?;
-        Ok(secret)
+        Ok(opened)
     }
 
     /// Signs in with an address and a password, and a code if the account has a
     /// second step. Without the code the answer is
     /// [`AccountError::SecondStepNeeded`], and all of it is sent again with one.
+    /// `stay` keeps the session when the browser closes (D-143).
     ///
     /// An address that is not confirmed yet gets the answer of a wrong password.
     /// Anything else would let a stranger register an address and learn from the
@@ -312,7 +333,8 @@ impl Accounts {
         email: &str,
         password: &SecretString,
         code: Option<&SecretString>,
-    ) -> Result<Secret, AccountError> {
+        stay: bool,
+    ) -> Result<Opened, AccountError> {
         let email = email.trim();
         self.use_quota(figures::SIGN_IN_BY_ADDRESS, &caller.address)
             .await?;
@@ -331,10 +353,15 @@ impl Accounts {
             None => None,
         };
         let right = self.passwords.matches(password, hash.as_deref()).await?;
-        let Some(user) = user.filter(|_| right) else {
+        let Some(user) = user else {
             return Err(AccountError::WrongCredentials);
         };
-        self.count_code(user, code).await?;
+        if !right {
+            self.note_alone(user, caller, "sign_in.wrong_password")
+                .await?;
+            return Err(AccountError::WrongCredentials);
+        }
+        self.count_code(caller, user, code).await?;
         let outdated = hash
             .as_deref()
             .is_some_and(|hash| self.passwords.is_outdated(hash));
@@ -349,11 +376,19 @@ impl Accounts {
         if !verified {
             return Err(AccountError::WrongCredentials);
         }
-        let passed = self.pass_second_step(&mut tx, caller, code).await?;
+        let passed = match self.pass_second_step(&mut tx, caller, code).await {
+            Err(AccountError::WrongCode) => {
+                drop(tx);
+                self.note_alone(user, caller, "sign_in.wrong_code").await?;
+                return Err(AccountError::WrongCode);
+            }
+            result => result?,
+        };
         if let Some(hash) = new_hash {
             set_password(&mut tx, &hash).await?;
         }
-        let secret = self.start_session(&mut tx, caller, passed).await?;
+        let start = Start { stay, tell: true };
+        let opened = self.start_session(&mut tx, caller, passed, start).await?;
         tx.commit().await?;
         if code.is_some() {
             let subject = user.0.to_string();
@@ -364,7 +399,7 @@ impl Accounts {
             .succeeded(figures::SIGN_IN_ACCOUNT, &account)
             .await?;
         self.end_previous(caller).await?;
-        Ok(secret)
+        Ok(opened)
     }
 
     /// Sets a new password with the link sent by email, and ends every session.
@@ -423,7 +458,8 @@ impl Accounts {
         let mut tx = UserTx::begin(&self.pool, user).await?;
         sqlx::query_as!(
             Account,
-            "SELECT id, name, email FROM users WHERE id = $1",
+            "SELECT id, first_name, last_name, display_name, email, language, time_zone, country
+               FROM users WHERE id = $1",
             user.0
         )
         .fetch_optional(tx.connection())

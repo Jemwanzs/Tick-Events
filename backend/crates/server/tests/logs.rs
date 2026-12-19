@@ -16,6 +16,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode},
 };
+use http_body_util::BodyExt;
 use serde_json::json;
 use sqlx::PgPool;
 use tickevents_accounts::notice;
@@ -70,7 +71,7 @@ async fn a_notice_reaches_its_person_and_leaves_no_address_in_the_logs() {
     let database = TestDatabase::migrated().await;
     database
         .as_admin(
-            "INSERT INTO users (id, name, email)
+            "INSERT INTO users (id, first_name, email)
              VALUES ('00000000-0000-0000-0000-00000000000a', 'Ana', 'ana@example.test')",
         )
         .await;
@@ -155,19 +156,37 @@ async fn credentials_never_reach_the_logs() {
         async move { app.oneshot(request).await.unwrap() }
     };
     let (email, password) = ("ana@example.test", "plum kettle orbit");
-    let new = json!({ "name": "Ana Banana", "email": email, "password": password });
+    let new =
+        json!({ "firstName": "Ana", "lastName": "Banana", "email": email, "password": password });
     call("POST", "registrations", "", new).await;
     assert!(work.run_next().await.unwrap());
-    let file = std::fs::read_dir(&folder).unwrap().next().unwrap().unwrap();
-    let message = std::fs::read_to_string(file.path()).unwrap();
+    let file = std::fs::read_dir(&folder)
+        .unwrap()
+        .map(|file| file.unwrap().path())
+        .find(|file| file.extension().is_some_and(|kind| kind == "txt"))
+        .unwrap();
+    let message = std::fs::read_to_string(file).unwrap();
     let token = &message.split_once('#').unwrap().1[..64];
     let confirm = json!({ "token": token, "password": password });
     let reply = call("POST", "email-verifications/confirm", "", confirm).await;
     assert_eq!(reply.status(), StatusCode::NO_CONTENT);
     let cookie = reply.headers()["set-cookie"].to_str().unwrap().to_owned();
     let cookie = cookie.split(';').next().unwrap();
+    let device = reply.headers().get_all("set-cookie").iter().nth(1).unwrap();
+    let device = device.to_str().unwrap().split(';').next().unwrap();
+    let device = device.split_once('=').unwrap().1.to_owned();
     let reply = call("GET", "account", cookie, json!(null)).await;
     assert_eq!(reply.status(), StatusCode::OK);
+    let reply = call("POST", "account/second-step", cookie, json!(null)).await;
+    let body = reply.into_body().collect().await.unwrap().to_bytes();
+    let app_secret: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    let app_secret = app_secret["secret"].as_str().unwrap();
+    let code = json!({ "code": "424242" });
+    call("POST", "account/second-step/confirm", cookie, code).await;
+    let moved = json!({ "email": "elsewhere@example.test" });
+    let reply = call("POST", "account/email", cookie, moved).await;
+    assert_eq!(reply.status(), StatusCode::ACCEPTED);
+    assert!(work.run_next().await.unwrap());
     let wrong = json!({ "email": email, "password": "wrong lantern ferry" });
     call("POST", "sessions", cookie, wrong).await;
     let broken = json!({ "email": email, "password": [password] });
@@ -182,6 +201,10 @@ async fn credentials_never_reach_the_logs() {
         password,
         token,
         session,
+        &device,
+        app_secret,
+        "424242",
+        "elsewhere@",
         "Banana",
         "wrong lantern ferry",
         "192.0.2.77",

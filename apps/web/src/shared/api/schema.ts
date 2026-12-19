@@ -13,8 +13,105 @@ export interface paths {
         };
         /** The signed-in person. */
         get: operations["account"];
+        /** Change one's own details and preferences. */
+        put: operations["change_account"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What happened to the account lately, newest first: sign-ins, refused ones too, and
+         *     changes.
+         */
+        get: operations["activity"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The browsers the person has signed in with, most recent first. */
+        get: operations["devices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give a device a name. */
+        put: operations["name_device"];
+        post?: never;
+        /** Forget a device and end every session on it. */
+        delete: operations["forget_device"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to use another address. A link goes to it, and nothing changes before that is
+         *     opened. The answer never shows whether the address has an account. Needs a
+         *     confirmed identity.
+         */
+        post: operations["request_email_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take the new address into use with the link sent to it. Works only where the same
+         *     person is signed in.
+         */
+        post: operations["confirm_email_change"];
         delete?: never;
         options?: never;
         head?: never;
@@ -210,7 +307,8 @@ export interface paths {
          *     two-step sign-in answers `SECOND_STEP_NEEDED` until a code is sent too.
          */
         post: operations["sign_in"];
-        delete?: never;
+        /** Sign out everywhere, here too. */
+        delete: operations["end_all_sessions"];
         options?: never;
         head?: never;
         patch?: never;
@@ -461,10 +559,29 @@ export interface components {
             version: number;
         };
         Account: {
+            details: components["schemas"]["Details"];
             email: string;
             /** Format: uuid */
             id: string;
-            name: string;
+        };
+        Activity: {
+            items: components["schemas"]["ActivityItem"][];
+            /**
+             * Format: uuid
+             * @description Give this as `before` for older ones. Absent at the end.
+             */
+            next?: string | null;
+        };
+        ActivityItem: {
+            /**
+             * @description Subject and verb. Clients translate the ones they know.
+             * @example session.started
+             */
+            action: string;
+            browser?: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+            system?: string | null;
         };
         AppCode: {
             /** @example 123456 */
@@ -492,6 +609,11 @@ export interface components {
             email: string;
             /** Format: password */
             password: string;
+            /**
+             * @description Keep the session when the browser closes. It still ends after 12 hours
+             *     without use, and after 7 days.
+             */
+            staySignedIn?: boolean;
         };
         CustomRole: {
             /** @description Grants nothing while archived. */
@@ -500,6 +622,63 @@ export interface components {
             name: string;
             /** Format: int32 */
             version: number;
+        };
+        /**
+         * @description What people say about themselves, and prefer. Send all of it: what is missing is
+         *     taken away.
+         */
+        Details: {
+            /**
+             * @description ISO 3166-1 alpha-2.
+             * @example JP
+             */
+            country?: string | null;
+            /** @description What others see instead of the names. */
+            displayName?: string | null;
+            firstName: string;
+            /**
+             * @description A language of the interface. Absent: decide from the browser.
+             * @example en
+             */
+            language?: string | null;
+            lastName?: string | null;
+            /**
+             * @description An IANA time zone. Absent: decide from the browser.
+             * @example Asia/Tokyo
+             */
+            timeZone?: string | null;
+        };
+        /**
+         * @description A browser the person has signed in with. A private window, or one whose cookies
+         *     were cleared, is a new one.
+         */
+        Device: {
+            /** @example Firefox */
+            browser?: string | null;
+            /** @description The one that makes this request. */
+            current: boolean;
+            /** Format: date-time */
+            firstSignedInAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastSignedInAt: string;
+            /** @description Given by the person. */
+            name?: string | null;
+            /**
+             * Format: int64
+             * @description Sessions still open on it.
+             */
+            sessionCount: number;
+            /** @example Android */
+            system?: string | null;
+        };
+        DeviceName: {
+            /** @description Blank takes the name away. */
+            name: string;
+        };
+        Devices: {
+            items: components["schemas"]["Device"][];
         };
         EmailOnly: {
             /** Format: email */
@@ -530,6 +709,10 @@ export interface components {
             /** @description The part of the link after `#`. */
             token: string;
         };
+        LinkOnly: {
+            /** @description The part of the link after `#`. */
+            token: string;
+        };
         MemberAccess: {
             /** Format: uuid */
             membershipId: string;
@@ -542,7 +725,9 @@ export interface components {
         NewAccount: {
             /** Format: email */
             email: string;
-            name: string;
+            firstName: string;
+            /** @description Not everyone has one. */
+            lastName?: string | null;
             /**
              * Format: password
              * @description 15 to 128 characters, and not a common breached password.
@@ -668,6 +853,13 @@ export interface components {
             createdAt: string;
             /** @description The one that makes this request. */
             current: boolean;
+            /**
+             * Format: uuid
+             * @description Absent for sessions from before devices were known.
+             */
+            deviceId?: string | null;
+            /** @description The name its owner gave the device. */
+            deviceName?: string | null;
             /** Format: uuid */
             id: string;
             /**
@@ -758,6 +950,292 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_account: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Details"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    activity: {
+        parameters: {
+            query?: {
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Activity"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    devices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Devices"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    name_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceName"];
+            };
+        };
+        responses: {
+            /** @description Saved */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    forget_device: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Forgotten */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    request_email_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailOnly"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    confirm_email_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkOnly"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1293,6 +1771,32 @@ export interface operations {
                 };
             };
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    end_all_sessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed out everywhere */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

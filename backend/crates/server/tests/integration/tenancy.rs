@@ -12,12 +12,14 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 12] = [
+const NOT_TENANT_OWNED: [(&str, &str); 14] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
         "a person's own account; policies use the person",
     ),
+    ("devices", "browsers a person signed in with"),
+    ("email_changes", "a person's own change of address"),
     ("email_tokens", "links sent to a person"),
     (
         "jobs",
@@ -40,8 +42,10 @@ const NOT_TENANT_OWNED: [(&str, &str); 12] = [
 const WITHOUT_POLICIES: [&str; 3] = ["_sqlx_migrations", "rate_limits", "system_info"];
 
 /// Those whose policies check the person instead of the tenant.
-const PERSON_OWNED: [&str; 7] = [
+const PERSON_OWNED: [&str; 9] = [
     "account_events",
+    "devices",
+    "email_changes",
     "email_tokens",
     "recovery_codes",
     "sessions",
@@ -58,7 +62,7 @@ pub const NORTH: TenantId = TenantId(Uuid::from_u128(0x1));
 pub const SOUTH: TenantId = TenantId(Uuid::from_u128(0x2));
 
 const SEED: &str = "
-    INSERT INTO users (id, name, email) VALUES
+    INSERT INTO users (id, first_name, email) VALUES
       ('00000000-0000-0000-0000-00000000000a', 'Ana', 'ana@example.test'),
       ('00000000-0000-0000-0000-00000000000b', 'Ben', 'ben@example.test'),
       ('00000000-0000-0000-0000-00000000000c', 'Cat', 'cat@example.test');
@@ -150,7 +154,7 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                 ('users', '(lower(email) = lower(current_email()))'),
                 ('sessions', '(secret_hash = current_secret())'),
                 ('email_tokens', '(secret_hash = current_secret())')))
-            AND NOT (tablename IN ('sessions', 'email_tokens') AND cmd IN ('SELECT', 'DELETE')
+            AND NOT (tablename IN ('sessions', 'email_tokens', 'devices', 'email_changes') AND cmd IN ('SELECT', 'DELETE')
                      AND qual = 'is_worker()')
             AND (coalesce(qual, with_check) NOT LIKE '%current_user_id()%'
                  OR coalesce(with_check, qual) NOT LIKE '%current_user_id()%')

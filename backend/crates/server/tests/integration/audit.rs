@@ -33,6 +33,8 @@ async fn with_one_record() -> TestDatabase {
         id: Uuid::from_u128(2),
         action: "session.started",
         changes: Changes::none(),
+        browser: Some("Firefox"),
+        system: None,
         request_id: None,
     };
     record_for_account(&mut own, event).await.unwrap();

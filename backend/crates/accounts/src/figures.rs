@@ -22,6 +22,12 @@ pub const LINK_BY_ADDRESS: Quota = quota("link.address", 300, HOUR);
 pub const REGISTER: Quota = quota("register.email", 5, HOUR);
 pub const VERIFY: Quota = quota("verify.email", 5, HOUR);
 pub const RESET: Quota = quota("reset.email", 5, HOUR);
+/// Asking to move an account to this address.
+pub const CHANGE: Quota = quota("change.email", 5, HOUR);
+/// One person asking that for any address.
+pub const CHANGE_BY_PERSON: Quota = quota("change.person", 10, Duration::DAY);
+/// Telling an owner that codes are being guessed.
+pub const CODES_GUESSED: Quota = quota("codes_guessed.notice", 1, Duration::DAY);
 
 /// One address guessing at one account.
 pub const SIGN_IN_PAIR: Backoff = Backoff {

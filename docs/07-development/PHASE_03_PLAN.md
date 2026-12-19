@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 part 1 merged (pull request #27); part 2 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -222,6 +222,11 @@ The moves are enforced by the database (P03-M5). Until a workspace can be opened
 - Two pull requests, so that each can be reviewed. The first has two-step sign-in, confirming identity, changing the password, the longer minimum and the replacement of old hashes. The second has names and preferences, changing the address, staying signed in, devices, recent activity and HTML emails.
 - There is one authenticator app for each person. To move to a new phone: turn it off, then on. A workspace or role that requires a second step (P03-M9, P03-M10) must allow for that moment.
 - The client draws the QR code from the secret (P03-M7). The API gives the secret as text, which people who cannot scan need anyway.
+- The registered name becomes a first and a last name, with an optional display name. Language, time zone and country are optional and checked against fixed lists; only English exists so far.
+- Not stored yet: a profile photo (needs file storage, P05), a mobile number (no use for it before payments), theme and date format (the browser keeps those). Accepting terms waits for their text (GAP-040).
+- The first sign-in from a device is emailed; confirming an address, which signs in, is not. Wrong passwords and codes appear in the account's history; an email follows only after 5 wrong codes, at most once a day.
+- A changed address is confirmed from the new address in a session of the same person, and the old address is told. Undoing it from there needs a support contact (GAP-043).
+- Emails gain an HTML part with the same text, built without outside images or fonts.
 
 ### Added acceptance criteria
 

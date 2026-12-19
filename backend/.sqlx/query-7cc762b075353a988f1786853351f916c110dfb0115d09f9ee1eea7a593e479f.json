@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE users SET first_name = $2, last_name = $3, display_name = $4,\n                    language = $5, time_zone = $6, country = $7, updated_at = now()\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7cc762b075353a988f1786853351f916c110dfb0115d09f9ee1eea7a593e479f"
+}

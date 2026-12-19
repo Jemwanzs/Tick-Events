@@ -85,6 +85,9 @@ pub struct AccountEvent {
     /// Subject and verb, such as `session.started`.
     pub action: &'static str,
     pub changes: Changes,
+    /// Names such as Firefox and Android, as the browser gives them.
+    pub browser: Option<&'static str>,
+    pub system: Option<&'static str>,
     pub request_id: Option<Uuid>,
 }
 
@@ -92,12 +95,14 @@ pub struct AccountEvent {
 pub async fn record_for_account(tx: &mut UserTx, event: AccountEvent) -> Result<(), sqlx::Error> {
     let user = tx.user();
     sqlx::query!(
-        "INSERT INTO account_events (id, user_id, action, changes, request_id)
-         VALUES ($1, $2, $3, $4, $5)",
+        "INSERT INTO account_events (id, user_id, action, changes, browser, system, request_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)",
         event.id,
         user.0,
         event.action,
         Json(event.changes) as _,
+        event.browser,
+        event.system,
         event.request_id,
     )
     .execute(tx.connection())

@@ -70,10 +70,18 @@ Browser clients use a secure, HTTP-only session cookie plus cross-site request f
 | `POST /api/v1/email-verifications/confirm` | Confirms with the link and the password, and signs in |
 | `POST /api/v1/password-resets` | Sends a link. Always 202 |
 | `POST /api/v1/password-resets/confirm` | Sets a new password and ends every session |
-| `POST /api/v1/sessions` | Signs in |
-| `GET /api/v1/sessions` | Lists one's own open sessions |
+| `POST /api/v1/sessions` | Signs in, with a code when two-step sign-in is on, and staying signed in if asked |
+| `GET /api/v1/sessions` | Lists one's own open sessions, with their devices |
+| `DELETE /api/v1/sessions` | Signs out everywhere, here included |
 | `DELETE /api/v1/sessions/current`, `/others`, `/{id}` | Signs out here, everywhere else, or of one |
-| `GET /api/v1/account` | One's own name and address |
+| `POST /api/v1/sessions/current/confirm` | Confirms identity with the password (and code) for 15 minutes |
+| `GET`, `PUT /api/v1/account` | One's own address, names, language, time zone and country |
+| `POST /api/v1/account/email`, `/email/confirm` | Asks for a new address (always 202), and confirms it with the link. Needs a confirmed identity |
+| `PUT /api/v1/account/password` | Changes the password with the current one |
+| `GET /api/v1/account/devices`; `PUT`, `DELETE …/devices/{id}` | Lists, names or forgets one's devices |
+| `GET /api/v1/account/activity?before=` | One's recent account events, 50 at a time |
+| `GET`, `POST`, `DELETE /api/v1/account/second-step`; `POST …/second-step/confirm` | Shows, prepares, turns off and turns on two-step sign-in |
+| `POST /api/v1/account/recovery-codes` | Replaces the recovery codes |
 
 Workspaces (P03-M5). The last column is checked on every request; everyone outside the workspace gets 404.
 

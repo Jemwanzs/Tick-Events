@@ -22,6 +22,8 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - A background worker that sends email, through Resend or into a local folder.
 - Accounts in the API: registration, email confirmation, sign-in, recovery, and sessions that a person can see and end. No screens yet.
 - Workspaces in the API: creating, opening and renaming one, ten default roles, roles an organizer defines, and rights for one member, with an optional end.
+- Two-step sign-in with an authenticator app and recovery codes, confirming identity before sensitive changes, and changing the password. In the API only.
+- A person's names and preferences, changing the email address, staying signed in, known devices, signing out everywhere and recent account activity. Emails now also have an HTML part. In the API only.
 
 ### Fixed
 

@@ -7,7 +7,10 @@ use tickevents_tenancy::{LookupTx, UserTx};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
-use crate::{AccountError, Accounts, Caller, Secret, second_step::Passed};
+use crate::{
+    AccountError, Accounts, Caller, REMEMBERED, Secret, address, notice::Notice,
+    second_step::Passed,
+};
 
 /// A session ends after this long without use, and after the second at most (D-130).
 pub const IDLE: Duration = Duration::hours(12);
@@ -39,10 +42,32 @@ impl SignedIn {
     }
 }
 
+/// What the browser keeps after a sign-in, or after confirming who someone is.
+#[derive(Debug)]
+pub struct Opened {
+    pub secret: Secret,
+    /// Whether to keep it when the browser closes.
+    pub persistent: bool,
+    /// The value that the device is known by, after a sign-in.
+    pub known_device: Option<Secret>,
+}
+
+/// How a session starts.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Start {
+    /// The person asked to stay signed in.
+    pub stay: bool,
+    /// Tell them if the device is new.
+    pub tell: bool,
+}
+
 /// One of a person's own sessions, as shown to them.
 #[derive(Debug)]
 pub struct Session {
     pub id: Uuid,
+    pub device_id: Option<Uuid>,
+    /// The name its owner gave the device.
+    pub device_name: Option<String>,
     pub browser: Option<String>,
     pub system: Option<String>,
     pub created_at: OffsetDateTime,
@@ -105,9 +130,12 @@ impl Accounts {
         let mut tx = UserTx::begin(&self.pool, user).await?;
         let sessions = sqlx::query_as!(
             Session,
-            "SELECT id, browser, system, created_at, last_used_at FROM sessions
-              WHERE user_id = $1 AND expires_at > $2 AND last_used_at > $3
-              ORDER BY last_used_at DESC, id DESC",
+            r#"SELECT s.id, s.device_id, d.name AS "device_name?", s.browser, s.system,
+                      s.created_at, s.last_used_at
+                 FROM sessions s
+                 LEFT JOIN devices d ON d.user_id = s.user_id AND d.id = s.device_id
+                WHERE s.user_id = $1 AND s.expires_at > $2 AND s.last_used_at > $3
+                ORDER BY s.last_used_at DESC, s.id DESC"#,
             user.0,
             now,
             now - IDLE,
@@ -155,6 +183,21 @@ impl Accounts {
         Ok(())
     }
 
+    /// Signs out everywhere, here too.
+    pub async fn end_all_sessions(
+        &self,
+        caller: &Caller,
+        user: UserId,
+    ) -> Result<(), AccountError> {
+        let mut tx = UserTx::begin(&self.pool, user).await?;
+        sqlx::query!("DELETE FROM sessions WHERE user_id = $1", user.0)
+            .execute(tx.connection())
+            .await?;
+        self.note(&mut tx, caller, "session.all_ended").await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
     /// Returns how many there were.
     pub(crate) async fn delete_other_sessions(
         &self,
@@ -177,23 +220,26 @@ impl Accounts {
         &self,
         tx: &mut UserTx,
         session: Uuid,
-    ) -> Result<Secret, AccountError> {
+    ) -> Result<Opened, AccountError> {
         let secret = Secret::generate().map_err(|_| AccountError::Internal("random"))?;
         let user = tx.user();
-        let renewed = sqlx::query!(
-            "UPDATE sessions SET secret_hash = $3, confirmed_at = $4 WHERE id = $1 AND user_id = $2",
+        let persistent = sqlx::query_scalar!(
+            "UPDATE sessions SET secret_hash = $3, confirmed_at = $4
+              WHERE id = $1 AND user_id = $2 RETURNING persistent",
             session,
             user.0,
             &secret.hash()[..],
             self.clock.now(),
         )
-        .execute(tx.connection())
-        .await?;
-        if renewed.rows_affected() == 0 {
-            // It was ended a moment ago.
-            return Err(AccountError::NotFound);
-        }
-        Ok(secret)
+        .fetch_optional(tx.connection())
+        .await?
+        // It was ended a moment ago.
+        .ok_or(AccountError::NotFound)?;
+        Ok(Opened {
+            secret,
+            persistent,
+            known_device: None,
+        })
     }
 
     /// Starts a session in the caller's transaction, always with a new value.
@@ -202,15 +248,17 @@ impl Accounts {
         tx: &mut UserTx,
         caller: &Caller,
         _passed: Passed,
-    ) -> Result<Secret, AccountError> {
+        start: Start,
+    ) -> Result<Opened, AccountError> {
         let now = self.clock.now();
+        let device = self.recognize(tx, caller).await?;
         let secret = Secret::generate().map_err(|_| AccountError::Internal("random"))?;
         let user = tx.user();
         sqlx::query!(
             "INSERT INTO sessions
                  (id, user_id, secret_hash, browser, system,
-                  created_at, last_used_at, confirmed_at, expires_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $6, $6, $7)",
+                  created_at, last_used_at, confirmed_at, expires_at, device_id, persistent)
+             VALUES ($1, $2, $3, $4, $5, $6, $6, $6, $7, $8, $9)",
             self.ids.next_id(),
             user.0,
             &secret.hash()[..],
@@ -218,11 +266,33 @@ impl Accounts {
             caller.device.system,
             now,
             now + LONGEST,
+            device.id,
+            start.stay,
         )
         .execute(tx.connection())
         .await?;
         self.note(tx, caller, "session.started").await?;
-        Ok(secret)
+        if device.new && start.tell {
+            let notice = Notice::NewDevice { device: device.id };
+            self.notify(tx, caller, notice).await?;
+        }
+        Ok(Opened {
+            secret,
+            persistent: start.stay,
+            known_device: Some(device.secret),
+        })
+    }
+
+    /// Adds a record by itself, when what it tells of changed nothing else.
+    pub(crate) async fn note_alone(
+        &self,
+        user: UserId,
+        caller: &Caller,
+        action: &'static str,
+    ) -> Result<(), sqlx::Error> {
+        let mut tx = UserTx::begin(&self.pool, user).await?;
+        self.note(&mut tx, caller, action).await?;
+        tx.commit().await
     }
 
     /// Adds a record to the person's own account.
@@ -232,17 +302,29 @@ impl Accounts {
         caller: &Caller,
         action: &'static str,
     ) -> Result<(), sqlx::Error> {
+        self.note_changes(tx, caller, action, Changes::none()).await
+    }
+
+    pub(crate) async fn note_changes(
+        &self,
+        tx: &mut UserTx,
+        caller: &Caller,
+        action: &'static str,
+        changes: Changes,
+    ) -> Result<(), sqlx::Error> {
         let event = AccountEvent {
             id: self.ids.next_id(),
             action,
-            changes: Changes::none(),
+            changes,
+            browser: caller.device.browser,
+            system: caller.device.system,
             request_id: caller.request_id,
         };
         record_for_account(tx, event).await
     }
 }
 
-/// Removes expired sessions and links. Returns how many. For the worker.
+/// Removes expired sessions, links and devices, and old changes of address. Returns how many. For the worker.
 pub async fn purge_expired(pool: &PgPool, now: OffsetDateTime) -> Result<u64, sqlx::Error> {
     let mut tx: Transaction<'static, Postgres> = pool.begin().await?;
     sqlx::query!("SELECT set_config('app.worker', 'on', true) AS worker")
@@ -258,6 +340,21 @@ pub async fn purge_expired(pool: &PgPool, now: OffsetDateTime) -> Result<u64, sq
     let links = sqlx::query!("DELETE FROM email_tokens WHERE expires_at <= $1", now)
         .execute(&mut *tx)
         .await?;
+    let devices = sqlx::query!(
+        "DELETE FROM devices WHERE last_used_at <= $1",
+        now - REMEMBERED
+    )
+    .execute(&mut *tx)
+    .await?;
+    let changes = sqlx::query!(
+        "DELETE FROM email_changes WHERE created_at <= $1",
+        now - address::KEPT
+    )
+    .execute(&mut *tx)
+    .await?;
     tx.commit().await?;
-    Ok(sessions.rows_affected() + links.rows_affected())
+    Ok([sessions, links, devices, changes]
+        .iter()
+        .map(|removed| removed.rows_affected())
+        .sum())
 }

@@ -99,7 +99,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | SEC-002 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-1, S-2 | Under testing | Every endpoint declared and refused to others (`workspaces.rs`) |
 | SEC-003 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | Implemented | Argon2id, in [password.rs](../../backend/crates/accounts/src/password.rs). Cost to be tuned on the host |
 | SEC-004 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | REG-23, REG-24 | In progress | [Tests](../../backend/crates/server/tests/integration/second_step.rs) pass. Screens in P03-M7; required for staff in P03-M10 |
-| SEC-005 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-5 | In progress | S-5 passes: [tests](../../backend/crates/server/tests/integration/accounts.rs). Screens follow in P03-M7 |
+| SEC-005 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-5, REG-25 | In progress | S-5 and REG-25 pass: [tests](../../backend/crates/server/tests/integration/accounts.rs), [devices](../../backend/crates/server/tests/integration/devices.rs). Screens follow in P03-M7 |
 | SEC-006 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-6 | In progress | Trail is append-only: [tests](../../backend/crates/server/tests/integration/audit.rs). Each sensitive action adds its record as it is built |
 | SEC-007 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | Counting works: [tests](../../backend/crates/server/tests/integration/limits.rs). Applied to every account endpoint: [tests](../../backend/crates/server/tests/integration/accounts.rs). Checkout and public search follow with those features |
 | SEC-008 | MVP | P05 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | S-8 | Planned | – |
@@ -111,10 +111,10 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | SEC-014 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-1, ACC-2 | Planned | – |
 | SEC-015 | MVP | P08, P13 | [Data privacy](../06-security-and-compliance/DATA_PRIVACY.md) | – | Planned | – |
 | SEC-016 | MVP | P13 | [Backup and recovery](../09-infrastructure/BACKUP_AND_RECOVERY.md) | – | Planned | – |
-| SEC-017 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | P03-A12 | Planned | – |
+| SEC-017 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | P03-A12, REG-26 | In progress | Endpoints for profile, password, address, devices, sessions and activity pass their [tests](../../backend/crates/server/tests/integration/devices.rs). Screens in P03-M7 |
 | SEC-018 | MVP | P03 | [Roles and permissions](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A10 | In progress | API done (`workspaces.rs`); screens in P03-M11 |
 | SEC-019 | MVP | P03 | [Roles and permissions](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A11 | Planned | – |
-| SEC-020 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | Password change by recovery is notified (`accounts.rs`) |
+| SEC-020 | MVP | P03 | [Security architecture](../06-security-and-compliance/SECURITY_ARCHITECTURE.md) | – | In progress | Recovery, password, two-step, new device, guessed codes and address changes are notified (`accounts.rs`, `second_step.rs`, `devices.rs`), as text and HTML |
 | SEC-021 | MVP | P05 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
 | SEC-022 | MVP | P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
 | SEC-023 | MVP | P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |

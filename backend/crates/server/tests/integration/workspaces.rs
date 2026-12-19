@@ -30,7 +30,7 @@ use Access::{Member, Needs, Public, SignedIn};
 
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 
-const ENDPOINTS: [(&str, &str, Access); 31] = [
+const ENDPOINTS: [(&str, &str, Access); 39] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -45,10 +45,18 @@ const ENDPOINTS: [(&str, &str, Access); 31] = [
     // Signing out works without a session too.
     ("delete", "/api/v1/sessions/current", Public),
     ("get", "/api/v1/sessions", SignedIn),
+    ("delete", "/api/v1/sessions", SignedIn),
     ("delete", "/api/v1/sessions/others", SignedIn),
     ("delete", "/api/v1/sessions/{id}", SignedIn),
     ("post", "/api/v1/sessions/current/confirm", SignedIn),
     ("get", "/api/v1/account", SignedIn),
+    ("put", "/api/v1/account", SignedIn),
+    ("post", "/api/v1/account/email", SignedIn),
+    ("post", "/api/v1/account/email/confirm", SignedIn),
+    ("get", "/api/v1/account/devices", SignedIn),
+    ("put", "/api/v1/account/devices/{id}", SignedIn),
+    ("delete", "/api/v1/account/devices/{id}", SignedIn),
+    ("get", "/api/v1/account/activity", SignedIn),
     ("put", "/api/v1/account/password", SignedIn),
     ("get", "/api/v1/account/second-step", SignedIn),
     ("post", "/api/v1/account/second-step", SignedIn),

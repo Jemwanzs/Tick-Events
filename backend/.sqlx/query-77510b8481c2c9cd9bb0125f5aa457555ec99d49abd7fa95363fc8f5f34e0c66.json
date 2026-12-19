@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO devices\n                 (id, user_id, secret_hash, browser, system, created_at, last_used_at)\n             VALUES ($1, $2, $3, $4, $5, $6, $6)\n             ON CONFLICT (user_id, secret_hash) DO UPDATE\n                SET last_used_at = excluded.last_used_at,\n                    browser = excluded.browser, system = excluded.system\n             RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "devices",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "77510b8481c2c9cd9bb0125f5aa457555ec99d49abd7fa95363fc8f5f34e0c66"
+}

@@ -4,6 +4,7 @@ pub mod config;
 pub mod db;
 pub mod error;
 pub mod http;
+mod letter;
 pub mod notices;
 pub mod telemetry;
 pub mod worker;

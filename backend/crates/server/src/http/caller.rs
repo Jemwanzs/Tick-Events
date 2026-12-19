@@ -8,10 +8,12 @@ use std::{
 use axum::{
     Json,
     extract::{ConnectInfo, FromRequest, FromRequestParts, Request, rejection::JsonRejection},
-    http::{HeaderMap, HeaderValue, StatusCode, header, request::Parts},
+    http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header, request::Parts},
+    response::AppendHeaders,
 };
 use serde::de::DeserializeOwned;
-use tickevents_accounts::{Caller, Device, LONGEST, Secret, SignedIn};
+use tickevents_accounts::{Caller, Device, LONGEST, Opened, REMEMBERED, Secret, SignedIn};
+use time::Duration;
 
 use super::{AppState, request_id};
 use crate::{
@@ -19,36 +21,61 @@ use crate::{
     error::ApiError,
 };
 
+const SESSION: &str = "session";
+const DEVICE: &str = "device";
+
 /// The `__Host-` prefix makes browsers refuse the cookie unless it is secure and
 /// belongs to this host alone. Development has no HTTPS, so it has a plain name.
-fn cookie_name(environment: Environment) -> &'static str {
+fn cookie_name(environment: Environment, what: &str) -> String {
     match environment {
-        Environment::Development => "tickevents-session",
-        Environment::Staging | Environment::Production => "__Host-tickevents-session",
+        Environment::Development => format!("tickevents-{what}"),
+        Environment::Staging | Environment::Production => format!("__Host-tickevents-{what}"),
     }
 }
 
-/// A cookie that holds a session, or removes it when there is none.
-pub(super) fn session_cookie(
+/// Without an age, the browser drops the cookie when it closes.
+fn cookie(
     environment: Environment,
-    secret: Option<&Secret>,
+    what: &str,
+    value: &str,
+    age: Option<Duration>,
 ) -> Result<HeaderValue, ApiError> {
-    let name = cookie_name(environment);
-    let (value, age) = secret.map_or((String::new(), 0), |secret| {
-        (secret.expose(), LONGEST.whole_seconds())
+    let name = cookie_name(environment, what);
+    let age = age.map_or(String::new(), |age| {
+        format!("; Max-Age={}", age.whole_seconds())
     });
     let secure = match environment {
         Environment::Development => "",
         Environment::Staging | Environment::Production => "; Secure",
     };
-    let text = format!("{name}={value}; Path=/; Max-Age={age}; HttpOnly; SameSite=Strict{secure}");
+    let text = format!("{name}={value}; Path=/{age}; HttpOnly; SameSite=Strict{secure}");
     let mut cookie = HeaderValue::from_str(&text).map_err(|_| ApiError::Internal)?;
     cookie.set_sensitive(true);
     Ok(cookie)
 }
 
-fn session_secret(headers: &HeaderMap, environment: Environment) -> Option<Secret> {
-    let name = cookie_name(environment);
+type Cookies = AppendHeaders<Vec<(HeaderName, HeaderValue)>>;
+
+/// Hands the browser its session, and what its device is known by.
+pub(super) fn open_cookies(environment: Environment, opened: &Opened) -> Result<Cookies, ApiError> {
+    let age = opened.persistent.then_some(LONGEST);
+    let session = cookie(environment, SESSION, &opened.secret.expose(), age)?;
+    let mut cookies = vec![(header::SET_COOKIE, session)];
+    if let Some(device) = &opened.known_device {
+        let device = cookie(environment, DEVICE, &device.expose(), Some(REMEMBERED))?;
+        cookies.push((header::SET_COOKIE, device));
+    }
+    Ok(AppendHeaders(cookies))
+}
+
+/// Takes the session away. The device stays known.
+pub(super) fn end_cookie(environment: Environment) -> Result<Cookies, ApiError> {
+    let gone = cookie(environment, SESSION, "", Some(Duration::ZERO))?;
+    Ok(AppendHeaders(vec![(header::SET_COOKIE, gone)]))
+}
+
+fn secret_in(headers: &HeaderMap, environment: Environment, what: &str) -> Option<Secret> {
+    let name = cookie_name(environment, what);
     headers
         .get_all(header::COOKIE)
         .iter()
@@ -74,7 +101,8 @@ impl FromRequestParts<AppState> for Anyone {
         Ok(Self(Caller {
             address: address(parts, &state.client_address),
             device: Device::from_user_agent(agent),
-            previous: session_secret(&parts.headers, state.environment),
+            previous: secret_in(&parts.headers, state.environment, SESSION),
+            known_device: secret_in(&parts.headers, state.environment, DEVICE),
             request_id: request_id::current(),
         }))
     }
@@ -115,7 +143,7 @@ impl FromRequestParts<AppState> for Person {
     type Rejection = ApiError;
 
     async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, ApiError> {
-        let secret = session_secret(&parts.headers, state.environment);
+        let secret = secret_in(&parts.headers, state.environment, SESSION);
         let secret = secret.ok_or(ApiError::NotSignedIn)?;
         let person = state.accounts.authenticate(&secret).await?;
         person.map(Self).ok_or(ApiError::NotSignedIn)

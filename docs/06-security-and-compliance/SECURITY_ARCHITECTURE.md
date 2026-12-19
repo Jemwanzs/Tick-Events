@@ -35,7 +35,7 @@ The `accounts` crate holds the rules; `http/accounts.rs` holds the endpoints.
 
 **The database** lets a transaction without a signed-in person see one row: the account with the address it was given, or the session or link with the hash it was given. Password hashes live in their own table.
 
-**Not recorded:** failed sign-ins are counted for the limits, but not added to the account's history.
+**Recorded:** since P03-M6, a wrong password or code is added to the account's history as well as counted for the limits.
 
 ### Two-step sign-in and confirming identity (P03-M6)
 
@@ -59,6 +59,36 @@ To replace the key: put the new one first, keep the old one after a comma, and r
 **Confirming identity.** Signing in, or giving the password (and code) again, counts for 15 minutes (D-156). Outside that time these answer `NOT_CONFIRMED`: turning two-step sign-in on or off, new recovery codes, and creating, changing or assigning roles. A permission says itself whether it needs this (`Permission::is_sensitive`), and `Workspaces::open` checks it after membership and the right, so that nobody is asked for a password only to be refused. Confirming gives the session a new cookie, so that a stolen copy of the old one is not trusted with it. Changing the password always takes the current one, and ends every other session and every recovery link.
 
 **Someone who has lost both phone and recovery codes** cannot get in. Staff help them in P04, with a check of who they are.
+
+### Profile, address, devices and activity (P03-M6)
+
+`profile.rs`, `address.rs`, `known_device.rs` and `activity.rs` in the `accounts` crate hold the rules.
+
+| Rule | Reason |
+|---|---|
+| A device is a random value in its own cookie (`__Host-tickevents-device`, 180 days), stored as a hash and forgotten, with its sessions, after 180 days unused. No fingerprinting (D-144) | A browser that was cleared, or a private window, counts as new; the notice says so rather than claiming to know the hardware |
+| The first sign-in from a device sends its owner one email, naming browser and system. Confirming an address does not | The person sees a sign-in they did not make. Confirming an address is the person's first sign-in anyway |
+| The session cookie lasts 7 days only when the person asks to stay signed in; otherwise it ends with the browser (D-143). The 12 hours without use apply to both | A shared computer forgets the session |
+| Signing out everywhere ends every session, this one included | "Everywhere" must mean it |
+| A person may name and forget their devices. Forgetting one ends its sessions | A lost phone can be shut out from another device |
+| Changing the address needs a confirmed identity and a link sent to the new address, which only that person's session can use | A stolen session cannot move the account, and a mistyped address cannot take it |
+| Asking for a new address answers the same whether it is taken or free, after at least half a second. The owner of a taken address gets the usual "you already have an account" email | Nobody finds out who has an account |
+| Once confirmed, the old address is told, and every link sent before is void | A reset link sent to the old address cannot be used afterwards |
+| An unconfirmed request is replaced by a newer one; requests are kept 30 days so that notices reach the right address | Only the latest choice counts |
+| Wrong passwords and wrong codes, at sign-in and when confirming identity, are recorded in the account's history with browser and system | The person can see that someone tried. Only after 5 wrong codes, once a day, are they also emailed |
+| A time zone must be one PostgreSQL knows of the form `Area/City`, or `UTC`. Language and country come from fixed lists | No free text reaches the places that will format dates and prices |
+
+| What | Counted for | Limit |
+|---|---|---|
+| Asking for a new address | That address | 5 an hour |
+| Asking for a new address | One person | 10 a day |
+| Email that codes are being guessed | One person | 1 a day |
+
+**Recent activity** shows the person's own account events, 50 at a time, newest first, with browser and system names and no network address.
+
+**Not done yet:** a profile photo waits for file storage (P05). Mobile number, theme and date format are not stored. Undoing an address change from the old address needs a support contact (GAP-013, GAP-043).
+
+**Emails** are sent as plain text and as HTML built in `server/src/letter.rs`. The HTML loads nothing from elsewhere, escapes all text, and takes its colours from the design tokens, which a test checks.
 
 ## Authorization
 
