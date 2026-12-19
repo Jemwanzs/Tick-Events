@@ -1,6 +1,6 @@
 # Roles and permissions
 
-**Status:** Role-based access with fine-grained permissions is Approved (P001 §12), as are the ten default roles and their matrix (D-028, D-139), approvals (D-029), custom roles (D-138) and eight platform roles (D-140, D-146). Tenant roles are Implemented in the API (P03-M5). Platform roles follow in P03-M10.
+**Status:** Role-based access with fine-grained permissions is Approved (P001 §12), as are the ten default roles and their matrix (D-028, D-139), approvals (D-029), custom roles (D-138) and eight platform roles (D-140, D-146). Tenant roles (P03-M5) and the rights about members (P03-M9, part 1) are Implemented in the API. Platform roles follow in P03-M10.
 
 ## Model
 
@@ -15,8 +15,8 @@
 
 | State | Names |
 |---|---|
-| In use (P03-M5) | `tenant.settings.update`; `tenant.roles.read`, `.create`, `.update`, `.assign` |
-| P03-M9 | `tenant.members.read`, `.invite`, `.suspend`, `.revoke`; `tenant.audit.read`; `tenant.security.read`, `.update` |
+| In use | `tenant.settings.update`; `tenant.roles.read`, `.create`, `.update`, `.assign` (P03-M5); `tenant.members.read`, `.invite`, `.suspend` (restoring too), `.revoke` (P03-M9) |
+| P03-M9, second part | `tenant.audit.read`; `tenant.security.read`, `.update` |
 | Reserved for later phases | `tenant.settings.read`, `events.*`, `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*`. For staff, `platform.*` as listed in P005 §41: the boundary in P03-M10, the rest in P04 |
 
 ## Default tenant roles
@@ -54,7 +54,7 @@ Owners and administrators do not get override by default. They can assign themse
 
 ## Who may change them
 
-Implemented in P03-M5, each with a test that fails when the rule is removed.
+Implemented in P03-M5 and P03-M9, each with a test that fails when the rule is removed.
 
 | Rule | Detail |
 |---|---|
@@ -62,7 +62,10 @@ Implemented in P03-M5, each with a test that fails when the rule is removed.
 | Roles outlive their author | Writing a role needs each right in it, old and new, without an end |
 | Administrators | Only an owner makes, changes or removes one |
 | One's own access | Only an owner may change their own, and never their ownership |
-| Ownership | Neither given nor taken here. Transfer needs both people (P03-M9), so a workspace always keeps an owner |
+| Ownership | Neither given nor taken here. Transfer needs both people (P03-M9, second part), so a workspace always keeps an owner |
+| Inviting | An invitation offers only what its sender could give to a member, when it is sent and again when someone joins with it |
+| Suspending, restoring, removing | Needs everything the member may do. Only an owner does it to an administrator, nobody to an owner (D-168), and nobody to themselves |
+| Leaving | Anyone, with a confirmed identity, except the last owner |
 | Two people at once | The second change is refused and must look again |
 | The workspace's own roles | At most 50. A name is free of any default role's name. Archiving replaces deleting, so history stays readable |
 

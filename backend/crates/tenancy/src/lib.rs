@@ -191,6 +191,96 @@ impl TenantTx {
     }
 }
 
+/// A transaction for someone holding the link of an invitation. The link leads to
+/// one workspace, whose rows are then in reach although nobody is a member yet. Use
+/// it only to look at that invitation, and to let its person in.
+#[derive(Debug)]
+pub struct InvitedTx {
+    tx: Transaction<'static, Postgres>,
+    tenant: TenantId,
+    invitation: Uuid,
+}
+
+impl InvitedTx {
+    /// Finds the invitation by the hash of its link. Workspaces that take no changes
+    /// take no members either.
+    pub async fn begin(
+        pool: &PgPool,
+        hash: &[u8; 32],
+        user: Option<UserId>,
+    ) -> Result<Self, AccessError> {
+        let LookupTx(mut tx) = LookupTx::secret(pool, hash).await?;
+        let link = sqlx::query!(
+            "SELECT tenant_id, invitation_id FROM invitation_links WHERE secret_hash = $1",
+            &hash[..],
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(AccessError::NotFound)?;
+        let tenant = TenantId(link.tenant_id);
+        set_context(&mut tx, user, Some(tenant)).await?;
+        sqlx::query_scalar!(
+            "SELECT id FROM tenants
+              WHERE id = $1 AND status IN ('draft', 'pending_verification', 'active', 'restricted')",
+            tenant.0,
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(AccessError::NotFound)?;
+        Ok(Self {
+            tx,
+            tenant,
+            invitation: link.invitation_id,
+        })
+    }
+
+    pub fn tenant(&self) -> TenantId {
+        self.tenant
+    }
+
+    pub fn invitation(&self) -> Uuid {
+        self.invitation
+    }
+
+    pub fn connection(&mut self) -> &mut PgConnection {
+        &mut self.tx
+    }
+
+    /// Makes the person a member, and opens the workspace for them. Nothing if they
+    /// are one already, even a suspended one. Who left or was removed gets their old
+    /// membership back, without anything it once allowed.
+    ///
+    /// Call this only once the invitation has been checked.
+    pub async fn join(
+        mut self,
+        user: UserId,
+        membership: Uuid,
+    ) -> Result<Option<TenantTx>, sqlx::Error> {
+        set_context(&mut self.tx, Some(user), Some(self.tenant)).await?;
+        let joined = sqlx::query_scalar!(
+            "INSERT INTO memberships (id, tenant_id, user_id) VALUES ($1, $2, $3)
+             ON CONFLICT (tenant_id, user_id) DO UPDATE
+                SET status = 'active', joined_at = now(), last_active_at = NULL,
+                    ended_at = NULL, former_name = NULL, former_email = NULL,
+                    access_version = memberships.access_version + 1, updated_at = now()
+              WHERE memberships.status = 'ended'
+             RETURNING id",
+            membership,
+            self.tenant.0,
+            user.0,
+        )
+        .fetch_optional(&mut *self.tx)
+        .await?;
+        Ok(joined.map(|membership| TenantTx {
+            tx: self.tx,
+            tenant: self.tenant,
+            user,
+            membership,
+            read_only: false,
+        }))
+    }
+}
+
 /// A transaction for background work. It reaches what the person or workspace
 /// that asked for the work could reach.
 ///

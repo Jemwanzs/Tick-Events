@@ -29,8 +29,9 @@ enum Access {
 use Access::{Member, Needs, Public, SignedIn};
 
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
+const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 39] = [
+const ENDPOINTS: [(&str, &str, Access); 50] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -96,24 +97,67 @@ const ENDPOINTS: [(&str, &str, Access); 39] = [
         "/api/v1/workspaces/{workspaceId}/members/{membershipId}/access",
         Needs(Permission::RolesAssign),
     ),
+    (
+        "get",
+        "/api/v1/workspaces/{workspaceId}/members",
+        Needs(Permission::MembersRead),
+    ),
+    (
+        "post",
+        "/api/v1/workspaces/{workspaceId}/members/{membershipId}/suspend",
+        Needs(Permission::MembersSuspend),
+    ),
+    (
+        "post",
+        "/api/v1/workspaces/{workspaceId}/members/{membershipId}/restore",
+        Needs(Permission::MembersSuspend),
+    ),
+    (
+        "post",
+        "/api/v1/workspaces/{workspaceId}/members/{membershipId}/remove",
+        Needs(Permission::MembersRevoke),
+    ),
+    ("post", LEAVE, Member),
+    (
+        "get",
+        "/api/v1/workspaces/{workspaceId}/invitations",
+        Needs(Permission::MembersRead),
+    ),
+    (
+        "post",
+        "/api/v1/workspaces/{workspaceId}/invitations",
+        Needs(Permission::MembersInvite),
+    ),
+    (
+        "post",
+        "/api/v1/workspaces/{workspaceId}/invitations/{invitationId}/resend",
+        Needs(Permission::MembersInvite),
+    ),
+    (
+        "delete",
+        "/api/v1/workspaces/{workspaceId}/invitations/{invitationId}",
+        Needs(Permission::MembersInvite),
+    ),
+    ("post", "/api/v1/invitations/open", Public),
+    ("post", "/api/v1/invitations/accept", SignedIn),
 ];
 
 /// A signed-in person.
-struct Someone {
-    email: &'static str,
-    session: String,
+pub struct Someone {
+    pub email: &'static str,
+    pub session: String,
 }
 
-/// A workspace and the people in it. Members are added past the API, because
-/// invitations come later (P03-M9).
-struct Team {
-    site: Site,
-    id: String,
-    owner: Someone,
+/// A workspace and the people in it. Members are added past the API, which is
+/// faster. `people.rs` invites them.
+pub struct Team {
+    pub site: Site,
+    pub id: String,
+    pub owner: Someone,
 }
 
 impl Team {
-    async fn new() -> Self {
+    pub async fn new() -> Self {
         let site = Site::open().await;
         let owner = someone(&site, "owner@example.test").await;
         let id = create(&site, &owner, "North").await;
@@ -121,7 +165,7 @@ impl Team {
     }
 
     /// Adds a person with these default roles and returns their membership.
-    async fn join(&self, email: &'static str, roles: &[&str]) -> (Someone, String) {
+    pub async fn join(&self, email: &'static str, roles: &[&str]) -> (Someone, String) {
         let person = someone(&self.site, email).await;
         let membership = Uuid::now_v7().to_string();
         let user = self.site.user_id(email).await.0;
@@ -140,21 +184,27 @@ impl Team {
         (person, membership)
     }
 
-    async fn call(&self, who: &Someone, method: Method, path: &str, body: Option<Value>) -> Reply {
+    pub async fn call(
+        &self,
+        who: &Someone,
+        method: Method,
+        path: &str,
+        body: Option<Value>,
+    ) -> Reply {
         let path = format!("workspaces/{}{path}", self.id);
         self.site.call(method, &path, &who.session, body).await
     }
 
-    async fn get(&self, who: &Someone, path: &str) -> Reply {
+    pub async fn get(&self, who: &Someone, path: &str) -> Reply {
         self.call(who, Method::GET, path, None).await
     }
 
-    async fn status(&self, who: &Someone, path: &str) -> StatusCode {
+    pub async fn status(&self, who: &Someone, path: &str) -> StatusCode {
         self.get(who, path).await.status
     }
 
     /// What this person may do now.
-    async fn permissions(&self, who: &Someone) -> Vec<String> {
+    pub async fn permissions(&self, who: &Someone) -> Vec<String> {
         let body = self.get(who, "").await.body;
         let items = body["permissions"].as_array().unwrap().iter();
         items
@@ -162,7 +212,7 @@ impl Team {
             .collect()
     }
 
-    async fn membership_of(&self, who: &Someone) -> String {
+    pub async fn membership_of(&self, who: &Someone) -> String {
         let body = self.get(who, "").await.body;
         body["membershipId"].as_str().unwrap().to_owned()
     }
@@ -172,21 +222,27 @@ impl Team {
         self.call(who, Method::POST, "/roles", Some(body)).await
     }
 
-    async fn custom_role(&self, name: &str, permissions: &[&str]) -> String {
+    pub async fn custom_role(&self, name: &str, permissions: &[&str]) -> String {
         let reply = self.new_role(&self.owner, name, permissions).await;
         assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
         reply.body["id"].as_str().unwrap().to_owned()
     }
 
     /// Gives a member exactly this, with the version they have now.
-    async fn give(&self, who: &Someone, membership: &str, roles: Value, rights: Value) -> Reply {
+    pub async fn give(
+        &self,
+        who: &Someone,
+        membership: &str,
+        roles: Value,
+        rights: Value,
+    ) -> Reply {
         let path = format!("/members/{membership}/access");
         let version = self.get(&self.owner, &path).await.body["version"].clone();
         let body = json!({ "version": version, "roles": roles, "permissions": rights });
         self.call(who, Method::PUT, &path, Some(body)).await
     }
 
-    async fn audit(&self) -> Vec<(String, Value)> {
+    pub async fn audit(&self) -> Vec<(String, Value)> {
         let tenant = TenantId(self.id.parse().unwrap());
         let user = self.site.user_id(self.owner.email).await;
         let mut tx = TenantTx::begin(&self.site.database.pool, user, tenant)
@@ -205,13 +261,13 @@ impl Team {
     }
 }
 
-async fn someone(site: &Site, email: &'static str) -> Someone {
+pub async fn someone(site: &Site, email: &'static str) -> Someone {
     let session = site.member(email).await;
     Someone { email, session }
 }
 
 /// The same person, after giving their password again.
-async fn confirmed(site: &Site, who: &Someone) -> Someone {
+pub async fn confirmed(site: &Site, who: &Someone) -> Someone {
     let body = Some(json!({ "password": PASSWORD }));
     let path = "sessions/current/confirm";
     let reply = site.call(Method::POST, path, &who.session, body).await;
@@ -221,7 +277,7 @@ async fn confirmed(site: &Site, who: &Someone) -> Someone {
     }
 }
 
-async fn create(site: &Site, who: &Someone, name: &str) -> String {
+pub async fn create(site: &Site, who: &Someone, name: &str) -> String {
     let body = Some(json!({ "name": name }));
     let reply = site
         .call(Method::POST, "workspaces", &who.session, body)
@@ -240,11 +296,14 @@ fn right(permission: Permission) -> Value {
 
 /// A body that the endpoint would accept from someone allowed to send it.
 fn body_for(method: &str, path: &str) -> Option<Value> {
-    if method == "get" {
+    let without = ["/restore", "/leave", "/resend"];
+    if ["get", "delete"].contains(&method) || without.iter().any(|end| path.ends_with(end)) {
         return None;
     }
     Some(match path.rsplit('/').next().unwrap() {
         "{workspaceId}" => json!({ "version": 1, "name": "Taken" }),
+        "invitations" => json!({ "email": "new@example.test", "roles": [] }),
+        "suspend" | "remove" => json!({ "reason": null }),
         "roles" => json!({ "name": "Taken", "permissions": [] }),
         "{roleId}" => json!({
             "version": 1, "archived": false, "name": "Taken", "description": "", "permissions": []
@@ -294,6 +353,11 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
     create(&team.site, &stranger, "South").await;
     let (helper, membership) = team.join("helper@example.test", &["support"]).await;
     let custom = team.custom_role("Desk", &[]).await;
+    let body = json!({ "email": "later@example.test", "roles": [] });
+    let invited = team
+        .call(&team.owner, Method::POST, "/invitations", Some(body))
+        .await;
+    let invitation = invited.body["id"].as_str().unwrap().to_owned();
     let before = team.audit().await.len();
     let nobody = Someone {
         email: "",
@@ -303,6 +367,7 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
         path.strip_prefix(INSIDE).map(|rest| {
             rest.replace("{roleId}", &custom)
                 .replace("{membershipId}", &membership)
+                .replace("{invitationId}", &invitation)
         })
     };
 
@@ -323,6 +388,10 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
             (&stranger, (StatusCode::NOT_FOUND, json!("NOT_FOUND"))),
             (&helper, expected_of_helper),
         ] {
+            if path == LEAVE && who.email == helper.email {
+                // Would work. `people.rs` tests it.
+                continue;
+            }
             let body = body_for(method, path);
             let reply = team.call(who, verb.clone(), &address, body).await;
             let found = (reply.status, reply.body["code"].clone());
@@ -330,7 +399,7 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 7);
+    assert_eq!(checked, 16);
     assert_eq!(team.audit().await.len(), before, "nothing was changed");
 
     // The one permission an endpoint names is enough for it, and no other is.
@@ -347,7 +416,9 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
             let body = body_for(method, path).map(|mut body| {
                 if body.get("version").is_some() {
                     body["version"] = json!(-1);
-                } else {
+                } else if body.get("email").is_some() {
+                    body["email"] = json!("");
+                } else if body.get("name").is_some() {
                     body["name"] = json!("");
                 }
                 body
@@ -355,8 +426,11 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
             let verb: Method = method.to_uppercase().parse().unwrap();
             let reply = team.call(&helper, verb, &address, body).await;
             let refused = reply.body["code"] == "NOT_ALLOWED";
-            // Nobody changes their own access, even with the right to assign.
-            let own = needed == Permission::RolesAssign;
+            // The helper asks about their own membership, which nobody changes.
+            let own = matches!(
+                needed,
+                Permission::RolesAssign | Permission::MembersSuspend | Permission::MembersRevoke
+            );
             assert_eq!(
                 refused,
                 permission != needed || own,
@@ -375,6 +449,11 @@ async fn ten_2_records_of_another_workspace_do_not_exist_here() {
     let other = create(&team.site, &south, "South").await;
     let custom = team.custom_role("Desk", &[]).await;
     let membership = team.membership_of(&team.owner).await;
+    let body = json!({ "email": "later@example.test", "roles": [] });
+    let invited = team
+        .call(&team.owner, Method::POST, "/invitations", Some(body))
+        .await;
+    let invitation = invited.body["id"].as_str().unwrap().to_owned();
     let before = team.audit().await.len();
 
     // South's owner asks at their own address for North's records.
@@ -393,6 +472,23 @@ async fn ten_2_records_of_another_workspace_do_not_exist_here() {
         (Method::PUT, format!("/roles/{custom}"), Some(change)),
         (Method::GET, theirs.clone(), None),
         (Method::PUT, theirs, Some(access)),
+        (
+            Method::POST,
+            format!("/members/{membership}/suspend"),
+            Some(json!({})),
+        ),
+        (Method::POST, format!("/members/{membership}/restore"), None),
+        (
+            Method::POST,
+            format!("/members/{membership}/remove"),
+            Some(json!({})),
+        ),
+        (
+            Method::POST,
+            format!("/invitations/{invitation}/resend"),
+            None,
+        ),
+        (Method::DELETE, format!("/invitations/{invitation}"), None),
         (Method::GET, "/members/not-an-id/access".to_owned(), None),
         (Method::GET, "x".to_owned(), None),
     ] {
@@ -407,6 +503,13 @@ async fn ten_2_records_of_another_workspace_do_not_exist_here() {
     });
     let reply = ask(Method::PUT, format!("/members/{own}/access"), Some(body)).await;
     assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
+    for list in ["/members", "/members?status=ended", "/invitations"] {
+        let reply = ask(Method::GET, list.to_owned(), None).await;
+        assert_eq!(reply.status, StatusCode::OK);
+        let text = reply.body.to_string();
+        assert!(!text.contains("owner@example.test"), "{list}");
+        assert!(!text.contains("later@example.test"), "{list}");
+    }
     let roles = ask(Method::GET, "/roles".to_owned(), None).await;
     assert_eq!(roles.status, StatusCode::OK);
     assert!(!roles.body.to_string().contains(&custom));
@@ -434,7 +537,7 @@ async fn a_new_workspace_is_a_draft_with_one_owner() {
             "id": team.id, "name": "Zebra Nights", "status": "draft", "roles": [{ "id": "owner" }]
         })
     );
-    assert_eq!(team.permissions(&team.owner).await.len(), 5);
+    assert_eq!(team.permissions(&team.owner).await.len(), 9);
 
     for (name, problem) in [
         ("  ".to_owned(), "REQUIRED"),
@@ -488,6 +591,10 @@ async fn the_default_roles_allow_what_the_matrix_says() {
         "tenant.roles.create",
         "tenant.roles.update",
         "tenant.roles.assign",
+        "tenant.members.read",
+        "tenant.members.invite",
+        "tenant.members.suspend",
+        "tenant.members.revoke",
     ];
     assert_eq!(team.permissions(&team.owner).await, full);
     for default in DefaultRole::ALL {
@@ -914,6 +1021,21 @@ async fn changing_roles_asks_who_you_are_again() {
         ),
         (Method::PUT, format!("/roles/{role}"), changed),
         (Method::PUT, format!("/members/{membership}/access"), access),
+        (
+            Method::POST,
+            "/invitations".to_owned(),
+            json!({ "email": "new@example.test", "roles": [] }),
+        ),
+        (
+            Method::POST,
+            format!("/members/{membership}/suspend"),
+            json!({}),
+        ),
+        (
+            Method::POST,
+            format!("/members/{membership}/remove"),
+            json!({}),
+        ),
     ];
     for (method, path, body) in &calls {
         for (who, code) in [

@@ -4,6 +4,7 @@ mod accounts;
 mod caller;
 mod health;
 mod middleware;
+mod people;
 pub mod request_id;
 mod status;
 mod system;
@@ -86,6 +87,17 @@ pub struct AppState {
         workspaces::change_role,
         workspaces::member_access,
         workspaces::set_member_access,
+        people::members,
+        people::suspend,
+        people::restore,
+        people::remove,
+        people::leave,
+        people::invitations,
+        people::invite,
+        people::resend,
+        people::revoke_invitation,
+        people::open_invitation,
+        people::accept_invitation,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -182,6 +194,43 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/workspaces/{workspaceId}/members/{membershipId}/access",
             get(workspaces::member_access).put(workspaces::set_member_access),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/members",
+            get(people::members),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/members/{membershipId}/suspend",
+            post(people::suspend),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/members/{membershipId}/restore",
+            post(people::restore),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/members/{membershipId}/remove",
+            post(people::remove),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/leave",
+            post(people::leave),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/invitations",
+            get(people::invitations).post(people::invite),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/invitations/{invitationId}",
+            delete(people::revoke_invitation),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/invitations/{invitationId}/resend",
+            post(people::resend),
+        )
+        .route("/api/v1/invitations/open", post(people::open_invitation))
+        .route(
+            "/api/v1/invitations/accept",
+            post(people::accept_invitation),
         );
 
     // A developer tool. It does not exist in production.

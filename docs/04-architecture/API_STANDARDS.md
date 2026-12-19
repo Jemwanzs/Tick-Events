@@ -16,7 +16,7 @@
 | IDs | Opaque strings |
 | Time | RFC 3339 in UTC; event resources also return their IANA timezone |
 | Money | `{ "amount": 150000, "currency": "KES" }`, with the amount in minor units |
-| Lists | Cursor pagination: `?cursor=&limit=`; maximum 100 |
+| Lists | Pages of 50. The next one is asked for with the id of the last item, as `before` (newest first) or `after`. A name or address is never a cursor |
 | Filtering and sorting | Documented allow-list |
 | Unknown request fields | Rejected |
 | Nulls | Omitted unless null carries meaning |
@@ -96,6 +96,15 @@ Workspaces (P03-M5). The last column is checked on every request; everyone outsi
 | `PUT …/roles/{roleId}` | Changes, archives or restores one | `tenant.roles.update` |
 | `GET …/members/{membershipId}/access` | Shows a member's roles and rights | `tenant.roles.read` |
 | `PUT …/members/{membershipId}/access` | Replaces them | `tenant.roles.assign` |
+| `GET …/members` | The people, 50 at a time. `search`, `status`, `role`, `sort` (`name`, `joined`, `lastActive`) and `after` | `tenant.members.read` |
+| `POST …/members/{membershipId}/suspend`, `/restore` | Keeps someone out for a while, and lets them in again | `tenant.members.suspend` |
+| `POST …/members/{membershipId}/remove` | Ends a membership | `tenant.members.revoke` |
+| `POST …/leave` | Ends one's own. The last owner gets 409 `LAST_OWNER` | Membership |
+| `GET …/invitations` | Invitations, newest first. `status` and `before` | `tenant.members.read` |
+| `POST …/invitations` | Invites an address, offering roles | `tenant.members.invite` |
+| `POST …/invitations/{invitationId}/resend`, `DELETE …/{invitationId}` | Sends it again with a new link; withdraws it | `tenant.members.invite` |
+| `POST /api/v1/invitations/open` | What a link offers: workspace, invited address, end | The link |
+| `POST /api/v1/invitations/accept` | Joins. 403 `OTHER_ADDRESS` for any other account, 409 `ALREADY_MEMBER` | Signed in, and the link |
 
 A test lists every endpoint with who may use it, and fails for one that is missing. Add new ones there (`workspaces.rs`).
 

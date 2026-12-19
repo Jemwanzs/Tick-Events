@@ -25,7 +25,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-ONB-009 | MVP | P05 | [Phase 05 plan](../07-development/PHASE_05_PLAN.md) | – | Planned | – |
 | FR-ONB-010 | MVP | P05 | [Phase 05 plan](../07-development/PHASE_05_PLAN.md) | – | Planned | – |
 | FR-ONB-011 | MVP | P05 | [Phase 05 plan](../07-development/PHASE_05_PLAN.md) | – | Planned | – |
-| FR-USR-001 | MVP | P03 | [Roles](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | – | Planned | – |
+| FR-USR-001 | MVP | P03 | [Roles](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | P03-A9, REG-27, REG-28 | In progress | Invitations and members pass their [tests](../../backend/crates/server/tests/integration/people.rs). Screens in P03-M11 |
 | FR-EVT-001 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-EVT-002 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-EVT-003 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |

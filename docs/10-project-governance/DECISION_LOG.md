@@ -117,6 +117,8 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-164 | Organizer types and requirements | Configured in the console as part of verification (an addition to P04-M6), with versions. Onboarding first offers four groups (individual, registered business, agency, organization or institution, as in IMG-31), then the exact type of P006 §8 inside the group | P05-M2 | Proposed |
 | D-165 | Workspace address | `/o/{slug}`, with the rules in the [plan](../07-development/PHASE_05_PLAN.md#workspace-address-d-165). Free to change until the first event is published | P05-M2 | Proposed |
 | D-166 | Deleting temporary identities | By a job per completed event that locks each identity and checks its other access and holds in one transaction. No foreign key from orders, payments, tickets or admissions to an identity; each business record keeps its own minimal copy. Cleanup records hold counts, never numbers | P06 | Proposed |
+| D-167 | Invitations to a workspace | Valid for 7 days. At most 100 a day from one person, and 5 a day from one person to the same address. The email does not name the workspace: anyone can give one any name, and could otherwise have us send their words to strangers. The page behind the link names it | P03-M9 | Proposed |
+| D-168 | May an owner suspend or remove another owner? | No. An owner's place ends only by their own act: leaving while another owner stays, or handing over (second part of P03-M9). A dispute between owners then goes to Tick'Events staff (P04), instead of to whoever acts first | P03-M9 | Proposed |
 | D-130 | Session limits | Workspace users: 12 hours unused, 7 days at most. Platform staff: 30 minutes and 12 hours | P03 | Approved 2026-12-17 (D-027) |
 
 ## Product, commercial, legal and operational

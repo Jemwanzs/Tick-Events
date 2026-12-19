@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE invitations SET invited_by = $2, sent_at = $3, expires_at = $4, updated_at = now()\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "77b83c7a705e2457ba1dec7ba21d178095d33609d0b768aece9415b9a54f40c1"
+}

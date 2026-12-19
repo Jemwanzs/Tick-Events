@@ -18,6 +18,7 @@ const FOOTER: &str = "This message is about your Tick'Events account.";
 pub struct Letter {
     subject: &'static str,
     parts: Vec<Part>,
+    footer: &'static str,
 }
 
 enum Part {
@@ -34,6 +35,7 @@ impl Letter {
         Self {
             subject,
             parts: Vec::new(),
+            footer: FOOTER,
         }
     }
 
@@ -46,6 +48,13 @@ impl Letter {
     #[must_use]
     pub fn button(mut self, label: &'static str, address: String) -> Self {
         self.parts.push(Part::Button { label, address });
+        self
+    }
+
+    /// Why the person gets this, when it is not about their account.
+    #[must_use]
+    pub fn footer(mut self, footer: &'static str) -> Self {
+        self.footer = footer;
         self
     }
 
@@ -63,7 +72,7 @@ impl Letter {
             Part::Text(text) => text.clone(),
             Part::Button { label, address } => format!("{label}:\n{address}"),
         });
-        let parts: Vec<_> = parts.chain([FOOTER.to_owned()]).collect();
+        let parts: Vec<_> = parts.chain([self.footer.to_owned()]).collect();
         parts.join("\n\n")
     }
 
@@ -87,7 +96,7 @@ impl Letter {
                 }
             })
             .collect();
-        let footer = escape(FOOTER);
+        let footer = escape(self.footer);
         format!(
             r#"<!DOCTYPE html>
 <html lang="en">

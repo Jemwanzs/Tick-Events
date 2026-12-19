@@ -3,10 +3,11 @@
 use std::{sync::Arc, time::Duration};
 
 use sqlx::PgPool;
-use tickevents_accounts::notice::KIND;
+use tickevents_accounts::notice as account;
 use tickevents_core::clock::Clock;
 use tickevents_email::Mailer;
 use tickevents_jobs::Worker;
+use tickevents_workspaces::notice as workspace;
 use tokio::{sync::watch, task::JoinSet};
 
 use crate::{config::WebOrigin, notices::Notices};
@@ -23,10 +24,16 @@ pub fn jobs(pool: PgPool, clock: Arc<dyn Clock>, mailer: Mailer, web_origin: Web
         mailer,
         web_origin,
     });
-    Worker::new(pool, clock).handle(KIND, move |job| {
-        let notices = notices.clone();
-        async move { notices.send(job).await }
-    })
+    let for_workspaces = notices.clone();
+    Worker::new(pool, clock)
+        .handle(account::KIND, move |job| {
+            let notices = notices.clone();
+            async move { notices.send(job).await }
+        })
+        .handle(workspace::KIND, move |job| {
+            let notices = for_workspaces.clone();
+            async move { notices.send_for_workspace(job).await }
+        })
 }
 
 /// Works until told to stop, then finishes the jobs in hand.

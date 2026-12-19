@@ -75,19 +75,19 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 12 | Passwords | P03-M4; P03-M6 | Merged, with a minimum of 12. P004 asks for 15: D-136. Upgrading old hashes: P03-M6 |
 | 13 | Password recovery | P03-M4 | Merged in full |
 | 14 | Session architecture | ADR 0006, P03-M4 | Merged in full |
-| 15 | Session management | P03-M4; "all sessions" in P03-M6; screen in P03-M7 | Merged without place (D-135). Ending a member's sessions as an administrator: P03-M9 |
+| 15 | Session management | P03-M4; "all sessions" in P03-M6; screen in P03-M7 | Merged without place (D-135). Ending a member's sessions as an administrator: P03-M9, second part |
 | 16 | Devices and security preferences | P03-M6; workspace policies later | Planned (D-144). Device-only access and session limits per workspace are prepared, not built |
 | 17 | Two-step sign-in | P03-M6; enforced per workspace in P03-M9, for staff in P03-M10 | Planned |
-| 18 | Membership and its history | P03-M9 | Active and ended merged; the other states planned |
+| 18 | Membership and its history | P03-M9 | Implemented: active, suspended and ended, with reasons and history. "Invited" is the invitation, not a membership |
 | 19 | Workspace switcher | API in P03-M5; screen in P03-M11 | Planned |
 | 20 | Roles, custom roles | P03-M5, D-138 | Planned |
 | 21 | Nine role templates | P03-M5, D-139 | Eight match the approved roles (D-028); one differs |
 | 22 | Permission names | P03-M5 | Planned. Names for later modules are reserved in the documents, not in code |
 | 23 | Roles and permissions screen | P03-M11 | Planned |
-| 24 | Invitations | P03-M9 (moved from P05, D-141) | Planned |
-| 25 | User register | API in P03-M9; screen in P03-M11 (moved from P05, D-141) | Planned |
+| 24 | Invitations | P03-M9 (moved from P05, D-141); screens in P03-M11 | API Implemented |
+| 25 | User register | API in P03-M9; screen in P03-M11 (moved from P05, D-141) | API Implemented, except two-step status (second part of P03-M9) |
 | 26 | Platform owner boundary | P03-M10 (moved from P04, D-141), D-140 | Planned. The console itself stays in P04 |
-| 27 | Ownership protection | P03-M9 | Planned. Approval by a second person for staff changes: P03-M10 |
+| 27 | Ownership protection | P03-M9 | The last owner cannot leave or be removed (Implemented). Transfer: second part. Approval by a second person for staff changes: P03-M10 |
 | 28 | Temporary event personnel | P03-M5 gives role grants an end time; events and gates in P06 and P10 | Planned; no event tables |
 | 29 | Attendee identity | [ATTENDEE_PORTAL](../05-functional-modules/ATTENDEE_PORTAL.md#getting-in), D-229 | Documented; built in P08 |
 | 30 | My Account | P03-M6 (API), P03-M7 (screens) | Planned. Photo waits for file storage in P05; notification preferences wait for optional messages |
@@ -97,7 +97,7 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 34 | Audit trail | P03-M2; each action adds its own | Merged. Failed sign-ins and outcome: D-145 |
 | 35 | Security centre | P03-M11 for a workspace; staff view in P04 | Planned; real figures only |
 | 36 | Authorization in the API | P03-M4 (signed in), P03-M5 (membership, permission, resource) | First half merged |
-| 37 | Abuse prevention | P03-M4; invitations in P03-M9 | Merged for accounts. Trusting the host's address header: GAP-036 |
+| 37 | Abuse prevention | P03-M4; invitations in P03-M9 | Merged for accounts, Implemented for invitations. Trusting the host's address header: GAP-036 |
 | 38 | Privacy | [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md), D-203, D-215 | Documented; needs legal advice. No compliance is claimed |
 | 39 | Mobile-first screens | P03-M7, P03-M11 | Planned, with the P02 components |
 | 40 | Sequence | Amended plan | Mapped to our milestones |

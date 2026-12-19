@@ -41,6 +41,14 @@ pub enum ApiError {
     NotAllowed,
     #[error("This workspace is archived. Nothing in it can be changed")]
     WorkspaceReadOnly,
+    /// The workspace would have nobody left who runs it.
+    #[error("The last owner cannot leave. Close the workspace, or hand it over first")]
+    LastOwner,
+    /// The client offers to sign in with the invited address.
+    #[error("This invitation is for another email address")]
+    OtherAddress,
+    #[error("You are a member of this workspace already")]
+    AlreadyMember,
     #[error("Someone else changed this in the meantime. Load it again")]
     Stale,
     #[error("This page may not make changes here")]
@@ -106,6 +114,9 @@ impl ApiError {
             Self::NotSignedIn => (StatusCode::UNAUTHORIZED, "NOT_SIGNED_IN"),
             Self::NotAllowed => (StatusCode::FORBIDDEN, "NOT_ALLOWED"),
             Self::WorkspaceReadOnly => (StatusCode::CONFLICT, "WORKSPACE_READ_ONLY"),
+            Self::LastOwner => (StatusCode::CONFLICT, "LAST_OWNER"),
+            Self::OtherAddress => (StatusCode::FORBIDDEN, "OTHER_ADDRESS"),
+            Self::AlreadyMember => (StatusCode::CONFLICT, "ALREADY_MEMBER"),
             Self::Stale => (StatusCode::CONFLICT, "STALE_VERSION"),
             Self::OriginNotAllowed => (StatusCode::FORBIDDEN, "ORIGIN_NOT_ALLOWED"),
             Self::TooManyAttempts(_) => (StatusCode::TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS"),

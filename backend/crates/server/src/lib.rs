@@ -8,3 +8,4 @@ mod letter;
 pub mod notices;
 pub mod telemetry;
 pub mod worker;
+mod workspace_notices;

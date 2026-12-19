@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.email, i.status AS \"status!\", i.sent_at, i.expires_at,\n                      CASE m.status WHEN 'ended' THEN m.former_name\n                           ELSE coalesce(u.display_name, concat_ws(' ', u.first_name, u.last_name))\n                           END AS sender\n                 FROM (SELECT id, email, invited_by, sent_at, expires_at,\n                              CASE WHEN status = 'pending' AND expires_at <= $1 THEN 'expired'\n                                   ELSE status END AS status\n                         FROM invitations) i\n                 JOIN memberships m ON m.id = i.invited_by\n                 LEFT JOIN users u ON u.id = m.user_id\n                WHERE ($2::text IS NULL OR i.status = $2) AND ($3::uuid IS NULL OR i.id < $3)\n                ORDER BY i.id DESC LIMIT $4",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "sent_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "sent_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "invitations",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "sender",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Text",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "b3c0c5c1e371535136abf86cb987b14b694b294dc0737c61453d7e5e6dd609fc"
+}

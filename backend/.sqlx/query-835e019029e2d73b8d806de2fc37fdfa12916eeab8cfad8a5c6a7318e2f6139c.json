@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                   SELECT 1 FROM users\n                    WHERE id = $1 AND lower(email) = lower($2) AND status = 'active'\n                      AND email_verified_at IS NOT NULL) AS \"own!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "own!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "835e019029e2d73b8d806de2fc37fdfa12916eeab8cfad8a5c6a7318e2f6139c"
+}

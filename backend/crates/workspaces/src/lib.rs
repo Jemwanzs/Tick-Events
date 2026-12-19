@@ -5,6 +5,9 @@
 //! same check and a lost right ends with the next request.
 
 mod access;
+mod invitation;
+mod member;
+pub mod notice;
 mod permission;
 mod role;
 
@@ -23,10 +26,18 @@ use time::Duration;
 use uuid::Uuid;
 
 pub use access::{Grant, MemberAccess, NewAccess, Right, RoleId};
+pub use invitation::{
+    INVITED, Invitation, InvitationState, NewInvitation, OpenInvitation, add_link,
+};
+pub use member::{Member, MemberFilter, MemberState, Order};
 pub use permission::{DefaultRole, Permission};
 pub use role::{Custom, NewRole, Role, RoleChange};
 
 use access::Access;
+use notice::Notice;
+
+/// Entries in one page of any list here.
+pub const PAGE: usize = 50;
 
 /// Workspaces are free to create, so this only stops a runaway script.
 const CREATE: Quota = Quota {
@@ -48,6 +59,17 @@ pub enum WorkspaceError {
     NotConfirmed,
     #[error("The workspace is archived")]
     ReadOnly,
+    /// Nobody would be left to run the workspace.
+    #[error("The last owner stays")]
+    LastOwner,
+    /// Unknown, used, withdrawn or too old, or its sender may no longer invite.
+    #[error("The invitation does not work")]
+    LinkNotValid,
+    /// The invitation is for an address that is not the person's.
+    #[error("The invitation is for someone else")]
+    OtherAddress,
+    #[error("Already a member")]
+    AlreadyMember,
     /// Someone else changed it since it was read.
     #[error("Changed in the meantime")]
     Stale,
@@ -144,7 +166,7 @@ impl Workspaces {
     ) -> Result<(TenantTx, Access), WorkspaceError> {
         let mut tx = TenantTx::begin(&self.pool, actor.user, tenant).await?;
         let membership = tx.membership();
-        let access = Access::load(&mut tx, membership, self.clock.now()).await?;
+        let access = Access::load(tx.connection(), membership, self.clock.now()).await?;
         if let Need::Permission(permission) = need {
             if !access.allows(permission) {
                 return Err(WorkspaceError::NotAllowed);
@@ -162,11 +184,7 @@ impl Workspaces {
     /// Creates a workspace as a draft, owned by the person who asks.
     pub async fn create(&self, actor: Actor, name: &str) -> Result<Uuid, WorkspaceError> {
         let name = checked_name(name, 200)?;
-        let subject = actor.user.0.to_string();
-        let taken = self.limiter.take(CREATE, &subject, self.clock.now()).await;
-        if let Decision::Refused { retry_after } = taken? {
-            return Err(WorkspaceError::TooMany(retry_after));
-        }
+        self.use_quota(CREATE, &actor.user.0.to_string()).await?;
         let tenant = TenantId(self.ids.next_id());
         let membership = self.ids.next_id();
         let mut tx = TenantTx::create(&self.pool, actor.user, tenant, membership, name).await?;
@@ -237,14 +255,19 @@ impl Workspaces {
         )
         .fetch_one(tx.connection())
         .await?;
-        Ok(Workspace {
+        let workspace = Workspace {
             id: tenant.0,
             name: row.name,
             status: row.status,
             version: row.version,
             membership: tx.membership(),
             permissions: access.permissions(),
-        })
+        };
+        if !tx.is_read_only() {
+            member::seen(&mut tx, self.clock.now()).await?;
+            tx.commit().await?;
+        }
+        Ok(workspace)
     }
 
     pub async fn rename(
@@ -282,6 +305,23 @@ impl Workspaces {
         record(&mut tx, renamed).await?;
         tx.commit().await?;
         Ok(())
+    }
+
+    async fn use_quota(&self, quota: Quota, subject: &str) -> Result<(), WorkspaceError> {
+        match self.limiter.take(quota, subject, self.clock.now()).await? {
+            Decision::Allowed => Ok(()),
+            Decision::Refused { retry_after } => Err(WorkspaceError::TooMany(retry_after)),
+        }
+    }
+
+    async fn notify(
+        &self,
+        tx: &mut TenantTx,
+        actor: Actor,
+        notice: Notice,
+    ) -> Result<(), sqlx::Error> {
+        let (id, now) = (self.ids.next_id(), self.clock.now());
+        notice::queue(tx.connection(), notice, id, now, actor.request_id).await
     }
 
     fn event(

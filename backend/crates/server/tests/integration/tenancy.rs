@@ -141,6 +141,9 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
          UNION ALL
          SELECT tablename || ': policy ' || policyname || ' does not check the tenant' FROM pg_policies
           WHERE schemaname = 'public' AND tablename <> ALL ($3)
+            -- Whoever holds a link may look up the one row that matches it.
+            AND NOT (tablename = 'invitation_links' AND cmd = 'SELECT'
+                     AND qual = '(secret_hash = current_secret())')
             -- The queue works for every tenant, and only in its own transactions.
             AND NOT (tablename = 'jobs' AND qual = 'is_worker()' AND cmd <> 'INSERT')
             AND (coalesce(qual, with_check) NOT LIKE '%current_tenant_id()%'
@@ -148,6 +151,11 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
          UNION ALL
          SELECT tablename || ': policy ' || policyname || ' does not check the person' FROM pg_policies
           WHERE schemaname = 'public' AND tablename = ANY ($3)
+            -- The people of the open workspace see each other, while they belong to it.
+            AND NOT (tablename = 'users' AND policyname = 'fellow_members' AND cmd = 'SELECT'
+                     AND qual LIKE '%m.tenant_id = current_tenant_id()%'
+                     AND qual LIKE '%m.user_id = users.id%'
+                     AND qual LIKE '%''active''%' AND qual NOT LIKE '%''ended''%')
             -- Before anyone is signed in, a transaction may look up the one row that
             -- matches what it was given. The worker clears what has expired.
             AND NOT (cmd = 'SELECT' AND (tablename, qual) IN (
