@@ -41,6 +41,12 @@ pub enum ApiError {
     NotAllowed,
     #[error("This workspace is archived. Nothing in it can be changed")]
     WorkspaceReadOnly,
+    /// The client leads to the account's own security page.
+    #[error("This workspace asks its members for two-step sign-in. Turn it on first")]
+    SecondStepRequired,
+    /// Such as archiving a draft.
+    #[error("The workspace cannot go from its state to that one")]
+    WrongState,
     /// The workspace would have nobody left who runs it.
     #[error("The last owner cannot leave. Close the workspace, or hand it over first")]
     LastOwner,
@@ -114,6 +120,8 @@ impl ApiError {
             Self::NotSignedIn => (StatusCode::UNAUTHORIZED, "NOT_SIGNED_IN"),
             Self::NotAllowed => (StatusCode::FORBIDDEN, "NOT_ALLOWED"),
             Self::WorkspaceReadOnly => (StatusCode::CONFLICT, "WORKSPACE_READ_ONLY"),
+            Self::SecondStepRequired => (StatusCode::FORBIDDEN, "SECOND_STEP_REQUIRED"),
+            Self::WrongState => (StatusCode::CONFLICT, "WRONG_STATE"),
             Self::LastOwner => (StatusCode::CONFLICT, "LAST_OWNER"),
             Self::OtherAddress => (StatusCode::FORBIDDEN, "OTHER_ADDRESS"),
             Self::AlreadyMember => (StatusCode::CONFLICT, "ALREADY_MEMBER"),

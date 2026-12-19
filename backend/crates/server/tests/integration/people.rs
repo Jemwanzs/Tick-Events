@@ -401,7 +401,7 @@ async fn invitations_are_limited() {
 async fn suspending_pauses_and_removing_ends_a_membership() {
     let team = Team::new().await;
     let (helper, id) = team.join("helper@example.test", &["administrator"]).await;
-    assert_eq!(team.permissions(&helper).await.len(), 9);
+    assert_eq!(team.permissions(&helper).await.len(), 12);
     let act = |what: &'static str| team.act(&team.owner, &id, what);
 
     assert_eq!(act("suspend").await.status, StatusCode::NO_CONTENT);
@@ -420,7 +420,7 @@ async fn suspending_pauses_and_removing_ends_a_membership() {
     assert_eq!(team.status(&team.owner, &path).await, StatusCode::OK);
 
     assert_eq!(act("restore").await.status, StatusCode::NO_CONTENT);
-    assert_eq!(team.permissions(&helper).await.len(), 9, "as before");
+    assert_eq!(team.permissions(&helper).await.len(), 12, "as before");
     assert_eq!(refusal(&act("restore").await), (409, "STALE_VERSION"));
     assert!(team.site.mail().await[0].contains("again, with the roles"));
 
@@ -552,7 +552,7 @@ async fn anyone_may_leave_except_the_last_owner() {
         &second
     };
     assert_eq!(refusal(&team.leave(last).await), (409, "LAST_OWNER"));
-    assert_eq!(team.permissions(last).await.len(), 9);
+    assert_eq!(team.permissions(last).await.len(), 12);
     team.site.close().await;
 }
 

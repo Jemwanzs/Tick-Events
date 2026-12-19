@@ -1,0 +1,109 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH people AS (\n                   SELECT p.*,\n                          CASE $1 WHEN 'joined' THEN -extract(epoch FROM p.joined_at)\n                                  WHEN 'last_active' THEN coalesce(-extract(epoch FROM p.last_active_at), 0)\n                                  ELSE 0 END AS first_key,\n                          CASE $1 WHEN 'name' THEN lower(p.name) ELSE '' END AS second_key\n                     FROM (SELECT m.id, m.status, m.joined_at, m.last_active_at, m.ended_at,\n                                  member_name(m, u) AS name, u.has_second_step,\n                                  CASE m.status WHEN 'ended' THEN m.former_email ELSE u.email END AS email\n                             FROM memberships m LEFT JOIN users u ON u.id = m.user_id) p\n               )\n               SELECT id, status, joined_at, last_active_at, ended_at, name, email,\n                      has_second_step AS \"has_second_step?\"\n                 FROM people\n                WHERE CASE WHEN $2::text IS NULL THEN status <> 'ended' ELSE status = $2 END\n                  AND ($3::text IS NULL\n                       OR strpos(lower(name), lower($3)) > 0 OR strpos(lower(email), lower($3)) > 0)\n                  AND (num_nonnulls($4::text, $5::uuid) = 0 OR EXISTS (\n                       SELECT 1 FROM membership_roles r\n                        WHERE r.membership_id = people.id AND (r.role = $4 OR r.role_id = $5)\n                          AND (r.expires_at IS NULL OR r.expires_at > $6)))\n                  AND ($7::uuid IS NULL OR (first_key, second_key, id) >\n                       (SELECT first_key, second_key, id FROM people WHERE id = $7))\n                ORDER BY first_key, second_key, id\n                LIMIT $8",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "joined_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "joined_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "last_active_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "last_active_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "ended_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "ended_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "email",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "has_second_step?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "has_second_step"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "5e77451fd73a60638ef5efb3fdf6823a32a02aba9528f3532a1a1b66a609fdfb"
+}

@@ -30,6 +30,8 @@ pub struct SignedIn {
     pub session: Uuid,
     /// Whether they showed who they are within [`CONFIRMED`].
     pub confirmed: bool,
+    /// When they last did: at sign-in, or since.
+    pub confirmed_at: OffsetDateTime,
 }
 
 impl SignedIn {
@@ -121,6 +123,7 @@ impl Accounts {
             user,
             session: row.id,
             confirmed: now - row.confirmed_at < CONFIRMED,
+            confirmed_at: row.confirmed_at,
         }))
     }
 

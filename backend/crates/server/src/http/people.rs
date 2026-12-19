@@ -65,6 +65,10 @@ pub(super) struct Member {
     #[schema(example = "active")]
     status: String,
     roles: Vec<OwnRole>,
+    /// Whether they have two-step sign-in. Only with `tenant.security.read`, and not
+    /// for someone who has left.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    second_step: Option<bool>,
     #[serde(with = "time::serde::rfc3339")]
     joined_at: OffsetDateTime,
     /// To the hour. Absent for someone who never opened the workspace.
@@ -229,6 +233,7 @@ pub(super) async fn members(
                 email: member.email,
                 status: member.status,
                 roles: member.roles.into_iter().map(OwnRole::from).collect(),
+                second_step: member.second_step,
                 joined_at: member.joined_at,
                 last_active_at: member.last_active_at,
                 ended_at: member.ended_at,

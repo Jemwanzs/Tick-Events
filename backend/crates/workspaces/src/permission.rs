@@ -14,10 +14,13 @@ pub enum Permission {
     /// Suspending, and restoring as well.
     MembersSuspend,
     MembersRevoke,
+    AuditRead,
+    SecurityRead,
+    SecurityUpdate,
 }
 
 impl Permission {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 12] = [
         Self::SettingsUpdate,
         Self::RolesRead,
         Self::RolesCreate,
@@ -27,6 +30,9 @@ impl Permission {
         Self::MembersInvite,
         Self::MembersSuspend,
         Self::MembersRevoke,
+        Self::AuditRead,
+        Self::SecurityRead,
+        Self::SecurityUpdate,
     ];
 
     pub fn name(self) -> &'static str {
@@ -40,6 +46,9 @@ impl Permission {
             Self::MembersInvite => "tenant.members.invite",
             Self::MembersSuspend => "tenant.members.suspend",
             Self::MembersRevoke => "tenant.members.revoke",
+            Self::AuditRead => "tenant.audit.read",
+            Self::SecurityRead => "tenant.security.read",
+            Self::SecurityUpdate => "tenant.security.update",
         }
     }
 
@@ -50,28 +59,35 @@ impl Permission {
     /// Whether using it changes something. An archived workspace allows no change.
     pub(crate) fn changes(self) -> bool {
         match self {
-            Self::RolesRead | Self::MembersRead => false,
+            Self::RolesRead | Self::MembersRead | Self::AuditRead | Self::SecurityRead => false,
             Self::SettingsUpdate
             | Self::RolesCreate
             | Self::RolesUpdate
             | Self::RolesAssign
             | Self::MembersInvite
             | Self::MembersSuspend
-            | Self::MembersRevoke => true,
+            | Self::MembersRevoke
+            | Self::SecurityUpdate => true,
         }
     }
 
-    /// Whether using it decides who is in and what they may do. A session left open must not
-    /// be enough for that, so the person confirms who they are first.
+    /// Whether using it decides who is in, what they may do, or how the workspace is
+    /// protected. A session left open must not be enough for that, so the person
+    /// confirms who they are first.
     pub(crate) fn is_sensitive(self) -> bool {
         match self {
-            Self::SettingsUpdate | Self::RolesRead | Self::MembersRead => false,
+            Self::SettingsUpdate
+            | Self::RolesRead
+            | Self::MembersRead
+            | Self::AuditRead
+            | Self::SecurityRead => false,
             Self::RolesCreate
             | Self::RolesUpdate
             | Self::RolesAssign
             | Self::MembersInvite
             | Self::MembersSuspend
-            | Self::MembersRevoke => true,
+            | Self::MembersRevoke
+            | Self::SecurityUpdate => true,
         }
     }
 }

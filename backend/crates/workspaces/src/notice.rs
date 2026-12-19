@@ -30,6 +30,24 @@ pub enum Notice {
     MemberRemoved {
         membership: Uuid,
     },
+    MemberSignedOut {
+        membership: Uuid,
+    },
+    /// An owner offers this member ownership.
+    OwnershipOffered {
+        membership: Uuid,
+    },
+    /// This member is an owner now.
+    OwnershipTaken {
+        membership: Uuid,
+    },
+    /// Someone else became an owner, for everyone who was one until then.
+    OwnerAdded {
+        membership: Uuid,
+    },
+    WorkspaceClosed {
+        membership: Uuid,
+    },
 }
 
 /// Saves the notice with the caller's change.

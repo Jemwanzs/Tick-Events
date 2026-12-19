@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE memberships m\n                SET status = 'ended', ended_at = $2, former_email = u.email,\n                    former_name = member_name(m, u),\n                    access_version = m.access_version + 1, updated_at = now()\n               FROM users u\n              WHERE m.id = $1 AND u.id = m.user_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "228a61201de89f117c964eb71329ffb1baf847139889b8bbb847a6209a347ed8"
+}

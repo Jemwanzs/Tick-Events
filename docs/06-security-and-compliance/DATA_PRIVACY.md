@@ -36,7 +36,7 @@ Attendance itself can reveal sensitive facts, for example at a religious, politi
 3. **No personal data in QR codes, links or logs.**
 4. **Separate consent.** Marketing consent is optional, unticked and recorded with its wording.
 5. **Group buyers** give other people's data, so each assignee receives a notice.
-6. **Organizer isolation.** One organizer never learns about a person's other events.
+6. **Organizer isolation.** One organizer never learns about a person's other events. A workspace also never sees its members' devices, sessions or failed sign-ins; those who look after its security see only whether a member has two-step sign-in (D-171, D-172).
 7. **Temporary attendee identities.** Attendees prove a mobile number per event and keep no account. Their identity is deleted when no event needs it, and business records never depend on it. What is deleted when is in [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#what-is-deleted-and-when-d-242-p006-36-to-39) (P006, D-242).
 
 ## Retention (Proposed, D-215)

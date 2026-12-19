@@ -8,6 +8,7 @@ mod audit;
 mod common;
 mod database;
 mod devices;
+mod governance;
 mod http;
 mod jobs;
 mod limits;

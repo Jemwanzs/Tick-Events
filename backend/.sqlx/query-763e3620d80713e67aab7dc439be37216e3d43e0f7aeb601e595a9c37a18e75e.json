@@ -1,0 +1,80 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.status, t.name, t.status AS workspace, coalesce(m.former_email, u.email) AS email,\n                  EXISTS (SELECT 1 FROM membership_roles r\n                           WHERE r.membership_id = m.id AND r.role = 'administrator') AS \"administrator!\",\n                  EXISTS (SELECT 1 FROM membership_roles r\n                           WHERE r.membership_id = m.id AND r.role = 'owner') AS \"owner!\",\n                  EXISTS (SELECT 1 FROM ownership_offers o\n                           WHERE o.to_membership_id = m.id AND o.status = 'pending') AS \"offered!\"\n             FROM memberships m\n             JOIN tenants t ON t.id = m.tenant_id\n             LEFT JOIN users u ON u.id = m.user_id\n            WHERE m.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tenants",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "workspace",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "tenants",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "email",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "administrator!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "owner!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "offered!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "763e3620d80713e67aab7dc439be37216e3d43e0f7aeb601e595a9c37a18e75e"
+}

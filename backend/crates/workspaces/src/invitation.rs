@@ -226,9 +226,7 @@ impl Workspaces {
         let (mut tx, _) = self.open(actor, tenant, need).await?;
         let rows = sqlx::query!(
             r#"SELECT i.id, i.email, i.status AS "status!", i.sent_at, i.expires_at,
-                      CASE m.status WHEN 'ended' THEN m.former_name
-                           ELSE coalesce(u.display_name, concat_ws(' ', u.first_name, u.last_name))
-                           END AS sender
+                      member_name(m, u) AS sender
                  FROM (SELECT id, email, invited_by, sent_at, expires_at,
                               CASE WHEN status = 'pending' AND expires_at <= $1 THEN 'expired'
                                    ELSE status END AS status

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE memberships SET access_version = access_version + 1, updated_at = now()\n              WHERE id = ANY ($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5959d78213204932f96b9fb948e58b0f8455b6815b41a1d4bf2be72b4515bc67"
+}

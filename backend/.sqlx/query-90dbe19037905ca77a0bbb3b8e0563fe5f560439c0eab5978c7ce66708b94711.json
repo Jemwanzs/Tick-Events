@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id FROM membership_roles r\n           JOIN memberships m ON m.tenant_id = r.tenant_id AND m.id = r.membership_id\n           JOIN users u ON u.id = m.user_id\n          WHERE r.role = 'owner' AND m.status = 'active' AND u.status = 'active'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "90dbe19037905ca77a0bbb3b8e0563fe5f560439c0eab5978c7ce66708b94711"
+}

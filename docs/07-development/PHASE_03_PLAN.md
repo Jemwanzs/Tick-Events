@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 merged (pull requests #27 and #29). P03-M9 part 1 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 merged (pull requests #27 and #29). P03-M9 part 1 merged (pull request #30), part 2 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -239,6 +239,15 @@ The moves are enforced by the database (P03-M5). Until a workspace can be opened
 - When a membership ends, the workspace keeps the name and address as they were at that moment. It sees nothing the person changes afterwards. When this is removed is open (GAP-047).
 - The register shows no "email confirmed": only a confirmed address can join. Whether a member has two-step sign-in follows in the second part, for those with `tenant.security.read`. "Last active" is exact to the hour.
 - Members are told by email when they are suspended, restored or removed, and when they become or stop being an administrator. Smaller changes of roles are not emailed.
+
+Second part:
+
+- Ownership moves only when an owner offers it and the member accepts (D-169). Everything that changes who owns a workspace holds the workspace still first, so an owner always remains, whatever happens at the same moment.
+- Archiving, reopening and closing are the owner's moves (D-170). The database refuses the application every other move, such as opening a draft or lifting a suspension. Those are for staff (P04).
+- A workspace can require two-step sign-in (D-171). `users.has_second_step` says whether someone has it. A trigger keeps it equal to `user_factors`, which a workspace cannot reach.
+- Signing out a member ends their way into that workspace only (D-172). The right is the one for suspending.
+- The history shows each record with the names of who did it and whom it was about, 50 at a time, and can be limited to one member.
+- P004 §35 also names active sessions, recognized devices and failed sign-ins. They belong to a person's account, so a workspace sees none of them. Each person sees their own (P03-M6).
 
 ### Added acceptance criteria
 

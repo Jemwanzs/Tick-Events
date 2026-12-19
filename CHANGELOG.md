@@ -25,6 +25,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Two-step sign-in with an authenticator app and recovery codes, confirming identity before sensitive changes, and changing the password. In the API only.
 - A person's names and preferences, changing the email address, staying signed in, known devices, signing out everywhere and recent account activity. Emails now also have an HTML part. In the API only.
 - Inviting people to a workspace by email, a register of its people, and suspending, restoring, removing and leaving. In the API only.
+- Handing a workspace over to another member, archiving, reopening and closing it, its history, required two-step sign-in, and signing a member out of it. In the API only.
 
 ### Fixed
 

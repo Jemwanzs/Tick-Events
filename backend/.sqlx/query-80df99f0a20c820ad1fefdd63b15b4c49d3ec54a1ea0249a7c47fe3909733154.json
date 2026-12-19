@@ -1,0 +1,80 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.id, o.to_membership_id, o.stays, o.expires_at,\n                      member_name(f, fu) AS from_name, member_name(t, tu) AS to_name\n                 FROM ownership_offers o\n                 JOIN memberships f ON f.id = o.from_membership_id\n                 LEFT JOIN users fu ON fu.id = f.user_id\n                 JOIN memberships t ON t.id = o.to_membership_id\n                 LEFT JOIN users tu ON tu.id = t.user_id\n                WHERE o.status = 'pending' AND o.expires_at > $1\n                  AND ($2 OR o.to_membership_id = $3)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ownership_offers",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "to_membership_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ownership_offers",
+            "name": "to_membership_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "stays",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "ownership_offers",
+            "name": "stays"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ownership_offers",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "from_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "to_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Bool",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "80df99f0a20c820ad1fefdd63b15b4c49d3ec54a1ea0249a7c47fe3909733154"
+}

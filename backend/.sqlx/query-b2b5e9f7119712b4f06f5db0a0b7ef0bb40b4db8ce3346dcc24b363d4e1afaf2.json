@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.signed_out_at,\n                      t.second_step_required AND NOT u.has_second_step AS \"lacks_second_step!\"\n                 FROM memberships m\n                 JOIN tenants t ON t.id = m.tenant_id\n                 JOIN users u ON u.id = m.user_id\n                WHERE m.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "signed_out_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "signed_out_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "lacks_second_step!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      null
+    ]
+  },
+  "hash": "b2b5e9f7119712b4f06f5db0a0b7ef0bb40b4db8ce3346dcc24b363d4e1afaf2"
+}

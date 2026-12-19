@@ -68,6 +68,8 @@ Signing in comes before any of these. It uses `LookupTx`, which sees only the on
 
 Accepting an invitation is the one way into a workspace for someone who is not a member yet. `InvitedTx` finds the workspace by the hash of the link and opens it for that one purpose. The `workspaces` crate checks the invitation, its sender and the person's confirmed address before `join` makes them a member.
 
+An archived workspace opens in a transaction that the database keeps read only. `begin_even_archived` is the one exception, used only to reopen or close it. A trigger on `tenants` lets the application make only the moves that belong to an owner (D-170).
+
 People see each other's accounts only through a workspace they share. The policy `fellow_members` on `users` shows the open workspace its active and suspended members. When a membership ends, the workspace keeps a copy of the name and address, and sees nothing else of that person from then on.
 
 ## Beyond the database

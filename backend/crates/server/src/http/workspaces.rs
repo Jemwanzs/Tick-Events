@@ -65,6 +65,7 @@ pub(super) fn actor(person: SignedIn) -> Actor {
     Actor {
         user: person.user,
         confirmed: person.confirmed,
+        confirmed_at: person.confirmed_at,
         request_id: request_id::current(),
     }
 }
@@ -553,7 +554,9 @@ impl From<WorkspaceError> for ApiError {
             WorkspaceError::NotFound => Self::NotFound,
             WorkspaceError::NotAllowed => Self::NotAllowed,
             WorkspaceError::NotConfirmed => Self::NotConfirmed,
+            WorkspaceError::SecondStepRequired => Self::SecondStepRequired,
             WorkspaceError::ReadOnly => Self::WorkspaceReadOnly,
+            WorkspaceError::WrongState => Self::WrongState,
             WorkspaceError::LastOwner => Self::LastOwner,
             WorkspaceError::LinkNotValid => Self::LinkNotValid,
             WorkspaceError::OtherAddress => Self::OtherAddress,
