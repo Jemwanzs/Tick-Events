@@ -2,6 +2,7 @@
 
 mod accounts;
 mod caller;
+mod governance;
 mod health;
 mod middleware;
 mod people;
@@ -98,6 +99,17 @@ pub struct AppState {
         people::revoke_invitation,
         people::open_invitation,
         people::accept_invitation,
+        governance::ownership,
+        governance::offer_ownership,
+        governance::accept_ownership,
+        governance::end_ownership_offer,
+        governance::archive,
+        governance::reopen,
+        governance::close,
+        governance::security,
+        governance::change_security,
+        governance::sign_out_member,
+        governance::audit,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -226,6 +238,42 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/workspaces/{workspaceId}/invitations/{invitationId}/resend",
             post(people::resend),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/ownership",
+            get(governance::ownership).post(governance::offer_ownership),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/ownership/{offerId}",
+            delete(governance::end_ownership_offer),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/ownership/{offerId}/accept",
+            post(governance::accept_ownership),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/archive",
+            post(governance::archive),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/reopen",
+            post(governance::reopen),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/close",
+            post(governance::close),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/security",
+            get(governance::security).put(governance::change_security),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/members/{membershipId}/sign-out",
+            post(governance::sign_out_member),
+        )
+        .route(
+            "/api/v1/workspaces/{workspaceId}/audit",
+            get(governance::audit),
         )
         .route("/api/v1/invitations/open", post(people::open_invitation))
         .route(

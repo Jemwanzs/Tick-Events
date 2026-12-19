@@ -444,7 +444,11 @@ pub(crate) fn columns(role: RoleId) -> (Option<&'static str>, Option<Uuid>) {
     }
 }
 
-async fn remove(tx: &mut TenantTx, membership: Uuid, right: Right) -> Result<(), sqlx::Error> {
+pub(crate) async fn remove(
+    tx: &mut TenantTx,
+    membership: Uuid,
+    right: Right,
+) -> Result<(), sqlx::Error> {
     match right {
         Right::Role(role) => {
             let (key, id) = columns(role);

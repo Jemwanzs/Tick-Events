@@ -8,8 +8,10 @@ mod access;
 mod invitation;
 mod member;
 pub mod notice;
+mod ownership;
 mod permission;
 mod role;
+mod security;
 
 use std::sync::Arc;
 
@@ -22,7 +24,7 @@ use tickevents_core::{
 };
 use tickevents_limits::{Decision, Limiter, Quota};
 use tickevents_tenancy::{AccessError, TenantTx, UserTx};
-use time::Duration;
+use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
 pub use access::{Grant, MemberAccess, NewAccess, Right, RoleId};
@@ -30,8 +32,10 @@ pub use invitation::{
     INVITED, Invitation, InvitationState, NewInvitation, OpenInvitation, add_link,
 };
 pub use member::{Member, MemberFilter, MemberState, Order};
+pub use ownership::{Move, OFFERED, Offer};
 pub use permission::{DefaultRole, Permission};
 pub use role::{Custom, NewRole, Role, RoleChange};
+pub use security::{Record, Security, Who};
 
 use access::Access;
 use notice::Notice;
@@ -57,8 +61,14 @@ pub enum WorkspaceError {
     /// The right is there, and the person must first show who they are again.
     #[error("Identity must be confirmed")]
     NotConfirmed,
+    /// The workspace asks its members for two-step sign-in, and the person has none.
+    #[error("Two-step sign-in is needed")]
+    SecondStepRequired,
     #[error("The workspace is archived")]
     ReadOnly,
+    /// No such move from the state that the workspace is in.
+    #[error("Not possible in this state")]
+    WrongState,
     /// Nobody would be left to run the workspace.
     #[error("The last owner stays")]
     LastOwner,
@@ -97,6 +107,8 @@ pub struct Actor {
     pub user: UserId,
     /// Whether they showed who they are in the last minutes.
     pub confirmed: bool,
+    /// When they last did.
+    pub confirmed_at: OffsetDateTime,
     pub request_id: Option<Uuid>,
 }
 
@@ -164,9 +176,8 @@ impl Workspaces {
         tenant: TenantId,
         need: Need,
     ) -> Result<(TenantTx, Access), WorkspaceError> {
-        let mut tx = TenantTx::begin(&self.pool, actor.user, tenant).await?;
-        let membership = tx.membership();
-        let access = Access::load(tx.connection(), membership, self.clock.now()).await?;
+        let tx = TenantTx::begin(&self.pool, actor.user, tenant).await?;
+        let (tx, access) = self.enter(actor, tx).await?;
         if let Need::Permission(permission) = need {
             if !access.allows(permission) {
                 return Err(WorkspaceError::NotAllowed);
@@ -178,6 +189,39 @@ impl Workspaces {
                 return Err(WorkspaceError::NotConfirmed);
             }
         }
+        Ok((tx, access))
+    }
+
+    /// What holds for every member before anything else: whether they were signed out
+    /// since they last showed who they are, and whether they sign in as safely as the
+    /// workspace asks.
+    async fn enter(
+        &self,
+        actor: Actor,
+        mut tx: TenantTx,
+    ) -> Result<(TenantTx, Access), WorkspaceError> {
+        let membership = tx.membership();
+        let rules = sqlx::query!(
+            r#"SELECT m.signed_out_at,
+                      t.second_step_required AND NOT u.has_second_step AS "lacks_second_step!"
+                 FROM memberships m
+                 JOIN tenants t ON t.id = m.tenant_id
+                 JOIN users u ON u.id = m.user_id
+                WHERE m.id = $1"#,
+            membership,
+        )
+        .fetch_one(tx.connection())
+        .await?;
+        if rules
+            .signed_out_at
+            .is_some_and(|signed_out| actor.confirmed_at <= signed_out)
+        {
+            return Err(WorkspaceError::NotConfirmed);
+        }
+        if rules.lacks_second_step {
+            return Err(WorkspaceError::SecondStepRequired);
+        }
+        let access = Access::load(tx.connection(), membership, self.clock.now()).await?;
         Ok((tx, access))
     }
 

@@ -60,6 +60,12 @@ To replace the key: put the new one first, keep the old one after a comma, and r
 
 **Invitations.** The link holds 32 random bytes after `#`, and the database holds only their hash. It works once, for 7 days, and only until it is withdrawn or sent again. It is not enough by itself: the person must be signed in with the invited address as their confirmed one. Their sender must still be an active member with the right to invite and to give every role offered; both are held still while someone joins. One answer, `LINK_NOT_VALID`, covers every reason a link fails. The email does not name the workspace (D-167).
 
+**Ownership.** An owner offers, a member accepts, and both confirm who they are. Accepting checks again that the one who offered is still an active owner. Offering, accepting and leaving hold the workspace still, so two of them at once cannot leave it without an owner (D-169).
+
+**Two-step sign-in in a workspace.** When a workspace requires it, every request there checks it, so turning it off stops a member at once (D-171). A workspace can see whether a member has it, never the secret, its age or the recovery codes.
+
+**Signing out a member.** The membership keeps the moment. A session that confirmed who the person is before that moment does not open the workspace until it confirms again (D-172). A copied session is therefore worth nothing there without the password.
+
 **Members who are suspended or removed** are stopped at their next request, because membership is read again each time. Their own account and other workspaces are not affected.
 
 **Someone who has lost both phone and recovery codes** cannot get in. Staff help them in P04, with a check of who they are.
@@ -137,6 +143,7 @@ An attempt counts before its outcome is known, so parallel requests cannot pass 
 | The password asked for again in a session | One account | As the first row |
 | Creating a workspace | One person | 10 a day |
 | Sending invitations | One person | 100 a day, of which 5 to the same address, and 5 repeats of one invitation (D-167) |
+| Offering ownership | One person | 10 a day (D-169) |
 | Opening an invitation | One network address, or the person accepting | 300 an hour |
 
 The waits that a stranger can cause for someone else are short on purpose. A constant attack can still make the owner wait up to a minute at a time; recovery by email stays open and clears the wait. A refusal is a 429 with `Retry-After`, the same with and without an account.

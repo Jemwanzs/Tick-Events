@@ -100,6 +100,22 @@ impl TenantTx {
     /// access ends with the next request. Suspended and closed workspaces do not
     /// open. In an archived one the database refuses every change.
     pub async fn begin(pool: &PgPool, user: UserId, tenant: TenantId) -> Result<Self, AccessError> {
+        let mut open = Self::begin_even_archived(pool, user, tenant).await?;
+        if open.read_only {
+            sqlx::query("SET TRANSACTION READ ONLY")
+                .execute(&mut *open.tx)
+                .await?;
+        }
+        Ok(open)
+    }
+
+    /// Like [`TenantTx::begin`], but an archived workspace takes changes. Use it only
+    /// to bring one out of the archive or to close it.
+    pub async fn begin_even_archived(
+        pool: &PgPool,
+        user: UserId,
+        tenant: TenantId,
+    ) -> Result<Self, AccessError> {
         let mut tx = pool.begin().await?;
         set_context(&mut tx, Some(user), Some(tenant)).await?;
         let member = sqlx::query!(
@@ -116,18 +132,12 @@ impl TenantTx {
         .fetch_optional(&mut *tx)
         .await?
         .ok_or(AccessError::NotFound)?;
-        let read_only = member.status == "archived";
-        if read_only {
-            sqlx::query("SET TRANSACTION READ ONLY")
-                .execute(&mut *tx)
-                .await?;
-        }
         Ok(Self {
             tx,
             tenant,
             user,
             membership: member.id,
-            read_only,
+            read_only: member.status == "archived",
         })
     }
 
@@ -170,6 +180,7 @@ impl TenantTx {
         self.membership
     }
 
+    /// Whether the workspace is archived.
     pub fn is_read_only(&self) -> bool {
         self.read_only
     }

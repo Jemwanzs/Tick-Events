@@ -1,0 +1,61 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.version, t.second_step_required,\n                      count(*) FILTER (WHERE m.status = 'active') AS \"active!\",\n                      count(*) FILTER (WHERE m.status = 'active' AND u.has_second_step) AS \"protected!\",\n                      count(*) FILTER (WHERE m.status = 'suspended') AS \"suspended!\"\n                 FROM tenants t\n                 JOIN memberships m ON m.tenant_id = t.id\n                 LEFT JOIN users u ON u.id = m.user_id\n                WHERE t.id = $1\n                GROUP BY t.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "tenants",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "second_step_required",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "tenants",
+            "name": "second_step_required"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "active!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "protected!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "suspended!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "3b47d3642e5a72f90adacfdc6d16de03397ef473df3d2ee9738b1002cb726931"
+}

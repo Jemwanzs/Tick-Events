@@ -3,12 +3,14 @@
 use tickevents_accounts::Secret;
 use tickevents_jobs::{Failure, Job};
 use tickevents_tenancy::JobTx;
-use tickevents_workspaces::{INVITED, add_link, notice::Notice};
+use tickevents_workspaces::{INVITED, OFFERED, add_link, notice::Notice};
 use uuid::Uuid;
 
 use crate::{letter::Letter, notices::Notices};
 
 const QUESTIONS: &str = "If you have questions, ask the people who run the workspace.";
+
+const NOT_EXPECTED: &str = "If you did not expect this, change your password at once.";
 
 impl Notices {
     pub async fn send_for_workspace(&self, job: Job) -> Result<(), Failure> {
@@ -20,7 +22,12 @@ impl Notices {
             Notice::AdministratorChanged { membership }
             | Notice::MemberSuspended { membership }
             | Notice::MemberRestored { membership }
-            | Notice::MemberRemoved { membership } => about(&mut tx, notice, membership).await?,
+            | Notice::MemberRemoved { membership }
+            | Notice::MemberSignedOut { membership }
+            | Notice::OwnershipOffered { membership }
+            | Notice::OwnershipTaken { membership }
+            | Notice::OwnerAdded { membership }
+            | Notice::WorkspaceClosed { membership } => about(&mut tx, notice, membership).await?,
         };
         // Not held open while the provider answers.
         tx.commit().await?;
@@ -75,9 +82,13 @@ async fn about(
     membership: Uuid,
 ) -> Result<Option<(String, Letter)>, Failure> {
     let found = sqlx::query!(
-        r#"SELECT m.status, t.name, coalesce(m.former_email, u.email) AS email,
+        r#"SELECT m.status, t.name, t.status AS workspace, coalesce(m.former_email, u.email) AS email,
                   EXISTS (SELECT 1 FROM membership_roles r
-                           WHERE r.membership_id = m.id AND r.role = 'administrator') AS "administrator!"
+                           WHERE r.membership_id = m.id AND r.role = 'administrator') AS "administrator!",
+                  EXISTS (SELECT 1 FROM membership_roles r
+                           WHERE r.membership_id = m.id AND r.role = 'owner') AS "owner!",
+                  EXISTS (SELECT 1 FROM ownership_offers o
+                           WHERE o.to_membership_id = m.id AND o.status = 'pending') AS "offered!"
              FROM memberships m
              JOIN tenants t ON t.id = m.tenant_id
              LEFT JOIN users u ON u.id = m.user_id
@@ -127,6 +138,51 @@ async fn about(
                     "An owner changed your role in the workspace \"{name}\". You are still a member."
                 ))
                 .text(QUESTIONS)
+        }
+        (Notice::MemberSignedOut { .. }, "active" | "suspended") => {
+            Letter::new("You were signed out of a workspace")
+                .text(format!(
+                    "Someone who runs the workspace \"{name}\" signed you out of it. Give your \
+                     password again to open it. Nothing else in your account changed."
+                ))
+                .text(QUESTIONS)
+        }
+        (Notice::OwnershipOffered { .. }, "active") if found.offered => {
+            Letter::new("You are offered ownership of a workspace")
+                .text(format!(
+                    "An owner of the workspace \"{name}\" wants to make you an owner. Open the \
+                     workspace to accept or decline. The offer ends by itself in {} days.",
+                    OFFERED.whole_days(),
+                ))
+                .text("An owner can do everything there, including closing the workspace.")
+        }
+        (Notice::OwnershipTaken { .. }, "active") if found.owner => {
+            Letter::new("You are now an owner of a workspace")
+                .text(format!("You accepted ownership of the workspace \"{name}\"."))
+                .text("Turn on two-step sign-in to protect it.")
+        }
+        (Notice::OwnerAdded { .. }, "active" | "suspended") if found.owner => {
+            Letter::new("A workspace has a new owner")
+                .text(format!(
+                    "The workspace \"{name}\" has another owner now. You are still one as well."
+                ))
+                .text(NOT_EXPECTED)
+        }
+        (Notice::OwnerAdded { .. }, "active" | "suspended") => {
+            Letter::new("You handed over a workspace")
+                .text(format!(
+                    "The workspace \"{name}\" has a new owner. You are no longer an owner, and \
+                     stay a member."
+                ))
+                .text(NOT_EXPECTED)
+        }
+        (Notice::WorkspaceClosed { .. }, _) if found.workspace == "closed" => {
+            Letter::new("A workspace was closed")
+                .text(format!(
+                    "An owner closed the workspace \"{name}\". Nobody can open it any more. Its \
+                     records are kept for as long as they have to be."
+                ))
+                .text(NOT_EXPECTED)
         }
         // Something newer happened meanwhile, with its own message.
         _ => return Ok(None),

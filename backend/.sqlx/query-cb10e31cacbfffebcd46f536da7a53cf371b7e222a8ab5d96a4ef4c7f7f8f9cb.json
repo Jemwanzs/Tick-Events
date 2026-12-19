@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ownership_offers SET status = 'withdrawn', updated_at = now()\n              WHERE status = 'pending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "cb10e31cacbfffebcd46f536da7a53cf371b7e222a8ab5d96a4ef4c7f7f8f9cb"
+}

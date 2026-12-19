@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT to_membership_id FROM ownership_offers\n              WHERE id = $1 AND status = 'pending' FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "to_membership_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ownership_offers",
+            "name": "to_membership_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "82c3c0780677c2247d3bf9d407927c8142cef88249c7c6f6a7b51dd1958e6c3c"
+}

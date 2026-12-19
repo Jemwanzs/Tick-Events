@@ -23,15 +23,18 @@ enum Access {
     Public,
     SignedIn,
     Member,
+    Owner,
+    /// A part in the offer that the address names.
+    Offered,
     Needs(Permission),
 }
 
-use Access::{Member, Needs, Public, SignedIn};
+use Access::{Member, Needs, Offered, Owner, Public, SignedIn};
 
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 50] = [
+const ENDPOINTS: [(&str, &str, Access); 61] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -137,6 +140,41 @@ const ENDPOINTS: [(&str, &str, Access); 50] = [
         "delete",
         "/api/v1/workspaces/{workspaceId}/invitations/{invitationId}",
         Needs(Permission::MembersInvite),
+    ),
+    ("get", "/api/v1/workspaces/{workspaceId}/ownership", Member),
+    ("post", "/api/v1/workspaces/{workspaceId}/ownership", Owner),
+    (
+        "post",
+        "/api/v1/workspaces/{workspaceId}/ownership/{offerId}/accept",
+        Offered,
+    ),
+    (
+        "delete",
+        "/api/v1/workspaces/{workspaceId}/ownership/{offerId}",
+        Offered,
+    ),
+    ("post", "/api/v1/workspaces/{workspaceId}/archive", Owner),
+    ("post", "/api/v1/workspaces/{workspaceId}/reopen", Owner),
+    ("post", "/api/v1/workspaces/{workspaceId}/close", Owner),
+    (
+        "get",
+        "/api/v1/workspaces/{workspaceId}/security",
+        Needs(Permission::SecurityRead),
+    ),
+    (
+        "put",
+        "/api/v1/workspaces/{workspaceId}/security",
+        Needs(Permission::SecurityUpdate),
+    ),
+    (
+        "post",
+        "/api/v1/workspaces/{workspaceId}/members/{membershipId}/sign-out",
+        Needs(Permission::MembersSuspend),
+    ),
+    (
+        "get",
+        "/api/v1/workspaces/{workspaceId}/audit",
+        Needs(Permission::AuditRead),
     ),
     ("post", "/api/v1/invitations/open", Public),
     ("post", "/api/v1/invitations/accept", SignedIn),
@@ -296,13 +334,16 @@ fn right(permission: Permission) -> Value {
 
 /// A body that the endpoint would accept from someone allowed to send it.
 fn body_for(method: &str, path: &str) -> Option<Value> {
-    let without = ["/restore", "/leave", "/resend"];
+    let without = ["/restore", "/leave", "/resend", "/accept", "/sign-out"];
     if ["get", "delete"].contains(&method) || without.iter().any(|end| path.ends_with(end)) {
         return None;
     }
     Some(match path.rsplit('/').next().unwrap() {
         "{workspaceId}" => json!({ "version": 1, "name": "Taken" }),
         "invitations" => json!({ "email": "new@example.test", "roles": [] }),
+        "ownership" => json!({ "membershipId": Uuid::nil(), "stay": true }),
+        "archive" | "reopen" | "close" => json!({ "version": 1 }),
+        "security" => json!({ "version": 1, "secondStepRequired": true }),
         "suspend" | "remove" => json!({ "reason": null }),
         "roles" => json!({ "name": "Taken", "permissions": [] }),
         "{roleId}" => json!({
@@ -368,6 +409,7 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
             rest.replace("{roleId}", &custom)
                 .replace("{membershipId}", &membership)
                 .replace("{invitationId}", &invitation)
+                .replace("{offerId}", &invitation)
         })
     };
 
@@ -379,7 +421,8 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
         let label = format!("{method} {path}");
         let verb: Method = method.to_uppercase().parse().unwrap();
         let expected_of_helper = match access {
-            Needs(_) => (StatusCode::FORBIDDEN, json!("NOT_ALLOWED")),
+            Needs(_) | Owner => (StatusCode::FORBIDDEN, json!("NOT_ALLOWED")),
+            Offered => (StatusCode::NOT_FOUND, json!("NOT_FOUND")),
             Member => (StatusCode::OK, Value::Null),
             Public | SignedIn => panic!("{label} is inside a workspace"),
         };
@@ -399,7 +442,7 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 16);
+    assert_eq!(checked, 27);
     assert_eq!(team.audit().await.len(), before, "nothing was changed");
 
     // The one permission an endpoint names is enough for it, and no other is.
@@ -537,7 +580,7 @@ async fn a_new_workspace_is_a_draft_with_one_owner() {
             "id": team.id, "name": "Zebra Nights", "status": "draft", "roles": [{ "id": "owner" }]
         })
     );
-    assert_eq!(team.permissions(&team.owner).await.len(), 9);
+    assert_eq!(team.permissions(&team.owner).await.len(), 12);
 
     for (name, problem) in [
         ("  ".to_owned(), "REQUIRED"),
@@ -595,6 +638,9 @@ async fn the_default_roles_allow_what_the_matrix_says() {
         "tenant.members.invite",
         "tenant.members.suspend",
         "tenant.members.revoke",
+        "tenant.audit.read",
+        "tenant.security.read",
+        "tenant.security.update",
     ];
     assert_eq!(team.permissions(&team.owner).await, full);
     for default in DefaultRole::ALL {
@@ -972,12 +1018,6 @@ async fn only_the_approved_moves_between_states_are_possible() {
             team.site.database.as_admin(sql).await;
         }
     }
-    // The application itself cannot move a workspace at all yet.
-    let error = sqlx::query("UPDATE tenants SET status = 'active'")
-        .execute(&team.site.database.pool)
-        .await
-        .unwrap_err();
-    assert_eq!(code(&error), "42501");
     team.site.close().await;
 }
 

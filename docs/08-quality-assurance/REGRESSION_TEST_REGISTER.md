@@ -36,6 +36,9 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-26 | An address changes only with a confirmed identity and the link sent to it, voids older links, and never shows whether an address is taken | SEC-017 | P03 | Active (`devices.rs`) |
 | REG-27 | An invitation works only for its address, once, in time, and while its sender may still give what it offers | FR-USR-001 | P03 | Active (`people.rs`) |
 | REG-28 | A suspended or removed member is out at the next request, nobody acts on someone above their own rights, and the last owner stays | FR-USR-001 | P03 | Active (`people.rs`) |
+| REG-29 | Ownership moves only when both people act, and whatever happens at once someone owns the workspace | FR-USR-001 | P03 | Active (`governance.rs`) |
+| REG-30 | Only an owner archives, reopens or closes, and the application cannot undo what staff imposed | FR-USR-001 | P03 | Active (`governance.rs`) |
+| REG-31 | A required two-step sign-in and a sign-out count from the next request, and only in that workspace | FR-USR-001 | P03 | Active (`governance.rs`) |
 
 ## From defects
 

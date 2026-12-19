@@ -11,6 +11,7 @@ use crate::{
     Actor, Need, OwnRole, PAGE, Permission, RoleId, WorkspaceError, Workspaces,
     access::{Grant, columns, grants},
     notice::Notice,
+    ownership::{lock_workspace, owners},
 };
 
 /// How exact "last active" is. Without this, every look would write.
@@ -74,13 +75,16 @@ pub struct Member {
     /// `active`, `suspended` or `ended`.
     pub status: String,
     pub roles: Vec<OwnRole>,
+    /// Whether they have two-step sign-in. Only for who may see the workspace's
+    /// security, and never for someone who has left.
+    pub second_step: Option<bool>,
     pub joined_at: OffsetDateTime,
     pub last_active_at: Option<OffsetDateTime>,
     pub ended_at: Option<OffsetDateTime>,
 }
 
 /// A member held still for a change.
-struct Target {
+pub(crate) struct Target {
     status: String,
     grants: Vec<Grant>,
 }
@@ -95,7 +99,7 @@ impl Workspaces {
         filter: MemberFilter,
     ) -> Result<Vec<Member>, WorkspaceError> {
         let need = Need::Permission(Permission::MembersRead);
-        let (mut tx, _) = self.open(actor, tenant, need).await?;
+        let (mut tx, own) = self.open(actor, tenant, need).await?;
         let now = self.clock.now();
         let (role, role_id) = filter.role.map_or((None, None), columns);
         // Every order comes down to three ascending values, the last one unique. The
@@ -109,13 +113,12 @@ impl Workspaces {
                                   ELSE 0 END AS first_key,
                           CASE $1 WHEN 'name' THEN lower(p.name) ELSE '' END AS second_key
                      FROM (SELECT m.id, m.status, m.joined_at, m.last_active_at, m.ended_at,
-                                  CASE m.status WHEN 'ended' THEN m.former_name
-                                       ELSE coalesce(u.display_name, concat_ws(' ', u.first_name, u.last_name))
-                                       END AS name,
+                                  member_name(m, u) AS name, u.has_second_step,
                                   CASE m.status WHEN 'ended' THEN m.former_email ELSE u.email END AS email
                              FROM memberships m LEFT JOIN users u ON u.id = m.user_id) p
                )
-               SELECT id, status, joined_at, last_active_at, ended_at, name, email
+               SELECT id, status, joined_at, last_active_at, ended_at, name, email,
+                      has_second_step AS "has_second_step?"
                  FROM people
                 WHERE CASE WHEN $2::text IS NULL THEN status <> 'ended' ELSE status = $2 END
                   AND ($3::text IS NULL
@@ -147,6 +150,9 @@ impl Workspaces {
                 email: row.email.unwrap_or_default(),
                 status: row.status,
                 roles: Vec::new(),
+                second_step: row
+                    .has_second_step
+                    .filter(|_| own.allows(Permission::SecurityRead)),
                 joined_at: row.joined_at,
                 last_active_at: row.last_active_at,
                 ended_at: row.ended_at,
@@ -255,7 +261,7 @@ impl Workspaces {
 
     /// Ends one's own membership. The last owner cannot.
     pub async fn leave(&self, actor: Actor, tenant: TenantId) -> Result<(), WorkspaceError> {
-        let (mut tx, own) = self.open(actor, tenant, Need::Membership).await?;
+        let (mut tx, _) = self.open(actor, tenant, Need::Membership).await?;
         if tx.is_read_only() {
             return Err(WorkspaceError::ReadOnly);
         }
@@ -263,25 +269,11 @@ impl Workspaces {
             return Err(WorkspaceError::NotConfirmed);
         }
         let membership = tx.membership();
-        if own.is_owner() {
-            // One at a time, so that two owners cannot both leave it to the other.
-            sqlx::query_scalar!("SELECT id FROM tenants WHERE id = $1 FOR UPDATE", tenant.0)
-                .fetch_one(tx.connection())
-                .await?;
-            let others = sqlx::query_scalar!(
-                r#"SELECT EXISTS (
-                       SELECT 1 FROM membership_roles r
-                         JOIN memberships m ON m.tenant_id = r.tenant_id AND m.id = r.membership_id
-                         JOIN users u ON u.id = m.user_id
-                        WHERE r.role = 'owner' AND m.status = 'active' AND u.status = 'active'
-                          AND m.id <> $1) AS "found!""#,
-                membership,
-            )
-            .fetch_one(tx.connection())
-            .await?;
-            if !others {
-                return Err(WorkspaceError::LastOwner);
-            }
+        // Read only once nobody else can change it, so that two owners cannot both
+        // leave it to the other.
+        lock_workspace(&mut tx).await?;
+        if owners(&mut tx).await? == [membership] {
+            return Err(WorkspaceError::LastOwner);
         }
         let grants = grants(tx.connection(), membership, self.clock.now()).await?;
         self.end(&mut tx, membership).await?;
@@ -298,7 +290,7 @@ impl Workspaces {
     /// The rules are those for taking away what the member has: nobody acts on
     /// someone who holds more than they do, only an owner acts on an administrator,
     /// and nobody on an owner. One's own membership ends only by leaving.
-    async fn member_to_change(
+    pub(crate) async fn member_to_change(
         &self,
         actor: Actor,
         tenant: TenantId,
@@ -326,7 +318,7 @@ impl Workspaces {
         sqlx::query!(
             "UPDATE memberships m
                 SET status = 'ended', ended_at = $2, former_email = u.email,
-                    former_name = coalesce(u.display_name, concat_ws(' ', u.first_name, u.last_name)),
+                    former_name = member_name(m, u),
                     access_version = m.access_version + 1, updated_at = now()
                FROM users u
               WHERE m.id = $1 AND u.id = m.user_id",

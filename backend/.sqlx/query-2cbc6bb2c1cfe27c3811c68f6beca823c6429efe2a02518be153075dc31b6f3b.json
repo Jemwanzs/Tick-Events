@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id FROM memberships m JOIN users u ON u.id = m.user_id\n              WHERE m.id = $1 AND m.status = 'active' AND u.status = 'active'\n                FOR UPDATE OF m",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2cbc6bb2c1cfe27c3811c68f6beca823c6429efe2a02518be153075dc31b6f3b"
+}
