@@ -84,7 +84,7 @@ impl Workspaces {
         let membership = tx.membership();
         let offer = sqlx::query!(
             r#"SELECT o.id, o.to_membership_id, o.stays, o.expires_at,
-                      member_name(f, fu) AS from_name, member_name(t, tu) AS to_name
+                      member_name(f.status, f.former_name, fu.display_name, fu.first_name, fu.last_name) AS from_name, member_name(t.status, t.former_name, tu.display_name, tu.first_name, tu.last_name) AS to_name
                  FROM ownership_offers o
                  JOIN memberships f ON f.id = o.from_membership_id
                  LEFT JOIN users fu ON fu.id = f.user_id

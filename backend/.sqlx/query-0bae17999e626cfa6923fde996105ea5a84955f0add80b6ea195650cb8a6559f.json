@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT o.id, o.to_membership_id, o.stays, o.expires_at,\n                      member_name(f, fu) AS from_name, member_name(t, tu) AS to_name\n                 FROM ownership_offers o\n                 JOIN memberships f ON f.id = o.from_membership_id\n                 LEFT JOIN users fu ON fu.id = f.user_id\n                 JOIN memberships t ON t.id = o.to_membership_id\n                 LEFT JOIN users tu ON tu.id = t.user_id\n                WHERE o.status = 'pending' AND o.expires_at > $1\n                  AND ($2 OR o.to_membership_id = $3)",
+  "query": "SELECT o.id, o.to_membership_id, o.stays, o.expires_at,\n                      member_name(f.status, f.former_name, fu.display_name, fu.first_name, fu.last_name) AS from_name, member_name(t.status, t.former_name, tu.display_name, tu.first_name, tu.last_name) AS to_name\n                 FROM ownership_offers o\n                 JOIN memberships f ON f.id = o.from_membership_id\n                 LEFT JOIN users fu ON fu.id = f.user_id\n                 JOIN memberships t ON t.id = o.to_membership_id\n                 LEFT JOIN users tu ON tu.id = t.user_id\n                WHERE o.status = 'pending' AND o.expires_at > $1\n                  AND ($2 OR o.to_membership_id = $3)",
   "describe": {
     "columns": [
       {
@@ -76,5 +76,5 @@
       null
     ]
   },
-  "hash": "80df99f0a20c820ad1fefdd63b15b4c49d3ec54a1ea0249a7c47fe3909733154"
+  "hash": "0bae17999e626cfa6923fde996105ea5a84955f0add80b6ea195650cb8a6559f"
 }

@@ -4,6 +4,22 @@
 -- owner is appointed by a command that uses the login for migrations, so nothing that
 -- takes over the application can make itself staff.
 
+-- The function from 0010 took whole rows. PostgreSQL then refuses some changes to those
+-- tables, in newer versions of 17 also the ones below. These take plain values.
+DROP FUNCTION member_name(memberships, users);
+
+CREATE FUNCTION person_name(display_name text, first_name text, last_name text) RETURNS text
+    LANGUAGE sql STABLE PARALLEL SAFE
+    RETURN nullif(coalesce(display_name, concat_ws(' ', first_name, last_name)), '');
+
+-- What a workspace calls someone. After they left: as it last knew them.
+CREATE FUNCTION member_name(
+    status text, former_name text, display_name text, first_name text, last_name text
+) RETURNS text
+    LANGUAGE sql STABLE PARALLEL SAFE
+    RETURN CASE status WHEN 'ended' THEN former_name
+                ELSE person_name(display_name, first_name, last_name) END;
+
 -- Staff always have a confirmed address and two-step sign-in. Whoever turns the second
 -- step off, in whatever way, meets this.
 ALTER TABLE users

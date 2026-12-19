@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT a.id, a.action, a.target_kind, a.target_id, a.reason, a.occurred_at,\n                      a.changes::text AS \"changes!\",\n                      bm.id AS \"by_membership?\", member_name(bm, bu) AS by_name,\n                      member_name(tm, tu) AS target_name\n                 FROM audit_events a\n                 LEFT JOIN memberships bm ON bm.user_id = a.actor_user_id\n                 LEFT JOIN users bu ON bu.id = bm.user_id\n                 LEFT JOIN memberships tm ON a.target_kind = 'membership' AND tm.id = a.target_id\n                 LEFT JOIN users tu ON tu.id = tm.user_id\n                WHERE ($1::uuid IS NULL OR bm.id = $1 OR tm.id = $1)\n                  AND ($2::uuid IS NULL OR (a.occurred_at, a.id) <\n                       (SELECT occurred_at, id FROM audit_events WHERE id = $2))\n                ORDER BY a.occurred_at DESC, a.id DESC LIMIT $3",
+  "query": "SELECT a.id, a.action, a.target_kind, a.target_id, a.reason, a.occurred_at,\n                      a.changes::text AS \"changes!\",\n                      bm.id AS \"by_membership?\", member_name(bm.status, bm.former_name, bu.display_name, bu.first_name, bu.last_name) AS by_name,\n                      member_name(tm.status, tm.former_name, tu.display_name, tu.first_name, tu.last_name) AS target_name\n                 FROM audit_events a\n                 LEFT JOIN memberships bm ON bm.user_id = a.actor_user_id\n                 LEFT JOIN users bu ON bu.id = bm.user_id\n                 LEFT JOIN memberships tm ON a.target_kind = 'membership' AND tm.id = a.target_id\n                 LEFT JOIN users tu ON tu.id = tm.user_id\n                WHERE ($1::uuid IS NULL OR bm.id = $1 OR tm.id = $1)\n                  AND ($2::uuid IS NULL OR (a.occurred_at, a.id) <\n                       (SELECT occurred_at, id FROM audit_events WHERE id = $2))\n                ORDER BY a.occurred_at DESC, a.id DESC LIMIT $3",
   "describe": {
     "columns": [
       {
@@ -119,5 +119,5 @@
       null
     ]
   },
-  "hash": "f84d6f64542c27ef3711e7a0866189a891694750aaf0fc8dad6693caff50c455"
+  "hash": "1764263d3d3c9a8ff6ef4ff6ba237af3a58aef44b177662c7f9e889374bfaf17"
 }

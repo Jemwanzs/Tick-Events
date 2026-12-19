@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT e.id, e.action, e.target_kind, e.target_id, e.reason, e.occurred_at,\n                      e.changes::text AS \"changes!\",\n                      coalesce(a.display_name, concat_ws(' ', a.first_name, a.last_name)) AS by_name,\n                      a.id IS NOT NULL AS \"by_someone!\",\n                      coalesce(t.display_name, concat_ws(' ', t.first_name, t.last_name)) AS target_name,\n                      t.id IS NOT NULL AS \"about_someone!\"\n                 FROM platform_events e\n                 LEFT JOIN users a ON a.id = e.actor_user_id\n                 LEFT JOIN users t ON e.target_kind = 'user' AND t.id = e.target_id\n                WHERE $1::uuid IS NULL OR (e.occurred_at, e.id) <\n                      (SELECT occurred_at, id FROM platform_events WHERE id = $1)\n                ORDER BY e.occurred_at DESC, e.id DESC LIMIT $2",
+  "query": "SELECT e.id, e.action, e.target_kind, e.target_id, e.reason, e.occurred_at,\n                      e.changes::text AS \"changes!\",\n                      person_name(a.display_name, a.first_name, a.last_name) AS by_name,\n                      person_name(t.display_name, t.first_name, t.last_name) AS target_name\n                 FROM platform_events e\n                 LEFT JOIN users a ON a.id = e.actor_user_id\n                 LEFT JOIN users t ON e.target_kind = 'user' AND t.id = e.target_id\n                WHERE $1::uuid IS NULL OR (e.occurred_at, e.id) <\n                      (SELECT occurred_at, id FROM platform_events WHERE id = $1)\n                ORDER BY e.occurred_at DESC, e.id DESC LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -83,20 +83,8 @@
       },
       {
         "ordinal": 8,
-        "name": "by_someone!",
-        "type_info": "Bool",
-        "origin": "Expression"
-      },
-      {
-        "ordinal": 9,
         "name": "target_name",
         "type_info": "Text",
-        "origin": "Expression"
-      },
-      {
-        "ordinal": 10,
-        "name": "about_someone!",
-        "type_info": "Bool",
         "origin": "Expression"
       }
     ],
@@ -115,10 +103,8 @@
       false,
       null,
       null,
-      null,
-      null,
       null
     ]
   },
-  "hash": "ad9073aec7fdde4a33438f1ecc6941eb5bd4d7c65296e58cc48b225239b11825"
+  "hash": "27d3583e5a83604ae46a57a52bbb7447c1b5f0408e82a0cd567385ac9d691808"
 }

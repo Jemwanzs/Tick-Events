@@ -58,8 +58,8 @@ impl Workspaces {
         let records = sqlx::query!(
             r#"SELECT a.id, a.action, a.target_kind, a.target_id, a.reason, a.occurred_at,
                       a.changes::text AS "changes!",
-                      bm.id AS "by_membership?", member_name(bm, bu) AS by_name,
-                      member_name(tm, tu) AS target_name
+                      bm.id AS "by_membership?", member_name(bm.status, bm.former_name, bu.display_name, bu.first_name, bu.last_name) AS by_name,
+                      member_name(tm.status, tm.former_name, tu.display_name, tu.first_name, tu.last_name) AS target_name
                  FROM audit_events a
                  LEFT JOIN memberships bm ON bm.user_id = a.actor_user_id
                  LEFT JOIN users bu ON bu.id = bm.user_id

@@ -112,10 +112,8 @@ impl Staff {
         let records = sqlx::query!(
             r#"SELECT e.id, e.action, e.target_kind, e.target_id, e.reason, e.occurred_at,
                       e.changes::text AS "changes!",
-                      coalesce(a.display_name, concat_ws(' ', a.first_name, a.last_name)) AS by_name,
-                      a.id IS NOT NULL AS "by_someone!",
-                      coalesce(t.display_name, concat_ws(' ', t.first_name, t.last_name)) AS target_name,
-                      t.id IS NOT NULL AS "about_someone!"
+                      person_name(a.display_name, a.first_name, a.last_name) AS by_name,
+                      person_name(t.display_name, t.first_name, t.last_name) AS target_name
                  FROM platform_events e
                  LEFT JOIN users a ON a.id = e.actor_user_id
                  LEFT JOIN users t ON e.target_kind = 'user' AND t.id = e.target_id
@@ -132,10 +130,10 @@ impl Staff {
             .map(|row| Record {
                 id: row.id,
                 action: row.action,
-                by: row.by_name.filter(|_| row.by_someone),
+                by: row.by_name,
                 target_kind: row.target_kind,
                 target_id: row.target_id,
-                target_name: row.target_name.filter(|_| row.about_someone),
+                target_name: row.target_name,
                 reason: row.reason,
                 changes: serde_json::from_str(&row.changes).unwrap_or_default(),
                 occurred_at: row.occurred_at,
