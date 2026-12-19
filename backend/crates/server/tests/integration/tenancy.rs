@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 14] = [
+const NOT_TENANT_OWNED: [(&str, &str); 16] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -25,9 +25,14 @@ const NOT_TENANT_OWNED: [(&str, &str); 14] = [
         "jobs",
         "some belong to a person alone; only the queue reads them",
     ),
+    (
+        "platform_events",
+        "what was done to the platform; only staff read it",
+    ),
     ("rate_limits", "counts for keyed hashes"),
     ("recovery_codes", "a person's own codes, as hashes"),
     ("sessions", "a session identifies a person, never a tenant"),
+    ("staff_roles", "a staff member's own roles"),
     ("system_info", "product identifier"),
     ("tenants", "is the tenant; policies use its id"),
     ("user_factors", "a person's own authenticator app"),
@@ -42,13 +47,14 @@ const NOT_TENANT_OWNED: [(&str, &str); 14] = [
 const WITHOUT_POLICIES: [&str; 3] = ["_sqlx_migrations", "rate_limits", "system_info"];
 
 /// Those whose policies check the person instead of the tenant.
-const PERSON_OWNED: [&str; 9] = [
+const PERSON_OWNED: [&str; 10] = [
     "account_events",
     "devices",
     "email_changes",
     "email_tokens",
     "recovery_codes",
     "sessions",
+    "staff_roles",
     "user_factors",
     "user_passwords",
     "users",
@@ -141,6 +147,10 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
          UNION ALL
          SELECT tablename || ': policy ' || policyname || ' does not check the tenant' FROM pg_policies
           WHERE schemaname = 'public' AND tablename <> ALL ($3)
+            -- What binds the owner of the schema is not a way in for the application.
+            AND roles <> '{tickevents_migrator}'
+            -- The platform's own trail, in a transaction of someone who has a role.
+            AND NOT (tablename = 'platform_events' AND cmd = 'SELECT' AND qual = 'acting_as_staff()')
             -- Whoever holds a link may look up the one row that matches it.
             AND NOT (tablename = 'invitation_links' AND cmd = 'SELECT'
                      AND qual = '(secret_hash = current_secret())')
@@ -151,6 +161,9 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
          UNION ALL
          SELECT tablename || ': policy ' || policyname || ' does not check the person' FROM pg_policies
           WHERE schemaname = 'public' AND tablename = ANY ($3)
+            AND roles <> '{tickevents_migrator}'
+            -- Staff see each other, and nobody else.
+            AND NOT (tablename = 'users' AND cmd = 'SELECT' AND qual = '(is_staff AND acting_as_staff())')
             -- The people of the open workspace see each other, while they belong to it.
             AND NOT (tablename = 'users' AND policyname = 'fellow_members' AND cmd = 'SELECT'
                      AND qual LIKE '%m.tenant_id = current_tenant_id()%'

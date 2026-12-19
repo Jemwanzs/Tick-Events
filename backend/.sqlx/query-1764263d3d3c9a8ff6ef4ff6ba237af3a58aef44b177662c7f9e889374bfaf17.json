@@ -1,0 +1,123 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id, a.action, a.target_kind, a.target_id, a.reason, a.occurred_at,\n                      a.changes::text AS \"changes!\",\n                      bm.id AS \"by_membership?\", member_name(bm.status, bm.former_name, bu.display_name, bu.first_name, bu.last_name) AS by_name,\n                      member_name(tm.status, tm.former_name, tu.display_name, tu.first_name, tu.last_name) AS target_name\n                 FROM audit_events a\n                 LEFT JOIN memberships bm ON bm.user_id = a.actor_user_id\n                 LEFT JOIN users bu ON bu.id = bm.user_id\n                 LEFT JOIN memberships tm ON a.target_kind = 'membership' AND tm.id = a.target_id\n                 LEFT JOIN users tu ON tu.id = tm.user_id\n                WHERE ($1::uuid IS NULL OR bm.id = $1 OR tm.id = $1)\n                  AND ($2::uuid IS NULL OR (a.occurred_at, a.id) <\n                       (SELECT occurred_at, id FROM audit_events WHERE id = $2))\n                ORDER BY a.occurred_at DESC, a.id DESC LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "audit_events",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "action",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audit_events",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "target_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audit_events",
+            "name": "target_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "target_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "audit_events",
+            "name": "target_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "audit_events",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "occurred_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "audit_events",
+            "name": "occurred_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "changes!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "by_membership?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "by_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "target_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "1764263d3d3c9a8ff6ef4ff6ba237af3a58aef44b177662c7f9e889374bfaf17"
+}

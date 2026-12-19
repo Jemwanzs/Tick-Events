@@ -86,6 +86,7 @@ impl Accounts {
     pub async fn devices(&self, person: SignedIn) -> Result<Vec<KnownDevice>, AccountError> {
         let now = self.clock.now();
         let mut tx = UserTx::begin(&self.pool, person.user).await?;
+        let staff = self.is_staff(&mut tx).await?;
         let devices = sqlx::query_as!(
             KnownDevice,
             r#"SELECT d.id, d.name, d.browser, d.system, d.created_at, d.last_used_at,
@@ -100,7 +101,7 @@ impl Accounts {
             person.user.0,
             person.session,
             now,
-            now - crate::IDLE,
+            now - crate::session::idle(staff),
             now - REMEMBERED,
         )
         .fetch_all(tx.connection())

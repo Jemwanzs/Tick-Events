@@ -22,6 +22,24 @@ async fn migrations_apply_once_and_can_be_repeated() {
     database.drop().await;
 }
 
+/// A function that takes a whole row stops later migrations from changing that table.
+/// Newer versions of PostgreSQL refuse more of them than older ones.
+#[tokio::test]
+async fn no_function_is_tied_to_the_shape_of_a_table() {
+    let database = TestDatabase::migrated().await;
+    let tied: Vec<String> = sqlx::query_scalar(
+        "SELECT p.oid::regprocedure::text FROM pg_proc p
+          WHERE p.pronamespace = 'public'::regnamespace AND EXISTS (
+                SELECT 1 FROM pg_type t
+                 WHERE t.oid = ANY (p.proargtypes::oid[] || p.prorettype) AND t.typrelid <> 0)",
+    )
+    .fetch_all(&database.pool)
+    .await
+    .unwrap();
+    assert!(tied.is_empty(), "{tied:?}");
+    database.drop().await;
+}
+
 #[tokio::test]
 async fn application_login_cannot_change_schema_or_data() {
     let database = TestDatabase::migrated().await;

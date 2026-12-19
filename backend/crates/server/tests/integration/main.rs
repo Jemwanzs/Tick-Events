@@ -14,5 +14,6 @@ mod jobs;
 mod limits;
 mod people;
 mod second_step;
+mod staff;
 mod tenancy;
 mod workspaces;

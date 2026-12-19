@@ -113,7 +113,7 @@ impl Workspaces {
                                   ELSE 0 END AS first_key,
                           CASE $1 WHEN 'name' THEN lower(p.name) ELSE '' END AS second_key
                      FROM (SELECT m.id, m.status, m.joined_at, m.last_active_at, m.ended_at,
-                                  member_name(m, u) AS name, u.has_second_step,
+                                  member_name(m.status, m.former_name, u.display_name, u.first_name, u.last_name) AS name, u.has_second_step,
                                   CASE m.status WHEN 'ended' THEN m.former_email ELSE u.email END AS email
                              FROM memberships m LEFT JOIN users u ON u.id = m.user_id) p
                )
@@ -318,7 +318,7 @@ impl Workspaces {
         sqlx::query!(
             "UPDATE memberships m
                 SET status = 'ended', ended_at = $2, former_email = u.email,
-                    former_name = member_name(m, u),
+                    former_name = member_name(m.status, m.former_name, u.display_name, u.first_name, u.last_name),
                     access_version = m.access_version + 1, updated_at = now()
                FROM users u
               WHERE m.id = $1 AND u.id = m.user_id",

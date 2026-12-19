@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 merged (pull requests #27 and #29). P03-M9 part 1 merged (pull request #30), part 2 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 merged (pull requests #27 and #29). P03-M9 merged (pull requests #30 and #31). P03-M10 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -220,7 +220,7 @@ The moves are enforced by the database (P03-M5). Until a workspace can be opened
 ### Decided while building P03-M6
 
 - Two pull requests, so that each can be reviewed. The first has two-step sign-in, confirming identity, changing the password, the longer minimum and the replacement of old hashes. The second has names and preferences, changing the address, staying signed in, devices, recent activity and HTML emails.
-- There is one authenticator app for each person. To move to a new phone: turn it off, then on. A workspace or role that requires a second step (P03-M9, P03-M10) must allow for that moment.
+- There is one authenticator app for each person. Moving to a new phone meant turning it off, then on. P03-M10 replaced that (D-175).
 - The client draws the QR code from the secret (P03-M7). The API gives the secret as text, which people who cannot scan need anyway.
 - The registered name becomes a first and a last name, with an optional display name. Language, time zone and country are optional and checked against fixed lists; only English exists so far.
 - Not stored yet: a profile photo (needs file storage, P05), a mobile number (no use for it before payments), theme and date format (the browser keeps those). Accepting terms waits for their text (GAP-040).
@@ -248,6 +248,16 @@ Second part:
 - Signing out a member ends their way into that workspace only (D-172). The right is the one for suspending.
 - The history shows each record with the names of who did it and whom it was about, 50 at a time, and can be limited to one member.
 - P004 §35 also names active sessions, recognized devices and failed sign-ins. They belong to a person's account, so a workspace sees none of them. Each person sees their own (P03-M6).
+
+### Decided while building P03-M10
+
+- Staff and workspaces are kept apart by foreign keys, and the second step of staff by a constraint. Neither depends on our code being right.
+- An account that once belonged to a workspace cannot become staff, even after leaving it. A person who does both uses two accounts (D-140).
+- The application only reads who is staff. A command on the server appoints the first owner (D-174). Appointing others needs the approvals of P04-M2, which will also have to design how the console writes these tables.
+- Staff cannot turn two-step sign-in off, so there had to be a way to move to a new phone. It serves everyone (D-175).
+- One staff permission exists, because one thing checks it. The other names of P005 §41 arrive with what they protect.
+- Confirming identity again before sensitive staff changes uses what P03-M6 built. No staff change exists yet that needs it.
+- Two endpoints: one's own access, and the platform's history. The register of staff, invitations and roles are P04-M2; the console is P04.
 
 ### Added acceptance criteria
 

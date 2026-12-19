@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO platform_events (id, action, target_kind, target_id, changes)\n         VALUES ($1, 'staff.appointed', 'user', $2, $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9be90832d28332ac1f7840ecf009c4d73e40cb309ea69f5f0771eb297cc59222"
+}

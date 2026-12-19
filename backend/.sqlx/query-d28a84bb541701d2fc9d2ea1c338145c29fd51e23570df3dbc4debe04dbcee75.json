@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.role FROM staff_roles r\n               JOIN users u ON u.id = r.user_id\n              WHERE r.user_id = $1 AND u.status = 'active'\n              ORDER BY r.role",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "role",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "staff_roles",
+            "name": "role"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d28a84bb541701d2fc9d2ea1c338145c29fd51e23570df3dbc4debe04dbcee75"
+}

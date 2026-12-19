@@ -39,9 +39,13 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-29 | Ownership moves only when both people act, and whatever happens at once someone owns the workspace | FR-USR-001 | P03 | Active (`governance.rs`) |
 | REG-30 | Only an owner archives, reopens or closes, and the application cannot undo what staff imposed | FR-USR-001 | P03 | Active (`governance.rs`) |
 | REG-31 | A required two-step sign-in and a sign-out count from the next request, and only in that workspace | FR-USR-001 | P03 | Active (`governance.rs`) |
+| REG-32 | Staff and workspaces never share an account, staff always have two-step sign-in, and the application cannot appoint staff | SEC-004 | P03 | Active (`staff.rs`) |
+| REG-33 | Only staff learn that staff routes exist, each role reaches only what it allows, and staff sessions are short | SEC-004 | P03 | Active (`staff.rs`) |
+| REG-34 | A new authenticator app takes over without a moment in which the password is enough | SEC-004 | P03 | Active (`second_step.rs`) |
 
 ## From defects
 
 | Bug | Test | Added |
 |---|---|---|
 | Found before merge, P02-M11 | A focused field stays clear of the save bar, in three browsers (`editing.spec.ts`) | 2026-12-16 |
+| Found before merge, P03-M10: the migration applied on PostgreSQL 17.5 and not on the newer 17 in CI | No function is tied to the shape of a table (`database.rs`) | 2026-12-19 |

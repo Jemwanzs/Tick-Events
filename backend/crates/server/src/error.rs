@@ -32,8 +32,10 @@ pub enum ApiError {
     /// The client asks for the password, confirms, and tries again.
     #[error("Confirm who you are first")]
     NotConfirmed,
-    #[error("Two-step sign-in is on already")]
-    SecondStepOn,
+    /// Staff run Tick'Events itself. They belong to no workspace and always use
+    /// two-step sign-in.
+    #[error("A staff account cannot do this")]
+    StaffAccount,
     #[error("Sign in first")]
     NotSignedIn,
     /// For a member without the right. Everyone else gets [`ApiError::NotFound`].
@@ -116,7 +118,7 @@ impl ApiError {
             Self::SecondStepNeeded => (StatusCode::UNAUTHORIZED, "SECOND_STEP_NEEDED"),
             Self::WrongCode => (StatusCode::UNPROCESSABLE_ENTITY, "WRONG_CODE"),
             Self::NotConfirmed => (StatusCode::FORBIDDEN, "NOT_CONFIRMED"),
-            Self::SecondStepOn => (StatusCode::CONFLICT, "SECOND_STEP_ON"),
+            Self::StaffAccount => (StatusCode::CONFLICT, "STAFF_ACCOUNT"),
             Self::NotSignedIn => (StatusCode::UNAUTHORIZED, "NOT_SIGNED_IN"),
             Self::NotAllowed => (StatusCode::FORBIDDEN, "NOT_ALLOWED"),
             Self::WorkspaceReadOnly => (StatusCode::CONFLICT, "WORKSPACE_READ_ONLY"),
@@ -182,7 +184,7 @@ impl From<AccountError> for ApiError {
             AccountError::SecondStepNeeded => Self::SecondStepNeeded,
             AccountError::WrongCode => Self::WrongCode,
             AccountError::NotConfirmed => Self::NotConfirmed,
-            AccountError::AlreadyOn => Self::SecondStepOn,
+            AccountError::Staff => Self::StaffAccount,
             AccountError::LinkNotValid => Self::LinkNotValid,
             AccountError::NotFound => Self::NotFound,
             AccountError::TooMany(wait) => Self::too_many(wait),

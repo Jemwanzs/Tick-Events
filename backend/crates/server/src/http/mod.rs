@@ -7,6 +7,7 @@ mod health;
 mod middleware;
 mod people;
 pub mod request_id;
+mod staff;
 mod status;
 mod system;
 mod workspaces;
@@ -22,6 +23,7 @@ use axum::{
 use sqlx::PgPool;
 use tickevents_accounts::Accounts;
 use tickevents_core::id::IdSource;
+use tickevents_staff::Staff;
 use tickevents_workspaces::Workspaces;
 use tower_http::{catch_panic::CatchPanicLayer, cors::CorsLayer, limit::RequestBodyLimitLayer};
 use utoipa::OpenApi;
@@ -38,6 +40,7 @@ pub struct AppState {
     pub ids: Arc<dyn IdSource>,
     pub accounts: Arc<Accounts>,
     pub workspaces: Arc<Workspaces>,
+    pub staff: Arc<Staff>,
     pub web_origin: WebOrigin,
     pub client_address: ClientAddress,
 }
@@ -110,6 +113,8 @@ pub struct AppState {
         governance::change_security,
         governance::sign_out_member,
         governance::audit,
+        staff::staff_access,
+        staff::platform_audit,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -279,7 +284,9 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/invitations/accept",
             post(people::accept_invitation),
-        );
+        )
+        .route("/api/v1/staff/access", get(staff::staff_access))
+        .route("/api/v1/staff/audit", get(staff::platform_audit));
 
     // A developer tool. It does not exist in production.
     if state.environment != Environment::Production {

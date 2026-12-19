@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE user_factors\n                SET secret = next_secret, key_id = next_key_id, last_step = 0,\n                    next_secret = NULL, next_key_id = NULL\n              WHERE user_id = $1 AND next_secret IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f326f248764ae715a650918698114aef8830c40de9e99e01001347aae464b379"
+}

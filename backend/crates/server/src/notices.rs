@@ -145,6 +145,14 @@ impl Notices {
                      phone.",
                 )
                 .text(NOT_YOU),
+            Notice::SecondStepReplaced => Letter::new("Your authenticator app was replaced")
+                .text(
+                    "Signing in to your Tick'Events account now takes a code from your new \
+                     authenticator app. Codes from the old one no longer work, and other devices \
+                     were signed out.",
+                )
+                .text("You also have new recovery codes. Keep them somewhere safe.")
+                .text(NOT_YOU),
             Notice::SecondStepOff => Letter::new("Two-step sign-in is off")
                 .text(
                     "Signing in to your Tick'Events account now takes only your password. Your \
@@ -163,8 +171,8 @@ impl Notices {
                      authenticator app. It does not work again.",
                 )
                 .text(
-                    "If you have lost your phone, turn two-step sign-in off and on again with \
-                     your new one.",
+                    "If you have lost your phone, set up two-step sign-in again with your new \
+                     one.",
                 )
                 .text(NOT_YOU),
             Notice::CodesGuessed => Letter::new("Several wrong codes were entered")
@@ -204,6 +212,20 @@ impl Notices {
                 .text(
                     "If it was not you, someone else can use your account. Contact Tick'Events \
                      at once.",
+                ),
+            Notice::BecameStaff => Letter::new("Your account is now a staff account")
+                .text(
+                    "This account now belongs to the people who run Tick'Events, and was signed \
+                     out everywhere. Sign in again to use it.",
+                )
+                .text(
+                    "It stays signed in for 12 hours at most, and for 30 minutes without use. It \
+                     always needs a code from your authenticator app, and cannot join a \
+                     workspace.",
+                )
+                .text(
+                    "If you did not expect this, tell the person responsible for Tick'Events at \
+                     your company now.",
                 ),
         }
     }
@@ -264,12 +286,14 @@ fn purpose(notice: Notice) -> Option<Purpose> {
         Notice::AccountExists
         | Notice::PasswordChanged
         | Notice::SecondStepOn
+        | Notice::SecondStepReplaced
         | Notice::SecondStepOff
         | Notice::RecoveryCodesReplaced
         | Notice::RecoveryCodeUsed
         | Notice::CodesGuessed
         | Notice::NewDevice { .. }
-        | Notice::AddressChanged { .. } => None,
+        | Notice::AddressChanged { .. }
+        | Notice::BecameStaff => None,
     }
 }
 
