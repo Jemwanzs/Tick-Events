@@ -56,7 +56,11 @@ A person adds an authenticator app (RFC 6238: six digits, every 30 seconds) and 
 
 To replace the key: put the new one first, keep the old one after a comma, and restart the API. Each secret moves to the new key when its owner next uses a code. Remove the old key once `SELECT key_id, count(*) FROM user_factors GROUP BY key_id`, run by an administrator of the database, shows only the new one. If a key is lost, its owners need a recovery code, then set up their app again.
 
-**Confirming identity.** Signing in, or giving the password (and code) again, counts for 15 minutes (D-156). Outside that time these answer `NOT_CONFIRMED`: turning two-step sign-in on or off, new recovery codes, and creating, changing or assigning roles. A permission says itself whether it needs this (`Permission::is_sensitive`), and `Workspaces::open` checks it after membership and the right, so that nobody is asked for a password only to be refused. Confirming gives the session a new cookie, so that a stolen copy of the old one is not trusted with it. Changing the password always takes the current one, and ends every other session and every recovery link.
+**Confirming identity.** Signing in, or giving the password (and code) again, counts for 15 minutes (D-156). Outside that time these answer `NOT_CONFIRMED`: turning two-step sign-in on or off, new recovery codes, creating, changing or assigning roles, inviting people, suspending, restoring or removing a member, and leaving a workspace. A permission says itself whether it needs this (`Permission::is_sensitive`), and `Workspaces::open` checks it after membership and the right, so that nobody is asked for a password only to be refused. Confirming gives the session a new cookie, so that a stolen copy of the old one is not trusted with it. Changing the password always takes the current one, and ends every other session and every recovery link.
+
+**Invitations.** The link holds 32 random bytes after `#`, and the database holds only their hash. It works once, for 7 days, and only until it is withdrawn or sent again. It is not enough by itself: the person must be signed in with the invited address as their confirmed one. Their sender must still be an active member with the right to invite and to give every role offered; both are held still while someone joins. One answer, `LINK_NOT_VALID`, covers every reason a link fails. The email does not name the workspace (D-167).
+
+**Members who are suspended or removed** are stopped at their next request, because membership is read again each time. Their own account and other workspaces are not affected.
 
 **Someone who has lost both phone and recovery codes** cannot get in. Staff help them in P04, with a check of who they are.
 
@@ -132,6 +136,8 @@ An attempt counts before its outcome is known, so parallel requests cannot pass 
 | A code for the second step | One account, wherever it is asked for | As the first row, forgotten after a day |
 | The password asked for again in a session | One account | As the first row |
 | Creating a workspace | One person | 10 a day |
+| Sending invitations | One person | 100 a day, of which 5 to the same address, and 5 repeats of one invitation (D-167) |
+| Opening an invitation | One network address, or the person accepting | 300 an hour |
 
 The waits that a stranger can cause for someone else are short on purpose. A constant attack can still make the owner wait up to a minute at a time; recovery by email stays open and clears the wait. A refusal is a 429 with `Retry-After`, the same with and without an account.
 

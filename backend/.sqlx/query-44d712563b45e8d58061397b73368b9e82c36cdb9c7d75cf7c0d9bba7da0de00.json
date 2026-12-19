@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                   SELECT 1 FROM memberships m JOIN users u ON u.id = m.user_id\n                    WHERE lower(u.email) = lower($1) AND m.status <> 'ended') AS \"found!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "found!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "44d712563b45e8d58061397b73368b9e82c36cdb9c7d75cf7c0d9bba7da0de00"
+}

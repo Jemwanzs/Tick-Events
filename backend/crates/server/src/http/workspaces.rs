@@ -26,17 +26,17 @@ use crate::error::{ApiError, Problem};
 /// it: the service confirms membership before anything else.
 pub(super) struct Inside {
     person: SignedIn,
-    workspace: TenantId,
+    pub(super) workspace: TenantId,
     /// The record inside the workspace that the address names, if it does.
     record: Option<Uuid>,
 }
 
 impl Inside {
-    fn actor(&self) -> Actor {
+    pub(super) fn actor(&self) -> Actor {
         actor(self.person)
     }
 
-    fn record(&self) -> Result<Uuid, ApiError> {
+    pub(super) fn record(&self) -> Result<Uuid, ApiError> {
         self.record.ok_or(ApiError::NotFound)
     }
 }
@@ -61,7 +61,7 @@ impl FromRequestParts<AppState> for Inside {
     }
 }
 
-fn actor(person: SignedIn) -> Actor {
+pub(super) fn actor(person: SignedIn) -> Actor {
     Actor {
         user: person.user,
         confirmed: person.confirmed,
@@ -87,10 +87,10 @@ pub(super) struct WorkspaceChange {
 
 #[derive(Serialize, ToSchema)]
 pub(super) struct Created {
-    id: Uuid,
+    pub(super) id: Uuid,
 }
 
-/// A role one has oneself.
+/// A role someone has.
 #[derive(Serialize, ToSchema)]
 pub(super) struct OwnRole {
     /// The key of a default role, or the id of one of the workspace's own.
@@ -99,6 +99,15 @@ pub(super) struct OwnRole {
     /// Only for the workspace's own roles.
     #[serde(skip_serializing_if = "Option::is_none")]
     name: Option<String>,
+}
+
+impl From<tickevents_workspaces::OwnRole> for OwnRole {
+    fn from(role: tickevents_workspaces::OwnRole) -> Self {
+        Self {
+            id: role.id.to_string(),
+            name: role.name,
+        }
+    }
 }
 
 #[derive(Serialize, ToSchema)]
@@ -272,14 +281,7 @@ pub(super) async fn list(
             id: item.id,
             name: item.name,
             status: item.status,
-            roles: item
-                .roles
-                .into_iter()
-                .map(|role| OwnRole {
-                    id: role.id.to_string(),
-                    name: role.name,
-                })
-                .collect(),
+            roles: item.roles.into_iter().map(OwnRole::from).collect(),
         })
         .collect();
     Ok(Json(Workspaces { items }))
@@ -552,6 +554,10 @@ impl From<WorkspaceError> for ApiError {
             WorkspaceError::NotAllowed => Self::NotAllowed,
             WorkspaceError::NotConfirmed => Self::NotConfirmed,
             WorkspaceError::ReadOnly => Self::WorkspaceReadOnly,
+            WorkspaceError::LastOwner => Self::LastOwner,
+            WorkspaceError::LinkNotValid => Self::LinkNotValid,
+            WorkspaceError::OtherAddress => Self::OtherAddress,
+            WorkspaceError::AlreadyMember => Self::AlreadyMember,
             WorkspaceError::Stale => Self::Stale,
             WorkspaceError::Invalid(fields) => Self::Invalid(fields),
             WorkspaceError::TooMany(wait) => Self::too_many(wait),

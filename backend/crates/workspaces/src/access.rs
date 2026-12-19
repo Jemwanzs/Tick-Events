@@ -8,13 +8,14 @@ use std::{
     fmt,
 };
 
+use sqlx::PgConnection;
 use tickevents_audit::{Changes, record};
 use tickevents_core::id::TenantId;
 use tickevents_tenancy::TenantTx;
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 use uuid::Uuid;
 
-use crate::{Actor, DefaultRole, Need, Permission, WorkspaceError, Workspaces};
+use crate::{Actor, DefaultRole, Need, Permission, WorkspaceError, Workspaces, notice::Notice};
 
 /// A default role, written as its key, or one of the workspace's own, by id.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -69,7 +70,7 @@ impl Grant {
         self.right == Right::Role(RoleId::Default(DefaultRole::Owner))
     }
 
-    fn describe(&self) -> String {
+    pub(crate) fn describe(&self) -> String {
         let right = match self.right {
             Right::Role(role) => format!("role {role}"),
             Right::Permission(permission) => permission.name().to_owned(),
@@ -107,14 +108,14 @@ pub(crate) struct Access {
 
 impl Access {
     pub async fn load(
-        tx: &mut TenantTx,
+        connection: &mut PgConnection,
         membership: Uuid,
         now: OffsetDateTime,
     ) -> Result<Self, sqlx::Error> {
         let mut held = BTreeMap::new();
-        let grants = grants(tx, membership, now).await?;
+        let grants = grants(connection, membership, now).await?;
         for grant in &grants {
-            for permission in permissions_of(tx, grant.right, true).await? {
+            for permission in permissions_of(connection, grant.right, true).await? {
                 held.entry(permission)
                     .and_modify(|end| *end = later(*end, grant.until))
                     .or_insert(grant.until);
@@ -139,8 +140,68 @@ impl Access {
             .is_some_and(|end| later(*end, until) == *end)
     }
 
-    fn is_owner(&self) -> bool {
+    pub fn is_owner(&self) -> bool {
         self.grants.iter().any(Grant::is_ownership)
+    }
+
+    /// Whether the member may give all of this.
+    ///
+    /// Only an owner makes an administrator, and ownership is never given here.
+    pub async fn check_giving(
+        &self,
+        connection: &mut PgConnection,
+        grants: &[Grant],
+    ) -> Result<(), WorkspaceError> {
+        for grant in grants {
+            if let Right::Role(RoleId::Custom(role)) = grant.right {
+                // Shared lock: the role cannot be archived while it is given.
+                let found = sqlx::query_scalar!(
+                    "SELECT id FROM roles WHERE id = $1 AND status = 'active' FOR SHARE",
+                    role,
+                )
+                .fetch_optional(&mut *connection)
+                .await?;
+                if found.is_none() {
+                    return Err(WorkspaceError::Invalid(vec![("roles", "NOT_VALID")]));
+                }
+            }
+        }
+        self.check_seniors(grants)?;
+        for grant in grants {
+            for permission in permissions_of(connection, grant.right, false).await? {
+                if !self.may_give(permission, grant.until) {
+                    return Err(WorkspaceError::NotAllowed);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Whether the member may take all of this from someone, for a while or for
+    /// good, or hand it back. Ownership is never taken.
+    pub async fn check_taking(
+        &self,
+        connection: &mut PgConnection,
+        grants: &[Grant],
+    ) -> Result<(), WorkspaceError> {
+        self.check_seniors(grants)?;
+        for grant in grants {
+            for permission in permissions_of(connection, grant.right, false).await? {
+                if !self.allows(permission) {
+                    return Err(WorkspaceError::NotAllowed);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn check_seniors(&self, grants: &[Grant]) -> Result<(), WorkspaceError> {
+        let refused =
+            |grant: &Grant| grant.is_ownership() || (grant.is_senior() && !self.is_owner());
+        if grants.iter().any(refused) {
+            return Err(WorkspaceError::NotAllowed);
+        }
+        Ok(())
     }
 }
 
@@ -150,8 +211,8 @@ fn later(a: Option<OffsetDateTime>, b: Option<OffsetDateTime>) -> Option<OffsetD
 }
 
 /// What a member was given and has not ended, in a fixed order.
-async fn grants(
-    tx: &mut TenantTx,
+pub(crate) async fn grants(
+    connection: &mut PgConnection,
     membership: Uuid,
     now: OffsetDateTime,
 ) -> Result<Vec<Grant>, sqlx::Error> {
@@ -161,7 +222,7 @@ async fn grants(
         membership,
         now,
     )
-    .fetch_all(tx.connection())
+    .fetch_all(&mut *connection)
     .await?;
     let rights = sqlx::query!(
         "SELECT permission, expires_at FROM membership_permissions
@@ -169,7 +230,7 @@ async fn grants(
         membership,
         now,
     )
-    .fetch_all(tx.connection())
+    .fetch_all(connection)
     .await?;
     let roles = roles.into_iter().filter_map(|row| {
         Some(Grant {
@@ -191,7 +252,7 @@ async fn grants(
 /// What a right allows. An archived role allows nothing, but still counts in
 /// full when someone wants to give or take it.
 async fn permissions_of(
-    tx: &mut TenantTx,
+    connection: &mut PgConnection,
     right: Right,
     in_force: bool,
 ) -> Result<Vec<Permission>, sqlx::Error> {
@@ -207,7 +268,7 @@ async fn permissions_of(
         role,
         in_force,
     )
-    .fetch_all(tx.connection())
+    .fetch_all(connection)
     .await?;
     Ok(names
         .iter()
@@ -225,7 +286,7 @@ impl Workspaces {
         let need = Need::Permission(Permission::RolesRead);
         let (mut tx, _) = self.open(actor, tenant, need).await?;
         let version = sqlx::query_scalar!(
-            "SELECT access_version FROM memberships WHERE id = $1 AND status = 'active'",
+            "SELECT access_version FROM memberships WHERE id = $1 AND status <> 'ended'",
             membership,
         )
         .fetch_optional(tx.connection())
@@ -234,7 +295,7 @@ impl Workspaces {
         Ok(MemberAccess {
             membership,
             version,
-            grants: grants(&mut tx, membership, self.clock.now()).await?,
+            grants: grants(tx.connection(), membership, self.clock.now()).await?,
         })
     }
 
@@ -246,7 +307,7 @@ impl Workspaces {
     ///   administrator.
     /// - Nobody but an owner changes their own access.
     /// - Ownership is never given or taken here. That needs both people, and the
-    ///   last owner must stay (P03-M9).
+    ///   last owner must stay.
     pub async fn set_access(
         &self,
         actor: Actor,
@@ -260,14 +321,14 @@ impl Workspaces {
         // Locked, so that two changes to one member follow each other.
         let member = sqlx::query!(
             "SELECT user_id, access_version FROM memberships
-              WHERE id = $1 AND status = 'active' FOR UPDATE",
+              WHERE id = $1 AND status <> 'ended' FOR UPDATE",
             membership,
         )
         .fetch_optional(tx.connection())
         .await?
         .ok_or(WorkspaceError::NotFound)?;
 
-        let old: BTreeSet<Grant> = grants(&mut tx, membership, now)
+        let old: BTreeSet<Grant> = grants(tx.connection(), membership, now)
             .await?
             .into_iter()
             .collect();
@@ -303,39 +364,8 @@ impl Workspaces {
         {
             return Err(WorkspaceError::Invalid(vec![("expiresAt", "IN_THE_PAST")]));
         }
-        for grant in &added {
-            if let Right::Role(RoleId::Custom(role)) = grant.right {
-                // Shared lock: the role cannot be archived while it is given.
-                let found = sqlx::query_scalar!(
-                    "SELECT id FROM roles WHERE id = $1 AND status = 'active' FOR SHARE",
-                    role,
-                )
-                .fetch_optional(tx.connection())
-                .await?;
-                if found.is_none() {
-                    return Err(WorkspaceError::Invalid(vec![("roles", "NOT_VALID")]));
-                }
-            }
-        }
-        for grant in added.iter().chain(&taken) {
-            if grant.is_ownership() || (grant.is_senior() && !own.is_owner()) {
-                return Err(WorkspaceError::NotAllowed);
-            }
-        }
-        for grant in &added {
-            for permission in permissions_of(&mut tx, grant.right, false).await? {
-                if !own.may_give(permission, grant.until) {
-                    return Err(WorkspaceError::NotAllowed);
-                }
-            }
-        }
-        for grant in &taken {
-            for permission in permissions_of(&mut tx, grant.right, false).await? {
-                if !own.allows(permission) {
-                    return Err(WorkspaceError::NotAllowed);
-                }
-            }
-        }
+        own.check_giving(tx.connection(), &added).await?;
+        own.check_taking(tx.connection(), &taken).await?;
         if added.is_empty() && taken.is_empty() {
             return Ok(());
         }
@@ -359,11 +389,15 @@ impl Workspaces {
         let changes = Changes::none().field("access", list(&old), list(&new));
         let changed = self.event(actor, "access.changed", ("membership", membership), changes);
         record(&mut tx, changed).await?;
+        if added.iter().chain(&taken).any(Grant::is_senior) && member.user_id != actor.user.0 {
+            let notice = Notice::AdministratorChanged { membership };
+            self.notify(&mut tx, actor, notice).await?;
+        }
         tx.commit().await?;
         Ok(())
     }
 
-    async fn add(
+    pub(crate) async fn add(
         &self,
         tx: &mut TenantTx,
         membership: Uuid,
@@ -403,7 +437,7 @@ impl Workspaces {
     }
 }
 
-fn columns(role: RoleId) -> (Option<&'static str>, Option<Uuid>) {
+pub(crate) fn columns(role: RoleId) -> (Option<&'static str>, Option<Uuid>) {
     match role {
         RoleId::Default(role) => (Some(role.key()), None),
         RoleId::Custom(id) => (None, Some(id)),

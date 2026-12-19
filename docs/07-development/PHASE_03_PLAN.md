@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 part 1 merged (pull request #27); part 2 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 merged (pull requests #27 and #29). P03-M9 part 1 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -227,6 +227,18 @@ The moves are enforced by the database (P03-M5). Until a workspace can be opened
 - The first sign-in from a device is emailed; confirming an address, which signs in, is not. Wrong passwords and codes appear in the account's history; an email follows only after 5 wrong codes, at most once a day.
 - A changed address is confirmed from the new address in a session of the same person, and the old address is told. Undoing it from there needs a support contact (GAP-043).
 - Emails gain an HTML part with the same text, built without outside images or fonts.
+
+### Decided while building P03-M9
+
+- Two pull requests. The first has invitations, the register of people, suspending, restoring, removing and leaving. The second has ownership transfer, reading the audit trail, archiving and closing a workspace, two-step sign-in required by a workspace, and ending a member's sessions.
+- The link of an invitation is not enough to join. The person signs in with an account whose confirmed address is the invited one. A new person therefore registers and confirms the address first, as everyone does; there is no second way to make an account.
+- An invitation is worth what its sender may still do. When someone joins, the sender must still be an active member, hold `tenant.members.invite` and be able to give every role offered. Whoever sends it again becomes its sender.
+- An invitation offers roles, without an end. Single rights and end dates are set afterwards on the member.
+- Suspending keeps a member's roles, and restoring brings them back. Removing takes everything away; someone invited again starts with only what the new invitation offers. An invitation never lifts a suspension.
+- Acting on a member follows the rule for taking rights away: nobody acts on someone who holds more than they do, only an owner acts on an administrator, and nobody on an owner (D-168). The last owner cannot leave.
+- When a membership ends, the workspace keeps the name and address as they were at that moment. It sees nothing the person changes afterwards. When this is removed is open (GAP-047).
+- The register shows no "email confirmed": only a confirmed address can join. Whether a member has two-step sign-in follows in the second part, for those with `tenant.security.read`. "Last active" is exact to the hour.
+- Members are told by email when they are suspended, restored or removed, and when they become or stop being an administrator. Smaller changes of roles are not emailed.
 
 ### Added acceptance criteria
 

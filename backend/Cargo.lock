@@ -1920,10 +1920,14 @@ dependencies = [
 name = "tickevents-workspaces"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "sqlx",
  "thiserror",
  "tickevents-audit",
  "tickevents-core",
+ "tickevents-email",
+ "tickevents-jobs",
  "tickevents-limits",
  "tickevents-tenancy",
  "time",

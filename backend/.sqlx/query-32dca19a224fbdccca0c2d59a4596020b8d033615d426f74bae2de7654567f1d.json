@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO memberships (id, tenant_id, user_id) VALUES ($1, $2, $3)\n             ON CONFLICT (tenant_id, user_id) DO UPDATE\n                SET status = 'active', joined_at = now(), last_active_at = NULL,\n                    ended_at = NULL, former_name = NULL, former_email = NULL,\n                    access_version = memberships.access_version + 1, updated_at = now()\n              WHERE memberships.status = 'ended'\n             RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "memberships",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "32dca19a224fbdccca0c2d59a4596020b8d033615d426f74bae2de7654567f1d"
+}

@@ -18,7 +18,7 @@ A shared database and schema, with `tenant_id` on every tenant-owned row and Pos
 
 ## Two independent layers
 
-**1. Backend.** The tenant comes from the signed-in user's membership, never from an unchecked request field. Services receive a `TenantTx` from the `tenancy` crate; repository functions require it. It opens only for an active member, and not when the workspace is suspended or closed. Features do not open it themselves: `Workspaces::open` does, and checks the permission in the same step.
+**1. Backend.** The tenant comes from the signed-in user's membership, never from an unchecked request field. Services receive a `TenantTx` from the `tenancy` crate; repository functions require it. It opens only for an active member, not a suspended one, and not when the workspace is suspended or closed. Features do not open it themselves: `Workspaces::open` does, and checks the permission in the same step.
 
 **2. Database.**
 
@@ -66,6 +66,10 @@ Most leaks happen here, so each has a designed route:
 
 Signing in comes before any of these. It uses `LookupTx`, which sees only the one account, session or link that matches what was presented, and no workspace.
 
+Accepting an invitation is the one way into a workspace for someone who is not a member yet. `InvitedTx` finds the workspace by the hash of the link and opens it for that one purpose. The `workspaces` crate checks the invitation, its sender and the person's confirmed address before `join` makes them a member.
+
+People see each other's accounts only through a workspace they share. The policy `fellow_members` on `users` shows the open workspace its active and suspended members. When a membership ends, the workspace keeps a copy of the name and address, and sees nothing else of that person from then on.
+
 ## Beyond the database
 
 - Object storage keys start with the tenant ID, and access uses short-lived signed links.
@@ -88,7 +92,7 @@ The active tenant is never taken from a header alone. The address names a worksp
 
 | Prepared | Not implemented |
 |---|---|
-| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles, the audit trail and jobs, under forced policies. Confirmed access through `TenantTx`. TEN-1 to TEN-7 pass, TEN-2 for each of the seven endpoints inside a workspace | Platform and public roles |
+| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles, the audit trail and jobs, under forced policies. Confirmed access through `TenantTx`. TEN-1 to TEN-7 pass, TEN-2 for each of the sixteen endpoints inside a workspace | Platform and public roles |
 
 Isolation is not complete until every endpoint passes TEN-2 and the independent review in P03-M8 is done.
 

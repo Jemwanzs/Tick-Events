@@ -84,7 +84,11 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M6 part 2 on `feat/p03-m6-profile-devices`: migration 0008, `profile.rs`, `address.rs`, `known_device.rs` and `activity.rs` in the `accounts` crate, eight endpoints, `server/src/letter.rs` for emails with an HTML part. The registered name is now `firstName` and `lastName`. Fifteen protections were removed one at a time and fourteen were noticed. The fifteenth, the person's id in the delete of a device, is also enforced by row-level security, which the cross-person test meets. Walked through by hand with the API and worker. GAP-039 closed, GAP-043 opened.
 - For P03-M7: the cookies are `tickevents-session` and `tickevents-device` (`__Host-` outside development); send `staySignedIn` with a sign-in; `/account/activity?before=` pages by the last item's id.
 
-**Next step:** owner merges P03-M6 part 2; then P03-M9, as the [amendment](../07-development/PHASE_03_PLAN.md#order-of-work-from-here) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M6 part 2 merged (#29).
+- P03-M9 part 1 on `feat/p03-m9-people`: migration 0009, `invitation.rs`, `member.rs` and `notice.rs` in the `workspaces` crate, `InvitedTx` in `tenancy`, eleven endpoints in `http/people.rs`, `workspace_notices.rs` for the emails. Twenty-five protections were removed one at a time, and the tests noticed each. Walked through by hand with the API and worker. D-167 and D-168 proposed, GAP-047 opened.
+- For part 2: add `tenant.audit.read`, `tenant.security.read` and `.update` to `Permission` and `is_permission`; lock the `tenants` row before anything that changes who owns a workspace, as `leave` does; moving a state needs a grant on `tenants.status`, which the application does not have yet. The two-step status in the register must not show `user_factors` to a workspace. For P03-M11: the invitation page is `/invitation#…`; it opens the link without signing in, and the person may have to register and confirm before they accept.
+
+**Next step:** owner merges P03-M9 part 1; then part 2, as the [plan](../07-development/PHASE_03_PLAN.md#decided-while-building-p03-m9) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

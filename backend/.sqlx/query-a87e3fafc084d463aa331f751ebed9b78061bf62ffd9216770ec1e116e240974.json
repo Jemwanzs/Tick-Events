@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT user_id, access_version FROM memberships\n              WHERE id = $1 AND status = 'active' FOR UPDATE",
+  "query": "SELECT user_id, access_version FROM memberships\n              WHERE id = $1 AND status <> 'ended' FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -36,5 +36,5 @@
       false
     ]
   },
-  "hash": "8024f08455a12c796681836a6c06f9c0e220a2abf5b99de241b6cf35dc5afae3"
+  "hash": "a87e3fafc084d463aa331f751ebed9b78061bf62ffd9216770ec1e116e240974"
 }

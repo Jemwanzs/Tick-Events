@@ -49,6 +49,7 @@ Attendance itself can reveal sensitive facts, for example at a religious, politi
 | Admission records | 12 months, then aggregated | Disputes |
 | Sign-in and security logs | 12 months | Investigation |
 | Raw provider callbacks | 90 days | Reconciliation |
+| Invitations that nobody accepted, and the name and address of former members | 12 months after they ended (GAP-047) | A workspace can tell who had access |
 | Attendee codes, sessions, event access and identities | Until the event completes, then days (D-242) | Sign-in only; see [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#what-is-deleted-and-when-d-242-p006-36-to-39) |
 
 ## Requests from individuals

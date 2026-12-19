@@ -56,12 +56,23 @@ impl Notices {
         // Not held open while the provider answers.
         tx.commit().await?;
 
+        let letter = self.letter(notice, secret.as_ref(), device.as_deref());
+        self.deliver(job.id, &to, &letter).await
+    }
+
+    /// Hands a letter to the provider. The job's id keeps a repeat from being sent
+    /// twice.
+    pub(crate) async fn deliver(
+        &self,
+        job: Uuid,
+        to: &str,
+        letter: &Letter,
+    ) -> Result<(), Failure> {
         let to = to
             .parse()
             .map_err(|_| Failure::Permanent("address_not_valid"))?;
-        let letter = self.letter(notice, secret.as_ref(), device.as_deref());
         self.mailer
-            .send(job.id, &letter.to(to))
+            .send(job, &letter.to(to))
             .await
             .map_err(|error| match error {
                 SendError::Temporary(code) => Failure::Retry(code),

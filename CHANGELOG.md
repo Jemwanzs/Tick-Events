@@ -24,6 +24,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Workspaces in the API: creating, opening and renaming one, ten default roles, roles an organizer defines, and rights for one member, with an optional end.
 - Two-step sign-in with an authenticator app and recovery codes, confirming identity before sensitive changes, and changing the password. In the API only.
 - A person's names and preferences, changing the email address, staying signed in, known devices, signing out everywhere and recent account activity. Emails now also have an HTML part. In the API only.
+- Inviting people to a workspace by email, a register of its people, and suspending, restoring, removing and leaving. In the API only.
 
 ### Fixed
 

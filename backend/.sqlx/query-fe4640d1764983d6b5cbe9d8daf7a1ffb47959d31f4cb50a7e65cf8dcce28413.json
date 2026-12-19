@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE memberships SET last_active_at = $2\n          WHERE id = $1 AND (last_active_at IS NULL OR last_active_at <= $3)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fe4640d1764983d6b5cbe9d8daf7a1ffb47959d31f4cb50a7e65cf8dcce28413"
+}

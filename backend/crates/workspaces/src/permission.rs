@@ -9,15 +9,24 @@ pub enum Permission {
     RolesCreate,
     RolesUpdate,
     RolesAssign,
+    MembersRead,
+    MembersInvite,
+    /// Suspending, and restoring as well.
+    MembersSuspend,
+    MembersRevoke,
 }
 
 impl Permission {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 9] = [
         Self::SettingsUpdate,
         Self::RolesRead,
         Self::RolesCreate,
         Self::RolesUpdate,
         Self::RolesAssign,
+        Self::MembersRead,
+        Self::MembersInvite,
+        Self::MembersSuspend,
+        Self::MembersRevoke,
     ];
 
     pub fn name(self) -> &'static str {
@@ -27,6 +36,10 @@ impl Permission {
             Self::RolesCreate => "tenant.roles.create",
             Self::RolesUpdate => "tenant.roles.update",
             Self::RolesAssign => "tenant.roles.assign",
+            Self::MembersRead => "tenant.members.read",
+            Self::MembersInvite => "tenant.members.invite",
+            Self::MembersSuspend => "tenant.members.suspend",
+            Self::MembersRevoke => "tenant.members.revoke",
         }
     }
 
@@ -37,19 +50,28 @@ impl Permission {
     /// Whether using it changes something. An archived workspace allows no change.
     pub(crate) fn changes(self) -> bool {
         match self {
-            Self::RolesRead => false,
-            Self::SettingsUpdate | Self::RolesCreate | Self::RolesUpdate | Self::RolesAssign => {
-                true
-            }
+            Self::RolesRead | Self::MembersRead => false,
+            Self::SettingsUpdate
+            | Self::RolesCreate
+            | Self::RolesUpdate
+            | Self::RolesAssign
+            | Self::MembersInvite
+            | Self::MembersSuspend
+            | Self::MembersRevoke => true,
         }
     }
 
-    /// Whether using it decides what people may do. A session left open must not
+    /// Whether using it decides who is in and what they may do. A session left open must not
     /// be enough for that, so the person confirms who they are first.
     pub(crate) fn is_sensitive(self) -> bool {
         match self {
-            Self::SettingsUpdate | Self::RolesRead => false,
-            Self::RolesCreate | Self::RolesUpdate | Self::RolesAssign => true,
+            Self::SettingsUpdate | Self::RolesRead | Self::MembersRead => false,
+            Self::RolesCreate
+            | Self::RolesUpdate
+            | Self::RolesAssign
+            | Self::MembersInvite
+            | Self::MembersSuspend
+            | Self::MembersRevoke => true,
         }
     }
 }

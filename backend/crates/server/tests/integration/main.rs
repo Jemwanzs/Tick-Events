@@ -11,6 +11,7 @@ mod devices;
 mod http;
 mod jobs;
 mod limits;
+mod people;
 mod second_step;
 mod tenancy;
 mod workspaces;

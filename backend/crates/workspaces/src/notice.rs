@@ -1,0 +1,53 @@
+//! Emails to people about a workspace. A job names what happened, and belongs to
+//! whoever did it. The address, the text and any link are made when it runs, so
+//! none of them is ever queued.
+
+use serde::{Deserialize, Serialize};
+use sqlx::PgConnection;
+use tickevents_jobs::{NewJob, enqueue};
+use time::OffsetDateTime;
+use uuid::Uuid;
+
+pub const KIND: &str = "workspace.email";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "notice", rename_all = "snake_case")]
+pub enum Notice {
+    /// The link to join, for the invited address.
+    Invitation {
+        invitation: Uuid,
+    },
+    /// Someone made this member an administrator, or no longer one.
+    AdministratorChanged {
+        membership: Uuid,
+    },
+    MemberSuspended {
+        membership: Uuid,
+    },
+    MemberRestored {
+        membership: Uuid,
+    },
+    MemberRemoved {
+        membership: Uuid,
+    },
+}
+
+/// Saves the notice with the caller's change.
+pub(crate) async fn queue(
+    connection: &mut PgConnection,
+    notice: Notice,
+    id: Uuid,
+    now: OffsetDateTime,
+    request_id: Option<Uuid>,
+) -> Result<(), sqlx::Error> {
+    let payload =
+        serde_json::to_value(notice).map_err(|error| sqlx::Error::Encode(error.into()))?;
+    let job = NewJob {
+        id,
+        kind: KIND,
+        payload,
+        run_at: now,
+        request_id,
+    };
+    enqueue(connection, job).await
+}
