@@ -163,11 +163,11 @@ export interface paths {
         get: operations["second_step"];
         put?: never;
         /**
-         * Get a secret for an authenticator app. Nothing changes until a code from the
-         *     app is confirmed. Needs a confirmed identity.
+         * Get a secret for an authenticator app, the first one or one to replace it. Nothing
+         *     changes until a code from the app is confirmed. Needs a confirmed identity.
          */
         post: operations["prepare_second_step"];
-        /** Turn two-step sign-in off. Needs a confirmed identity. */
+        /** Turn two-step sign-in off. Needs a confirmed identity. Staff cannot. */
         delete: operations["disable_second_step"];
         options?: never;
         head?: never;
@@ -184,8 +184,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Turn two-step sign-in on with a code from the app. Ends every other session and
-         *     returns the recovery codes. Needs a confirmed identity.
+         * Turn two-step sign-in on with a code from the app, or replace the app in use. Ends
+         *     every other session and returns new recovery codes. Needs a confirmed identity.
          */
         post: operations["enable_second_step"];
         delete?: never;
@@ -420,6 +420,43 @@ export interface paths {
         post?: never;
         /** End one of the person's own sessions. */
         delete: operations["end_session"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's own staff roles and what they allow. Only for staff. */
+        get: operations["staff_access"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What was done to the platform, newest first, 50 at a time. Only for staff with
+         *     `platform.audit.read`.
+         */
+        get: operations["platform_audit"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1265,6 +1302,30 @@ export interface components {
             /** @example tenant.roles.read */
             permission: string;
         };
+        PlatformRecord: {
+            /** @example staff.appointed */
+            action: string;
+            /** @description The name of the staff member. Absent for what was done on the server. */
+            by?: string | null;
+            /** @description Each field that changed, with its value before and after. */
+            changes: Record<string, never>;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            reason?: string | null;
+            /** Format: uuid */
+            targetId: string;
+            /** @example user */
+            targetKind: string;
+            /** @description The staff member it was about, if it was about one. */
+            targetName?: string | null;
+        };
+        PlatformRecords: {
+            items: components["schemas"]["PlatformRecord"][];
+            /** @description Whether there may be more. Ask again with the last `id` as `before`. */
+            more: boolean;
+        };
         /** @description The body of every error response. */
         Problem: {
             /** @description Stable identifier for the kind of error. */
@@ -1390,6 +1451,20 @@ export interface components {
         };
         Sessions: {
             items: components["schemas"]["Session"][];
+        };
+        StaffAccess: {
+            /**
+             * @example [
+             *       "platform.audit.read"
+             *     ]
+             */
+            permissions: string[];
+            /**
+             * @example [
+             *       "platform_owner"
+             *     ]
+             */
+            roles: string[];
         };
         SystemStatus: {
             /** Format: date-time */
@@ -1917,14 +1992,6 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
         };
     };
     disable_second_step: {
@@ -1960,6 +2027,14 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2007,14 +2082,6 @@ export interface operations {
                 };
             };
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2540,6 +2607,95 @@ export interface operations {
                 content?: never;
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    staff_access: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffAccess"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    platform_audit: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

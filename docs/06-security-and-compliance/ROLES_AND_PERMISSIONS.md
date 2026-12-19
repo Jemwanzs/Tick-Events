@@ -1,6 +1,6 @@
 # Roles and permissions
 
-**Status:** Role-based access with fine-grained permissions is Approved (P001 §12), as are the ten default roles and their matrix (D-028, D-139), approvals (D-029), custom roles (D-138) and eight platform roles (D-140, D-146). Tenant roles (P03-M5) and the rights about members (P03-M9) are Implemented in the API. Platform roles follow in P03-M10.
+**Status:** Role-based access with fine-grained permissions is Approved (P001 §12), as are the ten default roles and their matrix (D-028, D-139), approvals (D-029), custom roles (D-138) and eight platform roles (D-140, D-146). Tenant roles (P03-M5) and the rights about members (P03-M9) are Implemented in the API. The platform roles exist with one right so far (P03-M10); P04 adds the rest.
 
 ## Model
 
@@ -15,8 +15,8 @@
 
 | State | Names |
 |---|---|
-| In use | `tenant.settings.update`; `tenant.roles.read`, `.create`, `.update`, `.assign` (P03-M5); `tenant.members.read`, `.invite`, `.suspend` (restoring too), `.revoke`; `tenant.audit.read`; `tenant.security.read`, `.update` (P03-M9) |
-| Reserved for later phases | `tenant.settings.read`, `events.*`, `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*`. For staff, `platform.*` as listed in P005 §41: the boundary in P03-M10, the rest in P04 |
+| In use | `tenant.settings.update`; `tenant.roles.read`, `.create`, `.update`, `.assign` (P03-M5); `tenant.members.read`, `.invite`, `.suspend` (restoring too), `.revoke`; `tenant.audit.read`; `tenant.security.read`, `.update` (P03-M9). For staff: `platform.audit.read` (P03-M10) |
+| Reserved for later phases | `tenant.settings.read`, `events.*`, `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*`. For staff, the other `platform.*` names of P005 §41, in P04 |
 
 ## Default tenant roles
 
@@ -83,7 +83,7 @@ Approved (D-029). Single rights for one member are built (P03-M5); the approval 
 
 ## Platform roles
 
-Approved (D-140, D-146); built in P03-M10.
+Approved (D-140, D-146); built in P03-M10. `platform.audit.read` belongs to the owner, the security administrator and the auditor (D-176). The first owner is appointed on the [server](SECURITY_ARCHITECTURE.md#platform-staff-p03-m10); P04-M2 appoints the others.
 
 | Role | Purpose |
 |---|---|
@@ -96,7 +96,7 @@ Approved (D-140, D-146); built in P03-M10.
 | Platform compliance administrator | Organizer verification and legal documents, without money or security settings |
 | Platform auditor | Reads, changes nothing |
 
-Platform roles and tenant roles never mix in one account.
+Platform roles and tenant roles never mix in one account; the database refuses it.
 
 ## Rules
 

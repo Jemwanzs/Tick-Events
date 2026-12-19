@@ -24,6 +24,8 @@ pub enum Notice {
     // The rest are so that the owner notices a change they did not make.
     PasswordChanged,
     SecondStepOn,
+    /// Another authenticator app took the place of the one before.
+    SecondStepReplaced,
     SecondStepOff,
     RecoveryCodesReplaced,
     /// Someone signed in, or confirmed who they are, with a recovery code.
@@ -42,10 +44,12 @@ pub enum Notice {
     AddressChanged {
         change: Uuid,
     },
+    /// The account now runs Tick'Events itself.
+    BecameStaff,
 }
 
 /// Saves the notice with the caller's change, for the person it acts for.
-pub(crate) async fn queue(
+pub async fn queue(
     connection: &mut PgConnection,
     notice: Notice,
     id: Uuid,

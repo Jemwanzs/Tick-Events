@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT a.id, a.action, a.target_kind, a.target_id, a.reason, a.occurred_at,\n                      a.changes::text AS \"changes!\",\n                      bm.id AS \"by_membership?\", member_name(bm, bu) AS by_name,\n                      member_name(tm, tu) AS target_name\n                 FROM audit_events a\n                 LEFT JOIN memberships bm ON bm.user_id = a.actor_user_id\n                 LEFT JOIN users bu ON bu.id = bm.user_id\n                 LEFT JOIN memberships tm ON a.target_kind = 'membership' AND tm.id = a.target_id\n                 LEFT JOIN users tu ON tu.id = tm.user_id\n                WHERE ($1::uuid IS NULL OR bm.id = $1 OR tm.id = $1)\n                  AND ($2::uuid IS NULL OR (a.occurred_at, a.id) <\n                       (SELECT occurred_at, id FROM audit_events WHERE id = $2))\n                ORDER BY a.occurred_at DESC, a.id DESC LIMIT $3",
+  "query": "SELECT e.id, e.action, e.target_kind, e.target_id, e.reason, e.occurred_at,\n                      e.changes::text AS \"changes!\",\n                      person_name(a.display_name, a.first_name, a.last_name) AS by_name,\n                      person_name(t.display_name, t.first_name, t.last_name) AS target_name\n                 FROM platform_events e\n                 LEFT JOIN users a ON a.id = e.actor_user_id\n                 LEFT JOIN users t ON e.target_kind = 'user' AND t.id = e.target_id\n                WHERE $1::uuid IS NULL OR (e.occurred_at, e.id) <\n                      (SELECT occurred_at, id FROM platform_events WHERE id = $1)\n                ORDER BY e.occurred_at DESC, e.id DESC LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -9,7 +9,7 @@
         "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "audit_events",
+            "table": "platform_events",
             "name": "id"
           }
         }
@@ -20,7 +20,7 @@
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "audit_events",
+            "table": "platform_events",
             "name": "action"
           }
         }
@@ -31,7 +31,7 @@
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "audit_events",
+            "table": "platform_events",
             "name": "target_kind"
           }
         }
@@ -42,7 +42,7 @@
         "type_info": "Uuid",
         "origin": {
           "Table": {
-            "table": "audit_events",
+            "table": "platform_events",
             "name": "target_id"
           }
         }
@@ -53,7 +53,7 @@
         "type_info": "Text",
         "origin": {
           "Table": {
-            "table": "audit_events",
+            "table": "platform_events",
             "name": "reason"
           }
         }
@@ -64,7 +64,7 @@
         "type_info": "Timestamptz",
         "origin": {
           "Table": {
-            "table": "audit_events",
+            "table": "platform_events",
             "name": "occurred_at"
           }
         }
@@ -77,23 +77,12 @@
       },
       {
         "ordinal": 7,
-        "name": "by_membership?",
-        "type_info": "Uuid",
-        "origin": {
-          "Table": {
-            "table": "memberships",
-            "name": "id"
-          }
-        }
-      },
-      {
-        "ordinal": 8,
         "name": "by_name",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 9,
+        "ordinal": 8,
         "name": "target_name",
         "type_info": "Text",
         "origin": "Expression"
@@ -101,7 +90,6 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid",
         "Uuid",
         "Int8"
       ]
@@ -114,10 +102,9 @@
       true,
       false,
       null,
-      false,
       null,
       null
     ]
   },
-  "hash": "f84d6f64542c27ef3711e7a0866189a891694750aaf0fc8dad6693caff50c455"
+  "hash": "27d3583e5a83604ae46a57a52bbb7447c1b5f0408e82a0cd567385ac9d691808"
 }

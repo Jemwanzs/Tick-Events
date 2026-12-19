@@ -92,7 +92,11 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M9 part 2 on `feat/p03-m9-ownership`: migration 0010, `ownership.rs` and `security.rs` in the `workspaces` crate, `begin_even_archived` in `tenancy`, eleven endpoints in `http/governance.rs`, five new emails. Twenty-four protections were removed one at a time and the tests noticed twenty-three. The lock against two owners leaving at once was noticed only by luck, so a test now forces that overlap. Walked through by hand with the API and worker. D-169 to D-172 proposed.
 - `Workspaces::enter` holds the checks every member passes: signed out, and two-step sign-in. Anything that opens a workspace another way must go through it. For P03-M10: `users.has_second_step` says who has two-step sign-in without opening `user_factors`; staff need their own login to move a workspace between states, because the trigger refuses `tickevents_app`. For P03-M11: on `SECOND_STEP_REQUIRED` lead to the account's security page; translate the actions of the history, which are fixed names such as `member.suspended`.
 
-**Next step:** owner merges P03-M9 part 2; then P03-M10, as the [plan](../07-development/PHASE_03_PLAN.md) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M9 part 2 merged (#31), which approves D-169 to D-172.
+- P03-M10 on `feat/p03-m10-platform-boundary`: migration 0011, `staff` crate, `StaffTx` in `tenancy`, two endpoints in `http/staff.rs`, the command `appoint-platform-owner`, and replacing an authenticator app. Twenty-three protections were removed one at a time, and the tests noticed each. Walked through by hand with the API, worker and command. D-173 to D-176 proposed, GAP-048 opened. The first CI run failed: `member_name` took whole rows, and the PostgreSQL in CI is newer than the 17.5 on this computer. It now takes plain values, and a test forbids the pattern.
+- For P03-M7: `POST /account/second-step` now also starts replacing an app, so `SECOND_STEP_ON` no longer exists; hide "turn off" from staff, or explain 409 `STAFF_ACCOUNT`. For P04: the application's login cannot write `staff_roles` or `platform_events`, on purpose. P04-M1 decides which login the console uses; do not simply grant it to `tickevents_app`.
+
+**Next step:** owner merges P03-M10; then P03-M7, as the [plan](../07-development/PHASE_03_PLAN.md) describes it. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

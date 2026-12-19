@@ -48,7 +48,8 @@ impl Accounts {
     }
 
     /// Makes the secret to add to an authenticator app, in base32. Nothing
-    /// changes until a code from the app is given. Starting again replaces it.
+    /// changes until a code from the app is given: an app in use keeps working until
+    /// then. Starting again replaces the secret.
     pub async fn prepare_second_step(
         &self,
         person: SignedIn,
@@ -57,26 +58,34 @@ impl Accounts {
         let secret = code::new_app_secret().map_err(|_| AccountError::Internal("random"))?;
         let sealed = self.keys.seal(person.user, &secret)?;
         let mut tx = UserTx::begin(&self.pool, person.user).await?;
-        let saved = sqlx::query!(
-            "INSERT INTO user_factors (user_id, secret, key_id) VALUES ($1, $2, $3)
-             ON CONFLICT (user_id) DO UPDATE SET secret = excluded.secret, key_id = excluded.key_id
-              WHERE user_factors.enabled_at IS NULL",
+        self.lock(&mut tx).await?;
+        let beside = sqlx::query!(
+            "UPDATE user_factors SET next_secret = $2, next_key_id = $3
+              WHERE user_id = $1 AND enabled_at IS NOT NULL",
             person.user.0,
             sealed.bytes,
             sealed.key_id,
         )
         .execute(tx.connection())
         .await?;
-        if saved.rows_affected() == 0 {
-            return Err(AccountError::AlreadyOn);
+        if beside.rows_affected() == 0 {
+            sqlx::query!(
+                "INSERT INTO user_factors (user_id, secret, key_id) VALUES ($1, $2, $3)
+                 ON CONFLICT (user_id) DO UPDATE SET secret = excluded.secret, key_id = excluded.key_id",
+                person.user.0,
+                sealed.bytes,
+                sealed.key_id,
+            )
+            .execute(tx.connection())
+            .await?;
         }
         tx.commit().await?;
         Ok(code::base32(&secret).into())
     }
 
-    /// Turns two-step sign-in on with a first code from the app, and ends every
-    /// other session: they started without it. Returns the recovery codes, which
-    /// are never shown again.
+    /// Takes the prepared app into use with a first code from it, in place of the one
+    /// before if there was one. Ends every other session: they started without it.
+    /// Returns the recovery codes, which are never shown again.
     pub async fn enable_second_step(
         &self,
         caller: &Caller,
@@ -93,15 +102,27 @@ impl Accounts {
         let mut tx = UserTx::begin(&self.pool, person.user).await?;
         // Waits for a sign-in under way, whose session is then ended below.
         self.lock(&mut tx).await?;
-        let on = sqlx::query_scalar!(
-            r#"SELECT enabled_at IS NOT NULL AS "on!" FROM user_factors WHERE user_id = $1"#,
+        let replaced = sqlx::query!(
+            "UPDATE user_factors
+                SET secret = next_secret, key_id = next_key_id, last_step = 0,
+                    next_secret = NULL, next_key_id = NULL
+              WHERE user_id = $1 AND next_secret IS NOT NULL",
             person.user.0,
         )
+        .execute(tx.connection())
+        .await?
+        .rows_affected()
+            > 0;
+        // Otherwise it is the first app, and must be one that is not in use yet.
+        sqlx::query!(
+            "SELECT user_id FROM user_factors
+              WHERE user_id = $1 AND (enabled_at IS NULL OR $2)",
+            person.user.0,
+            replaced,
+        )
         .fetch_optional(tx.connection())
-        .await?;
-        if on.ok_or(AccountError::NotFound)? {
-            return Err(AccountError::AlreadyOn);
-        }
+        .await?
+        .ok_or(AccountError::NotFound)?;
         self.use_app_code(&mut tx, code).await?;
         sqlx::query!(
             "UPDATE user_factors SET enabled_at = $2 WHERE user_id = $1",
@@ -112,13 +133,19 @@ impl Accounts {
         .await?;
         let codes = self.replace_recovery_codes(&mut tx).await?;
         self.delete_other_sessions(&mut tx, person.session).await?;
-        self.note(&mut tx, caller, "second_step.enabled").await?;
-        self.notify(&mut tx, caller, Notice::SecondStepOn).await?;
+        let (action, notice) = if replaced {
+            ("second_step.replaced", Notice::SecondStepReplaced)
+        } else {
+            ("second_step.enabled", Notice::SecondStepOn)
+        };
+        self.note(&mut tx, caller, action).await?;
+        self.notify(&mut tx, caller, notice).await?;
         tx.commit().await?;
         self.limiter.succeeded(figures::CODE, &subject).await?;
         Ok(codes)
     }
 
+    /// Not for staff, who move to a new app without a moment in between.
     pub async fn disable_second_step(
         &self,
         caller: &Caller,
@@ -127,6 +154,9 @@ impl Accounts {
         person.must_be_confirmed()?;
         let mut tx = UserTx::begin(&self.pool, person.user).await?;
         self.lock(&mut tx).await?;
+        if self.is_staff(&mut tx).await? {
+            return Err(AccountError::Staff);
+        }
         let removed = sqlx::query!(
             "DELETE FROM user_factors WHERE user_id = $1 AND enabled_at IS NOT NULL",
             person.user.0,

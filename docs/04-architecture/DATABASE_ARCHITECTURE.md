@@ -71,6 +71,7 @@ Append-only, balanced entries. The application role has no `UPDATE` or `DELETE` 
 6. CI applies all migrations to an empty database. From the first release, it also applies new ones to the previous schema.
 7. Row-level security binds the migration login too. A migration that changes existing tenant rows lifts `FORCE` on that table and restores it in the same transaction.
 8. Reverting means a new corrective migration. Recovery from data loss uses backups.
+9. A function never takes or returns a whole table row. PostgreSQL then refuses later changes to that table, and newer versions refuse more than older ones. A test checks this.
 
 ## Indexes and growth
 

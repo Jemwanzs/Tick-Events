@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE user_factors SET next_secret = $2, next_key_id = $3\n              WHERE user_id = $1 AND enabled_at IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bytea",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cf8cde6c1536b30fab7148072f0ebc9df1a61a84392ff49d7f4016bbe9ad65bc"
+}

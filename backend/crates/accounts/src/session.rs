@@ -13,8 +13,16 @@ use crate::{
 };
 
 /// A session ends after this long without use, and after the second at most (D-130).
-pub const IDLE: Duration = Duration::hours(12);
+const IDLE: Duration = Duration::hours(12);
 pub const LONGEST: Duration = Duration::days(7);
+
+/// The same for staff.
+const STAFF_IDLE: Duration = Duration::minutes(30);
+const STAFF_LONGEST: Duration = Duration::hours(12);
+
+pub(crate) fn idle(staff: bool) -> Duration {
+    if staff { STAFF_IDLE } else { IDLE }
+}
 
 /// For this long after giving their password, and code, a person may make
 /// sensitive changes without being asked again (D-156).
@@ -96,13 +104,13 @@ impl Accounts {
 
         let user = UserId(row.user_id);
         let mut tx = tx.into_user(user).await?;
-        let active = sqlx::query_scalar!(
-            r#"SELECT EXISTS (SELECT 1 FROM users WHERE id = $1 AND status = 'active') AS "active!""#,
+        let staff = sqlx::query_scalar!(
+            "SELECT is_staff FROM users WHERE id = $1 AND status = 'active'",
             user.0,
         )
-        .fetch_one(tx.connection())
+        .fetch_optional(tx.connection())
         .await?;
-        if !active {
+        if staff.is_none_or(|staff| now - row.last_used_at >= idle(staff)) {
             return Ok(None);
         }
         if now - row.last_used_at >= NOTED_EVERY {
@@ -131,6 +139,7 @@ impl Accounts {
     pub async fn sessions(&self, user: UserId) -> Result<Vec<Session>, AccountError> {
         let now = self.clock.now();
         let mut tx = UserTx::begin(&self.pool, user).await?;
+        let staff = self.is_staff(&mut tx).await?;
         let sessions = sqlx::query_as!(
             Session,
             r#"SELECT s.id, s.device_id, d.name AS "device_name?", s.browser, s.system,
@@ -141,7 +150,7 @@ impl Accounts {
                 ORDER BY s.last_used_at DESC, s.id DESC"#,
             user.0,
             now,
-            now - IDLE,
+            now - idle(staff),
         )
         .fetch_all(tx.connection())
         .await?;
@@ -254,6 +263,11 @@ impl Accounts {
         start: Start,
     ) -> Result<Opened, AccountError> {
         let now = self.clock.now();
+        // Appointing someone ends their sessions, so this holds for each one they have.
+        let staff = self.is_staff(tx).await?;
+        let longest = if staff { STAFF_LONGEST } else { LONGEST };
+        // Staff do not stay signed in when they close the browser (D-173).
+        let persistent = start.stay && !staff;
         let device = self.recognize(tx, caller).await?;
         let secret = Secret::generate().map_err(|_| AccountError::Internal("random"))?;
         let user = tx.user();
@@ -268,9 +282,9 @@ impl Accounts {
             caller.device.browser,
             caller.device.system,
             now,
-            now + LONGEST,
+            now + longest,
             device.id,
-            start.stay,
+            persistent,
         )
         .execute(tx.connection())
         .await?;
@@ -281,7 +295,7 @@ impl Accounts {
         }
         Ok(Opened {
             secret,
-            persistent: start.stay,
+            persistent,
             known_device: Some(device.secret),
         })
     }

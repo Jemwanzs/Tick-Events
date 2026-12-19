@@ -14,8 +14,22 @@ pub enum AccessError {
     /// No such workspace, or no access to it. Callers must not tell them apart.
     #[error("Workspace not found")]
     NotFound,
+    /// A staff account belongs to no workspace (D-140).
+    #[error("This is a staff account")]
+    Staff,
     #[error("Database error: {0}")]
-    Database(#[from] sqlx::Error),
+    Database(sqlx::Error),
+}
+
+impl From<sqlx::Error> for AccessError {
+    fn from(error: sqlx::Error) -> Self {
+        let constraint = error.as_database_error().and_then(|e| e.constraint());
+        if constraint == Some("memberships_not_staff_fkey") {
+            Self::Staff
+        } else {
+            Self::Database(error)
+        }
+    }
 }
 
 /// A transaction for one signed-in person, outside any workspace. It reaches
@@ -148,7 +162,7 @@ impl TenantTx {
         tenant: TenantId,
         membership: Uuid,
         name: &str,
-    ) -> Result<Self, sqlx::Error> {
+    ) -> Result<Self, AccessError> {
         let mut tx = pool.begin().await?;
         set_context(&mut tx, Some(user), Some(tenant)).await?;
         sqlx::query!(
@@ -266,7 +280,7 @@ impl InvitedTx {
         mut self,
         user: UserId,
         membership: Uuid,
-    ) -> Result<Option<TenantTx>, sqlx::Error> {
+    ) -> Result<Option<TenantTx>, AccessError> {
         set_context(&mut self.tx, Some(user), Some(self.tenant)).await?;
         let joined = sqlx::query_scalar!(
             "INSERT INTO memberships (id, tenant_id, user_id) VALUES ($1, $2, $3)
@@ -289,6 +303,48 @@ impl InvitedTx {
             membership,
             read_only: false,
         }))
+    }
+}
+
+/// A transaction for someone who runs Tick'Events itself. It reaches the platform's own
+/// records and the names of fellow staff, and no workspace.
+#[derive(Debug)]
+pub struct StaffTx {
+    tx: Transaction<'static, Postgres>,
+    roles: Vec<String>,
+}
+
+impl StaffTx {
+    /// Reads the roles in the same transaction that uses them, so that a lost role ends
+    /// with the next request. Nobody else learns that there is anything here.
+    pub async fn begin(pool: &PgPool, user: UserId) -> Result<Self, AccessError> {
+        let mut tx = pool.begin().await?;
+        set_context(&mut tx, Some(user), None).await?;
+        sqlx::query!("SELECT set_config('app.staff', 'on', true) AS staff")
+            .fetch_one(&mut *tx)
+            .await?;
+        let roles = sqlx::query_scalar!(
+            "SELECT r.role FROM staff_roles r
+               JOIN users u ON u.id = r.user_id
+              WHERE r.user_id = $1 AND u.status = 'active'
+              ORDER BY r.role",
+            user.0,
+        )
+        .fetch_all(&mut *tx)
+        .await?;
+        if roles.is_empty() {
+            return Err(AccessError::NotFound);
+        }
+        Ok(Self { tx, roles })
+    }
+
+    /// The names of their roles.
+    pub fn roles(&self) -> &[String] {
+        &self.roles
+    }
+
+    pub fn connection(&mut self) -> &mut PgConnection {
+        &mut self.tx
     }
 }
 

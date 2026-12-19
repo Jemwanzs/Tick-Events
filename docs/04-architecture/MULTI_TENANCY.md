@@ -42,12 +42,12 @@ PostgreSQL superusers and roles with `BYPASSRLS` ignore these policies. Managed 
 
 | Role | Purpose | Rights |
 |---|---|---|
-| `tickevents_migrator` | Migrations | Owns tables; not used at runtime |
+| `tickevents_migrator` | Migrations, and appointing the first platform owner | Owns tables; not used at runtime. Row-level security binds it too: policies name each thing the command does |
 | `tickevents_app` | Organizer requests | Row access through tenant policies; no bypass |
 | `tickevents_public` | Marketplace | Reads views of published, public event fields only |
 | `tickevents_platform` | Console and system jobs | Narrow, explicit policies; every use audited |
 
-The migrator and application roles exist since Phase 01; the other two arrive with their features. The application checks at startup that its role is not a superuser, cannot bypass row-level security, cannot create roles or databases, and neither owns nor can change the schema. Otherwise it refuses to start.
+The migrator and application roles exist since Phase 01; the other two arrive with their features. Until the console needs to write (P04), staff use the application's login and only read: their own roles, the platform's history and the names of fellow staff (`StaffTx`, P03-M10). The application checks at startup that its role is not a superuser, cannot bypass row-level security, cannot create roles or databases, and neither owns nor can change the schema. Otherwise it refuses to start.
 
 ## Paths that cross tenants
 

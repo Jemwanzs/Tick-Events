@@ -501,7 +501,7 @@
         "tags": [
           "accounts"
         ],
-        "summary": "Get a secret for an authenticator app. Nothing changes until a code from the\napp is confirmed. Needs a confirmed identity.",
+        "summary": "Get a secret for an authenticator app, the first one or one to replace it. Nothing\nchanges until a code from the app is confirmed. Needs a confirmed identity.",
         "operationId": "prepare_second_step",
         "responses": {
           "200": {
@@ -530,15 +530,6 @@
                 }
               }
             }
-          },
-          "409": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
           }
         }
       },
@@ -546,7 +537,7 @@
         "tags": [
           "accounts"
         ],
-        "summary": "Turn two-step sign-in off. Needs a confirmed identity.",
+        "summary": "Turn two-step sign-in off. Needs a confirmed identity. Staff cannot.",
         "operationId": "disable_second_step",
         "responses": {
           "204": {
@@ -578,6 +569,15 @@
                 }
               }
             }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -587,7 +587,7 @@
         "tags": [
           "accounts"
         ],
-        "summary": "Turn two-step sign-in on with a code from the app. Ends every other session and\nreturns the recovery codes. Needs a confirmed identity.",
+        "summary": "Turn two-step sign-in on with a code from the app, or replace the app in use. Ends\nevery other session and returns new recovery codes. Needs a confirmed identity.",
         "operationId": "enable_second_step",
         "requestBody": {
           "content": {
@@ -628,15 +628,6 @@
             }
           },
           "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "409": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1209,6 +1200,112 @@
             "description": "Ended"
           },
           "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/access": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "The caller's own staff roles and what they allow. Only for staff.",
+        "operationId": "staff_access",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffAccess"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/audit": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "What was done to the platform, newest first, 50 at a time. Only for staff with\n`platform.audit.read`.",
+        "operationId": "platform_audit",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last record already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4452,6 +4549,82 @@
         },
         "additionalProperties": false
       },
+      "PlatformRecord": {
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "targetKind",
+          "targetId",
+          "changes",
+          "occurredAt"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "example": "staff.appointed"
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of the staff member. Absent for what was done on the server."
+          },
+          "changes": {
+            "type": "object",
+            "description": "Each field that changed, with its value before and after."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetKind": {
+            "type": "string",
+            "example": "user"
+          },
+          "targetName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The staff member it was about, if it was about one."
+          }
+        }
+      },
+      "PlatformRecords": {
+        "type": "object",
+        "required": [
+          "items",
+          "more"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformRecord"
+            }
+          },
+          "more": {
+            "type": "boolean",
+            "description": "Whether there may be more. Ask again with the last `id` as `before`."
+          }
+        }
+      },
       "Problem": {
         "type": "object",
         "description": "The body of every error response.",
@@ -4808,6 +4981,33 @@
             "items": {
               "$ref": "#/components/schemas/Session"
             }
+          }
+        }
+      },
+      "StaffAccess": {
+        "type": "object",
+        "required": [
+          "roles",
+          "permissions"
+        ],
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "platform.audit.read"
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "platform_owner"
+            ]
           }
         }
       },

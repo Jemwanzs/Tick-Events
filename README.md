@@ -42,6 +42,7 @@ Before the first browser test, run `npx playwright install chromium` in `tests/e
 | `npm run db:start`, `db:stop`, `db:reset` | Runs the project's own PostgreSQL on port 5433 without Docker. `reset` deletes its data |
 | `docker compose up -d --wait` | The same database through Docker. Use one or the other |
 | `npm run db:migrate` | Applies migrations |
+| `npm run staff:owner -- <address>` | Makes a confirmed account with two-step sign-in the first [platform owner](docs/06-security-and-compliance/SECURITY_ARCHITECTURE.md#platform-staff-p03-m10) |
 | `npm run dev:api` | API on port 8080 |
 | `npm run dev:worker` | Background jobs. Email is saved to `.local/mail` and not sent |
 | `npm run dev:web` | Web app on port 5173; `/gallery` shows tokens and components |

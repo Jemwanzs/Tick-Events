@@ -47,7 +47,7 @@ pub use sealed::Keys;
 pub use second_step::SecondStep;
 pub use secret::Secret;
 use session::Start;
-pub use session::{CONFIRMED, IDLE, LONGEST, Opened, Session, SignedIn, purge_expired};
+pub use session::{CONFIRMED, LONGEST, Opened, Session, SignedIn, purge_expired};
 
 #[derive(Debug, Error)]
 pub enum AccountError {
@@ -67,8 +67,9 @@ pub enum AccountError {
     /// showed who they are.
     #[error("Identity must be confirmed")]
     NotConfirmed,
-    #[error("Two-step sign-in is on already")]
-    AlreadyOn,
+    /// Staff always use two-step sign-in (D-140).
+    #[error("This is a staff account")]
+    Staff,
     /// Unknown, used already or too old.
     #[error("The link does not work")]
     LinkNotValid,
@@ -474,6 +475,13 @@ impl Accounts {
                 .fetch_optional(tx.connection())
                 .await?;
         Ok(user.map(UserId))
+    }
+
+    async fn is_staff(&self, tx: &mut UserTx) -> Result<bool, sqlx::Error> {
+        let user = tx.user();
+        sqlx::query_scalar!("SELECT is_staff FROM users WHERE id = $1", user.0)
+            .fetch_one(tx.connection())
+            .await
     }
 
     async fn password_of(&self, user: UserId) -> Result<Option<String>, sqlx::Error> {

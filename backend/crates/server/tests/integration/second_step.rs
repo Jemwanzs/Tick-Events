@@ -23,7 +23,7 @@ const STEP: &str = "account/second-step";
 const CONFIRM: &str = "sessions/current/confirm";
 
 /// The code an authenticator app shows now, worked out apart from the server.
-fn app_code(site: &Site, secret: &[u8]) -> String {
+pub fn app_code(site: &Site, secret: &[u8]) -> String {
     let step = site.clock.now().unix_timestamp() / 30;
     let key = hmac::Key::new(hmac::HMAC_SHA1_FOR_LEGACY_USE_ONLY, secret);
     let tag = hmac::sign(&key, &step.to_be_bytes());
@@ -43,13 +43,13 @@ fn from_base32(text: &str) -> Vec<u8> {
         .collect()
 }
 
-async fn prepare(site: &Site, session: &str) -> Vec<u8> {
+pub async fn prepare(site: &Site, session: &str) -> Vec<u8> {
     let reply = site.call(Method::POST, STEP, session, None).await;
     assert_eq!(reply.status, StatusCode::OK, "{}", reply.body);
     from_base32(reply.body["secret"].as_str().unwrap())
 }
 
-async fn enable(site: &Site, session: &str, code: &str) -> Reply {
+pub async fn enable(site: &Site, session: &str, code: &str) -> Reply {
     let body = Some(json!({ "code": code }));
     let path = "account/second-step/confirm";
     site.call(Method::POST, path, session, body).await
@@ -254,13 +254,53 @@ async fn an_unfinished_setup_changes_nothing() {
     let different: std::collections::BTreeSet<_> = codes.iter().collect();
     assert_eq!(different.len(), 10);
 
-    // Once on, nobody can put another app in its place.
-    let reply = site.call(Method::POST, STEP, &session, None).await;
-    assert_eq!(reply.status, StatusCode::CONFLICT);
-    refused(&reply, "SECOND_STEP_ON");
+    // The app in use does not give itself new recovery codes.
     site.clock.advance(Duration::seconds(30));
     let reply = enable(&site, &session, &app_code(&site, &second)).await;
-    refused(&reply, "SECOND_STEP_ON");
+    refused(&reply, "NOT_FOUND");
+    site.close().await;
+}
+
+/// Moving to a new phone never leaves the account with its password alone.
+#[tokio::test]
+async fn a_new_app_takes_over_once_it_gives_a_right_code() {
+    let site = Site::open().await;
+    let session = site.member(ANA).await;
+    let (old, old_codes) = turn_on(&site, &session).await;
+    let reply = sign_in(&site, PASSWORD, &app_code(&site, &old)).await;
+    let elsewhere = reply.cookie();
+    site.mail().await;
+    site.clock.advance(Duration::seconds(30));
+
+    // Only prepared: the old app still signs in, and the password alone does not.
+    let new = prepare(&site, &session).await;
+    refused(&site.sign_in(ANA, PASSWORD).await, "SECOND_STEP_NEEDED");
+    refused(
+        &sign_in(&site, PASSWORD, &app_code(&site, &new)).await,
+        "WRONG_CODE",
+    );
+    let reply = sign_in(&site, PASSWORD, &app_code(&site, &old)).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT);
+    site.clock.advance(Duration::seconds(30));
+    // The old app cannot confirm the new one, and trying takes nothing away.
+    let reply = enable(&site, &session, &app_code(&site, &old)).await;
+    refused(&reply, "WRONG_CODE");
+    let reply = sign_in(&site, PASSWORD, &app_code(&site, &old)).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT);
+
+    let codes = codes_in(&enable(&site, &session, &app_code(&site, &new)).await);
+    assert!(codes.iter().all(|code| !old_codes.contains(code)));
+    assert_eq!(site.status(&elsewhere).await, StatusCode::UNAUTHORIZED);
+    assert_eq!(site.status(&session).await, StatusCode::OK);
+    site.clock.advance(Duration::seconds(30));
+    for code in [&app_code(&site, &old), &old_codes[0]] {
+        refused(&sign_in(&site, PASSWORD, code).await, "WRONG_CODE");
+    }
+    let reply = sign_in(&site, PASSWORD, &app_code(&site, &new)).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT);
+    let mail = site.mail().await;
+    assert_eq!(mail.len(), 1, "{mail:#?}");
+    assert!(mail[0].contains("Subject: Your authenticator app was replaced\n"));
     site.close().await;
 }
 
