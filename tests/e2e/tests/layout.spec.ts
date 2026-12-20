@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 
 import { ApiProcess } from '../api-process.ts';
-import { expectAccessible, expectFits, expectTouchTargets } from '../checks.ts';
+import { expectAccessible, expectFits, expectTouchTargets, settle } from '../checks.ts';
 
 const api = new ApiProcess();
 
@@ -41,7 +41,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           await expect(page.getByRole('status')).toContainText('are connected');
         }
         if (path === '/system-status') await expect(page.getByRole('time')).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+        await settle(page);
         await expectFits(page);
         await expectTouchTargets(page);
         await expectAccessible(page);

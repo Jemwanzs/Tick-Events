@@ -57,8 +57,6 @@ test('workspace on a phone: a bottom bar of five, and More for the rest', async 
   await bar.getByRole('button', { name: 'More' }).click();
   const menu = page.getByRole('dialog', { name: 'Sample Events Co.' });
   await expect(menu.getByRole('link')).toHaveCount(20);
-  // Audit after the slide-in, not halfway through it.
-  await expect(page.locator('.drawer')).not.toHaveAttribute('data-entering');
   await expectAccessible(page);
   await menu.getByRole('link', { name: 'Orders' }).click();
 

@@ -1,7 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 
+/**
+ * Waits until the page has stopped moving: its fonts are in, and nothing is fading in or out.
+ * Halfway through its fade-in a dialog is see-through, and its text too pale.
+ */
+export async function settle(page: Page): Promise<void> {
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('[data-entering], [data-exiting]')).toHaveCount(0);
+}
+
 export async function expectAccessible(page: Page, skipRules: string[] = []): Promise<void> {
+  await settle(page);
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .disableRules(skipRules)
