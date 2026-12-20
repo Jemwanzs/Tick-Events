@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 merged (pull requests #27 and #29). P03-M9 merged (pull requests #30 and #31). P03-M10 merged (pull request #32). P03-M7 part 1 merged (pull request #33). **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 merged (pull requests #27 and #29). P03-M9 merged (pull requests #30 and #31). P03-M10 merged (pull request #32). P03-M7 merged (pull requests #33 and #36). **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -279,6 +279,19 @@ Built in two parts. Part 1: create an account, confirm the address, sign in, set
 - A link to a new email address works only for the signed-in person who asked. Someone who is signed out signs in first and comes back to it. Opening the page changes nothing until the button is pressed.
 - What is kept of one person's security in the page's memory carries their id, so the next person in the same tab never sees it.
 - A test compares the texts of "Recent activity" with what the backend records. A kind this page does not know yet is shown as "Something else changed".
+
+### Decided while building P03-M11
+
+Two parts. Part 1: a person's workspaces, creating one, changing between them, joining by invitation, and the registers of users and invitations. Part 2: roles and permissions, a member's rights, ownership, the workspace's security and history, its name, archiving and closing.
+
+- The address names the workspace (`/workspaces/<id>`), as the API does. Each tab therefore has its own, and a link can be shared with a colleague.
+- Everything the page keeps about a workspace carries the ids of the person and of the workspace, and the pages start afresh when either changes. Someone who is let out stops seeing it at the next answer, also what was already loaded.
+- "Not a member", "closed", "suspended" and "never existed" look the same, as the API has one answer for them.
+- Menus and buttons follow the rights the API reports. They leave out what it would always refuse. The API decides every request again.
+- The overview shows the state and one's own roles. It has no figures, because nothing exists yet to count.
+- The registers read 50 entries at a time and show more on request. The API does not count all of them, so there is no "page 3 of 12".
+- Opening an invitation changes nothing; joining takes the press of a button. Someone new registers and confirms the invited address, then opens the link again, because the link's secret is kept nowhere.
+- A search for a person is not put in the address, so names and email addresses stay out of the browser's history.
 
 ### Added acceptance criteria
 

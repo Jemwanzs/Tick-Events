@@ -81,6 +81,7 @@
   "account.link.dead": "It may be too old or used already. If it worked before, sign in. If not, get a new one here.",
   "account.link.back": "Back to sign in",
   "account.menu.profile": "Profile",
+  "account.menu.workspaces": "Workspaces",
   "account.menu.security": "Security",
   "account.menu.activity": "Recent activity",
   "account.profile.title": "Your profile",

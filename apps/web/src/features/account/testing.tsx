@@ -52,6 +52,15 @@ beforeEach(() => {
   for (const key of Object.keys(answers)) Reflect.deleteProperty(answers, key);
   answers['GET /api/v1/account'] = () => problem(401, 'NOT_SIGNED_IN');
   vi.stubGlobal('scrollTo', vi.fn());
+  // jsdom has no layout, so nothing ever changes size.
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
   vi.stubGlobal('fetch', async (path: string, options: RequestInit = {}) => {
     const method = options.method ?? 'GET';
     const body =

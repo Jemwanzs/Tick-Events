@@ -6,7 +6,7 @@ import { TextField } from '../../../shared/forms/fields';
 import { Form, useSchemaForm } from '../../../shared/forms/form';
 import { ta } from '../../../shared/i18n/account';
 import { Button } from '../../../shared/ui/button';
-import { useAccount } from '../account-area';
+import { useAccount } from '../use-account';
 import { Problem, showFieldProblems, useAttempt } from '../problem';
 import { emailAddress } from '../rules';
 import { useIdentityCheck } from './identity-check';

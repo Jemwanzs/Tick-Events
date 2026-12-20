@@ -56,6 +56,13 @@ const entryPages: RouteObject[] = __ACCOUNTS__
           return { Component: page.ResetPasswordPage };
         },
       },
+      {
+        path: 'invitation',
+        lazy: async () => {
+          const page = await import('../features/workspace/invitation-page');
+          return { Component: page.InvitationPage };
+        },
+      },
     ]
   : [];
 
@@ -132,6 +139,66 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        ...accountFrame,
+        path: 'workspaces',
+        children: [
+          {
+            index: true,
+            lazy: async () => {
+              const page = await import('../features/workspace/workspaces-page');
+              return { Component: page.WorkspacesPage };
+            },
+          },
+          {
+            path: 'new',
+            lazy: async () => {
+              const page = await import('../features/workspace/new-workspace-page');
+              return { Component: page.NewWorkspacePage };
+            },
+          },
+        ],
+      },
+      {
+        // The address names the workspace, so that several can be open in several tabs.
+        path: 'workspaces/:workspaceId',
+        errorElement: <ErrorPage />,
+        hydrateFallbackElement: <Loading />,
+        lazy: async () => {
+          const area = await import('../features/workspace/workspace-area');
+          return { Component: area.WorkspaceArea };
+        },
+        children: [
+          {
+            index: true,
+            lazy: async () => {
+              const page = await import('../features/workspace/overview-page');
+              return { Component: page.OverviewPage };
+            },
+          },
+          {
+            path: 'people',
+            lazy: async () => {
+              const page = await import('../features/workspace/people-page');
+              return { Component: page.PeoplePage };
+            },
+          },
+          {
+            path: 'invitations',
+            lazy: async () => {
+              const page = await import('../features/workspace/invitations-page');
+              return { Component: page.InvitationsPage };
+            },
+          },
+          {
+            path: 'invitations/new',
+            lazy: async () => {
+              const page = await import('../features/workspace/invite-page');
+              return { Component: page.InvitePage };
+            },
+          },
         ],
       },
     ]

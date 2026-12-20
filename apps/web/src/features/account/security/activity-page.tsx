@@ -7,7 +7,7 @@ import { PageHeader } from '../../../shared/layout/page-header';
 import { Main } from '../../../shared/page';
 import { Button } from '../../../shared/ui/button';
 import { TextLink } from '../../../shared/ui/link';
-import { useAccount } from '../account-area';
+import { useAccount } from '../use-account';
 import { Problem } from '../problem';
 import { browserName } from './browser';
 import { Moment } from './moment';

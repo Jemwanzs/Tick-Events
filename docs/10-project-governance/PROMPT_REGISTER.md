@@ -80,18 +80,18 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 16 | Devices and security preferences | P03-M6; workspace policies later | Planned (D-144). Device-only access and session limits per workspace are prepared, not built |
 | 17 | Two-step sign-in | P03-M6; enforced per workspace in P03-M9, for staff in P03-M10 | Merged for accounts and workspaces (D-171), Implemented for staff |
 | 18 | Membership and its history | P03-M9 | Implemented: active, suspended and ended, with reasons and history. "Invited" is the invitation, not a membership |
-| 19 | Workspace switcher | API in P03-M5; screen in P03-M11 | Planned |
+| 19 | Workspace switcher | API in P03-M5; screen in P03-M11 part 1 | Implemented |
 | 20 | Roles, custom roles | P03-M5, D-138 | Planned |
 | 21 | Nine role templates | P03-M5, D-139 | Eight match the approved roles (D-028); one differs |
 | 22 | Permission names | P03-M5 | Planned. Names for later modules are reserved in the documents, not in code |
 | 23 | Roles and permissions screen | P03-M11 | Planned |
-| 24 | Invitations | P03-M9 (moved from P05, D-141); screens in P03-M11 | API Implemented |
-| 25 | User register | API in P03-M9; screen in P03-M11 (moved from P05, D-141) | API Implemented |
+| 24 | Invitations | P03-M9 (moved from P05, D-141); screens in P03-M11 part 1 | Implemented |
+| 25 | User register | API in P03-M9; screen in P03-M11 part 1 (moved from P05, D-141) | Implemented, except assigning roles (part 2) |
 | 26 | Platform owner boundary | P03-M10 (moved from P04, D-141), D-140, D-173 to D-176 | API Implemented. The console itself stays in P04 |
 | 27 | Ownership protection | P03-M9 | The last owner cannot leave or be removed (Merged). Transfer needs both people (Merged, D-169). Only the server can appoint the first platform owner (Implemented, D-174). Changing staff, with approval by a second person: P04-M2 (D-147) |
 | 28 | Temporary event personnel | P03-M5 gives role grants an end time; events and gates in P06 and P10 | Planned; no event tables |
 | 29 | Attendee identity | [ATTENDEE_PORTAL](../05-functional-modules/ATTENDEE_PORTAL.md#getting-in), D-229 | Documented; built in P08 |
-| 30 | My Account | P03-M6 (API), P03-M7 (screens) | Implemented, except workspaces (P03-M11). Photo waits for file storage in P05; notification preferences wait for optional messages |
+| 30 | My Account | P03-M6 (API), P03-M7 (screens) | Implemented. Photo waits for file storage in P05; notification preferences wait for optional messages |
 | 31 | Global readiness | [GLOBALIZATION](../04-architecture/GLOBALIZATION.md) | Holds so far; language, time zone and country settings in P03-M6 |
 | 32 | Transactional email | P03-M3; templates in P03-M6 | Merged with plain text, retries and one delivery per message. HTML versions planned. Real sending waits for a domain (DEP-009) |
 | 33 | Security notifications | P03-M4 (password); P03-M6 and M9 (the rest) | First one merged |
@@ -100,7 +100,7 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 36 | Authorization in the API | P03-M4 (signed in), P03-M5 (membership, permission, resource) | First half merged |
 | 37 | Abuse prevention | P03-M4; invitations in P03-M9 | Merged for accounts, Implemented for invitations. Trusting the host's address header: GAP-036 |
 | 38 | Privacy | [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md), D-203, D-215 | Documented; needs legal advice. No compliance is claimed |
-| 39 | Mobile-first screens | P03-M7, P03-M11 | Planned, with the P02 components |
+| 39 | Mobile-first screens | P03-M7, P03-M11 | Implemented, except P03-M11 part 2, with the P02 components |
 | 40 | Sequence | Amended plan | Mapped to our milestones |
 | 41 | Test scenarios | [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md#p004-scenarios) | Each has a milestone |
 | 42 | Regression | CI's five checks on every pull request | Running |

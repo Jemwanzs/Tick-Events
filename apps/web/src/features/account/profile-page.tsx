@@ -14,7 +14,7 @@ import { ta } from '../../shared/i18n/account';
 import { PageHeader } from '../../shared/layout/page-header';
 import { Main } from '../../shared/page';
 import { accountQuery } from './account';
-import { useAccount } from './account-area';
+import { useAccount } from './use-account';
 import { showFieldProblems } from './problem';
 import { SignOut } from './sign-out';
 

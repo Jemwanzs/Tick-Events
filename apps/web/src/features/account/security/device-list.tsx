@@ -8,7 +8,7 @@ import { DescriptionList } from '../../../shared/ui/description-list';
 import { ConfirmDialog, Dialog } from '../../../shared/ui/dialog';
 import { StatusBadge } from '../../../shared/ui/status-badge';
 import { showToast } from '../../../shared/ui/toast';
-import { useAccount } from '../account-area';
+import { useAccount } from '../use-account';
 import { Problem, useAttempt } from '../problem';
 import { browserName } from './browser';
 import { Moment, useMoments } from './moment';

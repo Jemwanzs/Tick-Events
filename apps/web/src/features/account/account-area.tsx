@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
-import { Outlet, useLocation, useNavigate, useOutletContext } from 'react-router';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 
 import { Layout } from '../../app/layout';
 import { ApiError } from '../../shared/api/client';
@@ -9,10 +9,17 @@ import { ta } from '../../shared/i18n/account';
 import type { NavItem } from '../../shared/layout/nav';
 import { Page } from '../../shared/page';
 import { Loading, ServiceUnavailable } from '../../shared/ui/feedback';
-import { Activity, CircleUser, Shield } from '../../shared/ui/icons';
+import { Activity, Building2, CircleUser, Shield } from '../../shared/ui/icons';
 import { accountQuery, isSignedOut, type Account } from './account';
+import { AccountContext } from './use-account';
 
 const links: readonly NavItem[] = [
+  {
+    id: 'account-workspaces',
+    to: '/workspaces',
+    label: ta('account.menu.workspaces'),
+    icon: Building2,
+  },
   {
     id: 'account-profile',
     to: '/account',
@@ -34,22 +41,36 @@ const links: readonly NavItem[] = [
   },
 ];
 
-/** The signed-in person, for the pages inside the area. */
-export function useAccount(): Account {
-  return useOutletContext();
-}
-
 /** The frame around a person's own pages. The API decides who may see what is in them. */
 export function AccountArea(): ReactNode {
+  return (
+    <Layout links={links}>
+      <SignedIn>{() => <Outlet />}</SignedIn>
+    </Layout>
+  );
+}
+
+/** Shows its content to someone who is signed in, and asks anyone else to sign in. */
+export function SignedIn({
+  children,
+  frame = (content) => content,
+}: {
+  children: (account: Account) => ReactNode;
+  /** Goes around what is shown while there is no content, if the content has its own frame. */
+  frame?: (content: ReactNode) => ReactNode;
+}): ReactNode {
   const { data, error, refetch } = useQuery(accountQuery);
-  let content: ReactNode;
-  if (isSignedOut(error)) {
-    content = <ToSignIn />;
-  } else if (data) {
-    // Someone else may have signed in meanwhile, in another tab. Then start afresh.
-    content = <Outlet key={data.id} context={data} />;
-  } else if (error) {
-    content = (
+  if (isSignedOut(error)) return frame(<ToSignIn />);
+  if (data) {
+    return (
+      // Someone else may have signed in meanwhile, in another tab. Then start afresh.
+      <AccountContext key={data.id} value={data}>
+        {children(data)}
+      </AccountContext>
+    );
+  }
+  if (error) {
+    return frame(
       <Page title={t('crash.title')}>
         <ServiceUnavailable
           reference={error instanceof ApiError ? error.requestId : undefined}
@@ -57,16 +78,14 @@ export function AccountArea(): ReactNode {
             void refetch();
           }}
         />
-      </Page>
-    );
-  } else {
-    content = (
-      <Page title={ta('account.title')}>
-        <Loading />
-      </Page>
+      </Page>,
     );
   }
-  return <Layout links={links}>{content}</Layout>;
+  return frame(
+    <Page title={ta('account.title')}>
+      <Loading />
+    </Page>,
+  );
 }
 
 /**

@@ -7,7 +7,7 @@ import { Button } from '../../../shared/ui/button';
 import { ConfirmDialog } from '../../../shared/ui/dialog';
 import { InlineAlert } from '../../../shared/ui/status';
 import { showToast } from '../../../shared/ui/toast';
-import { useAccount } from '../account-area';
+import { useAccount } from '../use-account';
 import { Problem, useAttempt } from '../problem';
 import { AppSetup } from './app-setup';
 import { CopyButton } from './copy-button';
