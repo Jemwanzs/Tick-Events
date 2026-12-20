@@ -1,10 +1,20 @@
-import { randomUUID } from 'node:crypto';
-
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 import { ApiProcess } from '../api-process.ts';
-import { expectAccessible, expectFits, expectTouchTargets } from '../checks.ts';
 import { Mailbox } from '../mailbox.ts';
+import {
+  button,
+  expectSound,
+  field,
+  FIRST,
+  heading,
+  main,
+  newAddress,
+  register,
+  registerAndConfirm,
+  SECOND,
+  signIn,
+} from '../people.ts';
 
 const api = new ApiProcess();
 const mailbox = new Mailbox();
@@ -17,47 +27,6 @@ test.afterAll(async () => {
   await mailbox.stop();
   await api.stop();
 });
-
-const FIRST = 'harbour lamp seven kites';
-const SECOND = 'violet engine under rain';
-
-const newAddress = () => `p-${randomUUID().slice(0, 8)}@example.org`;
-const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
-const main = (page: Page) => page.getByRole('main');
-const button = (page: Page, name: string) => main(page).getByRole('button', { name, exact: true });
-const field = (page: Page, name: string) => main(page).getByLabel(name, { exact: true });
-
-/** What every step must do, at this width and in this theme. */
-async function expectSound(page: Page) {
-  await page.evaluate(() => document.fonts.ready);
-  await expectFits(page);
-  await expectTouchTargets(page);
-  await expectAccessible(page);
-}
-
-async function register(page: Page, email: string, password = FIRST) {
-  await page.goto('/create-account');
-  await field(page, 'First name').fill('Amara');
-  await field(page, 'Email address').fill(email);
-  await field(page, 'Password').fill(password);
-  await field(page, 'Repeat the password').fill(password);
-  await button(page, 'Create account').click();
-  await expect(heading(page, 'Check your email')).toBeVisible();
-}
-
-async function registerAndConfirm(page: Page, email: string) {
-  await register(page, email);
-  await page.goto(await mailbox.link(email, 'confirm-email'));
-  await field(page, 'Password').fill(FIRST);
-  await button(page, 'Confirm and sign in').click();
-  await expect(heading(page, 'Your profile')).toBeVisible();
-}
-
-async function signIn(page: Page, email: string, password: string) {
-  await field(page, 'Email address').fill(email);
-  await field(page, 'Password').fill(password);
-  await button(page, 'Sign in').click();
-}
 
 for (const [width, height] of [
   [320, 568],
@@ -161,7 +130,7 @@ test('an address with an account gets the same answer, and a different message',
   page,
 }) => {
   const email = newAddress();
-  await registerAndConfirm(page, email);
+  await registerAndConfirm(page, mailbox, email);
   // The password of the account must not change.
   await register(page, email, SECOND);
   await page.goto('/account');
@@ -175,7 +144,7 @@ test('an address with an account gets the same answer, and a different message',
 
 test('works with a keyboard alone', async ({ page, browserName }) => {
   const email = newAddress();
-  await registerAndConfirm(page, email);
+  await registerAndConfirm(page, mailbox, email);
   // Safari's Tab key skips links by default, on any site. Focus those directly.
   const tabTo = async (target: Locator) => {
     const isLink = (await target.getAttribute('href')) !== null;
@@ -206,7 +175,7 @@ test('works with a keyboard alone', async ({ page, browserName }) => {
 });
 
 test('signing out in one tab closes the account in another', async ({ page, context }) => {
-  await registerAndConfirm(page, newAddress());
+  await registerAndConfirm(page, mailbox, newAddress());
   const other = await context.newPage();
   await other.goto('/account');
   await button(other, 'Sign out').click();
@@ -223,7 +192,16 @@ test('a normal build has no account pages', async ({ page }) => {
   await page.goto('http://127.0.0.1:4174/');
   await expect(heading(page, 'Great experiences start here.')).toBeVisible();
   await expect(page.getByRole('navigation')).toHaveCount(0);
-  for (const path of ['create-account', 'sign-in', 'confirm-email', 'reset-password', 'account']) {
+  for (const path of [
+    'create-account',
+    'sign-in',
+    'confirm-email',
+    'reset-password',
+    'confirm-new-email',
+    'account',
+    'account/security',
+    'account/activity',
+  ]) {
     await page.goto(`http://127.0.0.1:4174/${path}`);
     await expect(heading(page, 'Page not found')).toBeVisible();
   }

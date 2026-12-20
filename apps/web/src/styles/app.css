@@ -81,6 +81,62 @@ main:focus {
   margin-inline: auto;
 }
 
+/* Controls or short facts side by side, wrapping where there is no room. */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-inline-size: 0;
+}
+
+/* Account security. A scanner needs dark on light, so the QR code is always light. */
+.qr-code {
+  color-scheme: light;
+  forced-color-adjust: none;
+  inline-size: min(100%, 16rem);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  fill: var(--color-text);
+}
+
+.secret-key,
+.recovery-codes {
+  font-family: ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+
+.recovery-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-2) var(--space-6);
+  inline-size: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.activity {
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity li {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.activity-what {
+  font-weight: 600;
+}
+
 /* Page frame */
 .shell {
   display: flex;

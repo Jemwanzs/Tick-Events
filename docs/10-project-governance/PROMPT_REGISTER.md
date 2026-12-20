@@ -91,7 +91,7 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 27 | Ownership protection | P03-M9 | The last owner cannot leave or be removed (Merged). Transfer needs both people (Merged, D-169). Only the server can appoint the first platform owner (Implemented, D-174). Changing staff, with approval by a second person: P04-M2 (D-147) |
 | 28 | Temporary event personnel | P03-M5 gives role grants an end time; events and gates in P06 and P10 | Planned; no event tables |
 | 29 | Attendee identity | [ATTENDEE_PORTAL](../05-functional-modules/ATTENDEE_PORTAL.md#getting-in), D-229 | Documented; built in P08 |
-| 30 | My Account | P03-M6 (API), P03-M7 (screens) | Planned. Photo waits for file storage in P05; notification preferences wait for optional messages |
+| 30 | My Account | P03-M6 (API), P03-M7 (screens) | Implemented, except workspaces (P03-M11). Photo waits for file storage in P05; notification preferences wait for optional messages |
 | 31 | Global readiness | [GLOBALIZATION](../04-architecture/GLOBALIZATION.md) | Holds so far; language, time zone and country settings in P03-M6 |
 | 32 | Transactional email | P03-M3; templates in P03-M6 | Merged with plain text, retries and one delivery per message. HTML versions planned. Real sending waits for a domain (DEP-009) |
 | 33 | Security notifications | P03-M4 (password); P03-M6 and M9 (the rest) | First one merged |

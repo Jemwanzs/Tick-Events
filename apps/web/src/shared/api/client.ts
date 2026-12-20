@@ -21,6 +21,16 @@ type Sent<Method extends ChangeMethod, Path extends keyof paths> =
   >
     ? [body: Body]
     : [];
+/** What the API answers to such a request, where it answers with something. */
+type Answered<Method extends ChangeMethod, Path extends keyof paths> =
+  paths[Path] extends Record<
+    Method,
+    { responses: { 200: { content: { 'application/json': infer Body } } } }
+  >
+    ? Body
+    : never;
+/** An address, or one with an `{id}` in it together with that id. */
+type Address<Path> = Path | readonly [path: Path, id: string];
 
 interface Details {
   status?: number | undefined;
@@ -60,6 +70,12 @@ function isProblem(value: unknown): value is Problem {
 
 /** Longer than the API's own limits, so that its clearer answer arrives first. */
 const TIME_LIMIT_MS = 20_000;
+
+function addressOf(address: Address<string>): string {
+  if (typeof address === 'string') return address;
+  const [path, id] = address;
+  return path.replace('{id}', encodeURIComponent(id));
+}
 
 interface Answer {
   response: Response;
@@ -103,13 +119,28 @@ export async function apiGet<Path extends keyof paths>(
   path: Path,
   isExpected: (body: Partial<ApiBody<Path>>) => boolean,
   signal?: AbortSignal,
+  /** What goes after `?`. Parts without a value are left out. */
+  query: Record<string, string | undefined> = {},
 ): Promise<ApiBody<Path>> {
-  const answer = await send(path, {}, signal);
+  const given = Object.entries(query).filter((part): part is [string, string] => !!part[1]);
+  const search = new URLSearchParams(given).toString();
+  const answer = await send(search ? `${path}?${search}` : path, {}, signal);
+  return expected(answer, isExpected);
+}
+
+function expected<Body>(answer: Answer, isExpected: (body: Partial<Body>) => boolean): Body {
   const { response, body } = answer;
-  if (response.ok && isObject(body) && isExpected(body)) {
-    return body as ApiBody<Path>;
-  }
+  if (response.ok && isObject(body) && isExpected(body)) return body as Body;
   throw failure(answer);
+}
+
+function change(method: ChangeMethod, address: Address<string>, body: unknown): Promise<Answer> {
+  return send(addressOf(address), {
+    method: method.toUpperCase(),
+    ...(body === undefined
+      ? {}
+      : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+  });
 }
 
 /**
@@ -118,16 +149,21 @@ export async function apiGet<Path extends keyof paths>(
  */
 export async function apiSend<Method extends ChangeMethod, Path extends PathWith<Method>>(
   method: Method,
-  path: Path,
+  address: Address<Path>,
   ...[body]: Sent<Method, Path>
 ): Promise<void> {
-  const answer = await send(path, {
-    method: method.toUpperCase(),
-    ...(body === undefined
-      ? {}
-      : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
-  });
+  const answer = await change(method, address, body);
   if (![202, 204].includes(answer.response.status)) throw failure(answer);
+}
+
+/** Asks for a change that the API answers with something, such as a new secret. */
+export async function apiAsk<Method extends ChangeMethod, Path extends PathWith<Method>>(
+  method: Method,
+  address: Address<Path>,
+  isExpected: (body: Partial<Answered<Method, Path>>) => boolean,
+  ...[body]: Sent<Method, Path>
+): Promise<Answered<Method, Path>> {
+  return expected(await change(method, address, body), isExpected);
 }
 
 function parse(text: string): unknown {

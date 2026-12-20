@@ -15,3 +15,11 @@ export function ta(
 ): string {
   return translate(id, values);
 }
+
+const texts: Record<string, string> = account;
+
+/** An entry of the account's history. A newer API may know more kinds than this page. */
+export function activityText(action: string): string {
+  const id = `account.activity.${action}`;
+  return id in texts ? translate(id) : ta('account.activity.other');
+}

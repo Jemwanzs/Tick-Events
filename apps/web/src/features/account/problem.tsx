@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import type { FieldPath, FieldValues, UseFormReturn } from 'react-hook-form';
 
@@ -5,13 +6,20 @@ import { ApiError, type FieldProblem } from '../../shared/api/client';
 import { t } from '../../shared/i18n';
 import { ta } from '../../shared/i18n/account';
 import { InlineAlert } from '../../shared/ui/status';
+import { accountQuery, isSignedOut } from './account';
 import { tooLong, tooShort } from './rules';
 
+/** Every form calls a password that is being chosen `password`. */
+function formField(field: string): string {
+  return field === 'newPassword' ? 'password' : field;
+}
+
 function fieldText({ field, code }: FieldProblem): string {
+  if (code === 'UNCHANGED') return ta('account.problems.unchanged');
   if (code === 'TOO_COMMON') return ta('account.problems.tooCommon');
   if (code === 'TOO_SHORT') return tooShort();
   if (code === 'TOO_LONG') {
-    return field === 'password' ? tooLong() : t('forms.problems.tooLong', { max: 200 });
+    return formField(field) === 'password' ? tooLong() : t('forms.problems.tooLong', { max: 200 });
   }
   if (field === 'email') return ta('account.problems.email');
   return ta('account.problems.notValid');
@@ -27,9 +35,9 @@ export function showFieldProblems<In extends FieldValues, Out extends FieldValue
 ): boolean {
   if (!(error instanceof ApiError) || error.fields.length === 0) return false;
   const names = Object.keys(form.getValues());
-  if (!error.fields.every(({ field }) => names.includes(field))) return false;
+  if (!error.fields.every(({ field }) => names.includes(formField(field)))) return false;
   for (const problem of error.fields) {
-    form.setError(problem.field as FieldPath<In>, {
+    form.setError(formField(problem.field) as FieldPath<In>, {
       type: 'server',
       message: fieldText(problem),
     });
@@ -73,15 +81,20 @@ export function Problem({
   );
 }
 
+/** The person chose not to go on. Nothing went wrong, so nothing is shown. */
+export class Cancelled extends Error {}
+
 /**
  * Runs a request and keeps its error for the page to show. The old error goes as
- * soon as the next attempt starts, so that the same one is read out again.
+ * soon as the next attempt starts, so that the same one is read out again. If the
+ * session turns out to be over, the account area finds out and asks to sign in.
  */
 export function useAttempt(): {
   error: unknown;
   attempt: (work: () => Promise<void>) => Promise<void>;
 } {
   const [error, setError] = useState<unknown>();
+  const client = useQueryClient();
   return {
     error,
     attempt: async (work) => {
@@ -89,6 +102,8 @@ export function useAttempt(): {
       try {
         await work();
       } catch (reason) {
+        if (reason instanceof Cancelled) return;
+        if (isSignedOut(reason)) void client.invalidateQueries(accountQuery);
         setError(reason);
       }
     },

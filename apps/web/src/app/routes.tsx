@@ -59,23 +59,76 @@ const entryPages: RouteObject[] = __ACCOUNTS__
     ]
   : [];
 
-// A signed-in person's own pages. They have their own menu in the header.
+// The frame of a signed-in person's own pages, with their own menu in the header.
+const accountFrame = {
+  errorElement: <ErrorPage />,
+  hydrateFallbackElement: <Loading />,
+  lazy: async () => {
+    const area = await import('../features/account/account-area');
+    return { Component: area.AccountArea };
+  },
+};
+
 const accountArea: RouteObject[] = __ACCOUNTS__
   ? [
       {
+        ...accountFrame,
+        // Where the link in an email leads. It works only for the person who asked for it.
+        path: 'confirm-new-email',
+        children: [
+          {
+            index: true,
+            lazy: async () => {
+              const page = await import('../features/account/security/confirm-new-email-page');
+              return { Component: page.ConfirmNewEmailPage };
+            },
+          },
+        ],
+      },
+      {
+        ...accountFrame,
         path: 'account',
-        errorElement: <ErrorPage />,
-        hydrateFallbackElement: <Loading />,
-        lazy: async () => {
-          const area = await import('../features/account/account-area');
-          return { Component: area.AccountArea };
-        },
         children: [
           {
             index: true,
             lazy: async () => {
               const page = await import('../features/account/profile-page');
               return { Component: page.ProfilePage };
+            },
+          },
+          {
+            path: 'security',
+            lazy: async () => {
+              const page = await import('../features/account/security/security-page');
+              return { Component: page.SecurityPage };
+            },
+          },
+          {
+            path: 'security/password',
+            lazy: async () => {
+              const page = await import('../features/account/security/password-page');
+              return { Component: page.PasswordPage };
+            },
+          },
+          {
+            path: 'security/email',
+            lazy: async () => {
+              const page = await import('../features/account/security/email-page');
+              return { Component: page.EmailPage };
+            },
+          },
+          {
+            path: 'security/two-step',
+            lazy: async () => {
+              const page = await import('../features/account/security/two-step-page');
+              return { Component: page.TwoStepPage };
+            },
+          },
+          {
+            path: 'activity',
+            lazy: async () => {
+              const page = await import('../features/account/security/activity-page');
+              return { Component: page.ActivityPage };
             },
           },
           { path: '*', element: <NotFoundPage /> },

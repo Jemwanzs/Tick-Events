@@ -11,9 +11,10 @@ import { Button } from '../../shared/ui/button';
 import { TextLink } from '../../shared/ui/link';
 import { InlineAlert } from '../../shared/ui/status';
 import { accountQuery } from './account';
+import { CodeField } from './code-field';
 import { EntryPage } from './entry-page';
 import { Problem, useAttempt } from './problem';
-import { emailAddress, existingPassword } from './rules';
+import { anyCode, emailAddress, existingPassword } from './rules';
 
 interface Credentials {
   email: string;
@@ -159,19 +160,10 @@ function CodeForm({
   onCode: (code: string) => Promise<void>;
   onBack: () => void;
 }): ReactNode {
-  const form = useSchemaForm(
-    v.object({ code: v.pipe(v.string(), v.trim(), v.nonEmpty(ta('account.problems.code'))) }),
-    { code: '' },
-  );
+  const form = useSchemaForm(v.object({ code: anyCode() }), { code: '' });
   return (
     <Form form={form} onValid={({ code }) => onCode(code)}>
-      {/* Recovery codes have letters, so the keyboard is not limited to digits. */}
-      <TextField
-        name="code"
-        label={ta('account.code.label')}
-        description={ta('account.code.hint')}
-        autoComplete="one-time-code"
-      />
+      <CodeField />
       {problem}
       <Button
         type="submit"

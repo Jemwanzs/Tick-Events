@@ -41,9 +41,16 @@ export async function expectFits(page: Page): Promise<void> {
 
 /** Every control is at least 44px high, the size in the design tokens. */
 export async function expectTouchTargets(page: Page): Promise<void> {
-  for (const control of await page.locator('button, select, header a').all()) {
-    const box = await control.boundingBox();
-    // Firefox places boxes at fractions of a pixel: 43.9999px is a 44px box.
-    if (box) expect(box.height, await control.innerText()).toBeGreaterThanOrEqual(44 - 0.01);
-  }
+  // Read in one go, so that a page that is still settling cannot lose a control halfway.
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('button, select, header a')].flatMap((control) => {
+      const { width, height } = control.getBoundingClientRect();
+      // For screen readers only, such as the second close button of a dialog.
+      const parent = control.parentElement?.getBoundingClientRect();
+      if (width === 0 || (parent && parent.width <= 1 && parent.height <= 1)) return [];
+      // Firefox places boxes at fractions of a pixel: 43.9999px is a 44px box.
+      return height >= 44 - 0.01 ? [] : [`${control.innerText}: ${String(height)}px`];
+    }),
+  );
+  expect(small).toEqual([]);
 }

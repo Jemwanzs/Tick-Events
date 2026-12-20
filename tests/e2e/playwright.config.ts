@@ -21,7 +21,12 @@ export default defineConfig({
   // A layout test audits three pages, which is slow on a busy computer.
   timeout: 60_000,
   reporter: inCi ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://127.0.0.1:4173', trace: 'retain-on-failure' },
+  use: {
+    baseURL: 'http://127.0.0.1:4173',
+    trace: 'retain-on-failure',
+    // A control that never comes fails its own step, not the whole test much later.
+    actionTimeout: 15_000,
+  },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     ...(inCi

@@ -271,6 +271,14 @@ Built in two parts. Part 1: create an account, confirm the address, sign in, set
 - Signing out reloads the page, so nothing of the person stays in its memory. When another person signs in meanwhile, open forms start afresh.
 - The profile does not offer a language while there is only one, nor a photo (GAP-045) or a mobile number (not stored). The theme is chosen in the top bar and stays with the browser.
 - Creating an account shows no terms or privacy notice, because none exist (GAP-040). The pages must not be switched on for the public before they do.
+- Part 2 has an overview, `/account/security`, with one page each for the password, the email address and two-step sign-in, and `/account/activity`. Pages of their own, not dialogs, because a press beside a dialog closes it and would lose what was typed.
+- Browsers and sessions are one list: each browser with the sessions open in it. Two lists would show nearly the same thing twice. Places are not shown (GAP-037).
+- Where the API wants a confirmed identity (D-156), the page asks only when the API refuses, then repeats the request. Closing the question changes nothing.
+- The secret of an authenticator app and the recovery codes exist only in the page that shows them: not in its address, the browser's storage or the store of answers.
+- The QR code is drawn as an SVG in the page by `uqr`. It stays dark on light in dark mode, as scanners expect. A test reads the drawing back with another library.
+- A link to a new email address works only for the signed-in person who asked. Someone who is signed out signs in first and comes back to it. Opening the page changes nothing until the button is pressed.
+- What is kept of one person's security in the page's memory carries their id, so the next person in the same tab never sees it.
+- A test compares the texts of "Recent activity" with what the backend records. A kind this page does not know yet is shown as "Something else changed".
 
 ### Added acceptance criteria
 

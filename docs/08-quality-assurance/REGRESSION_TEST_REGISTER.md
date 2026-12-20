@@ -45,6 +45,8 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-35 | A person creates, confirms, uses and recovers an account in the browser, at 320 and 1280px, in both themes and by keyboard | P03-A4 | P03 | Active (`account.spec.ts`, `account.test.tsx`) |
 | REG-36 | A normal build has no account pages while the API is not hosted | P03-A6 | P03 | Active (`account.spec.ts`, `check:developer-text`) |
 | REG-37 | With production settings the images take no traffic before the migrations, save an account through the web server and keep it through restarts | P006A §7 | P03 | Active (`container` job in `ci.yml`) |
+| REG-38 | A person changes password and email address, turns two-step sign-in on and off, and ends sessions in the browser, at 320 and 1280px, in both themes and by keyboard | SEC-004, SEC-017 | P03 | Active (`security.spec.ts`, `security.test.tsx`) |
+| REG-39 | A scanner reads the drawn QR code as the address for the app | SEC-004 | P03 | Active (`qr-code.test.tsx`) |
 
 ## From defects
 
