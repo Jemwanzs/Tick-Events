@@ -12,7 +12,7 @@ Each main development prompt from the product owner gets the next sequential ref
 | P004 | Authentication, multi-tenancy, identity management and security | 2026-12-17 | P03 | In progress. Extends the approved [Phase 03 plan](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004) (D-030). [Full text](prompts/P004.md) |
 | P005 | Platform owner console, global administration and SaaS governance | 2026-12-17 | P04 | Planned in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md) (D-031, D-032). Starts after Phase 03. [Full text](prompts/P005.md) |
 | P006 | Self-service organizer onboarding, business registration, attendee identity and workspace configuration | 2026-12-18 | P05 | Planned in the proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md), awaiting approval. Starts after Phase 04. [Full text](prompts/P006.md) |
-| P006A | Full-stack deployment audit and Railway verification | 2026-12-20 | Checkpoint inside P03 | Audit done. Hosting the API and database awaits approval (D-177). The message ended in the middle of §13 E. [Full text](prompts/P006A.md) |
+| P006A | Full-stack deployment audit and Railway verification | 2026-12-20 | Checkpoint inside P03 | Audit done. A private staging copy of the API and database was approved and made the same day (D-177). The message ended in the middle of §13 E. [Full text](prompts/P006A.md) |
 
 ## P003 section map
 

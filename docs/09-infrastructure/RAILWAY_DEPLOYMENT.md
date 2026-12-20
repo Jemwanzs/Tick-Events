@@ -6,26 +6,28 @@ Platform facts below come from Railway's documentation, read on 2026-12-12 and 2
 
 ## Current Railway project
 
-Inspected read-only on 2026-12-20 through Railway's tools. **Only the web app is hosted. There is no API, worker or database on Railway, in any environment.**
+As of 2026-12-20, after the changes of D-177.
 
-| Item | Now |
-|---|---|
-| Environments | `production` only |
-| Services | One: `@tickevents/web`. No volume, bucket, database or pending change |
-| Source | Branch `main`; rebuilds when `apps/web/**`, `package.json` or `package-lock.json` change |
-| Build and start | `apps/web/Dockerfile`: the built app, served by Caddy |
-| Waits for CI | Yes |
-| Live version | Commit `319738d` (pull request #33), deployed 2026-12-20 after all CI checks passed; health check on `/` passed |
-| Region | **us-west2 (California).** Amsterdam until 2026-12-19; changed back with the deployment of 2026-12-20 (GAP-049) |
-| Address | None, public or custom, and no TCP proxy |
-| Variables | `API_UPSTREAM` only. It names an API that does not exist yet |
-| Cost | Pro plan: 20 dollars a month, which includes 20 dollars of use. This project used about 0.12 dollars in the first 13 days of the period |
+| Item | `production` | `staging` |
+|---|---|---|
+| Services | `@tickevents/web` only. **No API, worker or database** | `@tickevents/web`, `api`, `migrate`, `Postgres` (17) |
+| Region | Amsterdam | Amsterdam, also the database's volume |
+| Public address, TCP proxy | None | None |
+| Source | `main` | `main` |
+| Waits for CI | Yes | Yes, all three services built from the repository |
+| Rebuilds when these change | `apps/web/**`, `package.json`, `package-lock.json` | The same for web; `backend/**` for `api` and `migrate` |
+| Build | `apps/web/Dockerfile` | The same; `backend/Dockerfile` |
+| Health check | `/` | `/`; `/health/ready` for `api` |
+| Variables | `API_UPSTREAM`, which names an API that does not exist here | Those under [Settings](#production-settings), set on the service that needs them |
+| Backups | Nothing to back up | Daily, weekly and monthly, switched on. The first had not run yet on 2026-12-20 |
+
+Pro plan: 20 dollars a month, which includes 20 dollars of use.
 
 The set-up was corrected on 2026-12-14 with the owner's approval (D-126): before that it ran the development server and deployed without waiting for CI. Saving a setting in the dashboard has moved the region to us-west2 before. Check the region after any dashboard change.
 
 ## Audit of 2026-12-20
 
-Asked for in P006A. "Verified" names what was run.
+The state that morning, before anything was added. Asked for in P006A. "Verified" names what was run.
 
 | Component | Code | Checked | On Railway |
 |---|---|---|---|
@@ -42,39 +44,52 @@ Asked for in P006A. "Verified" names what was run.
 
 ## Production settings
 
+For `production`. Where `staging` already has it, that is said.
+
 | Subject | State |
 |---|---|
-| Frontend to API | Configured but unverified: `API_UPSTREAM` is set, the API is missing |
-| API and worker variables | Missing on Railway, because the services do not exist. Names and rules are in [ENVIRONMENT_STRATEGY](ENVIRONMENT_STRATEGY.md#configuration) |
-| PostgreSQL, its two logins, private network | Missing |
+| Frontend to API | Configured but unverified: `API_UPSTREAM` is set, the API is missing. Verified in staging |
+| API and worker variables | Missing, because the services do not exist. Set for the API in staging. Names and rules are in [ENVIRONMENT_STRATEGY](ENVIRONMENT_STRATEGY.md#configuration) |
+| PostgreSQL, its two logins, private network | Missing. Verified in staging |
 | `LIMITS_KEY`, `ENCRYPTION_KEYS` | Missing. Made when the API is created, never earlier |
 | Sessions and cookies | Verified in tests: `__Host-` cookies, HTTPS only, outside development |
 | CORS and allowed origins | Not applicable: one address for browser and API. Changes from other sites are refused (verified) |
 | Public address | Missing (DEP-009) |
 | Web health check | Verified |
-| API health checks | Verified in CI; nothing to check on Railway |
-| Migrations | Verified in CI, as a step of their own |
+| API health checks | Verified in CI and in staging |
+| Migrations | Verified in CI and in staging, as a service of their own |
 | Security headers | Verified in CI on the web image |
 | Logs | Web: verified on Railway. API and worker: JSON without personal data, verified in tests |
 | Monitoring | Missing (GAP-042) |
-| Backups | Missing: there is no database. Railway switches daily, weekly and monthly backups on for databases in a Pro workspace |
+| Backups | Missing: there is no database. Scheduled in staging; a restore has not been tried |
 | Email (Resend) | Missing: needs a domain and a key (DEP-003, DEP-009) |
 | SMS | Not yet applicable (P05, P06; GAP-044) |
 
 ## First hosted copy
 
-Proposed (D-177). **Nothing below happens before the owner approves it.** A new `staging` environment, all in Amsterdam, with generated data only and no public address:
+Approved by the owner and made on 2026-12-20 (D-177): the `staging` environment above, with generated data only and no public address. The logins for migrations and for the application were made with [bootstrap.sql](../../backend/database/bootstrap.sql). Only `migrate` holds the migration login (D-119).
 
-1. `postgres`: Railway's PostgreSQL template, version 17, private network only. Check that its backup schedules are on.
-2. Run [bootstrap.sql](../../backend/database/bootstrap.sql) once as its administrator, with two new passwords. It creates the logins for migrations and for the application, and the database.
-3. `migrate`: the backend image with the command `/usr/local/bin/tickevents migrate`, and no restart. Only this service has `MIGRATION_DATABASE_URL` (D-119).
-4. `api`: the same image; health check `/health/ready`. It may start at the same time as `migrate`: Railway sends it no traffic until the schema is ready.
-5. `web`: as in production, with `API_UPSTREAM` pointing to the API of this environment.
-6. Check from inside the web container that `/api/v1/status` answers `available`, then the points under "To prove in the first staging deployment".
+**Checked on Railway the same day,** from inside the containers:
 
-`worker` follows when a domain and a Resend key exist, because outside development it refuses to start without them. Until then nobody can confirm an address, so account pages stay off everywhere. A public address for staging also waits for access control (GAP-051).
+| Check | Result |
+|---|---|
+| Order of a release | `api` answered 503 until `migrate` had applied all 11 migrations and ended by itself; then its health check passed |
+| Web server to API to database | `/api/v1/status` answers `available` through the web server |
+| Saving | An account registered through the web server is in the database. The same request from another site is refused with 403 |
+| Persistence | The account is still there after restarts of the database and the API. The API reconnected by itself |
+| Isolation | 23 of 26 tables force it; the other three hold no tenant or personal data. The application's login sees no account without a signed-in person |
+| Connections to the database | Encrypted, and made with the restricted login |
+| Logs | No address, password or connection string in those of the API |
 
-`production` gets the same services only after staging has passed, and before any real account: terms and a privacy notice (GAP-040), legal advice on the region (D-203), tested backups and the independent review (GAP-033).
+**Not checked yet:** the forged visitor address (GAP-036, needs a public address), restoring a backup, speed from Kenya, and signing in, which needs a confirmed address and so needs email.
+
+**Next, each with its own approval:**
+
+1. `worker`, when a domain and a Resend key exist. Outside development it refuses to start without them. Until then nobody can confirm an address, so account pages stay off everywhere.
+2. A public address for staging, after access control and a banner (GAP-051).
+3. The same services in `production`, before any real account: terms and a privacy notice (GAP-040), legal advice on the region (D-203), a tested restore and the independent review (GAP-033).
+
+**Traps met:** Railway's PostgreSQL template installs version 18, so the image is set to `postgres-ssl:17`. In Git Bash set `MSYS_NO_PATHCONV=1`, or values that start with `/` turn into Windows paths. New services start in us-west2 unless told otherwise.
 
 ## Custom domains
 
@@ -121,10 +136,10 @@ Set `PORT` to 8080 on `api`, so that `web` knows where to find it. Every variabl
 
 ## To prove in the first staging deployment
 
-1. The `migrate` service ends without being started again, and its image needs no command shell.
+1. Done 2026-12-20: the `migrate` service ends without being started again, and its image needs no command shell.
 2. `X-Real-IP` cannot be forged by a visitor (GAP-036). This needs a public address, so it comes last.
 3. The API listens on IPv4. Private names resolve to IPv4 and IPv6 in environments created after 16 October 2025, and to IPv6 only in older ones. Use a new environment.
-4. The memory each service really uses, to correct the estimate below.
+4. Done 2026-12-20: the memory each service really uses; see [Cost](#cost).
 
 ## Region
 
@@ -170,15 +185,15 @@ Rehearse this in staging before any pilot.
 
 Railway's prices, read 2026-12-20: memory 10 dollars per GB a month, processor 20 dollars per vCPU a month, volumes and their backups 0.15 dollars per GB a month, traffic out 0.05 dollars per GB. Building is free.
 
-| Part, for one environment with little traffic | Dollars a month | Basis |
+| Staging, without visitors | Memory measured 2026-12-20 | Dollars a month |
 |---|---|---|
-| `web` | 0.3 | Measured on Railway |
-| `api` | 0.5 to 1 | Estimate: 50 to 100 MB |
-| `worker`, later | 0.5 to 1 | Estimate: 50 to 100 MB |
-| `postgres` with its volume and backups | 1.5 to 4 | Estimate: 100 to 300 MB, 1 to 5 GB stored |
-| **Together** | **About 3 to 6** | |
+| `web` | 60 MB | 0.6 |
+| `api` | 45 MB | 0.5 |
+| `Postgres` | 65 to 120 MB, and its volume | 1 to 2 |
+| `migrate` | Runs for seconds | 0 |
+| **Together** | | **About 2 to 3**, under the 3 to 6 approved |
 
-The Pro plan's 20 dollars already include 20 dollars of use. Railway projects 12.39 dollars for all of the owner's projects together this period, so one staging environment should fit without a higher bill. The estimate leaves out point-in-time recovery. The account has no usage limit; set one before adding services.
+The Pro plan's 20 dollars already include 20 dollars of use. Railway projects 12.39 dollars for all of the owner's projects together this period, so staging should fit without a higher bill. These figures leave out point-in-time recovery. The account has no usage limit; the owner should set one.
 
 ## Approval checklist before provisioning
 
