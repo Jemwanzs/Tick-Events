@@ -1,7 +1,8 @@
-import { useMemo, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useMemo, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import { t } from '../i18n';
+import { Button } from '../ui/button';
 import { CircleAlert } from '../ui/icons';
 import { useFieldId } from './form';
 import { timeZones } from './event-time';
@@ -100,6 +101,55 @@ export function TextField({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
       />
+    </div>
+  );
+}
+
+/**
+ * A password. Pasting and password managers work as in any field; the button
+ * shows what was typed, for people who cannot check it otherwise.
+ */
+export function PasswordField({
+  name,
+  label,
+  description,
+  autoComplete,
+}: Omit<CommonProps, 'isOptional'> & {
+  autoComplete: 'current-password' | 'new-password';
+}): ReactNode {
+  const { register } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  const [isShown, setShown] = useState(false);
+  return (
+    <div className="field">
+      <Label htmlFor={id} label={label} />
+      <Description id={id}>{description}</Description>
+      <ErrorMessage id={id} message={error} />
+      <div className="password-input">
+        <input
+          {...register(name)}
+          id={id}
+          className="input"
+          type={isShown ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+        />
+        <Button
+          variant="secondary"
+          // Says which password, where a form has two.
+          aria-label={t(isShown ? 'forms.hidePasswordOf' : 'forms.showPasswordOf', { label })}
+          onClick={() => {
+            setShown(!isShown);
+          }}
+        >
+          {t(isShown ? 'forms.hidePassword' : 'forms.showPassword')}
+        </Button>
+      </div>
     </div>
   );
 }

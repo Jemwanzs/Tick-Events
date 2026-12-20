@@ -25,6 +25,65 @@ const developerPages: RouteObject[] = __DIAGNOSTICS__
     ]
   : [];
 
+// Pages to enter an account. They load the account text with them.
+const entryPages: RouteObject[] = __ACCOUNTS__
+  ? [
+      {
+        path: 'create-account',
+        lazy: async () => {
+          const page = await import('../features/account/register-page');
+          return { Component: page.RegisterPage };
+        },
+      },
+      {
+        path: 'sign-in',
+        lazy: async () => {
+          const page = await import('../features/account/sign-in-page');
+          return { Component: page.SignInPage };
+        },
+      },
+      {
+        path: 'confirm-email',
+        lazy: async () => {
+          const page = await import('../features/account/confirm-email-page');
+          return { Component: page.ConfirmEmailPage };
+        },
+      },
+      {
+        path: 'reset-password',
+        lazy: async () => {
+          const page = await import('../features/account/reset-password-page');
+          return { Component: page.ResetPasswordPage };
+        },
+      },
+    ]
+  : [];
+
+// A signed-in person's own pages. They have their own menu in the header.
+const accountArea: RouteObject[] = __ACCOUNTS__
+  ? [
+      {
+        path: 'account',
+        errorElement: <ErrorPage />,
+        hydrateFallbackElement: <Loading />,
+        lazy: async () => {
+          const area = await import('../features/account/account-area');
+          return { Component: area.AccountArea };
+        },
+        children: [
+          {
+            index: true,
+            lazy: async () => {
+              const page = await import('../features/account/profile-page');
+              return { Component: page.ProfilePage };
+            },
+          },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ]
+  : [];
+
 // Developer previews of the layouts, outside the public frame. Not in normal builds.
 const layoutPreviews: RouteObject[] = __DIAGNOSTICS__
   ? (
@@ -57,6 +116,7 @@ export const routes: RouteObject[] = [
         errorElement: <ErrorPage />,
         children: [
           { index: true, element: <HomePage /> },
+          ...entryPages,
           ...developerPages,
           { path: '*', element: <NotFoundPage /> },
         ],
@@ -64,5 +124,6 @@ export const routes: RouteObject[] = [
     ],
   },
   // More specific than the catch-all above, so they match first wherever they are listed.
+  ...accountArea,
   ...layoutPreviews,
 ];

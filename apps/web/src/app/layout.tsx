@@ -4,11 +4,22 @@ import { Link, Outlet, ScrollRestoration } from 'react-router';
 import { t } from '../shared/i18n';
 import { useFocusMainOnNavigate, type LinkGroup, type NavItem } from '../shared/layout/nav';
 import { PublicHeader } from '../shared/layout/public-header';
+import { CircleUser, Plus } from '../shared/ui/icons';
 import { ToastRegion } from '../shared/ui/toast';
 
-// Public pages get links here as they are built. None exist yet, so the header
-// has no menu: a link to an unbuilt page would be a dead control.
-const publicLinks: readonly NavItem[] = [];
+// Public pages get links here as they are built. A normal build has none yet, so its
+// header has no menu: a link to a page it does not have would be a dead control.
+const publicLinks: readonly NavItem[] = __ACCOUNTS__
+  ? [
+      { id: 'sign-in', to: '/sign-in', label: t('navigation.signIn'), icon: CircleUser },
+      {
+        id: 'create-account',
+        to: '/create-account',
+        label: t('navigation.createAccount'),
+        icon: Plus,
+      },
+    ]
+  : [];
 // The same for legal, contact and support links in the footer.
 const footerLinks: readonly LinkGroup[] = [];
 

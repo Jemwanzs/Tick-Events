@@ -34,7 +34,7 @@ Store the organizer's local date, time and timezone along with the calculated in
 
 Built in P02-M8. Code is in `apps/web/src/shared/i18n/`.
 
-- `en.json` holds the text of every page in a normal build. `en.developer.json` holds the text of the developer pages (connection details, gallery, layout previews); only those pages import it, so a normal build carries none of it. `npm run check:developer-text` proves this after a build.
+- `en.json` holds the text of every page in a normal build. `en.developer.json` holds the text of the developer pages (connection details, gallery, layout previews); only those pages import it, so a normal build carries none of it. `en.account.json` holds the text of the account pages in the same way (P03-M7, `ta()`), so it loads with them. `npm run check:developer-text` proves after a build that neither is in it.
 - Components call `t('id', values)`; developer pages call `td()`. Message ids are checked by TypeScript. Lint refuses literal text in components and in props that people read or hear, such as `aria-label`.
 - Text, numbers and dates follow one locale: the first of the person's browser languages that has a catalogue, keeping its region (en-GB, en-IN). With none, English. A sentence never mixes one language's words with another's number format. The locale is chosen at start; a language switcher would re-render.
 - The page's `lang` attribute is set to that locale.

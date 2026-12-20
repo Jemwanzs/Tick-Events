@@ -1,21 +1,21 @@
 # Project status
 
-**Updated:** 2026-12-19
+**Updated:** 2026-12-20
 
 | Item | State |
 |---|---|
 | Current phase | P03 Authentication, tenancy and security |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: in progress |
-| Last completed milestone | P03-M9, people and ownership, merged 2026-12-19 (pull requests #30 and #31). API only, no screens yet |
-| Current milestone | P03-M10 platform owner boundary (staff accounts apart from workspaces, the first platform owner, required two-step sign-in, short sessions, the platform's history): Implemented on its branch, in review. API only, no screens yet |
+| Last completed milestone | P03-M10, platform owner boundary, merged 2026-12-19 (pull request #32). API only, no screens yet |
+| Current milestone | P03-M7 account screens, part 1 (create an account, confirm the address, sign in with or without a code, set a forgotten password, profile, sign out): Implemented on its branch, in review. Left out of the live site until the API is hosted (P03-A6). Part 2 is the security page: password, email address, two-step sign-in, sessions, devices and activity |
 | Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). Deployments wait for CI. No public address, no API or database yet |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: merge the pull request for P03-M10. Then P03-M7: the account screens** |
+| **Next action** | **Owner: merge the pull request for P03-M7, part 1. Then part 2: the security page** |
 
 ## Decisions needed now
 
-1. Nothing blocks the next milestone. Merging P03-M10 approves D-173 to D-176: staff sessions, how the first platform owner is appointed, moving to a new phone, and who reads the platform's history. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
+1. Nothing blocks the next milestone. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
 2. Before P03-M8: name a real person to review tenant isolation (GAP-033).
 3. Before real email is sent: a domain (DEP-009), verified in your Resend account. Never send the Resend key in chat or commit it.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.

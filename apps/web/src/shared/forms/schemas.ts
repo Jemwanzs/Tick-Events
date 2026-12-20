@@ -72,12 +72,16 @@ export function eventTime(label: string) {
   );
 }
 
-/** Required text, trimmed. */
-export function requiredText(message: string, maxLength = 200) {
+/** Text that may be left out, trimmed. */
+export function optionalText(maxLength = 200) {
   return v.pipe(
     v.string(),
     v.trim(),
-    v.nonEmpty(message),
     v.maxLength(maxLength, t('forms.problems.tooLong', { max: maxLength })),
   );
+}
+
+/** Required text, trimmed. */
+export function requiredText(message: string, maxLength = 200) {
+  return v.pipe(optionalText(maxLength), v.nonEmpty(message));
 }

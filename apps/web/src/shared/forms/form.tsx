@@ -114,7 +114,8 @@ export function Form<In extends FieldValues, Out extends FieldValues>({
             className="form"
             noValidate
             onSubmit={(event) => {
-              void form.handleSubmit(onValid)(event);
+              // Only the values: the library would hand over the event as well.
+              void form.handleSubmit((values) => onValid(values))(event);
             }}
           >
             <ErrorSummary />

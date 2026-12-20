@@ -8,6 +8,9 @@ import { expectAccessible, expectFits, expectTouchTargets } from '../checks.ts';
 const pages = [
   '/',
   '/gallery',
+  '/create-account',
+  '/sign-in',
+  '/reset-password',
   '/preview/public',
   '/preview/workspace',
   '/preview/console',

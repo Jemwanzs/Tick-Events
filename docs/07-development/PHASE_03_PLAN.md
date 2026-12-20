@@ -1,6 +1,6 @@
 # Phase 03 plan: authentication, multi-tenancy, identity and security
 
-**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 merged (pull requests #27 and #29). P03-M9 merged (pull requests #30 and #31). P03-M10 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
+**Status:** Approved 2026-12-17 (D-027), with the decisions marked "with this plan". P03-M1 merged (pull request #20). P03-M2 merged (pull request #21). P03-M3 merged (pull request #22). P03-M4 merged (pull request #23). P03-M5 merged (pull request #26). P03-M6 merged (pull requests #27 and #29). P03-M9 merged (pull requests #30 and #31). P03-M10 merged (pull request #32). P03-M7 part 1 Implemented, in review. **Extended on 2026-12-17 by Development Prompt 004 (D-030):** invitations, user management, custom roles and the platform owner boundary join this phase, with D-136 to D-145 approved (D-031); see the [amendment](#amendment-development-prompt-004), which applies where it differs from the text above it. D-231 approved (D-028); approvals and the email provider settled (D-029). Requested by P003 §34 L; scope follows the [roadmap](DEVELOPMENT_ROADMAP.md#p03-authentication-tenancy-and-security).
 
 ## Objective
 
@@ -258,6 +258,19 @@ Second part:
 - One staff permission exists, because one thing checks it. The other names of P005 §41 arrive with what they protect.
 - Confirming identity again before sensitive staff changes uses what P03-M6 built. No staff change exists yet that needs it.
 - Two endpoints: one's own access, and the platform's history. The register of staff, invitations and roles are P04-M2; the console is P04.
+
+### Decided while building P03-M7
+
+Built in two parts. Part 1: create an account, confirm the address, sign in, set a forgotten password, the profile, sign out. Part 2: the security page.
+
+- The pages are behind the build setting `WEB_ACCOUNTS`, which only the development server and the browser tests turn on. `npm run check:developer-text` fails if a normal build carries their text, and a browser test opens each address in a normal build and finds nothing (P03-A6).
+- Their text is in its own catalogue, `en.account.json`, which loads with them.
+- The secret in an emailed link is taken out of the address as soon as the page opens, so it does not stay in the browser's history. Reloading the page then offers a new link.
+- `/confirm-email` and `/reset-password` without a working link offer to send one. There is no separate "forgot password" page.
+- A refused sign-in has one message for every reason, as the API has one answer. It mentions an unconfirmed address and offers the link again.
+- Signing out reloads the page, so nothing of the person stays in its memory. When another person signs in meanwhile, open forms start afresh.
+- The profile does not offer a language while there is only one, nor a photo (GAP-045) or a mobile number (not stored). The theme is chosen in the top bar and stays with the browser.
+- Creating an account shows no terms or privacy notice, because none exist (GAP-040). The pages must not be switched on for the public before they do.
 
 ### Added acceptance criteria
 

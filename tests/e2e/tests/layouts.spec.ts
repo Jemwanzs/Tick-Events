@@ -278,7 +278,7 @@ test('scanner: demonstration results in words and colour, and never green withou
 
 test('the real public site has no menu, because no public pages exist yet', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/');
+  await page.goto('http://127.0.0.1:4174/');
   await expect(page.getByRole('button', { name: 'Menu' })).toHaveCount(0);
   await expect(page.getByRole('navigation')).toHaveCount(0);
 });

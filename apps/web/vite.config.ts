@@ -24,6 +24,9 @@ export default defineConfig(({ command }) => ({
     // so a public site cannot show them by mistake. The API also refuses them in
     // production. The browser tests turn them on.
     __DIAGNOSTICS__: command === 'serve' || process.env.WEB_DIAGNOSTICS === 'true',
+    // The account pages need the API, which is not hosted yet (P03-A6). Until it is, a
+    // normal build leaves them out, so that nobody finds a form that cannot work.
+    __ACCOUNTS__: command === 'serve' || process.env.WEB_ACCOUNTS === 'true',
   },
   // Keeps images as files, so the content security policy can refuse data: addresses.
   build: { assetsInlineLimit: 0 },

@@ -9,7 +9,7 @@
 | Backend | Format, clippy, build, unit and integration tests with PostgreSQL |
 | Frontend | Format, lint, types, unit tests, build |
 | Contract | Generated OpenAPI and TypeScript types are current |
-| Browser | Critical journeys, accessibility, page overflow at matrix widths |
+| Browser | Critical journeys, accessibility, page overflow at matrix widths. One job for each of Chromium, Firefox and WebKit; `browser` passes when all three do |
 | Migrations | Apply to an empty database |
 | Supply chain | Secrets, vulnerabilities, licences |
 | Documentation | Relative links resolve |
