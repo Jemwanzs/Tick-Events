@@ -7,15 +7,15 @@
 | Current phase | P03 Authentication, tenancy and security |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: in progress |
 | Last completed milestone | P03-M7 part 1, account screens, merged 2026-12-20 (pull request #33). Left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | The audit of P006A, a checkpoint before more development. Then P03-M7 part 2, the security page: password, email address, two-step sign-in, sessions, devices and activity |
+| Current milestone | P03-M7 part 2, the security page: password, email address, two-step sign-in, sessions, devices and activity. The audit of P006A is complete (pull request #34) |
 | Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
-| Deployment | **Only the web app is on Railway.** The API, worker and database are built and tested but not hosted (GAP-050). `main` deploys after CI passes. No public address. [Audit](../09-infrastructure/RAILWAY_DEPLOYMENT.md#audit-of-2026-12-20) |
+| Deployment | `production` has only the web app. A private `staging` copy of the web app, API and database works on Railway since 2026-12-20 (D-177). Nothing has a public address, and the worker waits for email (GAP-050). `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: merge the pull request of the audit, and decide D-177 (hosting the API and database). Then P03-M7 part 2, which waits for neither** |
+| **Next action** | **Engineering: P03-M7 part 2. Owner: a domain and a Resend account, which real email and sign-in on hosting wait for** |
 
 ## Decisions needed now
 
-1. D-177: host a staging copy of the API and database on Railway. Nothing blocks the next milestone. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
+1. Nothing blocks the next milestone. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
 2. Before P03-M8: name a real person to review tenant isolation (GAP-033).
 3. Before real email is sent: a domain (DEP-009), verified in your Resend account. Never send the Resend key in chat or commit it.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
@@ -28,9 +28,9 @@ Everything else is in the [decision log](DECISION_LOG.md).
 
 ## What works, and where
 
-Asked for in P006A §10. "Tested" means in CI and on a developer's computer. Nothing here is Released: no customer can reach any of it.
+Asked for in P006A §10. "Tested" means in CI and on a developer's computer. The API and database also run in the private `staging` environment. Nothing here is Released: no customer can reach any of it.
 
-| Subject | Prompt | Built | Tested | On Railway |
+| Subject | Prompt | Built | Tested | In `production` |
 |---|---|---|---|---|
 | Web app, API and database together | P002 | Yes | Yes | Web app only |
 | Responsive design system | P003 | Yes | Yes, except screen reader, real phones and real Safari (GAP-032) | Public page only |

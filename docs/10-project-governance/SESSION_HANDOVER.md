@@ -106,7 +106,9 @@ Newest session first. Replace details that are out of date; keep a short history
 - P006A on `fix/full-stack-audit`: Railway and CI inspected. Only the web app is hosted ([audit](../09-infrastructure/RAILWAY_DEPLOYMENT.md#audit-of-2026-12-20)); hosting the rest is proposed in D-177. The run of #32 on `main` had failed on BUG-002 and nobody noticed: after each merge, look at the run on `main`. Ids now keep their order within a millisecond; `TimeOrderedIds` is made with `new`, and a process shares one. The `container` job runs with production settings. Nothing on Railway was changed.
 - If this computer sleeps during a test run, requests time out and tests fail with 503. Run them again.
 
-**Next step:** owner merges the audit and decides D-177 and GAP-049. Then P03-M7 part 2, the security page. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P006A merged (#34). With the owner's approval the web service went back to Amsterdam and `staging` was made: what was checked, and the traps, are in [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#first-hosted-copy). Secrets exist only as variables in Railway. The only record in staging is the generated account `chain@example.test`. `railway restart` waits for ever on a database; restart from the dashboard or Railway's tools.
+
+**Next step:** P03-M7 part 2, the security page. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

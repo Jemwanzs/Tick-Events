@@ -1,6 +1,6 @@
 # Environment strategy
 
-**Status:** Three separate environments are Approved (P001 §4). Details Proposed. Nothing is provisioned.
+**Status:** Three separate environments are Approved (P001 §4). Details Proposed. A private staging copy exists since 2026-12-20 (D-177); production has only the web app.
 
 | | Development | Staging | Production |
 |---|---|---|---|
