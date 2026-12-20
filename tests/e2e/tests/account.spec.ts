@@ -127,7 +127,9 @@ for (const [width, height] of [
       // The page before has a field of the same name.
       await expect(heading(page, 'Forgot your password?')).toBeVisible();
       await field(page, 'Email address').fill(email);
-      await button(page, 'Send link').click();
+      // By Enter: Firefox now and then drops a mouse press just after a page change,
+      // before any script sees it.
+      await field(page, 'Email address').press('Enter');
       await expect(heading(page, 'Check your email')).toBeVisible();
       await page.goto(await mailbox.link(email, 'reset-password'));
       await expect(page).toHaveURL(/\/reset-password$/);

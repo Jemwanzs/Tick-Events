@@ -36,7 +36,7 @@ test('the home page does not download the gallery', async ({ page }) => {
     if (request.resourceType() === 'script') scripts.push(new URL(request.url()).pathname);
   });
   await page.goto('/');
-  await expect(page.getByRole('listitem')).toHaveCount(3);
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3);
   expect(scripts.filter((path) => path.includes('gallery'))).toEqual([]);
 
   await page.goto('/gallery');
