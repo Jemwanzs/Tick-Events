@@ -87,7 +87,7 @@ async fn api() -> Result<(), Box<dyn Error>> {
             key
         }
     };
-    let ids: Arc<dyn IdSource> = Arc::new(TimeOrderedIds(SystemClock));
+    let ids: Arc<dyn IdSource> = Arc::new(TimeOrderedIds::new(SystemClock));
     let limiter = Limiter::new(pool.clone(), &limits_key);
     let accounts = Accounts::new(
         pool.clone(),
@@ -153,7 +153,7 @@ async fn run_worker() -> Result<(), Box<dyn Error>> {
 async fn email_check() -> Result<(), Box<dyn Error>> {
     let address: Address = std::env::args().nth(2).ok_or(USAGE)?.parse()?;
     let mailer = Mailer::new(config::delivery_from_env()?)?;
-    let key = TimeOrderedIds(SystemClock).next_id();
+    let key = TimeOrderedIds::new(SystemClock).next_id();
     mailer.send(key, &notices::check(address)).await?;
     writeln!(std::io::stdout(), "The message was accepted for delivery.")?;
     Ok(())
@@ -181,8 +181,13 @@ async fn appoint_platform_owner() -> Result<(), Box<dyn Error>> {
         Duration::from_secs(10),
     )
     .await?;
-    let appointed =
-        appoint_first_owner(&pool, &email, &SystemClock, &TimeOrderedIds(SystemClock)).await;
+    let appointed = appoint_first_owner(
+        &pool,
+        &email,
+        &SystemClock,
+        &TimeOrderedIds::new(SystemClock),
+    )
+    .await;
     pool.close().await;
     appointed?;
     writeln!(

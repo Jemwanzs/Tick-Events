@@ -6,16 +6,16 @@
 |---|---|
 | Current phase | P03 Authentication, tenancy and security |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: in progress |
-| Last completed milestone | P03-M10, platform owner boundary, merged 2026-12-19 (pull request #32). API only, no screens yet |
-| Current milestone | P03-M7 account screens, part 1 (create an account, confirm the address, sign in with or without a code, set a forgotten password, profile, sign out): Implemented on its branch, in review. Left out of the live site until the API is hosted (P03-A6). Part 2 is the security page: password, email address, two-step sign-in, sessions, devices and activity |
+| Last completed milestone | P03-M7 part 1, account screens, merged 2026-12-20 (pull request #33). Left out of the live site until the API is hosted (P03-A6) |
+| Current milestone | The audit of P006A, a checkpoint before more development. Then P03-M7 part 2, the security page: password, email address, two-step sign-in, sessions, devices and activity |
 | Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
-| Deployment | The owner's Railway project deploys `main` to one web service in Amsterdam, serving the tested web image (D-126, applied 2026-12-14). Deployments wait for CI. No public address, no API or database yet |
+| Deployment | **Only the web app is on Railway.** The API, worker and database are built and tested but not hosted (GAP-050). `main` deploys after CI passes. No public address. [Audit](../09-infrastructure/RAILWAY_DEPLOYMENT.md#audit-of-2026-12-20) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: merge the pull request for P03-M7, part 1. Then part 2: the security page** |
+| **Next action** | **Owner: merge the pull request of the audit, and decide D-177 (hosting the API and database). Then P03-M7 part 2, which waits for neither** |
 
 ## Decisions needed now
 
-1. Nothing blocks the next milestone. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
+1. D-177: host a staging copy of the API and database on Railway. Nothing blocks the next milestone. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
 2. Before P03-M8: name a real person to review tenant isolation (GAP-033).
 3. Before real email is sent: a domain (DEP-009), verified in your Resend account. Never send the Resend key in chat or commit it.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
@@ -25,6 +25,24 @@
 8. Development Prompt 006 is recorded with a proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md). To decide before Phase 05 starts: when attendee access and cleanup are built (D-158, recommended in P06), the attendee identity model, phone library, code figures, storage, onboarding, organizer types and address (D-159 to D-165), and the product questions D-237 to D-243. Paid services to choose: file storage (D-237) and an SMS provider (D-238). Legal review of attendee data retention (GAP-046).
 
 Everything else is in the [decision log](DECISION_LOG.md).
+
+## What works, and where
+
+Asked for in P006A §10. "Tested" means in CI and on a developer's computer. Nothing here is Released: no customer can reach any of it.
+
+| Subject | Prompt | Built | Tested | On Railway |
+|---|---|---|---|---|
+| Web app, API and database together | P002 | Yes | Yes | Web app only |
+| Responsive design system | P003 | Yes | Yes, except screen reader, real phones and real Safari (GAP-032) | Public page only |
+| Accounts and sign-in | P004 | API complete. Screens: part 1 of 2 | Yes. No real email has been sent | No |
+| Isolation between workspaces | P004 | Yes, in the database and the API | Yes. The independent review is open (GAP-033) | No |
+| Roles and permissions | P004 | API. Screens come with P03-M11 | Yes | No |
+| Platform owner | P004 | Staff accounts and their separation, in the API | Yes | No |
+| Platform owner console | P005 | Documented and planned. A layout exists in developer builds only | Layout only | No |
+| Organizer onboarding | P006 | Documented. Plan proposed; not built | – | No |
+| Temporary attendee identity | P006 | Documented. Plan proposed; not built | – | No |
+| Stored data | P002 | PostgreSQL, 11 migrations | Yes, also after restarts | No |
+| Modules working together | P001 | Accounts, workspaces, roles, history, jobs and email | Yes. Events, tickets and payments do not exist yet (P06 to P09) | No |
 
 ## Phase 01 acceptance
 
@@ -67,7 +85,7 @@ Run on 2026-12-13 on Windows, with Node.js 24.24.0, Rust 1.96.1 and PostgreSQL 1
 
 ## Defects
 
-None open. BUG-001 was found and fixed. Also fixed before commit: enlarged text widened the page at 320 px.
+None open. BUG-001 and BUG-002 were found and fixed. Also fixed before commit: enlarged text widened the page at 320 px.
 
 ## Security concerns
 

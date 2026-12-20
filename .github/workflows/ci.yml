@@ -165,12 +165,25 @@ jobs:
           cp .env.example .env
           docker compose up -d --wait
       - run: docker build -t tickevents-backend backend
-      - name: Run as the image's own user, then stop cleanly
+      - name: Make production settings
+        run: |
+          grep -vE '^(APP_ENV|WEB_ORIGIN|LIMITS_KEY|ENCRYPTION_KEYS|CLIENT_ADDRESS|EMAIL_[A-Z_]+)=' .env > production.env
+          {
+            echo APP_ENV=production
+            echo WEB_ORIGIN=https://app.example.test
+            echo CLIENT_ADDRESS=x-real-ip
+            echo "LIMITS_KEY=$(openssl rand -hex 32)"
+            echo "ENCRYPTION_KEYS=$(openssl rand -hex 32)"
+          } >> production.env
+      - name: Run as the image's own user, and take no traffic before the migrations
         run: |
           test "$(docker inspect -f '{{.Config.User}}' tickevents-backend)" = nonroot
-          docker run --rm --network host --env-file .env tickevents-backend migrate
-          docker run -d --name api --network host --env-file .env tickevents-backend
-          curl -sSf --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health/ready
+          docker run -d --name api --network host --env-file production.env tickevents-backend
+          api=http://127.0.0.1:8080
+          curl -sSf --retry 20 --retry-delay 1 --retry-all-errors "$api/health/live"
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$api/health/ready")" = 503
+          docker run --rm --network host --env-file production.env tickevents-backend migrate
+          curl -sSf --retry 20 --retry-delay 1 --retry-all-errors "$api/health/ready"
       - run: docker build -f apps/web/Dockerfile -t tickevents-web .
       - name: Run the web image against the API, and check routing and headers
         run: |
@@ -187,6 +200,27 @@ jobs:
           policy="$(grep -o "default-src 'none'[^\"]*" apps/web/Caddyfile)"
           grep -F "$policy" apps/web/vite.config.ts
           curl -sSfI "$web/" | grep -F "$policy"
+      - name: Save an account through the web image, and keep it through restarts
+        run: |
+          web=http://127.0.0.1:8081
+          register() {
+            curl -s -o /dev/null -w '%{http_code}' "$web/api/v1/registrations" \
+              -H "Origin: $1" -H 'X-Real-IP: 192.0.2.1' -H 'Content-Type: application/json' \
+              -d '{"firstName":"Chain","email":"chain@example.test","password":"a long test passphrase"}'
+          }
+          accounts() {
+            docker compose exec -T postgres psql -U postgres -d tickevents -Atc \
+              "SELECT count(*) FROM users WHERE email = 'chain@example.test'"
+          }
+          test "$(register https://elsewhere.example.test)" = 403
+          test "$(accounts)" = 0
+          test "$(register https://app.example.test)" = 202
+          test "$(accounts)" = 1
+          docker compose restart postgres
+          docker restart api
+          curl -sSf --retry 30 --retry-delay 1 --retry-all-errors "$web/api/v1/status" | grep available
+          test "$(accounts)" = 1
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$web/api/v1/system/status")" = 404
       - name: Show server logs after a failure
         if: failure()
         run: |

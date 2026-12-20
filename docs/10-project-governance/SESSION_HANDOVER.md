@@ -102,7 +102,11 @@ Newest session first. Replace details that are out of date; keep a short history
 - In Firefox under Playwright, a mouse press just after a page change was lost once in CI and once in about 490 tries here: `mouseup` arrived, `mousedown` did not, even for a listener on the document. So it is not our code, but the reason is not proven. That step of the journey now submits with Enter. Look here first if a click in a Firefox test seems to do nothing.
 - For part 2: add pages under `account` in `routes.tsx` and links in `account-area.tsx`. `apiSend` returns nothing and takes no `{id}` yet; two-step sign-in needs both. Keep data of a person under a query key that starts with `account` only if it may outlive the session: everything else is dropped when the session ends. `/confirm-new-email#…` can use `useLinkToken`. For P03-M11: `/invitation#…` too; sign-in returns to the page given as `from` in the router's state.
 
-**Next step:** owner merges P03-M7, part 1; then part 2, the security page. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M7 part 1 merged (#33).
+- P006A on `fix/full-stack-audit`: Railway and CI inspected. Only the web app is hosted ([audit](../09-infrastructure/RAILWAY_DEPLOYMENT.md#audit-of-2026-12-20)); hosting the rest is proposed in D-177. The run of #32 on `main` had failed on BUG-002 and nobody noticed: after each merge, look at the run on `main`. Ids now keep their order within a millisecond; `TimeOrderedIds` is made with `new`, and a process shares one. The `container` job runs with production settings. Nothing on Railway was changed.
+- If this computer sleeps during a test run, requests time out and tests fail with 503. Run them again.
+
+**Next step:** owner merges the audit and decides D-177 and GAP-049. Then P03-M7 part 2, the security page. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

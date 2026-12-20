@@ -44,6 +44,7 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-34 | A new authenticator app takes over without a moment in which the password is enough | SEC-004 | P03 | Active (`second_step.rs`) |
 | REG-35 | A person creates, confirms, uses and recovers an account in the browser, at 320 and 1280px, in both themes and by keyboard | P03-A4 | P03 | Active (`account.spec.ts`, `account.test.tsx`) |
 | REG-36 | A normal build has no account pages while the API is not hosted | P03-A6 | P03 | Active (`account.spec.ts`, `check:developer-text`) |
+| REG-37 | With production settings the images take no traffic before the migrations, save an account through the web server and keep it through restarts | P006A §7 | P03 | Active (`container` job in `ci.yml`) |
 
 ## From defects
 
@@ -51,3 +52,4 @@ This lists behaviours that must never break. Once verified, each stays in the su
 |---|---|---|
 | Found before merge, P02-M11 | A focused field stays clear of the save bar, in three browsers (`editing.spec.ts`) | 2026-12-16 |
 | Found before merge, P03-M10: the migration applied on PostgreSQL 17.5 and not on the newer 17 in CI | No function is tied to the shape of a table (`database.rs`) | 2026-12-19 |
+| BUG-002 | Ids made at the same instant keep their order (`core/src/id.rs`) | 2026-12-20 |

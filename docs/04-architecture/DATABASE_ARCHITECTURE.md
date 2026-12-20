@@ -6,7 +6,7 @@
 
 | Topic | Rule |
 |---|---|
-| Primary keys | UUID version 7, so that indexes stay compact |
+| Primary keys | UUID version 7, so that indexes stay compact. Ids made by one process sort in the order they were made |
 | Public references | Separate human-readable numbers, such as event and order numbers. Never used as authority |
 | Tenant key | `tenant_id` on every tenant-owned table; see [MULTI_TENANCY](MULTI_TENANCY.md) |
 | Instants | `timestamptz`, in UTC |
