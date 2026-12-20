@@ -1,97 +1,23 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-  cleanup,
-  configure,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 
-import { routes } from '../../app/routes';
 import { countries } from '../../shared/forms/countries';
-
-interface Sent {
-  method: string;
-  path: string;
-  body: unknown;
-}
-
-const PASSWORD = 'harbour lamp seven kites';
-const ada = {
-  id: 'person-1',
-  email: 'ada@example.org',
-  details: { firstName: 'Ada', language: 'en', timeZone: 'Asia/Tokyo' },
-};
-
-// The first visit to a page loads its code, which is slow on a busy computer.
-configure({ asyncUtilTimeout: 10_000 });
-vi.setConfig({ testTimeout: 20_000 });
-
-let sent: Sent[];
-let asked: number;
-/** What the API answers, by method and path. Nobody is signed in unless a test says so. */
-let answers: Record<string, () => Response | Promise<Response>>;
-
-const done = (status = 204) => new Response(null, { status });
-const problem = (
-  status: number,
-  code: string,
-  extra: object = {},
-  headers: Record<string, string> = {},
-) => Response.json({ title: 'x', status, code, requestId: 'ref-1', ...extra }, { status, headers });
-
-beforeEach(() => {
-  sent = [];
-  asked = 0;
-  answers = { 'GET /api/v1/account': () => problem(401, 'NOT_SIGNED_IN') };
-  vi.stubGlobal('scrollTo', vi.fn());
-  vi.stubGlobal('fetch', async (path: string, options: RequestInit = {}) => {
-    const method = options.method ?? 'GET';
-    const body =
-      typeof options.body === 'string' ? (JSON.parse(options.body) as unknown) : undefined;
-    if (method === 'GET') asked += 1;
-    else sent.push({ method, path, body });
-    const answer = answers[`${method} ${path}`];
-    if (!answer) throw new Error(`no answer for ${method} ${path}`);
-    return await answer();
-  });
-});
-
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
-
-function open(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  const client = new QueryClient();
-  render(
-    <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
-  return { router, client };
-}
-
-const heading = (name: string) => screen.findByRole('heading', { level: 1, name });
-const field = (label: string | RegExp) => screen.getByLabelText<HTMLInputElement>(label);
-const type = (label: string, value: string) => {
-  fireEvent.change(field(label), { target: { value } });
-};
-const press = (name: string) => {
-  fireEvent.click(within(screen.getByRole('main')).getByRole('button', { name }));
-};
-
-/** Focus moves just after a step appears. */
-const focusOn = (element: () => HTMLElement) =>
-  waitFor(() => {
-    expect(document.activeElement).toBe(element());
-  });
+import {
+  ada,
+  answers,
+  asked,
+  done,
+  field,
+  focusOn,
+  heading,
+  open,
+  PASSWORD,
+  press,
+  problem,
+  sent,
+  type,
+} from './testing';
 
 async function fillRegistration() {
   await heading('Create your account');
@@ -457,7 +383,7 @@ describe('the profile', () => {
     await heading('Welcome back.');
     expect(router.state.location.state).toEqual({ from: '/account' });
     // At first, when the session had ended, and for the sign-in page: no more.
-    expect(asked).toBeLessThanOrEqual(3);
+    expect(asked.length).toBeLessThanOrEqual(3);
   });
 
   test('does not say signed out when the API did not answer', async () => {

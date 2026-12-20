@@ -46,6 +46,11 @@ export function existingPassword() {
   return v.pipe(v.string(), v.nonEmpty(ta('account.problems.password')));
 }
 
+/** From an authenticator app, or a recovery code. The API knows which it is. */
+export function anyCode() {
+  return v.pipe(v.string(), v.trim(), v.nonEmpty(ta('account.problems.code')));
+}
+
 /** Only what is surely a mistake. The API decides. */
 export function emailAddress() {
   return v.pipe(v.string(), v.trim(), v.regex(/^[^\s@]+@[^\s@]+$/, ta('account.problems.email')));

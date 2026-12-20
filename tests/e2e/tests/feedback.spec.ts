@@ -69,6 +69,8 @@ test('toasts are announced, can be dismissed and leave on their own', async ({ p
   await page.getByRole('button', { name: 'Show an error' }).click();
   const assertive = region.locator('[aria-live="assertive"]');
   await expect(assertive).toContainText('The sample could not be saved.');
+  // The pointer holds toasts open, however long the audit takes.
+  await assertive.getByRole('listitem').hover();
   await expectAccessible(page);
 
   await assertive.getByRole('button', { name: 'Dismiss' }).click();

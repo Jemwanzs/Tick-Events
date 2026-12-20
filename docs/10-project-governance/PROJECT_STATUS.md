@@ -7,11 +7,11 @@
 | Current phase | P03 Authentication, tenancy and security |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: in progress |
 | Last completed milestone | P03-M7 part 1, account screens, merged 2026-12-20 (pull request #33). Left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P03-M7 part 2, the security page: password, email address, two-step sign-in, sessions, devices and activity. The audit of P006A is complete (pull request #34) |
+| Current milestone | P03-M7 part 2, the security page: password, email address, two-step sign-in, sessions, devices and activity. Implemented, in review. Next: P03-M11, the workspace screens |
 | Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | `production` has only the web app. A private `staging` copy of the web app, API and database works on Railway since 2026-12-20 (D-177). Nothing has a public address, and the worker waits for email (GAP-050). `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Engineering: P03-M7 part 2. Owner: a domain and a Resend account, which real email and sign-in on hosting wait for** |
+| **Next action** | **Owner: merge P03-M7 part 2, then a domain and a Resend account, which real email and sign-in on hosting wait for** |
 
 ## Decisions needed now
 
@@ -34,7 +34,7 @@ Asked for in P006A §10. "Tested" means in CI and on a developer's computer. The
 |---|---|---|---|---|
 | Web app, API and database together | P002 | Yes | Yes | Web app only |
 | Responsive design system | P003 | Yes | Yes, except screen reader, real phones and real Safari (GAP-032) | Public page only |
-| Accounts and sign-in | P004 | API complete. Screens: part 1 of 2 | Yes. No real email has been sent | No |
+| Accounts and sign-in | P004 | API and screens | Yes. No real email has been sent | No |
 | Isolation between workspaces | P004 | Yes, in the database and the API | Yes. The independent review is open (GAP-033) | No |
 | Roles and permissions | P004 | API. Screens come with P03-M11 | Yes | No |
 | Platform owner | P004 | Staff accounts and their separation, in the API | Yes | No |

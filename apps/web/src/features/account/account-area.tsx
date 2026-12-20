@@ -9,7 +9,7 @@ import { ta } from '../../shared/i18n/account';
 import type { NavItem } from '../../shared/layout/nav';
 import { Page } from '../../shared/page';
 import { Loading, ServiceUnavailable } from '../../shared/ui/feedback';
-import { CircleUser } from '../../shared/ui/icons';
+import { Activity, CircleUser, Shield } from '../../shared/ui/icons';
 import { accountQuery, isSignedOut, type Account } from './account';
 
 const links: readonly NavItem[] = [
@@ -19,6 +19,18 @@ const links: readonly NavItem[] = [
     label: ta('account.menu.profile'),
     icon: CircleUser,
     end: true,
+  },
+  {
+    id: 'account-security',
+    to: '/account/security',
+    label: ta('account.menu.security'),
+    icon: Shield,
+  },
+  {
+    id: 'account-activity',
+    to: '/account/activity',
+    label: ta('account.menu.activity'),
+    icon: Activity,
   },
 ];
 
@@ -57,16 +69,19 @@ export function AccountArea(): ReactNode {
   return <Layout links={links}>{content}</Layout>;
 }
 
-/** Asks to sign in, and comes back here afterwards. */
+/**
+ * Asks to sign in, and comes back here afterwards, with the secret of an emailed link
+ * if there was one. That secret is of no use without the session it needs.
+ */
 function ToSignIn(): ReactNode {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const navigate = useNavigate();
   const client = useQueryClient();
   useEffect(() => {
     // The session is over, so nothing it showed may be shown again. Who was signed in
     // stays known as an error: without it this page would ask again and start over.
     client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== accountQuery.queryKey[0] });
-    void navigate('/sign-in', { replace: true, state: { from: pathname } });
-  }, [client, navigate, pathname]);
+    void navigate('/sign-in', { replace: true, state: { from: pathname + hash } });
+  }, [client, navigate, pathname, hash]);
   return null;
 }

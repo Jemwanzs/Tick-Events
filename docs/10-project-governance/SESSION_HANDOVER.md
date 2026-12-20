@@ -108,7 +108,10 @@ Newest session first. Replace details that are out of date; keep a short history
 
 - P006A merged (#34). With the owner's approval the web service went back to Amsterdam and `staging` was made: what was checked, and the traps, are in [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#first-hosted-copy). Secrets exist only as variables in Railway. The only record in staging is the generated account `chain@example.test`. `railway restart` waits for ever on a database; restart from the dashboard or Railway's tools.
 
-**Next step:** P03-M7 part 2, the security page. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M7 part 2 on `feat/p03-m7-security-page`: `features/account/security`. `useIdentityCheck` gives `confirmed(request)`, which asks for the password when the API answers `NOT_CONFIRMED` and then repeats the request; use it for every such change in P03-M11. `apiSend` takes `[path, id]` for an address with `{id}`, `apiAsk` returns a checked answer, and `apiGet` takes a query. Unit tests share `testing.tsx`, browser tests `people.ts`, `authenticator.ts` and `database.ts`, whose `letConfirmationLapse` makes the API itself answer `NOT_CONFIRMED`. Read the result lines of a browser run as well as its exit code: a background run once reported 0 with two failures. Keep each browser test short; WebKit takes up to 3 seconds per click on this computer.
+- In browser tests an action now waits at most 15 seconds, so a missing control fails its own step. A link that differs from the page's address only after `#` does not reload the page: go elsewhere first.
+
+**Next step:** P03-M11, the workspace screens, once part 2 is merged. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

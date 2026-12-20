@@ -28,6 +28,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Handing a workspace over to another member, archiving, reopening and closing it, its history, required two-step sign-in, and signing a member out of it. In the API only.
 - Staff accounts for running Tick'Events itself, kept apart from every workspace, a command that appoints the first platform owner, and a history of the platform. In the API only.
 - Moving to a new authenticator app without turning two-step sign-in off.
+- Screens for the security of an account: password, email address, two-step sign-in, browsers and sessions, and recent activity. Not in the live site yet.
 
 ### Fixed
 
