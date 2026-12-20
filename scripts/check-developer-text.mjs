@@ -1,6 +1,7 @@
-// Fails if a normal build carries the developer pages' text (GAP-024). Those
-// pages, and the catalogue that only they import, are left out of normal
-// builds; this proves it. Run after npm run build without WEB_DIAGNOSTICS.
+// Fails if a normal build carries the text of pages that are left out of it: the
+// developer pages (GAP-024), and the account pages until the API is hosted (P03-A6).
+// Only those pages import these catalogues, so their absence proves that the pages
+// are absent too. Run after npm run build without WEB_DIAGNOSTICS or WEB_ACCOUNTS.
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -12,9 +13,9 @@ const read = (file) =>
 const shared = new Set(Object.values(read('en.json')));
 
 // Distinctive messages only: short ones such as "Cancel" also appear in the main catalogue.
-const developer = Object.entries(read('en.developer.json')).filter(
-  ([, text]) => text.length >= 20 && !shared.has(text),
-);
+const leftOut = ['en.developer.json', 'en.account.json']
+  .flatMap((file) => Object.entries(read(file)))
+  .filter(([, text]) => text.length >= 20 && !shared.has(text));
 
 const scripts = readdirSync(assets).filter((file) => file.endsWith('.js'));
 if (scripts.length === 0) {
@@ -24,17 +25,17 @@ if (scripts.length === 0) {
 const found = [];
 for (const file of scripts) {
   const code = readFileSync(path.join(assets, file), 'utf8');
-  for (const [id, text] of developer) {
+  for (const [id, text] of leftOut) {
     if (code.includes(JSON.stringify(text).slice(1, -1))) found.push(`${file}: ${id}`);
   }
 }
 if (found.length > 0) {
-  console.error(`The build carries developer text:\n${found.join('\n')}`);
+  console.error(`The build carries text of pages that it should not have:\n${found.join('\n')}`);
   console.error(
-    'Was it built with WEB_DIAGNOSTICS=true, or does a public page import shared/i18n/developer?',
+    'Was it built with WEB_DIAGNOSTICS or WEB_ACCOUNTS, or does a public page import one of those catalogues?',
   );
   process.exit(1);
 }
 console.log(
-  `No developer text in ${String(scripts.length)} scripts (${String(developer.length)} messages checked).`,
+  `No text of left-out pages in ${String(scripts.length)} scripts (${String(leftOut.length)} messages checked).`,
 );

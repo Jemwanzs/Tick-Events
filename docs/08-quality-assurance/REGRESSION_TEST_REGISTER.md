@@ -42,6 +42,8 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-32 | Staff and workspaces never share an account, staff always have two-step sign-in, and the application cannot appoint staff | SEC-004 | P03 | Active (`staff.rs`) |
 | REG-33 | Only staff learn that staff routes exist, each role reaches only what it allows, and staff sessions are short | SEC-004 | P03 | Active (`staff.rs`) |
 | REG-34 | A new authenticator app takes over without a moment in which the password is enough | SEC-004 | P03 | Active (`second_step.rs`) |
+| REG-35 | A person creates, confirms, uses and recovers an account in the browser, at 320 and 1280px, in both themes and by keyboard | P03-A4 | P03 | Active (`account.spec.ts`, `account.test.tsx`) |
+| REG-36 | A normal build has no account pages while the API is not hosted | P03-A6 | P03 | Active (`account.spec.ts`, `check:developer-text`) |
 
 ## From defects
 

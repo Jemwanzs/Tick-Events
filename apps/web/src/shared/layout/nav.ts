@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 
 import type { Icon } from '../ui/icons';
@@ -47,16 +47,20 @@ export interface Crumb {
   to?: string;
 }
 
+/** Kept outside the frames, because a link can lead from one frame to another. */
+let shownPath: string | undefined;
+
 /**
  * A browser moves focus to the new page on a full load. Do the same when the
  * router changes page, so screen readers start at the new content.
  */
 export function useFocusMainOnNavigate(): void {
   const { pathname } = useLocation();
-  const shown = useRef(pathname);
   useEffect(() => {
-    if (shown.current === pathname) return;
-    shown.current = pathname;
+    const isFirst = shownPath === undefined;
+    if (shownPath === pathname) return;
+    shownPath = pathname;
+    if (isFirst) return;
     document.getElementById('main')?.focus({ preventScroll: true });
   }, [pathname]);
 }

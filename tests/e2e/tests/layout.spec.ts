@@ -37,7 +37,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         if (path === '/') {
-          await expect(page.getByRole('listitem')).toHaveCount(3);
+          await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3);
           await expect(page.getByRole('status')).toContainText('are connected');
         }
         if (path === '/system-status') await expect(page.getByRole('time')).toBeVisible();
@@ -55,7 +55,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('text at twice the size still fits a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
-  await expect(page.getByRole('listitem')).toHaveCount(3);
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3);
   await page.evaluate(() => {
     document.documentElement.style.setProperty('font-size', '200%');
   });
@@ -117,11 +117,14 @@ test('works with a keyboard alone', async ({ page, browserName }) => {
     await expect(target).toBeFocused();
   };
   await page.goto('/');
-  await expect(page.getByRole('listitem')).toHaveCount(3);
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(3);
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await tabTo(skip);
   await expect(skip).toBeInViewport();
   await tabTo(page.getByRole('link', { name: "Tick'Events" }));
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  await tabTo(menu.getByRole('link', { name: 'Sign in' }));
+  await tabTo(menu.getByRole('link', { name: 'Create account' }));
   await tabTo(page.getByRole('combobox', { name: 'Theme' }));
   await tabTo(page.getByRole('link', { name: 'Connection details' }));
   await page.keyboard.press('Enter');

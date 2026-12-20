@@ -51,6 +51,7 @@ Read from environment variables. [.env.example](../../.env.example) holds names 
 | `EMAIL_TEST_RECIPIENTS` | Worker | With `resend`, outside production | Not used | Staging: the only addresses that receive email. Production: not used |
 | `API_UPSTREAM` | Web | Yes | Not used | The API's private address |
 | `WEB_DIAGNOSTICS` | Web build | No | On in the development server | Never set |
+| `WEB_ACCOUNTS` | Web build | No | On in the development server. Adds the account pages | Not set until the API is hosted (P03-A6) and terms exist (GAP-040) |
 | `TEST_ADMIN_DATABASE_URL` | Tests | Tests only | Local administrator | Never set |
 
 `APP_ENV` also decides behaviour: development listens only on this computer, writes readable logs and sends no HTTPS-only header. Automated tests create and drop their own databases, so they never touch development data.

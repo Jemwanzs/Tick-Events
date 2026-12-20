@@ -43,6 +43,7 @@ Approved with the [Phase 01 plan](../07-development/PHASE_01_PLAN.md) (D-015) an
 | Server state | TanStack Query | 5.108.7, MIT | Caching, retries, request states | Hand-written |
 | Unit tests | Vitest, `cargo test` | 5.1.2, MIT | Shares Vite configuration | Jest |
 | Browser tests | Playwright | 1.66.0, Apache-2.0 | Chromium, WebKit and Firefox | Cypress |
+| Database for browser tests | node-postgres (`pg`) | 8.23.1, MIT | Makes the tests' own database. Development tool only, not shipped | `psql`, which not every computer has |
 | Accessibility tests | axe-core for Playwright | 4.14.1, MPL-2.0 | Development tool only, not shipped | |
 
 Axum, tower-http, utoipa and SQLx compile and pass tests together at these versions.

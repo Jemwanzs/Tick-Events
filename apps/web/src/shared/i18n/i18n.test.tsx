@@ -13,15 +13,17 @@ import { render } from '@testing-library/react';
 import { createIntl, type PrimitiveType } from 'react-intl';
 import { describe, expect, it } from 'vitest';
 
+import account from './en.account.json';
 import developer from './en.developer.json';
 import english from './en.json';
 import { chooseLocale, t, tRich } from './index';
 import { stretchCatalogue, stretchText } from './pseudo';
 
-const catalogues = { 'en.json': english, 'en.developer.json': developer } as Record<
-  string,
-  Record<string, string>
->;
+const catalogues = {
+  'en.json': english,
+  'en.account.json': account,
+  'en.developer.json': developer,
+} as Record<string, Record<string, string>>;
 
 /** Sample values for every argument and tag a message uses. */
 function sampleValues(elements: MessageFormatElement[], values: Record<string, unknown> = {}) {
@@ -48,9 +50,9 @@ describe('the catalogues', () => {
     }
   });
 
-  it('share no message id, so the developer catalogue cannot replace public text', () => {
-    const shared = Object.keys(developer).filter((id) => id in english);
-    expect(shared).toEqual([]);
+  it('share no message id, so none can replace the text of another', () => {
+    const ids = Object.values(catalogues).flatMap((catalogue) => Object.keys(catalogue));
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
   });
 
   it('keep the apostrophe in the product name', () => {

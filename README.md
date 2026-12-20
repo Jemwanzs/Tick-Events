@@ -45,16 +45,16 @@ Before the first browser test, run `npx playwright install chromium` in `tests/e
 | `npm run staff:owner -- <address>` | Makes a confirmed account with two-step sign-in the first [platform owner](docs/06-security-and-compliance/SECURITY_ARCHITECTURE.md#platform-staff-p03-m10) |
 | `npm run dev:api` | API on port 8080 |
 | `npm run dev:worker` | Background jobs. Email is saved to `.local/mail` and not sent |
-| `npm run dev:web` | Web app on port 5173; `/gallery` shows tokens and components |
+| `npm run dev:web` | Web app on port 5173; `/gallery` shows tokens and components, `/create-account` starts an account (run the worker too) |
 | `npm run test:backend` | Rust tests; needs the database |
 | `npm test` | Frontend unit tests |
-| `npm run test:e2e` | Browser tests; builds everything and needs the database |
+| `npm run test:e2e` | Browser tests; builds everything and needs the database server. Uses a database of its own. Add `-- account` for one file |
 | `npm run lint`, `npm run format` | Checks or fixes style |
 | `npm run api:generate` | Regenerates `openapi.json` and the TypeScript types after an API change |
 | `npm run brand:images` | Remakes the web logo and icons after a master in `assets/brand/logo` changes |
 | `npm run check:docs`, `check:licenses` | Checks links and npm licences |
 | `npm run check:size` | After a build: first-load JavaScript within its 150 KB budget |
-| `npm run check:developer-text` | After a normal build: none of the developer pages' text is shipped |
+| `npm run check:developer-text` | After a normal build: no text of the developer pages, or of the account pages while they are left out |
 
 ### Stop, restart and fix
 

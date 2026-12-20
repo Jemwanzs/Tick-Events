@@ -72,6 +72,15 @@ main:focus {
   white-space: nowrap;
 }
 
+/* One short form on its own, such as signing in. */
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  max-inline-size: 28rem;
+  margin-inline: auto;
+}
+
 /* Page frame */
 .shell {
   display: flex;
@@ -416,6 +425,16 @@ main:focus {
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
+}
+
+.password-input {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.password-input .button {
+  flex: none;
+  padding-inline: var(--space-3);
 }
 
 /* Invalid controls get a thicker border, not only a colour change. */
@@ -1115,7 +1134,8 @@ main:focus {
   padding-inline: var(--space-2);
 }
 
-.header-menu-button {
+/* Named with .button, so that it wins over the colour of a quiet one. */
+.button.header-menu-button {
   color: var(--color-header-focus);
 }
 
@@ -2205,7 +2225,7 @@ code {
     flex: 1;
   }
 
-  .header-menu-button,
+  .button.header-menu-button,
   .public-nav-narrow {
     display: none;
   }
