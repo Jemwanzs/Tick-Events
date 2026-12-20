@@ -21,6 +21,8 @@ export const field = (page: Page, name: string) => main(page).getByLabel(name, {
 /** What every step must do, at this width and in this theme. */
 export async function expectSound(page: Page) {
   await page.evaluate(() => document.fonts.ready);
+  // Halfway through its fade-in a dialog is see-through, and its text too pale.
+  await expect(page.locator('[data-entering], [data-exiting]')).toHaveCount(0);
   await expectFits(page);
   await expectTouchTargets(page);
   await expectAccessible(page);
