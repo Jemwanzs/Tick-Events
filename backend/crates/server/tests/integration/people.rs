@@ -417,7 +417,10 @@ async fn suspending_pauses_and_removing_ends_a_membership() {
     assert!(mail[0].contains("\"North\" for now"), "{}", mail[0]);
     // Their rights can be changed before they come back.
     let path = format!("/members/{id}/access");
-    assert_eq!(team.status(&team.owner, &path).await, StatusCode::OK);
+    let access = team.get(&team.owner, &path).await;
+    assert_eq!(access.status, StatusCode::OK);
+    assert_eq!(access.body["status"], "suspended");
+    assert_eq!(access.body["name"], "Ana");
 
     assert_eq!(act("restore").await.status, StatusCode::NO_CONTENT);
     assert_eq!(team.permissions(&helper).await.len(), 12, "as before");

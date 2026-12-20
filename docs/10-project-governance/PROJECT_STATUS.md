@@ -1,17 +1,17 @@
 # Project status
 
-**Updated:** 2026-12-20
+**Updated:** 2026-12-21
 
 | Item | State |
 |---|---|
 | Current phase | P03 Authentication, tenancy and security |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: in progress |
-| Last completed milestone | P03-M7, the account screens and the security page, merged 2026-12-20 (pull requests #33 and #36). Left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P03-M11 part 1, the workspace screens: a person's workspaces, switching, joining by invitation, users and invitations. Implemented, in review. Next: part 2, roles and permissions, ownership, security and history |
+| Last completed milestone | P03-M11 part 1, the workspace screens: a person's workspaces, switching, joining by invitation, users and invitations, merged 2026-12-21 (pull request #37). Left out of the live site until the API is hosted (P03-A6) |
+| Current milestone | P03-M11 part 2: roles, what each member may do and until when, and handing over ownership. Implemented, in review. Next: part 3, the workspace's security, history, name, archiving and closing |
 | Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | `production` has only the web app. A private `staging` copy of the web app, API and database works on Railway since 2026-12-20 (D-177). Nothing has a public address, and the worker waits for email (GAP-050). `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: merge P03-M11 part 1, then a domain and a Resend account, which real email and sign-in on hosting wait for** |
+| **Next action** | **Owner: merge #39 (a test fix), then #38 (Prompt 007), then P03-M11 part 2. A domain and a Resend account are still needed for real email and for sign-in on hosting** |
 
 ## Decisions needed now
 
@@ -36,7 +36,7 @@ Asked for in P006A §10. "Tested" means in CI and on a developer's computer. The
 | Responsive design system | P003 | Yes | Yes, except screen reader, real phones and real Safari (GAP-032) | Public page only |
 | Accounts and sign-in | P004 | API and screens | Yes. No real email has been sent | No |
 | Isolation between workspaces | P004 | Yes, in the database and the API | Yes. The independent review is open (GAP-033) | No |
-| Roles and permissions | P004 | API. Screens come with P03-M11 part 2 | Yes | No |
+| Roles and permissions | P004 | API and screens (P03-M11 part 2) | Yes | No |
 | Platform owner | P004 | Staff accounts and their separation, in the API | Yes | No |
 | Platform owner console | P005 | Documented and planned. A layout exists in developer builds only | Layout only | No |
 | Organizer onboarding | P006 | Documented. Plan proposed; not built | – | No |

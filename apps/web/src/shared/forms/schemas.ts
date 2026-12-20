@@ -2,6 +2,7 @@ import * as v from 'valibot';
 
 import { currentLocale, t } from '../i18n';
 import { resolveEventTime, type EventTime } from './event-time';
+import type { Option, TimedChoice } from './fields';
 import { parseMoney } from './money';
 import { parsePhone } from './phone';
 
@@ -69,6 +70,53 @@ export function eventTime(label: string) {
         return NEVER;
       },
     ),
+  );
+}
+
+/** What a TimedChoicesField gives: the choices made, each with its end or none. */
+export interface Chosen {
+  value: string;
+  /** RFC 3339 in UTC, or null for no end. */
+  until: string | null;
+}
+
+/**
+ * The choices of a TimedChoicesField, in the order of options. An end needs both a
+ * date and a time, must exist in the zone, and must be later than now.
+ */
+export function timedChoices(options: readonly Option[], timeZone: string, now = () => new Date()) {
+  return v.pipe(
+    v.array(v.object({ on: v.boolean(), date: v.string(), time: v.string() })),
+    v.rawTransform<TimedChoice[], Chosen[]>(({ dataset, addIssue, NEVER }) => {
+      const chosen: Chosen[] = [];
+      for (const [index, { on, date, time }] of dataset.value.entries()) {
+        const option = options[index];
+        if (!on || !option) continue;
+        if (date === '' && time === '') {
+          chosen.push({ value: option.value, until: null });
+          continue;
+        }
+        const choice = option.label;
+        if (date === '' || time === '') {
+          addIssue({ message: t('forms.problems.end.incomplete', { choice }) });
+          return NEVER;
+        }
+        const resolved = resolveEventTime(date, time, timeZone);
+        if (!resolved.ok) {
+          const label = t('forms.timedChoice.endOf', { choice });
+          addIssue({
+            message: t(`forms.problems.time.${resolved.problem}`, { label, zone: timeZone }),
+          });
+          return NEVER;
+        }
+        if (new Date(resolved.value.instant) <= now()) {
+          addIssue({ message: t('forms.problems.end.past', { choice }) });
+          return NEVER;
+        }
+        chosen.push({ value: option.value, until: resolved.value.instant });
+      }
+      return chosen;
+    }),
   );
 }
 

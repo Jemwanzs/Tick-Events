@@ -4270,6 +4270,8 @@
         "type": "object",
         "required": [
           "membershipId",
+          "name",
+          "status",
           "version",
           "roles",
           "permissions"
@@ -4278,6 +4280,10 @@
           "membershipId": {
             "type": "string",
             "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "As the workspace calls them."
           },
           "permissions": {
             "type": "array",
@@ -4291,6 +4297,11 @@
             "items": {
               "$ref": "#/components/schemas/RoleGrant"
             }
+          },
+          "status": {
+            "type": "string",
+            "description": "`active` or `suspended`.",
+            "example": "active"
           },
           "version": {
             "type": "integer",

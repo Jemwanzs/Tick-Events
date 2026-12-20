@@ -7,20 +7,16 @@ import { DataRegister, type Column } from '../../shared/register/data-register';
 import { FilterBar } from '../../shared/register/filter-bar';
 import { Button } from '../../shared/ui/button';
 import { Ellipsis, Plus, Users } from '../../shared/ui/icons';
-import { ButtonLink } from '../../shared/ui/link';
+import { ButtonLink, TextLink } from '../../shared/ui/link';
 import { ActionMenu, type MenuAction } from '../../shared/ui/menu';
 import { EmptyState } from '../../shared/ui/status';
 import { Moment } from '../account/security/moment';
-import { Waiting } from '../account/security/waiting';
-import { roleName, roleNames, State } from './names';
-import {
-  membersQuery,
-  rolesQuery,
-  workspacesQuery,
-  type Member,
-  type MemberFilter,
-} from './queries';
+import { roleNames, State } from './names';
+import { nameOfRole } from './permissions';
+import { membersQuery, rolesQuery, type Member, type MemberFilter } from './queries';
+import { mayActOn, useOwnRoles } from './rules';
 import { useQuestion, type Question } from './use-question';
+import { Unread } from './refusal';
 import { useWorkspace } from './use-workspace';
 import { WorkspacePage } from './workspace-page';
 
@@ -60,8 +56,16 @@ export function PeoplePage(): ReactNode {
       id: 'name',
       header: tw('workspace.people.name'),
       role: 'identifier',
-      cell: ({ membershipId, name }) =>
-        membershipId === workspace.membershipId ? tw('workspace.people.you', { name }) : name,
+      cell: ({ membershipId, name, status }) => {
+        const text =
+          membershipId === workspace.membershipId ? tw('workspace.people.you', { name }) : name;
+        // Someone who left has no access left to show.
+        return may('tenant.roles.read') && status !== 'ended' ? (
+          <TextLink to={`/workspaces/${workspace.id}/people/${membershipId}`}>{text}</TextLink>
+        ) : (
+          text
+        );
+      },
     },
     {
       id: 'status',
@@ -128,7 +132,7 @@ export function PeoplePage(): ReactNode {
         columns={columns}
         error={
           !data && (
-            <Waiting
+            <Unread
               error={error}
               onRetry={() => {
                 void refetch();
@@ -239,10 +243,7 @@ function Filters({
       {roles.data &&
         select('role', tw('workspace.people.role'), [
           ['', tw('workspace.people.anyRole')],
-          ...roles.data.items.map((role): [string, string] => [
-            role.id,
-            roleName({ id: role.id, ...(role.custom ? { name: role.custom.name } : {}) }),
-          ]),
+          ...roles.data.items.map((role): [string, string] => [role.id, nameOfRole(role)]),
         ])}
       {select('sort', tw('workspace.people.sort'), [
         ['name', tw('workspace.people.sort.name')],
@@ -253,27 +254,14 @@ function Filters({
   );
 }
 
-/**
- * What this person can do about a member. Left out is what the API would always refuse:
- * acting on oneself, on an owner, or on an administrator without being an owner (D-168).
- */
+/** What this person can do about a member. Left out is what the API would always refuse. */
 function useMemberActions(): (member: Member) => (MenuAction & { question: Question })[] {
-  const { place, workspace, may } = useWorkspace();
-  const { data } = useQuery(workspacesQuery(place.person));
-  const own = data?.items.find(({ id }) => id === workspace.id)?.roles ?? [];
-  const isOwner = own.some(({ id }) => id === 'owner');
+  const here = useWorkspace();
+  const { workspace, may } = here;
+  const { isOwner } = useOwnRoles();
 
   return (member) => {
-    const has = (role: string) => member.roles.some(({ id }) => id === role);
-    if (
-      workspace.status === 'archived' ||
-      member.status === 'ended' ||
-      member.membershipId === workspace.membershipId ||
-      has('owner') ||
-      (has('administrator') && !isOwner)
-    ) {
-      return [];
-    }
+    if (!mayActOn(member, here, isOwner)) return [];
     const path = [workspace.id, member.membershipId] as const;
     const { name } = member;
     const action = (

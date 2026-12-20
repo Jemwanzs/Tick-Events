@@ -101,3 +101,38 @@ export function invitationsQuery(place: Place, status: string) {
     retry,
   });
 }
+
+export type MemberAccess =
+  ApiBody<'/api/v1/workspaces/{workspaceId}/members/{membershipId}/access'>;
+export type Offer = NonNullable<ApiBody<'/api/v1/workspaces/{workspaceId}/ownership'>['offer']>;
+
+export function memberAccessQuery(place: Place, membership: string) {
+  return queryOptions({
+    queryKey: [...placeKey(place), 'access', membership],
+    queryFn: ({ signal }) =>
+      apiGet(
+        [
+          '/api/v1/workspaces/{workspaceId}/members/{membershipId}/access',
+          place.workspace,
+          membership,
+        ],
+        (body) => Array.isArray(body.roles) && Array.isArray(body.permissions),
+        signal,
+      ),
+    retry,
+  });
+}
+
+/** The open offer of ownership, if this person has a part in it. */
+export function ownershipQuery(place: Place) {
+  return queryOptions({
+    queryKey: [...placeKey(place), 'ownership'],
+    queryFn: ({ signal }) =>
+      apiGet(
+        ['/api/v1/workspaces/{workspaceId}/ownership', place.workspace],
+        (body) => typeof body === 'object',
+        signal,
+      ),
+    retry,
+  });
+}

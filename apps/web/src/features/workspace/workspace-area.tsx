@@ -9,7 +9,14 @@ import { AppShell } from '../../shared/layout/app-shell';
 import type { NavGroup } from '../../shared/layout/nav';
 import { Page } from '../../shared/page';
 import { Button } from '../../shared/ui/button';
-import { ArrowLeftRight, CircleUser, LayoutDashboard, Mail, Users } from '../../shared/ui/icons';
+import {
+  ArrowLeftRight,
+  CircleUser,
+  LayoutDashboard,
+  Mail,
+  UserCog,
+  Users,
+} from '../../shared/ui/icons';
 import { ButtonLink } from '../../shared/ui/link';
 import { ActionMenu } from '../../shared/ui/menu';
 import { SignedIn } from '../account/account-area';
@@ -94,6 +101,13 @@ function Frame({ place, workspace }: { place: Place; workspace: Workspace }): Re
       label: tw('workspace.menu.invitations'),
       icon: Mail,
       permission: 'tenant.members.read',
+    },
+    {
+      id: 'M17.roles',
+      to: `${base}/roles`,
+      label: tw('workspace.menu.roles'),
+      icon: UserCog,
+      permission: 'tenant.roles.read',
     },
   ].filter(({ permission }) => here.may(permission));
   const groups: NavGroup[] = [

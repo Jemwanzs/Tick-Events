@@ -1,5 +1,6 @@
 import {
   CalendarDateTime,
+  parseAbsolute,
   parseDateTime,
   toCalendarDateTime,
   toZoned,
@@ -42,6 +43,12 @@ export function isTimeZone(name: string): boolean {
 export function timeZones(): string[] {
   const zones = Intl.supportedValuesOf('timeZone');
   return zones.includes('UTC') ? zones : [...zones, 'UTC'];
+}
+
+/** An instant as the date and time inputs of that zone show it: YYYY-MM-DD and HH:mm. */
+export function localDateTime(instant: string, timeZone: string): { date: string; time: string } {
+  const local = toCalendarDateTime(parseAbsolute(instant, timeZone)).toString();
+  return { date: local.slice(0, 10), time: local.slice(11, 16) };
 }
 
 /** date is YYYY-MM-DD and time is HH:mm, as native date and time inputs give them. */

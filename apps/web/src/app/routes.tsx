@@ -186,6 +186,34 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'people/:membershipId',
+            lazy: async () => {
+              const page = await import('../features/workspace/member-page');
+              return { Component: page.MemberPage };
+            },
+          },
+          {
+            path: 'roles',
+            lazy: async () => {
+              const page = await import('../features/workspace/roles-page');
+              return { Component: page.RolesPage };
+            },
+          },
+          {
+            path: 'roles/new',
+            lazy: async () => {
+              const page = await import('../features/workspace/role-page');
+              return { Component: page.NewRolePage };
+            },
+          },
+          {
+            path: 'roles/:roleId',
+            lazy: async () => {
+              const page = await import('../features/workspace/role-page');
+              return { Component: page.RolePage };
+            },
+          },
+          {
             path: 'invitations',
             lazy: async () => {
               const page = await import('../features/workspace/invitations-page');

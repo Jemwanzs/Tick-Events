@@ -81,14 +81,14 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 17 | Two-step sign-in | P03-M6; enforced per workspace in P03-M9, for staff in P03-M10 | Merged for accounts and workspaces (D-171), Implemented for staff |
 | 18 | Membership and its history | P03-M9 | Implemented: active, suspended and ended, with reasons and history. "Invited" is the invitation, not a membership |
 | 19 | Workspace switcher | API in P03-M5; screen in P03-M11 part 1 | Implemented |
-| 20 | Roles, custom roles | P03-M5, D-138 | Planned |
+| 20 | Roles, custom roles | P03-M5, D-138 | API Merged (P03-M5). Screens Implemented (P03-M11 part 2) |
 | 21 | Nine role templates | P03-M5, D-139 | Eight match the approved roles (D-028); one differs |
 | 22 | Permission names | P03-M5 | Planned. Names for later modules are reserved in the documents, not in code |
-| 23 | Roles and permissions screen | P03-M11 | Planned |
+| 23 | Roles and permissions screen | P03-M11 | Implemented (part 2): roles, custom roles, a member's roles and permissions with an optional end |
 | 24 | Invitations | P03-M9 (moved from P05, D-141); screens in P03-M11 part 1 | Implemented |
 | 25 | User register | API in P03-M9; screen in P03-M11 part 1 (moved from P05, D-141) | Implemented, except assigning roles (part 2) |
 | 26 | Platform owner boundary | P03-M10 (moved from P04, D-141), D-140, D-173 to D-176 | API Implemented. The console itself stays in P04 |
-| 27 | Ownership protection | P03-M9 | The last owner cannot leave or be removed (Merged). Transfer needs both people (Merged, D-169). Only the server can appoint the first platform owner (Implemented, D-174). Changing staff, with approval by a second person: P04-M2 (D-147) |
+| 27 | Ownership protection | P03-M9 | The last owner cannot leave or be removed (Merged). Transfer needs both people (Merged, D-169; screens Implemented in P03-M11 part 2). Only the server can appoint the first platform owner (Implemented, D-174). Changing staff, with approval by a second person: P04-M2 (D-147) |
 | 28 | Temporary event personnel | P03-M5 gives role grants an end time; events and gates in P06 and P10 | Planned; no event tables |
 | 29 | Attendee identity | [ATTENDEE_PORTAL](../05-functional-modules/ATTENDEE_PORTAL.md#getting-in), D-229 | Documented; built in P08 |
 | 30 | My Account | P03-M6 (API), P03-M7 (screens) | Implemented. Photo waits for file storage in P05; notification preferences wait for optional messages |

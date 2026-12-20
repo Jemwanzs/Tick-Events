@@ -7,6 +7,7 @@ import { knownText, tw } from '../../shared/i18n/workspace';
 import { Button } from '../../shared/ui/button';
 import { DescriptionList } from '../../shared/ui/description-list';
 import { roleNames, State } from './names';
+import { OwnershipOffer } from './ownership';
 import { placeKey, workspacesKey, workspacesQuery } from './queries';
 import { useQuestion } from './use-question';
 import { useWorkspace } from './use-workspace';
@@ -33,6 +34,7 @@ export function OverviewPage(): ReactNode {
         ]}
       />
       <p className="measure">{knownText(`workspace.overview.${workspace.status}`)}</p>
+      <OwnershipOffer />
       <section className="stack" aria-labelledby="leave-title">
         <h2 id="leave-title">{tw('workspace.leave')}</h2>
         <p className="measure">{tw('workspace.leave.lead')}</p>

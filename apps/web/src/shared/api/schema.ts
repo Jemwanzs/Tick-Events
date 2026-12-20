@@ -1202,9 +1202,16 @@ export interface components {
         MemberAccess: {
             /** Format: uuid */
             membershipId: string;
+            /** @description As the workspace calls them. */
+            name: string;
             /** @description Given to this member alone, besides what the roles allow. */
             permissions: components["schemas"]["PermissionGrant"][];
             roles: components["schemas"]["RoleGrant"][];
+            /**
+             * @description `active` or `suspended`.
+             * @example active
+             */
+            status: string;
             /** Format: int32 */
             version: number;
         };

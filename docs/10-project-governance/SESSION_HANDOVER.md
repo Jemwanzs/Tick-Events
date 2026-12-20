@@ -114,7 +114,11 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M7 part 2 merged (#36). P03-M11 part 1 on `feat/p03-m11-workspace-screens`: `features/workspace`, text in `en.workspace.json` through `tw()`. `SignedIn` is the gate for anything that needs an account, and `useAccount` reads what it found. Inside a workspace, `useWorkspace` gives the workspace and `may(permission)`, `useQuestion` asks, confirms identity, makes the change and says so, and `Refusal` explains a refusal. Keep data under `placeKey`, or it can outlive the workspace. API addresses with several ids: `[path, id, id]`. For part 2: add pages to the menu in `workspace-area.tsx`; the roles and their permissions are read already (`rolesQuery`).
 - When one frame takes the place of another at the same address, focus moves to the new one (`useFocusMainOnNavigate`). A browser test found that it was lost.
 
-**Next step:** P03-M11 part 2, once part 1 is merged. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M11 part 1 merged (#37). Prompt 007 recorded with a proposed Phase 06 plan (#38). WebKit failed #38 once: the accessibility check ran while a dialog was fading in. `expectAccessible` now waits for that itself, through `settle` in `checks.ts` (#39).
+- P03-M11 part 2 on `feat/p03-m11-workspace-part-2`: pages for roles (`roles-page.tsx`, `role-page.tsx`), a member (`member-page.tsx`, at `people/:membershipId`) and ownership (`ownership.tsx`). The rules of D-168 for the screens are in `rules.ts` (`mayActOn`, `mayGive`); the API still decides. Member access now returns `name` and `status`. New fields: grouped `CheckboxGroupField` and `TimedChoicesField` with `timedChoices`, and an end is in the person's own zone (`useOwnTimeZone`). `Unread` shows a refusal as a refusal, not as an unreachable service. For part 3: the history needs `tenant.audit.read`, and its actions and changes need text (the list is in the API's `audit` module).
+- Nobody has looked at the new pages by eye yet; the browser tests check fit, touch targets and accessibility.
+
+**Next step:** merge #39, then #38 after updating it from `main`, then P03-M11 part 2. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

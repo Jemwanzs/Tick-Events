@@ -13,11 +13,11 @@ import { showToast } from '../../shared/ui/toast';
 import { useAttempt } from '../account/problem';
 import { emailAddress } from '../account/rules';
 import { useIdentityCheck } from '../account/security/identity-check';
-import { Waiting } from '../account/security/waiting';
 import { showProblems } from './form-problems';
-import { roleName } from './names';
-import { placeKey, rolesQuery, workspacesQuery, type Role } from './queries';
-import { Refusal } from './refusal';
+import { nameOfRole } from './permissions';
+import { placeKey, rolesQuery } from './queries';
+import { mayGive, useOwnRoles } from './rules';
+import { Refusal, Unread } from './refusal';
 import { useWorkspace } from './use-workspace';
 import { WorkspacePage } from './workspace-page';
 
@@ -25,18 +25,8 @@ import { WorkspacePage } from './workspace-page';
 export function InvitePage(): ReactNode {
   const { place, workspace, may } = useWorkspace();
   const roles = useQuery({ ...rolesQuery(place), enabled: may('tenant.roles.read') });
-  const own = useQuery(workspacesQuery(place.person));
-  const isOwner = own.data?.items
-    .find(({ id }) => id === workspace.id)
-    ?.roles.some(({ id }) => id === 'owner');
+  const own = useOwnRoles();
   const waiting = roles.data ? own : roles;
-
-  /** Ownership is never offered, and only an owner makes an administrator. */
-  const mayOffer = ({ id, custom, permissions }: Role) =>
-    id !== 'owner' &&
-    (id !== 'administrator' || isOwner) &&
-    !custom?.archived &&
-    permissions.every(may);
 
   return (
     <WorkspacePage
@@ -55,15 +45,14 @@ export function InvitePage(): ReactNode {
         </InlineAlert>
       ) : !may('tenant.roles.read') ? (
         <InlineAlert tone="warning" title={tw('workspace.invite.noRoles')} />
-      ) : roles.data && own.data ? (
+      ) : roles.data && own.roles ? (
         <InviteForm
-          options={roles.data.items.filter(mayOffer).map(({ id, custom }) => ({
-            value: id,
-            label: roleName({ id, ...(custom ? { name: custom.name } : {}) }),
-          }))}
+          options={roles.data.items
+            .filter((role) => mayGive(role, may, own.isOwner))
+            .map((role) => ({ value: role.id, label: nameOfRole(role) }))}
         />
       ) : (
-        <Waiting
+        <Unread
           error={waiting.error}
           onRetry={() => {
             void waiting.refetch();

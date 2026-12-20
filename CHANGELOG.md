@@ -30,6 +30,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Moving to a new authenticator app without turning two-step sign-in off.
 - Screens for the security of an account: password, email address, two-step sign-in, browsers and sessions, and recent activity. Not in the live site yet.
 - Screens for workspaces: creating and changing between them, inviting people, joining, and managing who belongs. Not in the live site yet.
+- Screens for roles, for what each member may do and until when, and for handing a workspace over to another member. Not in the live site yet.
 
 ### Fixed
 

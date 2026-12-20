@@ -49,6 +49,7 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-39 | A scanner reads the drawn QR code as the address for the app | SEC-004 | P03 | Active (`qr-code.test.tsx`) |
 | REG-40 | A person creates a workspace and invites someone, who registers and joins; members are suspended, restored and removed, at 320 and 1280px | P03-A9 | P03 | Active (`workspaces.spec.ts`, `workspace.test.tsx`) |
 | REG-41 | Nothing of one workspace is shown in another, in one tab or several, nor to someone who was let out | Tenant isolation, 9 | P03 | Active (`workspaces.spec.ts`, `workspace.test.tsx`) |
+| REG-42 | A role is made with only permissions its maker holds; a member gets a role until a time in the person's own zone; ownership is offered and accepted, at 320 and 1280px, in both themes | P03-A10 | P03 | Active (`workspaces.spec.ts`, `workspace.test.tsx`, `values.test.ts`) |
 
 ## From defects
 

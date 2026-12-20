@@ -107,6 +107,84 @@ for (const [width, height] of [
       await expectSound(other);
       await context.close();
     });
+
+    test(`a role is made and given for a while, and ownership is handed over ${look}`, async ({
+      page,
+      browser,
+    }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height });
+      const guest = newAddress();
+      await registerAndConfirm(page, mailbox, newAddress());
+      const workspace = await createWorkspace(page, 'Harbour Lights');
+
+      await page.goto(`${workspace}/roles`);
+      await expect(main(page).getByRole('link', { name: 'Support' })).toBeVisible();
+      await expectSound(page);
+      await main(page).getByRole('link', { name: 'New role' }).click();
+      await expect(heading(page, 'New role')).toBeVisible();
+      await expectSound(page);
+      await field(page, 'Name').fill('Greeter');
+      // Inviting also needs the roles, to offer one.
+      await main(page).getByRole('checkbox', { name: 'Invite people' }).check();
+      await main(page).getByRole('checkbox', { name: 'See roles and what members may do' }).check();
+      await button(page, 'Create role').click();
+      await expect(heading(page, 'Greeter')).toBeVisible();
+      await expectSound(page);
+
+      await invite(page, workspace, guest);
+      await expect(heading(page, 'Invitations')).toBeVisible();
+      const context = await browser.newContext({ colorScheme, viewport: { width, height } });
+      const other = await context.newPage();
+      await registerAndConfirm(other, mailbox, guest);
+      await other.goto(await mailbox.link(guest, 'invitation'));
+      await button(other, 'Join workspace').click();
+      await expect(heading(other, 'Overview')).toBeVisible();
+
+      // Greeter for two days: past any time zone's midnight, and before it ends.
+      await page.goto(`${workspace}/people`);
+      await main(page).getByRole('link', { name: 'Amara', exact: true }).click();
+      await expect(heading(page, 'Amara')).toBeVisible();
+      const greeter = main(page).getByRole('checkbox', { name: 'Greeter' });
+      await expect(greeter).toBeVisible();
+      await expectSound(page);
+      await greeter.check();
+      const end = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      await main(page)
+        .getByLabel(/^Ends on\s+Greeter/)
+        .fill(end);
+      await main(page)
+        .getByLabel(/^Time\s+Greeter/)
+        .fill('12:00');
+      await button(page, 'Save').click();
+      await expect(toast(page, 'What Amara may do is saved')).toBeVisible();
+      await expectSound(page);
+      // The guest may now invite, which Support alone does not allow.
+      await other.goto(`${workspace}/invitations/new`);
+      await expect(field(other, 'Email address')).toBeVisible();
+
+      await main(page).getByRole('radio', { name: 'I stay an owner too' }).check();
+      await button(page, 'Offer ownership').click();
+      await expect(toast(page, 'Ownership offered to Amara')).toBeVisible();
+      await expect(main(page).getByRole('button', { name: 'Withdraw offer' })).toBeVisible();
+      await expectSound(page);
+
+      await other.goto(workspace);
+      await expect(main(other).getByText(/offers you ownership of this workspace/)).toBeVisible();
+      await expectSound(other);
+      await button(other, 'Accept ownership').click();
+      const question = other.getByRole('alertdialog');
+      await expect(question.getByRole('button', { name: 'Cancel' })).toBeFocused();
+      await expectSound(other);
+      await question.getByRole('button', { name: 'Accept ownership' }).click();
+      await expect(toast(other, 'You are an owner now')).toBeVisible();
+      await expect(main(other).getByRole('button', { name: 'Accept ownership' })).toHaveCount(0);
+      // An owner may see the roles, which Support may not.
+      await other.goto(`${workspace}/roles`);
+      await expect(main(other).getByRole('link', { name: 'Greeter' })).toBeVisible();
+      await context.close();
+    });
   }
 
   test(`a member is suspended, restored and removed at ${String(width)}px`, async ({
