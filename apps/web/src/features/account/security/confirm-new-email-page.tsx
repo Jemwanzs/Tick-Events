@@ -6,7 +6,7 @@ import { ta } from '../../../shared/i18n/account';
 import { Button } from '../../../shared/ui/button';
 import { ButtonLink } from '../../../shared/ui/link';
 import { accountQuery } from '../account';
-import { useAccount } from '../account-area';
+import { useAccount } from '../use-account';
 import { isDeadLink } from '../link-page';
 import { Problem, useAttempt } from '../problem';
 import { useLinkToken } from '../use-link-token';

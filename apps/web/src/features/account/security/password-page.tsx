@@ -8,7 +8,7 @@ import { Form, useSchemaForm } from '../../../shared/forms/form';
 import { ta } from '../../../shared/i18n/account';
 import { Button } from '../../../shared/ui/button';
 import { showToast } from '../../../shared/ui/toast';
-import { useAccount } from '../account-area';
+import { useAccount } from '../use-account';
 import { NewPasswordFields } from '../new-password-fields';
 import { Problem, showFieldProblems, useAttempt } from '../problem';
 import { newPassword, repeated } from '../rules';

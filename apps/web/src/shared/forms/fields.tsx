@@ -223,12 +223,25 @@ export function CheckboxField({
   );
 }
 
-export function RadioGroupField({
+type ChoicesProps = Omit<CommonProps, 'isOptional'> & { options: readonly Option[] };
+
+/** One of a few choices. */
+export function RadioGroupField(props: ChoicesProps): ReactNode {
+  return <Choices {...props} type="radio" />;
+}
+
+/** Any number of a few choices. The value is a list, so it must start as one. */
+export function CheckboxGroupField(props: ChoicesProps): ReactNode {
+  return <Choices {...props} type="checkbox" />;
+}
+
+function Choices({
   name,
   label,
   description,
   options,
-}: Omit<CommonProps, 'isOptional'> & { options: readonly Option[] }): ReactNode {
+  type,
+}: ChoicesProps & { type: 'radio' | 'checkbox' }): ReactNode {
   const { register } = useFormContext();
   const error = useFieldError(name);
   const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
@@ -244,8 +257,8 @@ export function RadioGroupField({
               {...register(name)}
               // The summary links to the first choice.
               id={index === 0 ? id : `${id}-${option.value}`}
-              type="radio"
-              className="radio"
+              type={type}
+              className={type}
               value={option.value}
               aria-invalid={error ? true : undefined}
             />

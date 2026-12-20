@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { isTimeZone } from '../../../shared/forms/event-time';
 import { currentLocale } from '../../../shared/i18n';
-import { useAccount } from '../account-area';
+import { useAccount } from '../use-account';
 
 /** Writes instants in the time zone of the person's profile, or else of the device. */
 export function useMoments(): (instant: string) => string {

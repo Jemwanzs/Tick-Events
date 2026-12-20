@@ -201,6 +201,10 @@ test('a normal build has no account pages', async ({ page }) => {
     'account',
     'account/security',
     'account/activity',
+    'invitation',
+    'workspaces',
+    'workspaces/new',
+    'workspaces/00000000-0000-7000-8000-000000000000',
   ]) {
     await page.goto(`http://127.0.0.1:4174/${path}`);
     await expect(heading(page, 'Page not found')).toBeVisible();

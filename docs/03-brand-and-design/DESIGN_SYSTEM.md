@@ -94,6 +94,7 @@ Code is in `apps/web/src/shared/forms/`. React Hook Form holds values; Valibot s
 | `SelectField` | A value from a list | Native `<select>` |
 | `CheckboxField` | true or false | `isSwitch` gives `role="switch"` for settings that apply at once |
 | `RadioGroupField` | One value | Fieldset and legend; arrow keys move between choices |
+| `CheckboxGroupField` | A list of values | Fieldset and legend; Tab moves between choices, Space picks one |
 | `PasswordField` | The text as typed | A button shows or hides it and is named after the field ("Show Password"). Pasting and password managers work. Say whether it is a current or a new password |
 | `MoneyField` | Whole minor units, through `moneyAmount` | Currency is required, never assumed. Reads the user's locale ("1.234,50" in German) by moving the decimal point in the text, never by floating-point arithmetic. Decimal places come from the currency (0 for UGX, 3 for KWD), and a test checks they match the backend's table |
 | `PhoneField` | E.164, through `phoneNumber` | Country list in the user's language with calling codes; no default country. A number starting with + needs no country |

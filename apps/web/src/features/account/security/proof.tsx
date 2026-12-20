@@ -5,7 +5,7 @@ import * as v from 'valibot';
 import { ApiError } from '../../../shared/api/client';
 import { PasswordField } from '../../../shared/forms/fields';
 import { ta } from '../../../shared/i18n/account';
-import { useAccount } from '../account-area';
+import { useAccount } from '../use-account';
 import { CodeField } from '../code-field';
 import { anyCode, existingPassword } from '../rules';
 import { secondStepQuery } from './queries';

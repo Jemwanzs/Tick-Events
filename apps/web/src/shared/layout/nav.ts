@@ -49,18 +49,24 @@ export interface Crumb {
 
 /** Kept outside the frames, because a link can lead from one frame to another. */
 let shownPath: string | undefined;
+let hasNavigated = false;
 
 /**
  * A browser moves focus to the new page on a full load. Do the same when the
- * router changes page, so screen readers start at the new content.
+ * router changes page, so screen readers start at the new content. One frame may also
+ * take the place of another at the same address, such as a workspace after the page that
+ * said it was opening. Focus that was lost with the old frame then moves to the new one.
  */
 export function useFocusMainOnNavigate(): void {
   const { pathname } = useLocation();
   useEffect(() => {
     const isFirst = shownPath === undefined;
-    if (shownPath === pathname) return;
+    const isNewPath = shownPath !== pathname;
     shownPath = pathname;
+    // The browser itself takes care of the first page.
     if (isFirst) return;
+    if (isNewPath) hasNavigated = true;
+    else if (!hasNavigated || document.activeElement !== document.body) return;
     document.getElementById('main')?.focus({ preventScroll: true });
   }, [pathname]);
 }

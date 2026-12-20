@@ -28,9 +28,14 @@ type Answered<Method extends ChangeMethod, Path extends keyof paths> =
     { responses: { 200: { content: { 'application/json': infer Body } } } }
   >
     ? Body
-    : never;
-/** An address, or one with an `{id}` in it together with that id. */
-type Address<Path> = Path | readonly [path: Path, id: string];
+    : paths[Path] extends Record<
+          Method,
+          { responses: { 201: { content: { 'application/json': infer Body } } } }
+        >
+      ? Body
+      : never;
+/** An address, or one with names in braces together with the ids that go there, in order. */
+type Address<Path> = Path | readonly [path: Path, ...ids: string[]];
 
 interface Details {
   status?: number | undefined;
@@ -73,8 +78,8 @@ const TIME_LIMIT_MS = 20_000;
 
 function addressOf(address: Address<string>): string {
   if (typeof address === 'string') return address;
-  const [path, id] = address;
-  return path.replace('{id}', encodeURIComponent(id));
+  const [path, ...ids] = address;
+  return path.replace(/\{\w+\}/g, () => encodeURIComponent(ids.shift() ?? ''));
 }
 
 interface Answer {
@@ -116,13 +121,14 @@ function failure({ response, body }: Answer): ApiError {
 
 /** `isExpected` checks the answer, because a proxy or an older API may differ. */
 export async function apiGet<Path extends keyof paths>(
-  path: Path,
+  address: Address<Path>,
   isExpected: (body: Partial<ApiBody<Path>>) => boolean,
   signal?: AbortSignal,
   /** What goes after `?`. Parts without a value are left out. */
   query: Record<string, string | undefined> = {},
 ): Promise<ApiBody<Path>> {
   const given = Object.entries(query).filter((part): part is [string, string] => !!part[1]);
+  const path = addressOf(address);
   const search = new URLSearchParams(given).toString();
   const answer = await send(search ? `${path}?${search}` : path, {}, signal);
   return expected(answer, isExpected);

@@ -1,0 +1,30 @@
+import type { ReactNode } from 'react';
+
+import { ApiError } from '../../shared/api/client';
+import { tw } from '../../shared/i18n/workspace';
+import { InlineAlert } from '../../shared/ui/status';
+import { Problem } from '../account/problem';
+
+const refusals = {
+  NOT_ALLOWED: 'notAllowed',
+  WORKSPACE_READ_ONLY: 'readOnly',
+  WRONG_STATE: 'changed',
+  STALE_VERSION: 'changed',
+  NOT_FOUND: 'changed',
+  LAST_OWNER: 'lastOwner',
+} as const;
+
+function isRefusal(code: string): code is keyof typeof refusals {
+  return code in refusals;
+}
+
+/** Why a change inside a workspace did not happen. */
+export function Refusal({ error }: { error: unknown }): ReactNode {
+  if (!(error instanceof ApiError) || !isRefusal(error.code)) return <Problem error={error} />;
+  const reason = refusals[error.code];
+  return (
+    <InlineAlert tone="error" title={tw(`workspace.problems.${reason}`)} announce>
+      {tw(`workspace.problems.${reason}Hint`)}
+    </InlineAlert>
+  );
+}

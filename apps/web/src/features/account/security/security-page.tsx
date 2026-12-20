@@ -7,7 +7,7 @@ import { PageHeader } from '../../../shared/layout/page-header';
 import { Main } from '../../../shared/page';
 import { ButtonLink } from '../../../shared/ui/link';
 import { StatusBadge } from '../../../shared/ui/status-badge';
-import { useAccount } from '../account-area';
+import { useAccount } from '../use-account';
 import { SignOut } from '../sign-out';
 import { DeviceList } from './device-list';
 import { secondStepQuery } from './queries';
