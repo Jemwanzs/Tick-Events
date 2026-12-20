@@ -1,6 +1,15 @@
 # CI/CD strategy
 
-**Status:** Automated build, test and deployment are Approved (P001 §4). The pull request pipeline is written in [ci.yml](../../.github/workflows/ci.yml) and passes a syntax check. All five jobs passed on pull request 1 on 2026-12-13, in about four minutes. The web image steps were added later and have not run yet (GAP-021). Deployment steps are Proposed.
+**Status:** Automated build, test and deployment are Approved (P001 §4). The pipeline is [ci.yml](../../.github/workflows/ci.yml); it runs on every pull request and again on `main`. The steps after staging exists are Proposed.
+
+## What happens today
+
+1. A pull request needs five passing checks: `backend`, `frontend`, `browser`, `container` and `supply-chain`.
+2. A merge runs them again on `main`, in about 13 minutes. Meanwhile Railway shows **"Waiting for CI"**. That is the normal hold, not a fault.
+3. If all pass, Railway builds and deploys the web service. If one fails, Railway skips that version and the one before stays live.
+4. **After each merge, check that the run on `main` passed.** On 2026-12-19 it failed for pull request #32 (BUG-002), Railway skipped that version, and the next pull request was merged before anyone noticed.
+
+This differs from "Production" below: the environment Railway calls `production` follows `main`. That is acceptable only while it has no address, API or data. Change it when the real production is set up.
 
 ## On every pull request (P01)
 
@@ -14,7 +23,7 @@
 | Supply chain | Secrets, vulnerabilities, licences |
 | Documentation | Relative links resolve |
 
-A further job builds the backend container, runs it without root rights and checks that it stops cleanly. It then builds the web image and checks its routing, caching and security headers against the running API. Jobs run in parallel. All run on every change for now; skip unrelated ones only if time or cost requires it. Aim for under ten minutes.
+A further job builds the backend container, runs it without root rights and checks that it stops cleanly. It then builds the web image and checks its routing, caching and security headers against the running API. All of this runs with production settings and starts from an empty database; an account saved through the web image must survive a restart of the database and the API. Jobs run in parallel. All run on every change for now; skip unrelated ones only if time or cost requires it. Aim for under ten minutes.
 
 ## After merge to `main`
 

@@ -35,7 +35,7 @@ async fn appoint_with(site: &Site, url: SecretString, email: &str) -> Result<(),
     let pool = db::connect(&url, 1.try_into().unwrap(), wait)
         .await
         .unwrap();
-    let ids = TimeOrderedIds(SystemClock);
+    let ids = TimeOrderedIds::new(SystemClock);
     let done = appoint_first_owner(&pool, email, &*site.clock, &ids).await;
     pool.close().await;
     done

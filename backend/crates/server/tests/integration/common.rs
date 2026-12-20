@@ -139,7 +139,7 @@ impl TestDatabase {
         limits: RequestLimits,
         clock: Arc<dyn Clock>,
     ) -> Router {
-        let ids = Arc::new(TimeOrderedIds(SystemClock));
+        let ids = Arc::new(TimeOrderedIds::new(SystemClock));
         let limiter = Limiter::new(self.pool.clone(), &[7; 32]);
         let workspaces = Workspaces::new(
             self.pool.clone(),

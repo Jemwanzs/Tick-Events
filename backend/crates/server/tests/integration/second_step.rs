@@ -550,7 +550,7 @@ async fn old_settings_and_keys_are_replaced_by_use() {
         Accounts::new(
             pool.clone(),
             site.clock.clone(),
-            Arc::new(TimeOrderedIds(SystemClock)),
+            Arc::new(TimeOrderedIds::new(SystemClock)),
             Limiter::new(pool, &[7; 32]),
             Keys::new(&keys).unwrap(),
         )

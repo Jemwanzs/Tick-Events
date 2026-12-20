@@ -4,9 +4,12 @@
 //! These values are guessable in part. Never use them as admission credentials,
 //! session tokens or any other secret.
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{
+    Mutex,
+    atomic::{AtomicU64, Ordering},
+};
 
-use uuid::{NoContext, Timestamp, Uuid};
+use uuid::{ContextV7, Timestamp, Uuid};
 
 use crate::clock::Clock;
 
@@ -22,15 +25,31 @@ pub trait IdSource: Send + Sync {
     fn next_id(&self) -> Uuid;
 }
 
-/// Produces UUID version 7 values stamped with the time from a [`Clock`].
-#[derive(Debug, Default, Clone, Copy)]
-pub struct TimeOrderedIds<C>(pub C);
+/// Produces UUID version 7 values stamped with the time from a [`Clock`]. Each one
+/// sorts after those this source made before it, even within one millisecond, so
+/// rows saved together can be read back in order. Share one source in a process.
+#[derive(Debug, Default)]
+pub struct TimeOrderedIds<C> {
+    clock: C,
+    counter: Mutex<ContextV7>,
+}
+
+impl<C> TimeOrderedIds<C> {
+    pub fn new(clock: C) -> Self {
+        let counter = Mutex::new(ContextV7::new());
+        Self { clock, counter }
+    }
+}
 
 impl<C: Clock> IdSource for TimeOrderedIds<C> {
     fn next_id(&self) -> Uuid {
-        let now = self.0.now();
+        let now = self.clock.now();
         let seconds = u64::try_from(now.unix_timestamp()).unwrap_or_default();
-        Uuid::new_v7(Timestamp::from_unix(NoContext, seconds, now.nanosecond()))
+        Uuid::new_v7(Timestamp::from_unix(
+            &self.counter,
+            seconds,
+            now.nanosecond(),
+        ))
     }
 }
 
@@ -53,18 +72,19 @@ mod tests {
 
     #[test]
     fn ids_are_version_7_and_sort_by_time() {
-        let ids = TimeOrderedIds(ManualClock::new(datetime!(2027-02-20 06:00 UTC)));
+        let ids = TimeOrderedIds::new(ManualClock::new(datetime!(2027-02-20 06:00 UTC)));
         let first = ids.next_id();
-        ids.0.advance(Duration::milliseconds(1));
+        ids.clock.advance(Duration::milliseconds(1));
         let second = ids.next_id();
         assert_eq!(first.get_version_num(), 7);
         assert!(first < second);
     }
 
     #[test]
-    fn ids_created_at_the_same_instant_differ() {
-        let ids = TimeOrderedIds(ManualClock::new(datetime!(2027-02-20 06:00 UTC)));
-        assert_ne!(ids.next_id(), ids.next_id());
+    fn ids_created_at_the_same_instant_keep_their_order() {
+        let ids = TimeOrderedIds::new(ManualClock::new(datetime!(2027-02-20 06:00 UTC)));
+        let made: Vec<_> = (0..1000).map(|_| ids.next_id()).collect();
+        assert!(made.is_sorted_by(|a, b| a < b));
     }
 
     #[test]

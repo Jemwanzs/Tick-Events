@@ -1,6 +1,6 @@
 # Development prompt register
 
-**Status:** Current on 2026-12-18.
+**Status:** Current on 2026-12-20.
 
 Each main development prompt from the product owner gets the next sequential reference. Its sections are cited as P00n §n throughout the documents. Requirements taken from a prompt are in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md) and traced in [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md). Conflicts between prompts are settled in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).
 
@@ -12,6 +12,7 @@ Each main development prompt from the product owner gets the next sequential ref
 | P004 | Authentication, multi-tenancy, identity management and security | 2026-12-17 | P03 | In progress. Extends the approved [Phase 03 plan](../07-development/PHASE_03_PLAN.md#amendment-development-prompt-004) (D-030). [Full text](prompts/P004.md) |
 | P005 | Platform owner console, global administration and SaaS governance | 2026-12-17 | P04 | Planned in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md) (D-031, D-032). Starts after Phase 03. [Full text](prompts/P005.md) |
 | P006 | Self-service organizer onboarding, business registration, attendee identity and workspace configuration | 2026-12-18 | P05 | Planned in the proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md), awaiting approval. Starts after Phase 04. [Full text](prompts/P006.md) |
+| P006A | Full-stack deployment audit and Railway verification | 2026-12-20 | Checkpoint inside P03 | Audit done. Hosting the API and database awaits approval (D-177). The message ended in the middle of §13 E. [Full text](prompts/P006A.md) |
 
 ## P003 section map
 
@@ -277,3 +278,19 @@ Existing documents are extended. A new one is written with its milestone, when t
 | CROSS_MODULE_INTEGRATION | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md) and the plan's design rules |
 | DATABASE_SCHEMA, API_SPECIFICATION | As for [P004](#documents-named-in-p004) |
 | The others | Under the same name |
+
+## P006A section map
+
+An audit, not new scope. Results are in the documents that already cover each subject.
+
+| § | Subject | Where the answer is |
+|---|---|---|
+| 1, 2, 6 | What is deployed, expected services | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) |
+| 3, 4, 5 | Frontend, Rust backend, PostgreSQL | [Audit of 2026-12-20](../09-infrastructure/RAILWAY_DEPLOYMENT.md#audit-of-2026-12-20) |
+| 7 | Frontend to database and back | The same audit. Proved by the browser tests and the `container` job, not on Railway |
+| 8 | CI/CD | [CI_CD_STRATEGY](../09-infrastructure/CI_CD_STRATEGY.md#what-happens-today) |
+| 9 | Production configuration | [Settings](../09-infrastructure/RAILWAY_DEPLOYMENT.md#production-settings) |
+| 10 | Progress of prompts 001 to 006 | [PROJECT_STATUS](PROJECT_STATUS.md#what-works-and-where) |
+| 11 | Corrections and what needs approval | [Steps](../09-infrastructure/RAILWAY_DEPLOYMENT.md#first-hosted-copy), D-177, GAP-049 to GAP-051, BUG-002 |
+| 12 | Documentation | This change. DEPLOYMENT_ARCHITECTURE is [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md), ENVIRONMENT_CONFIGURATION is [ENVIRONMENT_STRATEGY](../09-infrastructure/ENVIRONMENT_STRATEGY.md); DATABASE_SCHEMA and API_SPECIFICATION as for [P004](#documents-named-in-p004) |
+| 13 | Completion report | Given in the conversation, from the documents above |

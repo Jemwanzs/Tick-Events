@@ -33,5 +33,6 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 
 - Layouts hold with text at twice the size, and controls keep their meaning in high-contrast mode.
 - `npm run db:start` no longer hangs when its output is piped on Windows.
+- People and invitations list roles in the order they were given.
 
 No product features exist yet.
