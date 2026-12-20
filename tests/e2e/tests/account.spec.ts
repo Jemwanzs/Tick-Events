@@ -124,6 +124,8 @@ for (const [width, height] of [
 
       // Recover.
       await main(page).getByRole('link', { name: 'Forgot your password?' }).click();
+      // The page before has a field of the same name.
+      await expect(heading(page, 'Forgot your password?')).toBeVisible();
       await field(page, 'Email address').fill(email);
       await button(page, 'Send link').click();
       await expect(heading(page, 'Check your email')).toBeVisible();

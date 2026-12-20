@@ -26,7 +26,10 @@ export async function expectFits(page: Page): Promise<void> {
       if (box.width > 0 && (box.left < -0.5 || box.right > width + 0.5)) {
         found.push(`${name} passes the edge`);
       }
-      const scrolls = element.tagName === 'SELECT' || element.classList.contains('register-scroll');
+      // A field scrolls what was typed into it. Its own edges are checked above.
+      const scrolls =
+        ['SELECT', 'INPUT'].includes(element.tagName) ||
+        element.classList.contains('register-scroll');
       if (!scrolls && element.scrollWidth > element.clientWidth + 1) {
         if (getComputedStyle(element).display !== 'inline') found.push(`${name} overflows`);
       }
