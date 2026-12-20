@@ -30,13 +30,13 @@ Users see only modules they have permission to use. Modules that are not built y
 
 ## M02 Event Book
 
-**Purpose:** master register of the tenant's events (IMG-05). Search, status filters with counts, tickets issued against capacity, and a create action.
+**Purpose:** master register of the tenant's events (IMG-05). Search, status filters with counts, tickets issued against capacity, and a create action. P007 details it for Phase 06: dashboard, register, saved views, calendar, Event 360, team grants and the lifecycle, in the proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md).
 
-**Event 360 tabs:** Overview, Attendees, Tickets, Orders, Payments, Check-ins, Teams, Gates, Marketing, Communications, Reports, Settings, Audit Trail. Tabs appear as their modules are delivered.
+**Event 360 tabs:** Overview, Attendees, Tickets, Orders, Payments, Check-ins, Teams, Gates, Marketing, Communications, Reports, Settings, Audit Trail. Tabs appear as their modules are delivered. P007 §34 proposes thirteen tabs, which the [plan](../07-development/PHASE_06_PLAN.md#event-book-and-event-360-p007-4-to-6-34-49) follows; the modules of later phases add theirs.
 
-**States:** see [DATA_DICTIONARY](../04-architecture/DATA_DICTIONARY.md#states-proposed) and D-212.
+**States:** see [DATA_DICTIONARY](../04-architecture/DATA_DICTIONARY.md#states-proposed), D-212 and, for P007, D-179 with its [transitions](../07-development/PHASE_06_PLAN.md#states-and-transitions-d-179-d-180-p007-35-to-47).
 
-**Rules to define:** who approves events in Pending Approval, the tenant or SyncScore (D-223); what ticket holders are told on postponement or cancellation; which fields lock after the first sale.
+**Rules to define:** who approves events in Pending Approval, the tenant or SyncScore (D-223, detailed in D-246); what ticket holders are told on postponement or cancellation (GAP-052); which fields lock after the first sale.
 
 ## M03 Event Studio
 
@@ -58,6 +58,8 @@ The sources show both an eight-step and a five-step flow. They fit the Advanced 
 **Rules:** autosave reports its real state (saving, saved, failed); steps can be visited in any order; publishing validates everything again in the backend; changes to a published event are versioned.
 
 **Build order:** steps 3, 4, 6 and 7 depend on later phases. Phase 06 delivers steps 1, 2 and 8 and a framework where later steps attach. Unfinished steps stay hidden.
+
+**P007 (proposed):** ten steps on the same record, replacing the eight above: basics; date, time and agenda; format and venue; capacity; registration settings; tickets and commerce (model and currency only); branding; team; visibility and publishing; review. Quick creation shows the required steps only. Details in the [plan](../07-development/PHASE_06_PLAN.md#event-studio-p007-10).
 
 ## M04 Design Studio
 
