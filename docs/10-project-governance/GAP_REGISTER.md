@@ -1,6 +1,6 @@
 # Gap register
 
-**Status:** Current on 2026-12-18. Gaps are missing facts, assets or access. Choices to be made are in the [decision log](DECISION_LOG.md).
+**Status:** Current on 2026-12-21. Gaps are missing facts, assets or access. Choices to be made are in the [decision log](DECISION_LOG.md).
 
 | ID | Gap | Effect | Needed by | Owner | Status |
 |---|---|---|---|---|---|
@@ -55,3 +55,4 @@
 | GAP-049 | The Railway web service moved from Amsterdam to us-west2 (California) with the deployment of 2026-12-20. Changing a setting in the dashboard has done this before | None for visitors today: no address and no data. A database created beside it could end up in the wrong region | Before any other service is added | Owner: approve setting it back (D-126) | Closed 2026-12-20: set back to Amsterdam with the owner's approval, deployed and healthy |
 | GAP-050 | The API, worker and database are not hosted in `production`. A private `staging` copy of the API and database works since 2026-12-20; the worker waits for email | Nobody can use an account outside a developer's computer, and hosting is unproven | Before any real account | Owner: domain and Resend key; engineering | Open |
 | GAP-051 | Staging must show a banner and ask for access before anyone can open it ([rule 4](../09-infrastructure/ENVIRONMENT_STRATEGY.md#rules)). Neither exists | Staging cannot have a public address | Before staging gets an address | Engineering | Open |
+| GAP-052 | What attendees must be told, and offered, when an event is postponed, rescheduled or cancelled, by market (P007 §38 to §40) | P06 records reasons and keeps access; messages and refunds wait for this guidance | P08, before the first real event | Owner, counsel | Open |

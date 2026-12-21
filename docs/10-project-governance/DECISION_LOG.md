@@ -1,6 +1,6 @@
 # Decision log
 
-**Status:** Current on 2026-12-18.
+**Status:** Current on 2026-12-21.
 
 D-001 to D-099 are confirmed by the product owner. D-101 to D-199 are technical or process recommendations. D-201 onwards are product, commercial, legal or operational decisions. Unused numbers are not missing entries. A decision keeps its number when its status changes.
 
@@ -128,6 +128,16 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-175 | How does someone move to a new phone? | By adding the new app next to the old one, which keeps working until the new one gives a right code. This replaces "turn it off, then on" for everyone, because in between the password alone was enough. Staff cannot turn two-step sign-in off at all; the database refuses it too | P03-M10 | Approved 2026-12-19 by merging pull request #32 |
 | D-176 | Who reads the platform's own history? | Platform owner, security administrator and auditor. The other five staff roles can sign in and reach nothing more until P04 builds what they are for | P03-M10 | Approved 2026-12-19 by merging pull request #32 |
 | D-177 | When and where are the API and database first hosted? | Bring the staging copy of D-153 forward, from the end of Phase 03 to now, as the owner's audit (P006A) asks for: `postgres`, `migrate`, `api` and `web` in a new `staging` environment in Amsterdam, without a public address. `worker` waits for a domain and a Resend key. About 3 to 6 dollars of use a month, expected to fit in the plan already paid for. Steps and figures are in [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#first-hosted-copy) | Now | Approved 2026-12-20 (owner: "all approved") and done the same day |
+| D-178 | How are events numbered? | A UUID v7 identifies the event in every API path. People see a reference such as `TE-EVT-2026-000123` (P007 §7): the year of creation in UTC and a number from one PostgreSQL sequence, so it is unique under concurrency, never reused after a draft is deleted, and never changes. Gaps are allowed. It shows roughly how many events the platform has; a number per workspace would hide that, at the cost of a reference that is unique only with the workspace. Never used as proof of access ([plan](../07-development/PHASE_06_PLAN.md#reference-d-178-p007-7)) | P06-M2 | Proposed |
+| D-179 | How are event states stored? Refines D-212 | Stored: stage (draft, scheduled, postponed, cancelled, completed, archived), a platform restriction apart from it, approval state and publication state. Calculated: live, upcoming, ended, awaiting completion, registration state and commercial readiness. Changes only through one action per transition ([table](../07-development/PHASE_06_PLAN.md#states-and-transitions-d-179-d-180-p007-35-to-47)), never by sending a status (P007 §35, §36) | P06-M2 | Proposed |
+| D-180 | How does an event become Live? (P007 §37) | Live is calculated: a scheduled event is live between its start and end. There is no "start" action and no `events.start` permission, and being live grants nobody anything. P10 may add opening gates as an operation of its own | P06-M2 | Proposed |
+| D-181 | How are people given rights on one event? (P007 §33) | An event role grant gives one of the workspace's roles (default or custom) for one event, optionally until a time. Rights on an event are the workspace rights plus that event's grants. The giving rules of D-168 apply unchanged. No second role system and no event role list of its own; the eleven event roles of P007 §33 map to the ten default roles and custom roles | P06-M4 | Proposed |
+| D-182 | Public event addresses (P007 §27) | `/e/{slug}`, unique across the platform, made from the name, with a number added on collision and reserved words refused. A change keeps every earlier address as a permanent redirect, and an address once used is never given to another event. The organizer address `/o/{slug}` (D-165) stays for the organizer page | P06-M5 | Proposed |
+| D-183 | Safe event descriptions (P007 §11, §60) | A small formatting language (paragraphs, headings, lists, bold, italic, links) stored as text, checked by the backend and turned into page elements by our own code. No HTML is stored or inserted, so no sanitizing library is needed and scripts cannot appear | P06-M3 | Proposed |
+| D-184 | Event times in the backend (P007 §12) | The organizer's local date and time and the IANA zone are stored with the instant. The backend recalculates each instant in PostgreSQL, which knows every zone, and refuses times the clocks skip or repeat, as the forms do (D-123). No time zone library is added | P06-M3 | Proposed |
+| D-185 | Private meeting details (P007 §9, §16) | Encrypted with `ring` like other secrets (D-157), returned only to the event's team, never in a public answer, and delivered to attendees by P08. Public joining instructions are a separate field | P06-M3 | Proposed |
+| D-186 | Event calendar (P007 §49) | Month, week, day and agenda views built from our own components and `@internationalized/date`, already installed. No calendar library. No dragging to reschedule | P06-M8 | Proposed |
+| D-187 | Timed event actions (P007 §31) | Scheduled publication and other timed actions are jobs in the PostgreSQL queue (D-112), each checking all its conditions again when it runs. They need the `worker` hosted wherever events are used | P06-M5 | Proposed |
 | D-130 | Session limits | Workspace users: 12 hours unused, 7 days at most. Platform staff: 30 minutes and 12 hours | P03 | Approved 2026-12-17 (D-027) |
 
 ## Product, commercial, legal and operational
@@ -148,7 +158,7 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-208 | Name, domain and social handles | Run trademark and domain checks before spending on branding | Management | Public branding | Open |
 | D-209 | Who pays the platform fee by default? | Organizer's choice; default open | Management | P09 | Open |
 | D-210 | Default personal data on passes | Name shown, phone masked, nationality off | Owner | P08 | Proposed |
-| D-212 | Event states | Store decisions, calculate time and stock labels | Owner | P06 | Proposed |
+| D-212 | Event states | Store decisions, calculate time and stock labels. Detailed for P007 in D-179 | Owner | P06 | Proposed |
 | D-214 | Repository ownership | The repository is under a personal account. Consider moving it to a SyncScore organization | Owner | Before more contributors join | Open |
 | D-215 | Retention periods | Periods in [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md) | Counsel | P08 | Open |
 | D-216 | Email, SMS and WhatsApp providers | Email: Resend. Evaluate the others in P11 | Owner | P03, P11 | Email decided 2026-12-17 (D-029); others open |
@@ -157,12 +167,12 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-219 | Rounding of fees | None yet; ask the accountant | Management | P09 | Open |
 | D-221 | Public reference numbers | Scope or randomize, so competitors cannot read sales volume | Owner | P06 | Proposed |
 | D-222 | Currencies per event | One per event in the MVP | Owner | P06 | Proposed |
-| D-223 | Who approves events? | Approval inside the tenant, optional; SyncScore reviews risk separately | Owner | P06 | Proposed |
+| D-223 | Who approves events? | Approval inside the tenant, optional; SyncScore reviews risk separately. Detailed in D-246 | Owner | P06 | Proposed |
 | D-224 | Merging duplicate attendees | None yet | Owner | P08 | Open |
 | D-225 | Cash and at-gate sales | None yet; affects the ledger and fees | Management | P08 | Open |
 | D-226 | Failed subscription payment | Never block admission at a live event | Management | P12 | Proposed |
 | D-227 | Effect of suspending a tenant | Stop sales, keep existing passes working, review payouts | Management, counsel | P04 | Approved 2026-12-17 (D-032) |
-| D-228 | Private event access | Unguessable link, optional code | Owner | P07 | Proposed |
+| D-228 | Private event access | Unguessable link, optional code. Brought into P06 by D-247 | Owner | P06 | Proposed |
 | D-229 | Attendee sign-in | Personal link plus one-time code; no password to buy | Owner | P08 | Proposed; to be replaced by D-240 (P006) |
 | D-230 | What supervisors can override | Hours, gate and already used only | Owner | P10 | Proposed |
 | D-231 | Default roles and second approver for solo owners | Matrix in [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | Owner | P03 | Roles approved 2026-12-17 (D-028); approvers settled (D-029), except for a workspace with one person (D-207) |
@@ -174,6 +184,18 @@ Source: Development Prompt 001, received 2026-12-12.
 | D-241 | Organizer's mobile number | Optional at registration. Required only when a market or verification rule asks for it, and then confirmed by a code once an SMS provider exists | Owner | P05-M2 | Proposed |
 | D-242 | Retention of attendee data | The periods and holds in [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md#what-is-deleted-and-when-d-242-p006-36-to-39). Part of D-215 | Counsel | Before real attendee data | Open |
 | D-243 | What a workspace may do before activation | Everything that does not reach the public or money: settings, team, drafts of events. Publishing free events needs a confirmed owner, an open market and accepted terms. Paid events also need the verification their rules require and a connected payment provider (P09) | Owner | P05-M6, P06 | Proposed |
+| D-244 | Public event page, registration QR and basic branding: P06 or P07? | P007 §28, §29 and §68 bring them into P06; the roadmap had them in P07 (D-154, adjustment 4). Recommendation: build them in P06, with no registration button until P08. P07 becomes the Event Design Studio, automated branding, promotional assets and templates (P007 §70 O), and keeps discovery listings and search unless the owner moves them | Owner | P06 | Proposed |
+| D-245 | Event categories (P007 §8) | Kept by the platform in console configuration (added to P04-M4), starting with the twenty of P007 §8, with names per language and an active flag. Workspaces add subcategories. A disabled category stays on the events that have it | Owner | P06-M2 | Proposed |
+| D-246 | Event approval, updating D-223 (P007 §32) | A workspace setting, off by default. Anyone with `events.approve` for the event decides, except the submitter, so approval can be given to any member, as the owner asked on 2026-12-17. A decision covers the version submitted; changing dates, venue, visibility, commercial model or lowering capacity afterwards needs a new one. Uses P04-M2's approval records. No departmental approval, because there are no departments. SyncScore's own review is a console restriction | Owner | P06-M5 | Proposed |
+| D-247 | Private events in P06 (P007 §26), bringing D-228 forward | Public, unlisted and private. Private events open only through an access link with a random token, which the team can replace; without it they answer "not found", like a missing event. Invitation lists come with P11 (FR-EVT-005). An unlisted address is not treated as a secret | Owner | P06-M5 | Proposed |
+| D-248 | Recurring events (P007 §14) | Not built in P06; duplication covers repeated events. Each bookable occurrence will be an event of its own, linked to a series, so that completing one never touches another. Bounded series with exceptions stay a P15 candidate (FR-EVT-007) | Owner | P06 | Proposed |
+| D-249 | Agenda (P007 §13) | Sessions with title, times in the event's zone, room, speakers, track label and visibility are built in P06 as the agenda, inside the event's times, parallel allowed. Session capacity is stored but limits nothing until P08; session-level admission and operations stay in P11 | Owner | P06-M3 | Proposed |
+| D-250 | Venues (P007 §15) | Reusable venue records per workspace, with rooms. Coordinates are typed in; no map service is used without approval. Gates come with P10, seat maps later | Owner | P06-M3 | Proposed |
+| D-251 | Deleting events (P007 §47) | Only a draft that was never published and has no attendee access, documents or (later) registrations can be deleted. Everything else is archived. The reference is never reused and the audit keeps it | Owner | P06-M6 | Proposed |
+| D-252 | Reopening a completed event (P007 §46) | With `events.reopen` and a reason, within 30 days of completion and not while cleanup runs. The event returns to Scheduled with registration closed. Deleted identities are not recreated; attendees prove their number again. With approval switched on, reopening needs it too | Owner | P06-M6 | Proposed |
+| D-253 | Confirming completion (P007 §41) | Allowed once the event has started. The impact summary is shown, the person confirms their identity (as for other sensitive actions) and confirms again. Never automatic at the end time; until then the event shows as awaiting completion | Owner | P06-M6 | Proposed |
+| D-254 | Event models before payments (P007 §18, §21) | Free, paid, mixed and donation models can be configured; only free events can be published before P09, and the backend says why. Invitation-only is a visibility, not a commercial model. Approval-based and invitation-list registration are offered when P11 builds them, not before | Owner | P06-M3 | Proposed |
+| D-255 | Event currency (P007 §23) | The workspace market's default currency, or another currency that market allows (P04-M4). Locked once the first order exists (P08). Amounts stay integer minor units | Owner | P06-M3 | Proposed |
 
 ## Conflicts found in source material
 
@@ -205,6 +227,18 @@ Source: Development Prompt 001, received 2026-12-12.
 | Wordmark in the concept images | Orange italic text "Tick'Events" (IMG-30, IMG-31); approved "TE" logo (D-017) | D-017, through the `Logo` component |
 | Default country | "+254" and "KE" preselected in IMG-30; no Kenyan default (P001, CLAUDE.md) | The event's market first, no fixed default |
 | Railway services | P006 §59 asks to keep backend and database services; the project has only the web service | Recorded; adding them needs approval (D-153) |
+| Public event page and registration QR | P07 (roadmap adjustment 4, D-154); P06 (P007 §28, §29, §68) | P06, without a registration button until P08, as D-244 proposes |
+| Phase 07 | "Design Studio and public marketplace" (roadmap); "Event Design Studio, automated branding, promotional assets and templates" (P007 §70 O) | P007's name; discovery listings stay in P07 unless moved (D-244) |
+| Event states | Stored status and calculated labels (D-212); five dimensions (P007 §35) | Both: stored stage, approval and publication; calculated time, registration and readiness labels (D-179) |
+| Live status | Manual action or schedule (P007 §37) | Calculated from the schedule; no start action (D-180) |
+| Recurring events | P15 (FR-EVT-007); prepared in P06 (P007 §14) | Model written down, nothing built in P06 (D-248) |
+| Sessions | P11, event operations (roadmap); P06 agenda (P007 §13) | Agenda in P06; session capacity and admission later (D-249) |
+| Invitation-only and approval-based registration | P11 (FR-EVT-005); P06 registration settings (P007 §18) | Offered when P11 builds them; private events by access link in P06 (D-247, D-254) |
+| Event Studio steps | Eight Advanced and five Quick (IMG-06); ten steps (P007 §10) | P007's ten steps; Quick shows the required ones only; later phases' steps hidden until built |
+| Event 360 tabs | Thirteen tabs ([ORGANIZER_WORKSPACE](../05-functional-modules/ORGANIZER_WORKSPACE.md)); thirteen in P007 §34 | P007's tabs, each showing what exists; Operations from P10 |
+| Event roles | Eleven event roles (P007 §33); ten workspace roles (D-139) | Workspace roles given per event (D-181) |
+| Permission names | `events.delete_draft` and similar (P007 §55); dotted names without underscores (P03) | Our convention, mapped in the [plan](../07-development/PHASE_06_PLAN.md#teams-and-permissions-d-181-p007-33-55) |
+| Railway services | P007 §67 asks to keep frontend, Rust backend and PostgreSQL services; `production` has only the web app, `staging` has all three (D-177) | Recorded; `production` services need approval (GAP-050) |
 
 ## Adding a decision
 

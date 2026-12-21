@@ -114,7 +114,9 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M7 part 2 merged (#36). P03-M11 part 1 on `feat/p03-m11-workspace-screens`: `features/workspace`, text in `en.workspace.json` through `tw()`. `SignedIn` is the gate for anything that needs an account, and `useAccount` reads what it found. Inside a workspace, `useWorkspace` gives the workspace and `may(permission)`, `useQuestion` asks, confirms identity, makes the change and says so, and `Refusal` explains a refusal. Keep data under `placeKey`, or it can outlive the workspace. API addresses with several ids: `[path, id, id]`. For part 2: add pages to the menu in `workspace-area.tsx`; the roles and their permissions are read already (`rolesQuery`).
 - When one frame takes the place of another at the same address, focus moves to the new one (`useFocusMainOnNavigate`). A browser test found that it was lost.
 
-**Next step:** P03-M11 part 2, once part 1 is merged. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M11 part 1 merged (#37). Development Prompt 007 received and recorded on `docs/p007-record`: full text, section map, proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md), D-178 to D-187 and D-244 to D-255, GAP-052, R-025 to R-027, FR-EVT-014 to FR-EVT-030. Its "Proceed with Phase 06" is read with the roadmap: Phase 06 starts after Phase 05. No code changed.
+
+**Next step:** P03-M11 part 2. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
