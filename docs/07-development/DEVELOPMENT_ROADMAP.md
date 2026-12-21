@@ -12,8 +12,8 @@
 | P03 | 004 | Authentication, tenancy and security | P01, P02 | In progress ([plan](PHASE_03_PLAN.md), D-027; extended by P004, D-030; D-136 to D-145 approved) |
 | P04 | 005 | Platform owner console, global administration and SaaS governance | P03 | Planned; plan approved ([plan](PHASE_04_PLAN.md), P005, D-032) |
 | P05 | 006 | Organizer onboarding, workspace and attendee identity | P03, P04 | Planned; plan proposed ([plan](PHASE_05_PLAN.md), P006) |
-| P06 | 007 | Event Book and Event Studio | P05 | Planned |
-| P07 | 008 | Design Studio and public marketplace | P06 | Planned |
+| P06 | 007 | Event Book, Event Studio, event lifecycle and publishing | P05 | Planned; plan proposed ([plan](PHASE_06_PLAN.md), P007) |
+| P07 | 008 | Event Design Studio, automated branding, promotional assets and templates; discovery | P06 | Planned. Name from P007 §70 O (D-244) |
 | P08 | 009 | Registration, ticketing and attendee management | P06, P07 | Planned |
 | P09 | 010 | Payment integrations and financial integrity | P08, D-201 | Planned |
 | P10 | 011 | Access control and scanner | P08 | Planned |
@@ -36,7 +36,7 @@ Approved as D-116 (D-027). The order of phases stays the same.
 | 1 | Bring basic transactional email and the job worker into P03 | Account verification and password reset need them; P11 is too late |
 | 2 | Bring object storage into P05 | Logos are uploaded there; banners follow in P07 |
 | 3 | Event Studio steps are added by the phase that owns them | Tickets, payments and gates do not exist in P06 |
-| 4 | Event pages ship in P07 without purchase buttons | Avoids dead controls until P08 |
+| 4 | Event pages ship without purchase buttons, in P06 if D-244 is approved, otherwise in P07 | Avoids dead controls until P08 |
 | 5 | Record fees in P09, bill subscriptions in P12 | Past orders must carry correct fees from the first sale |
 | 6 | Run a free-event pilot after P08 and P10 | Tests gates before money is involved |
 | 7 | Allow P10 before P09 if legal or provider approval is slow | Scanning depends on tickets, not payments |
@@ -99,23 +99,25 @@ Detailed in the proposed [Phase 05 plan](PHASE_05_PLAN.md) (P006).
 - **Testing:** onboarding end to end at 320px; a second market with other currency and timezone; P006 §54 and §55.
 - **Acceptance:** P05-A1 to A12; five people unfamiliar with the product finish setup without help (Proposed).
 
-## P06 Event Book and Event Studio
+## P06 Event Book, Event Studio, event lifecycle and publishing
 
-- **Objective:** create and manage events safely.
-- **Scope:** event engine, lifecycle, Quick and Advanced modes, autosave, schedule, venue, templates, Event Book, Event 360 shell. With the lifecycle: attendee event access, attendee sessions, the completion trigger and cleanup of temporary identities, built to the contract in [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md) (D-158, P006 §45). Event defaults come from the workspace preferences of P05.
-- **Exclusions:** ticket sales, payments, gates, recurring events.
-- **Dependencies:** D-212, D-223, D-158, D-166, D-239; an SMS provider before attendee sign-in is hosted (D-238).
-- **Testing:** lifecycle rules, simultaneous editing, daylight saving, lost connection during autosave; every scenario of P006 §55 that needs an event, and all of §56.
-- **Acceptance:** no work is lost on refresh; invalid transitions are refused by the backend.
+Detailed in the proposed [Phase 06 plan](PHASE_06_PLAN.md) (P007).
 
-## P07 Design Studio and public marketplace
+- **Objective:** create, prepare, publish and run events safely, on one event record.
+- **Scope:** categories, references, Event Studio with autosave, times and agenda, venues, capacity, registration and commercial settings as configuration, Event Book with dashboard, register and calendar, Event 360, event teams, approval, publishing with the public page, preview and registration QR (D-244), documents, the lifecycle from draft to archive, duplication, console view, entitlements, notices to the team. With the lifecycle: attendee event access, attendee sessions, the completion trigger and cleanup of temporary identities, built to the contract in [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md) (D-158, P006 §45). Event defaults come from the workspace preferences of P05.
+- **Exclusions:** ticket categories, sales, payments, gates, the full Design Studio, discovery listings, recurring series (D-248), invitation lists and approval-based registration (P11).
+- **Dependencies:** Phases 04 and 05; D-158, D-166, D-178 to D-187, D-212, D-223, D-239, D-244 to D-255; storage (D-237); an address (DEP-009) and hosting (GAP-050) for public pages; an SMS provider before attendee sign-in is hosted (D-238).
+- **Testing:** lifecycle rules, simultaneous editing, daylight saving, lost connection during autosave, private event leakage, QR decoding; P007 §62 to §64, and every scenario of P006 §55 that needs an event, and all of §56.
+- **Acceptance:** P06-A1 to A14. No work is lost on refresh; invalid transitions are refused by the backend.
 
-- **Objective:** attractive, findable event pages.
-- **Scope:** page templates, branding, banners, event pages, discovery, registration link and QR, sharing previews.
+## P07 Event Design Studio, promotional assets and discovery
+
+- **Objective:** attractive, findable events. Named after P007 §70 O.
+- **Scope:** page and artwork templates, banners generated from the event's data and then edited, promotional assets with the registration QR, organizer fonts (D-236), discovery and search, sharing previews. The event page and registration QR move to P06 if D-244 is approved.
 - **Exclusions:** checkout, free-form editor, promoted listings.
-- **Dependencies:** D-120, D-228; default artwork (GAP-003).
+- **Dependencies:** D-120, D-236, D-244; default artwork (GAP-003).
 - **Testing:** private event leakage, unsafe content, share previews, page weight on slow networks.
-- **Acceptance:** criteria in [PUBLIC_MARKETPLACE](../05-functional-modules/PUBLIC_MARKETPLACE.md).
+- **Acceptance:** criteria in [PUBLIC_MARKETPLACE](../05-functional-modules/PUBLIC_MARKETPLACE.md) and [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md).
 
 ## P08 Registration, ticketing and attendee management
 

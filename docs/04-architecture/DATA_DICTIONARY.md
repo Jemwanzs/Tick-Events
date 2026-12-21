@@ -86,7 +86,7 @@ A disabled person, a suspended or ended membership, and a suspended or closed wo
 |---|---|
 | draft, pending_approval, published, postponed, suspended, cancelled, closed, archived | Registration open or closed, sold out, ongoing, completed |
 
-Users still see every supplied label. The software avoids contradictory stored states.
+Users still see every supplied label. The software avoids contradictory stored states. P007 §35 asks for five dimensions; D-179 keeps this split and stores stage, approval and publication separately, as the [Phase 06 plan](../07-development/PHASE_06_PLAN.md#states-and-transitions-d-179-d-180-p007-35-to-47) shows.
 
 **Order:** draft → awaiting_payment → confirmed; or expired, cancelled. Refund status is derived from refunds.
 

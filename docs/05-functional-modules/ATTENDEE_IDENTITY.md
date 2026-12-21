@@ -1,6 +1,6 @@
 # Attendee identity
 
-**Status:** Proposed with the [Phase 05 plan](../07-development/PHASE_05_PLAN.md) (2026-12-18). Nothing here is built. Source: P006 §4, §24 to §47 ([full text](../10-project-governance/prompts/P006.md)). Decisions D-158 to D-161, D-166, D-239, D-240 and D-242 are open. Retention periods are proposals until counsel reviews them (GAP-046).
+**Status:** Proposed with the [Phase 05 plan](../07-development/PHASE_05_PLAN.md) (2026-12-18). Nothing here is built. Source: P006 §4, §24 to §47 ([full text](../10-project-governance/prompts/P006.md)). Decisions D-158 to D-161, D-166, D-239, D-240 and D-242 are open. Retention periods are proposals until counsel reviews them (GAP-046). P007 (§19, §42 to §45, §64) agrees with this contract and changes nothing in it; the [Phase 06 plan](../07-development/PHASE_06_PLAN.md#attendee-identity-d-158-p007-19-42-to-45-64) builds it.
 
 This document is the single source for how attendees prove who they are. The [attendee portal](ATTENDEE_PORTAL.md), registration and ticketing ([TICKETING_ENGINE](TICKETING_ENGINE.md)), admission and payments use it and add no sign-in of their own (P006 §45, §49).
 

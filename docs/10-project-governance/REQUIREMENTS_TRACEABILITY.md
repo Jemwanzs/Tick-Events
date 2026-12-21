@@ -1,6 +1,6 @@
 # Requirements traceability
 
-**Status:** Current on 2026-12-17. 103 requirements are tracked. None is Verified yet: Phase 01 items await the first CI run and approval.
+**Status:** Current on 2026-12-21. 132 requirements are tracked: 4 Verified, 1 Implemented, 4 Under testing, 15 In progress and 108 Planned.
 
 Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md). This matrix links each one to its specification, acceptance criteria and evidence.
 
@@ -39,6 +39,23 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-EVT-011 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-EVT-012 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-EVT-013 | MVP | P06 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-EVT-014 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-015 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-016 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-017 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-018 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-019 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-020 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-021 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-022 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-023 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-024 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-025 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-026 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-027 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-028 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-029 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
+| FR-EVT-030 | MVP | P06 | [Phase 06 plan](../07-development/PHASE_06_PLAN.md) | P06-A1 to A14 | Planned | – |
 | FR-REG-001 | MVP | P08 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
 | FR-REG-002 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
 | FR-REG-003 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |

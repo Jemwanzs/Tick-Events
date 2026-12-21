@@ -6,12 +6,12 @@
 |---|---|
 | Current phase | P03 Authentication, tenancy and security |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: in progress |
-| Last completed milestone | P03-M11 part 1, the workspace screens: a person's workspaces, switching, joining by invitation, users and invitations, merged 2026-12-21 (pull request #37). Left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P03-M11 part 2 (roles, member access, ownership) is in review as #40. Part 3 (the workspace's security, history, name, archiving and closing) is Implemented on a branch built on part 2. Next: P03-M8, the independent review and the Phase 03 report |
+| Last completed milestone | P03-M11 part 1, the workspace screens: a person's workspaces, switching, joining by invitation, users and invitations, merged 2026-12-20 (pull request #37). Like the account screens (#33, #36), left out of the live site until the API is hosted (P03-A6) |
+| Current milestone | P03-M11 part 2 (roles, member access, ownership) in review as #40; part 3 (the workspace's security, history, name, archiving and closing) in review as #41. Then P03-M8, review and report |
 | Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | `production` has only the web app. A private `staging` copy of the web app, API and database works on Railway since 2026-12-20 (D-177). Nothing has a public address, and the worker waits for email (GAP-050). `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: merge #38 (Prompt 007) and #40 (P03-M11 part 2), then part 3. A domain and a Resend account are still needed for real email and for sign-in on hosting. Before P03-M8: name the independent reviewer (GAP-033)** |
+| **Next action** | **Owner: merge #40 (P03-M11 part 2), then #41 (part 3) once it points at `main`. Still awaited: a domain and a Resend account, and the reviewer for P03-M8 (GAP-033)** |
 
 ## Decisions needed now
 
@@ -23,6 +23,8 @@
 6. Start legal advice on ticket money and data transfer (D-201, D-203), and have terms of service and a privacy notice written (GAP-040).
 7. Before P07: which fonts organizers may choose (D-236).
 8. Development Prompt 006 is recorded with a proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md). To decide before Phase 05 starts: when attendee access and cleanup are built (D-158, recommended in P06), the attendee identity model, phone library, code figures, storage, onboarding, organizer types and address (D-159 to D-165), and the product questions D-237 to D-243. Paid services to choose: file storage (D-237) and an SMS provider (D-238). Legal review of attendee data retention (GAP-046).
+
+9. Development Prompt 007 is recorded with a proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md), to start after Phase 05. To decide before then: the event record and lifecycle (D-178 to D-187) and the product questions D-244 to D-255, chiefly whether the public event page and registration QR move from P07 into P06 (D-244), and what attendees must be told on postponement or cancellation (GAP-052).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 
