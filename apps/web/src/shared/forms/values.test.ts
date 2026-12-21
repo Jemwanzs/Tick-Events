@@ -2,9 +2,12 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, test } from 'vitest';
 
-import { resolveEventTime, formatEventTime } from './event-time';
+import * as v from 'valibot';
+
+import { resolveEventTime, formatEventTime, localDateTime } from './event-time';
 import { formatMoney, formatMoneyInput, minorDigits, minorToDecimal, parseMoney } from './money';
 import { parsePhone, phoneCountries } from './phone';
+import { timedChoices } from './schemas';
 
 describe('money', () => {
   test.each([
@@ -134,6 +137,53 @@ describe('event time', () => {
     expect(shown).toContain('1 July 2027');
     expect(shown).toContain('19:00');
     expect(shown.endsWith('(Europe/London, GMT+1)')).toBe(true);
+  });
+});
+
+describe('choices that may end', () => {
+  const options = [
+    { value: 'support', label: 'Support' },
+    { value: 'finance', label: 'Finance' },
+  ];
+  const now = () => new Date('2030-01-01T00:00:00Z');
+  const schema = timedChoices(options, 'Asia/Tokyo', now);
+  const read = (...values: { on: boolean; date?: string; time?: string }[]) =>
+    v.safeParse(
+      schema,
+      values.map(({ on, date = '', time = '' }) => ({ on, date, time })),
+    );
+  const problem = (result: ReturnType<typeof read>) => result.issues?.[0]?.message;
+
+  test('gives what is ticked, for good or until a time in the zone given', () => {
+    expect(read({ on: true }, { on: true, date: '2030-02-01', time: '09:00' }).output).toEqual([
+      { value: 'support', until: null },
+      { value: 'finance', until: '2030-02-01T00:00:00Z' },
+    ]);
+  });
+
+  test('leaves out what is not ticked, whatever its end says', () => {
+    expect(read({ on: false, date: '2030-02-01', time: '09:00' }, { on: false }).output).toEqual(
+      [],
+    );
+  });
+
+  test.each([
+    [{ date: '2030-02-01' }, 'Give both a date and a time for when Support ends, or neither'],
+    [{ time: '09:00' }, 'Give both a date and a time for when Support ends, or neither'],
+    [{ date: '2030-01-01', time: '08:59' }, 'Support must end later than now'],
+  ])('refuses an end of %o', (end, message) => {
+    expect(problem(read({ on: true, ...end }, { on: false }))).toBe(message);
+  });
+
+  test('shows an end as the date and time it is in a zone', () => {
+    expect(localDateTime('2030-02-01T00:00:00Z', 'Asia/Tokyo')).toEqual({
+      date: '2030-02-01',
+      time: '09:00',
+    });
+    expect(localDateTime('2030-02-01T00:00:00Z', 'America/New_York')).toEqual({
+      date: '2030-01-31',
+      time: '19:00',
+    });
   });
 });
 

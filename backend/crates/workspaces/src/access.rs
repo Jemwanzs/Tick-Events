@@ -86,6 +86,10 @@ impl Grant {
 #[derive(Debug)]
 pub struct MemberAccess {
     pub membership: Uuid,
+    /// As the workspace calls them, so that a page about them can say who it is.
+    pub name: String,
+    /// `active` or `suspended`. Someone who left has no access to show.
+    pub status: String,
     pub version: i32,
     pub grants: Vec<Grant>,
 }
@@ -285,8 +289,11 @@ impl Workspaces {
     ) -> Result<MemberAccess, WorkspaceError> {
         let need = Need::Permission(Permission::RolesRead);
         let (mut tx, _) = self.open(actor, tenant, need).await?;
-        let version = sqlx::query_scalar!(
-            "SELECT access_version FROM memberships WHERE id = $1 AND status <> 'ended'",
+        let member = sqlx::query!(
+            "SELECT m.access_version, m.status,
+                    member_name(m.status, m.former_name, u.display_name, u.first_name, u.last_name) AS name
+               FROM memberships m JOIN users u ON u.id = m.user_id
+              WHERE m.id = $1 AND m.status <> 'ended'",
             membership,
         )
         .fetch_optional(tx.connection())
@@ -294,7 +301,9 @@ impl Workspaces {
         .ok_or(WorkspaceError::NotFound)?;
         Ok(MemberAccess {
             membership,
-            version,
+            name: member.name.unwrap_or_default(),
+            status: member.status,
+            version: member.access_version,
             grants: grants(tx.connection(), membership, self.clock.now()).await?,
         })
     }

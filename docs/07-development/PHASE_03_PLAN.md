@@ -282,7 +282,7 @@ Built in two parts. Part 1: create an account, confirm the address, sign in, set
 
 ### Decided while building P03-M11
 
-Two parts. Part 1: a person's workspaces, creating one, changing between them, joining by invitation, and the registers of users and invitations. Part 2: roles and permissions, a member's rights, ownership, the workspace's security and history, its name, archiving and closing.
+Three parts. Part 1: a person's workspaces, creating one, changing between them, joining by invitation, and the registers of users and invitations. Part 2: roles and permissions, a member's rights, and handing over ownership. Part 3: the workspace's security and history, its name, archiving and closing.
 
 - The address names the workspace (`/workspaces/<id>`), as the API does. Each tab therefore has its own, and a link can be shared with a colleague.
 - Everything the page keeps about a workspace carries the ids of the person and of the workspace, and the pages start afresh when either changes. Someone who is let out stops seeing it at the next answer, also what was already loaded.
@@ -292,6 +292,11 @@ Two parts. Part 1: a person's workspaces, creating one, changing between them, j
 - The registers read 50 entries at a time and show more on request. The API does not count all of them, so there is no "page 3 of 12".
 - Opening an invitation changes nothing; joining takes the press of a button. Someone new registers and confirms the invited address, then opens the link again, because the link's secret is kept nowhere.
 - A search for a person is not put in the address, so names and email addresses stay out of the browser's history.
+- Part 2: a role's form offers only the permissions its maker holds, grouped by area. A default role cannot be changed; a custom role can be changed only by someone who holds every permission it allows.
+- Part 2: a member's page reads their access from the API, which now also returns their name and status, so the page needs no second request. Roles and permissions the viewer could neither give nor take are listed, and sent back unchanged.
+- Part 2: an end is given as a date and a time in the person's own time zone (their profile's, or else the device's), and is stored as an instant. An end left as it was keeps its exact instant, as the field shows minutes only.
+- Part 2: an open offer of ownership shows on the overview of the member it was made to, and on that member's page for the owners. Declining or withdrawing it sends no email.
+- Part 2: when the API refuses to show a page, the page says so. It no longer reads as "the service cannot be reached".
 
 ### Added acceptance criteria
 

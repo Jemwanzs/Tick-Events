@@ -223,48 +223,166 @@ export function CheckboxField({
   );
 }
 
+/** Choices under a heading of their own, inside one field. */
+export interface OptionGroup {
+  label: string;
+  options: readonly Option[];
+}
+
 type ChoicesProps = Omit<CommonProps, 'isOptional'> & { options: readonly Option[] };
 
 /** One of a few choices. */
-export function RadioGroupField(props: ChoicesProps): ReactNode {
-  return <Choices {...props} type="radio" />;
+export function RadioGroupField({ options, ...props }: ChoicesProps): ReactNode {
+  return <Choices {...props} groups={[{ label: '', options }]} type="radio" />;
 }
 
-/** Any number of a few choices. The value is a list, so it must start as one. */
-export function CheckboxGroupField(props: ChoicesProps): ReactNode {
-  return <Choices {...props} type="checkbox" />;
+/**
+ * Any number of choices. The value is a list, so it must start as one. Many choices
+ * may come in groups, each with its heading, and still make one field.
+ */
+export function CheckboxGroupField({
+  options,
+  groups,
+  ...props
+}: Omit<CommonProps, 'isOptional'> &
+  (
+    | { options: readonly Option[]; groups?: never }
+    | { groups: readonly OptionGroup[]; options?: never }
+  )): ReactNode {
+  return <Choices {...props} groups={groups ?? [{ label: '', options }]} type="checkbox" />;
 }
 
 function Choices({
   name,
   label,
   description,
-  options,
+  groups,
   type,
-}: ChoicesProps & { type: 'radio' | 'checkbox' }): ReactNode {
+}: Omit<CommonProps, 'isOptional'> & {
+  groups: readonly OptionGroup[];
+  type: 'radio' | 'checkbox';
+}): ReactNode {
   const { register } = useFormContext();
   const error = useFieldError(name);
   const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  // The summary links to the first choice of all.
+  const first = groups.find((group) => group.options.length > 0)?.options[0]?.value;
+  const choice = (option: Option) => {
+    const own = option.value === first ? id : `${id}-${option.value}`;
+    return (
+      <div key={option.value} className="check-field">
+        <input
+          {...register(name)}
+          id={own}
+          type={type}
+          className={type}
+          value={option.value}
+          aria-invalid={error ? true : undefined}
+        />
+        <label htmlFor={own}>{option.label}</label>
+      </div>
+    );
+  };
   return (
     <fieldset className="field fieldset" aria-describedby={describedBy}>
       <legend className="field-label">{label}</legend>
       <Description id={id}>{description}</Description>
       <ErrorMessage id={id} message={error} />
-      <div className="choice-list">
-        {options.map((option, index) => (
-          <div key={option.value} className="check-field">
-            <input
-              {...register(name)}
-              // The summary links to the first choice.
-              id={index === 0 ? id : `${id}-${option.value}`}
-              type={type}
-              className={type}
-              value={option.value}
-              aria-invalid={error ? true : undefined}
-            />
-            <label htmlFor={index === 0 ? id : `${id}-${option.value}`}>{option.label}</label>
+      {groups.map((group) =>
+        group.label === '' ? (
+          <div key="" className="choice-list">
+            {group.options.map(choice)}
           </div>
-        ))}
+        ) : (
+          <fieldset key={group.label} className="fieldset choice-group">
+            <legend className="field-sublabel">{group.label}</legend>
+            <div className="choice-list">{group.options.map(choice)}</div>
+          </fieldset>
+        ),
+      )}
+    </fieldset>
+  );
+}
+
+/** One choice of a TimedChoicesField, with the end it may have. */
+export interface TimedChoice {
+  on: boolean;
+  /** YYYY-MM-DD, or empty for no end. */
+  date: string;
+  /** HH:mm, or empty for no end. */
+  time: string;
+}
+
+/**
+ * Any number of choices, each of which may end at a date and time in the given zone,
+ * such as a role given for one weekend. The value is a list in the order of the
+ * options; the schema timedChoices turns it into what was chosen.
+ */
+export function TimedChoicesField({
+  name,
+  label,
+  description,
+  options,
+  timeZone,
+}: ChoicesProps & { timeZone: string }): ReactNode {
+  const { register, watch } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, true, Boolean(error));
+  const values = watch(name) as readonly TimedChoice[] | undefined;
+  return (
+    <fieldset className="field fieldset" aria-describedby={describedBy}>
+      <legend className="field-label">{label}</legend>
+      <Description id={id}>
+        {description} {t('forms.timedChoice.zone', { zone: timeZone.replaceAll('_', ' ') })}
+      </Description>
+      <ErrorMessage id={id} message={error} />
+      <div className="choice-list">
+        {options.map((option, index) => {
+          const own = index === 0 ? id : `${id}-${String(index)}`;
+          return (
+            <div key={option.value} className="timed-choice">
+              <div className="check-field">
+                <input
+                  {...register(`${name}.${String(index)}.on`)}
+                  id={own}
+                  type="checkbox"
+                  className="checkbox"
+                  aria-invalid={error ? true : undefined}
+                />
+                <label htmlFor={own}>{option.label}</label>
+              </div>
+              {values?.[index]?.on && (
+                <div className="field-row timed-choice-end">
+                  <div className="field">
+                    <label className="field-sublabel" htmlFor={`${own}-date`}>
+                      {t('forms.timedChoice.date')}
+                      <span className="visually-hidden"> {option.label}</span>{' '}
+                      <span className="field-optional">{t('forms.optional')}</span>
+                    </label>
+                    <input
+                      {...register(`${name}.${String(index)}.date`)}
+                      id={`${own}-date`}
+                      className="input"
+                      type="date"
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="field-sublabel" htmlFor={`${own}-time`}>
+                      {t('forms.time')}
+                      <span className="visually-hidden"> {option.label}</span>
+                    </label>
+                    <input
+                      {...register(`${name}.${String(index)}.time`)}
+                      id={`${own}-time`}
+                      className="input"
+                      type="time"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </fieldset>
   );

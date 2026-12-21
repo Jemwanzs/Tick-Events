@@ -4,13 +4,21 @@ import { isTimeZone } from '../../../shared/forms/event-time';
 import { currentLocale } from '../../../shared/i18n';
 import { useAccount } from '../use-account';
 
-/** Writes instants in the time zone of the person's profile, or else of the device. */
-export function useMoments(): (instant: string) => string {
+/** The time zone of the person's profile, or else of the device. */
+export function useOwnTimeZone(): string {
   const { timeZone } = useAccount().details;
+  return timeZone && isTimeZone(timeZone)
+    ? timeZone
+    : new Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+/** Writes instants in the person's own time zone. */
+export function useMoments(): (instant: string) => string {
+  const timeZone = useOwnTimeZone();
   const format = new Intl.DateTimeFormat(currentLocale(), {
     dateStyle: 'medium',
     timeStyle: 'short',
-    ...(timeZone && isTimeZone(timeZone) ? { timeZone } : {}),
+    timeZone,
   });
   return (instant) => format.format(new Date(instant));
 }

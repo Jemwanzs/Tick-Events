@@ -94,7 +94,8 @@ Code is in `apps/web/src/shared/forms/`. React Hook Form holds values; Valibot s
 | `SelectField` | A value from a list | Native `<select>` |
 | `CheckboxField` | true or false | `isSwitch` gives `role="switch"` for settings that apply at once |
 | `RadioGroupField` | One value | Fieldset and legend; arrow keys move between choices |
-| `CheckboxGroupField` | A list of values | Fieldset and legend; Tab moves between choices, Space picks one |
+| `CheckboxGroupField` | A list of values | Fieldset and legend; Tab moves between choices, Space picks one. Given `groups`, each group of choices is a fieldset of its own, with its label as the legend |
+| `TimedChoicesField` | Choices, each for good or until a time, through `timedChoices` | A checkbox per choice. Once ticked, a date and a time field show below it, both optional; leave both empty for no end. Times are in the person's own zone, which the field names. Ends in the past, or with only a date or only a time, are refused |
 | `PasswordField` | The text as typed | A button shows or hides it and is named after the field ("Show Password"). Pasting and password managers work. Say whether it is a current or a new password |
 | `MoneyField` | Whole minor units, through `moneyAmount` | Currency is required, never assumed. Reads the user's locale ("1.234,50" in German) by moving the decimal point in the text, never by floating-point arithmetic. Decimal places come from the currency (0 for UGX, 3 for KWD), and a test checks they match the backend's table |
 | `PhoneField` | E.164, through `phoneNumber` | Country list in the user's language with calling codes; no default country. A number starting with + needs no country |

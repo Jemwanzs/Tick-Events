@@ -10,10 +10,10 @@ import { ButtonLink } from '../../shared/ui/link';
 import { ActionMenu } from '../../shared/ui/menu';
 import { EmptyState } from '../../shared/ui/status';
 import { Moment } from '../account/security/moment';
-import { Waiting } from '../account/security/waiting';
 import { roleNames, State } from './names';
 import { invitationsQuery, type Invitation } from './queries';
 import { useQuestion } from './use-question';
+import { Unread } from './refusal';
 import { useWorkspace } from './use-workspace';
 import { WorkspacePage } from './workspace-page';
 
@@ -131,7 +131,7 @@ export function InvitationsPage(): ReactNode {
         columns={columns}
         error={
           !data && (
-            <Waiting
+            <Unread
               error={error}
               onRetry={() => {
                 void refetch();

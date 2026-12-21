@@ -91,7 +91,7 @@ export function open(path: string) {
 
 export const heading = (name: string) => screen.findByRole('heading', { level: 1, name });
 export const field = (label: string | RegExp) => screen.getByLabelText<HTMLInputElement>(label);
-export const type = (label: string, value: string) => {
+export const type = (label: string | RegExp, value: string) => {
   fireEvent.change(field(label), { target: { value } });
 };
 export const press = (name: string) => {

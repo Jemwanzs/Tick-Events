@@ -115,8 +115,11 @@ Newest session first. Replace details that are out of date; keep a short history
 - When one frame takes the place of another at the same address, focus moves to the new one (`useFocusMainOnNavigate`). A browser test found that it was lost.
 
 - P03-M11 part 1 merged (#37). Development Prompt 007 received and recorded on `docs/p007-record`: full text, section map, proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md), D-178 to D-187 and D-244 to D-255, GAP-052, R-025 to R-027, FR-EVT-014 to FR-EVT-030. Its "Proceed with Phase 06" is read with the roadmap: Phase 06 starts after Phase 05. No code changed.
+- #39 merged: `expectAccessible` now waits for fades itself, through `settle` in `checks.ts`. WebKit had audited a dialog halfway through its fade-in on #38. #38 merged after one re-run: installing WebKit on the CI machine once took 26 of the job's 30 minutes.
+- P03-M11 part 2 on `feat/p03-m11-workspace-part-2`: pages for roles (`roles-page.tsx`, `role-page.tsx`), a member (`member-page.tsx`, at `people/:membershipId`) and ownership (`ownership.tsx`). The rules of D-168 for the screens are in `rules.ts` (`mayActOn`, `mayGive`); the API still decides. Member access now returns `name` and `status`. New fields: grouped `CheckboxGroupField` and `TimedChoicesField` with `timedChoices`, and an end is in the person's own zone (`useOwnTimeZone`). `Unread` shows a refusal as a refusal, not as an unreachable service. For part 3: the history needs `tenant.audit.read`, and its actions and changes need text (the list is in the API's `audit` module).
+- Nobody has looked at the new pages by eye yet; the browser tests check fit, touch targets and accessibility.
 
-**Next step:** P03-M11 part 2. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+**Next step:** merge #40, then #41 (part 3, which builds on it). Then P03-M8. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

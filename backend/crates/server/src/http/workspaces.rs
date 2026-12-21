@@ -227,6 +227,11 @@ pub(super) struct PermissionGrant {
 #[serde(rename_all = "camelCase")]
 pub(super) struct MemberAccess {
     membership_id: Uuid,
+    /// As the workspace calls them.
+    name: String,
+    /// `active` or `suspended`.
+    #[schema(example = "active")]
+    status: String,
     version: i32,
     roles: Vec<RoleGrant>,
     /// Given to this member alone, besides what the roles allow.
@@ -486,6 +491,8 @@ pub(super) async fn member_access(
     }
     Ok(Json(MemberAccess {
         membership_id: access.membership,
+        name: access.name,
+        status: access.status,
         version: access.version,
         roles,
         permissions,

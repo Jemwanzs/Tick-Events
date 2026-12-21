@@ -923,6 +923,9 @@ async fn of_two_changes_at_once_the_second_must_look_again() {
     let access = team.get(&team.owner, &path).await.body;
     assert_eq!(access["roles"].as_array().unwrap().len(), 1);
     assert_eq!(access["version"], 2);
+    // A page about them can say who it is, opened from its address alone.
+    assert_eq!(access["status"], "active");
+    assert!(access["name"].as_str().is_some_and(|name| !name.is_empty()));
 
     // The same right twice would leave its end unclear.
     let twice = json!([

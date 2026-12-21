@@ -4,6 +4,7 @@ import { ApiError } from '../../shared/api/client';
 import { tw } from '../../shared/i18n/workspace';
 import { InlineAlert } from '../../shared/ui/status';
 import { Problem } from '../account/problem';
+import { Waiting } from '../account/security/waiting';
 
 const refusals = {
   NOT_ALLOWED: 'notAllowed',
@@ -27,4 +28,13 @@ export function Refusal({ error }: { error: unknown }): ReactNode {
       {tw(`workspace.problems.${reason}Hint`)}
     </InlineAlert>
   );
+}
+
+/**
+ * In place of what a page reads: that it is loading, or why it did not come. A refusal
+ * says why, rather than offering to try again what will be refused again.
+ */
+export function Unread({ error, onRetry }: { error: unknown; onRetry: () => void }): ReactNode {
+  if (error instanceof ApiError && isRefusal(error.code)) return <Refusal error={error} />;
+  return <Waiting error={error} onRetry={onRetry} />;
 }
