@@ -1,6 +1,6 @@
 # Public marketplace and event pages (X01)
 
-**Status:** Outline. Details Proposed. Phase 07; ticket selection and checkout are added in P08 and P09.
+**Status:** Outline. Details Proposed. Phase 07; ticket selection and checkout are added in P08 and P09. P007 brings the event page, its address, preview and the registration QR into Phase 06 (D-244, D-182, D-247), as the [Phase 06 plan](../07-development/PHASE_06_PLAN.md#publishing-and-the-public-page-d-244-d-247-d-182-p007-26-to-31) describes; discovery stays here.
 
 ## Parts
 
@@ -26,7 +26,8 @@
 | Event | In listings | Direct link | Search engines |
 |---|---|---|---|
 | Public, published | Yes | Yes | Yes |
-| Private | No | With an unguessable link or access code | No |
+| Unlisted (P007 §26) | No | Yes; not treated as a secret | No |
+| Private | No | With an unguessable link or access code (D-228, D-247) | No |
 | Draft, pending or suspended | No | No, except preview for the team | No |
 | Cancelled or postponed | No | Yes, with clear notice | Yes |
 

@@ -1,6 +1,6 @@
 # Development prompt register
 
-**Status:** Current on 2026-12-20.
+**Status:** Current on 2026-12-21.
 
 Each main development prompt from the product owner gets the next sequential reference. Its sections are cited as P00n §n throughout the documents. Requirements taken from a prompt are in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md) and traced in [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md). Conflicts between prompts are settled in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).
 
@@ -13,6 +13,7 @@ Each main development prompt from the product owner gets the next sequential ref
 | P005 | Platform owner console, global administration and SaaS governance | 2026-12-17 | P04 | Planned in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md) (D-031, D-032). Starts after Phase 03. [Full text](prompts/P005.md) |
 | P006 | Self-service organizer onboarding, business registration, attendee identity and workspace configuration | 2026-12-18 | P05 | Planned in the proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md), awaiting approval. Starts after Phase 04. [Full text](prompts/P006.md) |
 | P006A | Full-stack deployment audit and Railway verification | 2026-12-20 | Checkpoint inside P03 | Audit done. A private staging copy of the API and database was approved and made the same day (D-177). The message ended in the middle of §13 E. [Full text](prompts/P006A.md) |
+| P007 | Event Book, Event Studio, event lifecycle management and publishing engine | 2026-12-21 | P06 | Planned in the proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md), awaiting approval. Starts after Phase 05. [Full text](prompts/P007.md) |
 
 ## P003 section map
 
@@ -277,6 +278,77 @@ Existing documents are extended. A new one is written with its milestone, when t
 | REGISTRATION_ARCHITECTURE | [TICKETING_ENGINE](../05-functional-modules/TICKETING_ENGINE.md), in P08 |
 | CROSS_MODULE_INTEGRATION | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md) and the plan's design rules |
 | DATABASE_SCHEMA, API_SPECIFICATION | As for [P004](#documents-named-in-p004) |
+| The others | Under the same name |
+
+## P007 section map
+
+P007 describes Phase 06. It arrived while Phase 03 was being built, and asks for every earlier phase to be complete first (§2, §71), so it is planned now in the proposed [PHASE_06_PLAN](../07-development/PHASE_06_PLAN.md) and built after the Phase 05 report is approved. Its last line, "Proceed with Phase 06", is read with that order: nothing of Phase 06 is built before then. Every row without another state is Planned.
+
+| § | Subject | Where it is handled | Note on 2026-12-21 |
+|---|---|---|---|
+| 1, 71 | Standing instructions | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged stack. An event rule is added to CLAUDE.md |
+| 2 | Review of P001 to P006A and hosting | [Plan](../07-development/PHASE_06_PLAN.md#where-the-earlier-phases-stand-p007-2), P06-M1 | P03 in progress (M11 part 2 and M8 left), P04 and P05 not started. API and database hosted in private staging only (D-177, GAP-050) |
+| 3 | Objective | [Plan](../07-development/PHASE_06_PLAN.md#objective) | – |
+| 4, 5, 6 | Event Book navigation, dashboard, register | P06-M2; calendar in P06-M8 | Views are filters over one table. Figures of later phases say "Not available yet" |
+| 7 | References | P06-M2, D-178 | `TE-EVT-YYYY-NNNNNN` from one sequence |
+| 8 | Categories | P06-M2, D-245 | Platform list with workspace subcategories; console part added to P04-M4 |
+| 9, 16 | Formats and virtual details | P06-M3, D-185 | Meeting links encrypted, never public; no meeting service connected |
+| 10 | Event Studio | P06-M3, P06-M5; [steps](../07-development/PHASE_06_PLAN.md#event-studio-p007-10) | Ten steps; Quick shows the required ones; later phases' steps hidden |
+| 11 | Basics and safe descriptions | P06-M2, P06-M3, D-183 | Workspace from the address, never from the request body |
+| 12 | Times and zones | P06-M3, D-184, D-123 | Backend refuses skipped and repeated times |
+| 13 | Agenda and sessions | P06-M3, D-249 | Session capacity enforced from P08 |
+| 14 | Recurring events | D-248, FR-EVT-007 | Deferred to P15; model written down |
+| 15 | Venues | P06-M3, D-250 | No map service |
+| 17, 18, 20, 22 | Capacity, registration, forms, tickets | P06-M3 configuration; P08 enforcement; [table](../07-development/PHASE_06_PLAN.md#capacity-registration-and-commerce-p007-17-18-21-to-23-d-254-d-255) | Form builder and ticket categories in P08 |
+| 19 | Attendee identity with events | P06-M7, D-158, [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md) | Agrees with P006; nothing changes in the contract |
+| 21, 23 | Commercial model and currency | P06-M3, D-254, D-255 | Only free events published before P09 |
+| 24, 25 | Branding and banner data | P06-M5; generator in P07 | Images need storage (D-237, DEP-014) |
+| 26 | Visibility | P06-M5, D-247 | Private by access link; invitation lists in P11 |
+| 27 | Addresses | P06-M5, D-182 | `/e/{slug}`, old addresses redirect for good |
+| 28, 29 | Public page and registration QR | P06-M5, D-244, D-008 | Moved from P07 if D-244 is approved. No registration button until P08 |
+| 30 | Preview | P06-M5 | Inside the workspace only |
+| 31 | Publishing | P06-M5, D-187 | Checked again when a scheduled time comes |
+| 32 | Approval | P06-M5, D-246, D-223 | One approval mechanism with P04-M2 |
+| 33 | Event teams | P06-M4, D-181 | Workspace roles given per event |
+| 34 | Event 360 | P06-M4 | Tabs show what exists |
+| 35, 36, 37 | States and the lifecycle service | P06-M2, P06-M6, D-179, D-180; [table](../07-development/PHASE_06_PLAN.md#states-and-transitions-d-179-d-180-p007-35-to-47) | Live is calculated |
+| 38, 39, 40 | Reschedule, postpone, cancel | P06-M6, D-239 | Access kept, as P006 decided |
+| 41 to 45 | Completion, cleanup, other events, money | P06-M6, P06-M7, D-253, [contract](../05-functional-modules/ATTENDEE_IDENTITY.md#completion-contract-with-p06-p006-35-42-45) | Never automatic; cleanup per event |
+| 46, 47 | Reopening, archiving, deletion | P06-M6, D-251, D-252 | – |
+| 48 | Duplication | P06-M6 | Configuration only |
+| 49 | Calendar | P06-M8, D-186 | No calendar library, no dragging |
+| 50 | Notices | P06-M8 | Email to the team; attendee messages in P08 and P11. Real sending waits for a domain (DEP-009) |
+| 51 | Documents | P06-M4 | Storage of P05 |
+| 52 | Settings | Event 360, P06-M4 | Platform controls cannot be overridden |
+| 53 | Console | P06-M8 | Event details only, never attendee data |
+| 54 | Entitlements | P06-M8, every action from P06-M2 | The service of P04-M5 |
+| 55 | Permissions | P06-M2; [names](../07-development/PHASE_06_PLAN.md#teams-and-permissions-d-181-p007-33-55) | Adapted to our naming |
+| 56 | Tables | [Plan](../07-development/PHASE_06_PLAN.md#data) | Fewer tables: one-to-one settings are columns |
+| 57, 58 | API and integration between modules | [Plan](../07-development/PHASE_06_PLAN.md#design-rules); [API_STANDARDS](../04-architecture/API_STANDARDS.md) | Separate public shape |
+| 59 | Screens | Every milestone | P02 components; cards below 768px |
+| 60 | Abuse prevention | P06-M1 threat model, R-026, R-027 | – |
+| 61 | Sequence | [Milestones](../07-development/PHASE_06_PLAN.md#milestones) | Same eight parts |
+| 62 to 64 | Test scenarios | P06-A1 to A11 | §64 against PostgreSQL |
+| 65 | Regression | CI's five checks | – |
+| 66 | Documents | [Below](#documents-named-in-p007) | – |
+| 67 | GitHub and Railway | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) | API and database in private staging; `production` has the web app only (GAP-050) |
+| 68 | Scope boundaries | [Plan](../07-development/PHASE_06_PLAN.md#scope) | – |
+| 69 | Acceptance criteria | P06-A1 to A14 | – |
+| 70 | Completion report and Phase 07 plan | P06-M8 | Then work stops for approval of P07 |
+
+### Documents named in P007
+
+Existing documents are extended. A new one is written with its milestone, when there is something true to say in it.
+
+| P007 name | Here |
+|---|---|
+| PROMPT_007 | [prompts/P007.md](prompts/P007.md) |
+| EVENT_BOOK, EVENT_STUDIO, EVENT_360, EVENT_CATEGORIES, EVENT_SCHEDULING, EVENT_RECURRENCE, VENUE_MANAGEMENT, EVENT_CAPACITY, EVENT_REGISTRATION_CONFIGURATION, EVENT_COMMERCIAL_CONFIGURATION, EVENT_BRANDING, EVENT_TEAM_PERMISSIONS, EVENT_DUPLICATION | [PHASE_06_PLAN](../07-development/PHASE_06_PLAN.md) now; [ORGANIZER_WORKSPACE](../05-functional-modules/ORGANIZER_WORKSPACE.md) as each part is built |
+| EVENT_LIFECYCLE, EVENT_COMPLETION_POLICY, EVENT_REOPENING_POLICY, EVENT_ARCHIVING, EVENT_APPROVALS, EVENT_PUBLISHING | The plan's [states and transitions](../07-development/PHASE_06_PLAN.md#states-and-transitions-d-179-d-180-p007-35-to-47), then an ADR in P06-M1 |
+| PUBLIC_EVENT_PAGES, PUBLIC_REGISTRATION_QR | [PUBLIC_MARKETPLACE](../05-functional-modules/PUBLIC_MARKETPLACE.md) |
+| ATTENDEE_IDENTITY_ARCHITECTURE, EVENT_SCOPED_ACCESS, ATTENDEE_ACCOUNT_CLEANUP, DATA_DELETION_MATRIX | [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md), as for [P006](#documents-named-in-p006) |
+| CROSS_MODULE_INTEGRATION | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md) and the plan's design rules |
+| DATABASE_SCHEMA, API_SPECIFICATION, BUG_REGISTER | As for [P004](#documents-named-in-p004); bugs in [BUG_REGISTER](../08-quality-assurance/BUG_REGISTER.md) |
 | The others | Under the same name |
 
 ## P006A section map

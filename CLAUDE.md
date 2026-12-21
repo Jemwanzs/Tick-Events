@@ -39,6 +39,10 @@ React, Vite, TypeScript, Rust, PostgreSQL, Git and GitHub, Railway. Do not subst
 - Attendees have no permanent account. They prove a mobile number per event, as [ATTENDEE_IDENTITY](docs/05-functional-modules/ATTENDEE_IDENTITY.md) defines. No other module adds its own attendee sign-in.
 - A mobile number is never an admission credential, never unique across events, tickets or bookings, and never opens another event or past orders by itself.
 
+**Events** (P007)
+- Event states change only through the lifecycle actions, never by sending a status. Completing an event is the only trigger for attendee cleanup, and it touches that event alone. See the [Phase 06 plan](docs/07-development/PHASE_06_PLAN.md).
+- Public answers carry published details only. A private or unpublished event answers like a missing one.
+
 **Interface**
 - Build from 320px upwards. Verify at the widths in the [responsive test matrix](docs/08-quality-assurance/RESPONSIVE_TEST_MATRIX.md), in light and dark modes.
 - Target WCAG 2.2 AA. Take colours from [design tokens](docs/03-brand-and-design/DESIGN_TOKENS.md), never hardcoded hex values.

@@ -33,6 +33,23 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | FR-EVT-011 | Event 360 shows everything about one event in tabs | MVP | P06 | IMG-05 |
 | FR-EVT-012 | Category templates preload fields, tickets and workflow | MVP | P06 | IMG-01 |
 | FR-EVT-013 | Publishing is blocked until required configuration is valid | MVP | P06 | IMG-06 |
+| FR-EVT-014 | Each event has a fixed identifier and a readable reference that is never reused | MVP | P06 | P007 §7 |
+| FR-EVT-015 | Categories are kept by the platform; organizers add subcategories | MVP | P06 | P007 §8 |
+| FR-EVT-016 | Events have an agenda of sessions inside their own times and zone | MVP | P06 | P007 §12, §13 |
+| FR-EVT-017 | Organizers keep reusable venues with rooms | MVP | P06 | P007 §15 |
+| FR-EVT-018 | Private virtual meeting details never appear in a public answer | MVP | P06 | P007 §9, §16 |
+| FR-EVT-019 | Capacity, registration and commercial settings are configured per event and checked by the backend | MVP | P06 | P007 §17, §18, §21, §23 |
+| FR-EVT-020 | A person can be given rights on one event without reaching the others | MVP | P06 | P007 §33 |
+| FR-EVT-021 | A workspace can require approval before publishing, never by the submitter | MVP | P06 | P007 §32 |
+| FR-EVT-022 | Published events have a stable public page and a registration QR that only opens it | MVP | P06 | P007 §27 to §29 |
+| FR-EVT-023 | The team previews an event without making it public | MVP | P06 | P007 §30 |
+| FR-EVT-024 | A scheduled publication checks every prerequisite again when it runs | MVP | P06 | P007 §31 |
+| FR-EVT-025 | Rescheduling, postponing, cancelling, completing, reopening and archiving are separate recorded actions | MVP | P06 | P007 §36 to §47 |
+| FR-EVT-026 | Duplicating an event copies its configuration and nothing about attendees, approvals or history | MVP | P06 | P007 §48 |
+| FR-EVT-027 | The Event Book has month, week, day and agenda calendar views | MVP | P06 | P007 §49 |
+| FR-EVT-028 | Event documents are private unless marked public | MVP | P06 | P007 §51 |
+| FR-EVT-029 | Platform staff see event details and can restrict an event with a reason, without attendee data | MVP | P06 | P007 §53 |
+| FR-EVT-030 | Event actions respect the plan's entitlements, enforced by the backend | MVP | P06 | P007 §54 |
 | FR-REG-001 | Registration forms support standard and custom fields | MVP | P08 | P001 §10 |
 | FR-REG-002 | Each published event has a stable public registration link | MVP | P07 | P001 §10 |
 | FR-REG-003 | The registration link has a downloadable QR code, distinct from admission QR codes | MVP | P07 | P001 §10 |
