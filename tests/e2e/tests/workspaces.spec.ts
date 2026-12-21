@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { ApiProcess } from '../api-process.ts';
-import { letConfirmationLapse } from '../database.ts';
+import { activateWorkspace, letConfirmationLapse } from '../database.ts';
 import { Mailbox } from '../mailbox.ts';
 import {
   button,
@@ -184,6 +184,75 @@ for (const [width, height] of [
       await other.goto(`${workspace}/roles`);
       await expect(main(other).getByRole('link', { name: 'Greeter' })).toBeVisible();
       await context.close();
+    });
+
+    test(`a workspace is renamed, archived, reopened and closed, and its history kept ${look}`, async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height });
+      await registerAndConfirm(page, mailbox, newAddress());
+      const workspace = await createWorkspace(page, 'Harbour Lights');
+
+      await page.goto(`${workspace}/settings`);
+      await expect(main(page).getByRole('button', { name: 'Close workspace' })).toBeVisible();
+      await expectSound(page);
+      await field(page, 'Workspace name').fill('Harbour Lights East');
+      await button(page, 'Save name').click();
+      await expect(toast(page, 'Renamed to Harbour Lights East')).toBeVisible();
+      await expect(page.getByRole('banner')).toContainText('Harbour Lights East');
+
+      // A draft cannot be archived. Staff make it active once they have checked it.
+      await expect(button(page, 'Archive workspace')).toHaveCount(0);
+      await activateWorkspace(workspace.split('/').at(-1) ?? '');
+      await page.reload();
+      await button(page, 'Archive workspace').click();
+      const question = page.getByRole('alertdialog');
+      await expect(question.getByRole('button', { name: 'Cancel' })).toBeFocused();
+      await expectSound(page);
+      await question.getByRole('button', { name: 'Archive workspace' }).click();
+      await expect(toast(page, 'Harbour Lights East is archived')).toBeVisible();
+      await expect(field(page, 'Workspace name')).toHaveCount(0);
+      await expectSound(page);
+      await button(page, 'Reopen workspace').click();
+      await question.getByRole('button', { name: 'Reopen workspace' }).click();
+      await expect(toast(page, 'Harbour Lights East is open again')).toBeVisible();
+
+      await page.goto(`${workspace}/history`);
+      const history = main(page).getByRole('listitem');
+      await expect(history.filter({ hasText: 'Amara reopened the workspace' })).toBeVisible();
+      await expect(history.filter({ hasText: 'Amara archived the workspace' })).toBeVisible();
+      await expect(
+        history
+          .filter({ hasText: 'Amara renamed the workspace' })
+          .getByText('Harbour Lights → Harbour Lights East'),
+      ).toBeVisible();
+      await expect(history.filter({ hasText: 'Amara created the workspace' })).toBeVisible();
+      await expectSound(page);
+
+      // Amara has no two-step sign-in, so cannot require it of others.
+      await page.goto(`${workspace}/security`);
+      await expect(main(page).getByText('0 of 1')).toBeVisible();
+      await expect(
+        main(page).getByRole('link', { name: 'Turn on two-step sign-in' }),
+      ).toBeVisible();
+      await expectSound(page);
+
+      await page.goto(`${workspace}/settings`);
+      const typed = field(page, "Type the workspace's name to close it");
+      await typed.fill('Harbour Lights');
+      await button(page, 'Close workspace').click();
+      await expect(
+        main(page).getByText('Type Harbour Lights East exactly as it is written'),
+      ).toBeVisible();
+      await expectSound(page);
+      await typed.fill('Harbour Lights East');
+      await button(page, 'Close workspace').click();
+      await expect(toast(page, 'Harbour Lights East is closed')).toBeVisible();
+      await expect(page).toHaveURL(/\/workspaces$/);
+      await page.goto(workspace);
+      await expect(heading(page, 'You cannot open this workspace')).toBeVisible();
     });
   }
 

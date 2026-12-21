@@ -95,12 +95,12 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 31 | Global readiness | [GLOBALIZATION](../04-architecture/GLOBALIZATION.md) | Holds so far; language, time zone and country settings in P03-M6 |
 | 32 | Transactional email | P03-M3; templates in P03-M6 | Merged with plain text, retries and one delivery per message. HTML versions planned. Real sending waits for a domain (DEP-009) |
 | 33 | Security notifications | P03-M4 (password); P03-M6 and M9 (the rest) | First one merged |
-| 34 | Audit trail | P03-M2; each action adds its own | Merged. Failed sign-ins and outcome: D-145 |
-| 35 | Security centre | P03-M11 for a workspace; staff view in P04 | Planned; real figures only |
+| 34 | Audit trail | P03-M2; each action adds its own; a workspace's history page in P03-M11 part 3 | Merged. The history page is Implemented. Failed sign-ins and outcome: D-145 |
+| 35 | Security centre | P03-M11 part 3 for a workspace; staff view in P04 | Implemented for a workspace, with real figures only: who has two-step sign-in, and requiring it. Sessions, devices and failed sign-ins belong to each person's own account (P03-M7) |
 | 36 | Authorization in the API | P03-M4 (signed in), P03-M5 (membership, permission, resource) | First half merged |
 | 37 | Abuse prevention | P03-M4; invitations in P03-M9 | Merged for accounts, Implemented for invitations. Trusting the host's address header: GAP-036 |
 | 38 | Privacy | [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md), D-203, D-215 | Documented; needs legal advice. No compliance is claimed |
-| 39 | Mobile-first screens | P03-M7, P03-M11 | Implemented, except P03-M11 part 2, with the P02 components |
+| 39 | Mobile-first screens | P03-M7, P03-M11 | Implemented with the P02 components |
 | 40 | Sequence | Amended plan | Mapped to our milestones |
 | 41 | Test scenarios | [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md#p004-scenarios) | Each has a milestone |
 | 42 | Regression | CI's five checks on every pull request | Running |
