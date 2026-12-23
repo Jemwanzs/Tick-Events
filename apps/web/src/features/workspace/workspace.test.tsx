@@ -1,5 +1,10 @@
+import { readdirSync, readFileSync } from 'node:fs';
+
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+
+import { knownText } from '../../shared/i18n/workspace';
+import { SHOWN_FIELDS, UNSHOWN_FIELDS } from './history';
 
 import {
   ada,
@@ -604,5 +609,278 @@ describe('the access of a member', () => {
       expect(screen.queryByRole('button', { name: 'Accept ownership' })).toBeNull();
     });
     expect(asked.filter((path) => path === '/api/v1/workspaces').length).toBeGreaterThan(1);
+  });
+});
+
+describe('the history of a workspace', () => {
+  const record = (id: string, action: string, extra: object = {}) => ({
+    id,
+    action,
+    by: { membershipId: 'w1-ada', name: 'Ada' },
+    targetKind: 'membership',
+    targetId: 'm3',
+    targetName: 'Sam Support',
+    changes: {},
+    occurredAt: '2026-12-20T09:00:00Z',
+    ...extra,
+  });
+
+  it('says what happened, what changed and why, and reads older records', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour' });
+    workspace('w1', 'Harbour', [...ALL, 'tenant.audit.read']);
+    answers[`GET ${base('w1')}/roles`] = () =>
+      Response.json({ items: [role('r1', [], { name: 'Greeter' })], permissions: EVERY });
+    answers[`GET ${base('w1')}/audit`] = () =>
+      Response.json({
+        more: true,
+        items: [
+          record('a1', 'member.suspended', { reason: 'Lost keys' }),
+          record('a2', 'access.changed', {
+            changes: {
+              access: {
+                from: ['role support'],
+                to: ['role support', 'role r1 until 2030-02-01T00:00:00Z', 'tenant.audit.read'],
+              },
+            },
+          }),
+          record('a3', 'role.changed', {
+            targetKind: 'role',
+            targetId: 'r1',
+            targetName: null,
+            changes: { status: { from: 'active', to: 'archived' } },
+          }),
+          record('a4', 'moon.landed', { by: null }),
+        ],
+      });
+    answers[`GET ${base('w1')}/audit?before=a4`] = () =>
+      Response.json({
+        more: false,
+        items: [
+          record('a5', 'workspace.security_changed', {
+            targetKind: 'workspace',
+            targetName: null,
+            changes: { secondStepRequired: { from: false, to: true } },
+          }),
+        ],
+      });
+    open('/workspaces/w1/history');
+    expect(await screen.findByText('Ada suspended Sam Support')).toBeTruthy();
+    expect(screen.getByText('Reason: Lost keys')).toBeTruthy();
+    expect(screen.getByText('Ada changed what Sam Support may do')).toBeTruthy();
+    // Ada's own zone is Tokyo.
+    expect(
+      screen.getByText(/^added Greeter, until Feb 1, 2030, 9:00\sAM and Read the history$/),
+    ).toBeTruthy();
+    expect(screen.getByText('Ada changed the role Greeter')).toBeTruthy();
+    expect(screen.getByText('Active → Archived')).toBeTruthy();
+    expect(screen.getByText('Something else happened')).toBeTruthy();
+    press('Show older');
+    expect(await screen.findByText('Ada changed the security settings')).toBeTruthy();
+    expect(screen.getByText('Yes')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: 'Show older' })).toBeNull();
+    });
+  });
+
+  it('keeps to one member when asked, and leads back to everything', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour' });
+    workspace('w1', 'Harbour', ['tenant.audit.read']);
+    answers[`GET ${base('w1')}/audit?member=m3`] = () =>
+      Response.json({ more: false, items: [record('a1', 'member.joined', { by: null })] });
+    open('/workspaces/w1/history?member=m3');
+    expect(await screen.findByText('Sam Support joined')).toBeTruthy();
+    expect(screen.getByText('Only what concerns Sam Support.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Show everything' })).toBeTruthy();
+  });
+
+  it('says it may not be read, rather than that it cannot be reached', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour', role: 'support' });
+    workspace('w1', 'Harbour', []);
+    answers[`GET ${base('w1')}/audit`] = () => problem(403, 'NOT_ALLOWED');
+    open('/workspaces/w1/history');
+    expect(await screen.findByText('You may not do this')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'History' })).toBeNull();
+  });
+
+  it('has words for everything the backend records, and every field it changes', () => {
+    const folder = '../../backend/crates/workspaces/src';
+    const code = readdirSync(folder)
+      .filter((file) => file.endsWith('.rs'))
+      .map((file) => readFileSync(`${folder}/${file}`, 'utf8'))
+      .join('\n');
+    const actions = [
+      ...code.matchAll(/self\.event\(actor, "([a-z_]+\.[a-z_]+)"/g),
+      ...code.matchAll(/\("[a-z]+", "(ownership\.[a-z_]+)"\)/g),
+      ...code.matchAll(/=> "(workspace\.[a-z_]+)"/g),
+    ].map(([, action = '']) => action);
+    expect(new Set(actions).size).toBeGreaterThanOrEqual(22);
+    for (const action of actions) {
+      const values = { by: 'Ada', target: 'Sam' };
+      expect(knownText(`workspace.history.action.${action}`, values), action).toBeDefined();
+    }
+    const fields = [
+      ...code.matchAll(/\.field\(\s*"([a-zA-Z]+)"/g),
+      ...code.matchAll(/\("([a-z]+)", old\./g),
+    ].map(([, field = '']) => field);
+    expect(new Set(fields).size).toBeGreaterThanOrEqual(9);
+    const known: readonly string[] = [...SHOWN_FIELDS, ...UNSHOWN_FIELDS];
+    for (const field of fields) expect(known, field).toContain(field);
+  });
+});
+
+describe('the security of a workspace', () => {
+  const security = (secondStepRequired = false) => ({
+    version: 3,
+    secondStepRequired,
+    activeMembers: 5,
+    withSecondStep: 2,
+    suspendedMembers: 1,
+  });
+  const ownSecondStep = (enabled: boolean) => {
+    answers['GET /api/v1/account/second-step'] = () =>
+      Response.json({ enabled, recoveryCodesLeft: enabled ? 10 : 0 });
+  };
+
+  it('counts who has two-step sign-in, and requires it after saying who cannot open', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour' });
+    workspace('w1', 'Harbour', EVERY);
+    ownSecondStep(true);
+    answers[`GET ${base('w1')}/security`] = () => Response.json(security());
+    answers[`PUT ${base('w1')}/security`] = () => done();
+    open('/workspaces/w1/security');
+    expect(await screen.findByText('2 of 5')).toBeTruthy();
+    expect(screen.getByText('Not required')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'See who has it' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Security' })).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Require two-step sign-in' })).toHaveProperty(
+        'disabled',
+        false,
+      );
+    });
+    press('Require two-step sign-in');
+    expect(
+      inQuestion().getByText(
+        '3 active members do not have it yet, and cannot open this workspace until they turn it on.',
+      ),
+    ).toBeTruthy();
+    fireEvent.click(inQuestion().getByRole('button', { name: 'Require two-step sign-in' }));
+    expect(await screen.findByText('Two-step sign-in is required')).toBeTruthy();
+    expect(sent.at(-1)?.body).toEqual({ version: 3, secondStepRequired: true });
+  });
+
+  it('leads someone without two-step sign-in to turn it on first', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour' });
+    workspace('w1', 'Harbour', EVERY);
+    ownSecondStep(false);
+    answers[`GET ${base('w1')}/security`] = () => Response.json(security());
+    open('/workspaces/w1/security');
+    expect(await screen.findByRole('link', { name: 'Turn on two-step sign-in' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Require two-step sign-in' })).toBeNull();
+  });
+
+  it('only shows the figures to someone who may not change them', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour', role: 'auditor' });
+    workspace('w1', 'Harbour', ['tenant.security.read']);
+    answers[`GET ${base('w1')}/security`] = () => Response.json(security(true));
+    open('/workspaces/w1/security');
+    expect(await screen.findByText('Required of every member')).toBeTruthy();
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'See who has it' })).toBeNull();
+  });
+});
+
+describe('the settings of a workspace', () => {
+  it('renames it, and the header follows', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour' });
+    let name = 'Harbour';
+    answers[`GET ${base('w1')}`] = () =>
+      Response.json({
+        id: 'w1',
+        name,
+        status: 'draft',
+        version: 2,
+        membershipId: 'w1-ada',
+        permissions: EVERY,
+      });
+    answers[`PUT ${base('w1')}`] = () => {
+      name = 'Harbour Lights';
+      return done();
+    };
+    open('/workspaces/w1/settings');
+    await heading('Settings');
+    type('Workspace name', 'Harbour Lights');
+    press('Save name');
+    expect(await screen.findByText('Renamed to Harbour Lights')).toBeTruthy();
+    expect(sent.at(-1)?.body).toEqual({ name: 'Harbour Lights', version: 2 });
+    await waitFor(() => {
+      expect(screen.getByRole('banner').textContent).toContain('Harbour Lights');
+    });
+    // A draft cannot be archived; it can be closed.
+    expect(screen.queryByRole('button', { name: 'Archive workspace' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Close workspace' })).toBeTruthy();
+  });
+
+  it('archives an active workspace after asking, and then offers to reopen it', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour' });
+    let status = 'active';
+    answers[`GET ${base('w1')}`] = () =>
+      Response.json({
+        id: 'w1',
+        name: 'Harbour',
+        status,
+        version: 4,
+        membershipId: 'w1-ada',
+        permissions: EVERY,
+      });
+    answers[`POST ${base('w1')}/archive`] = () => {
+      status = 'archived';
+      return done();
+    };
+    open('/workspaces/w1/settings');
+    await screen.findByRole('button', { name: 'Archive workspace' });
+    press('Archive workspace');
+    fireEvent.click(inQuestion().getByRole('button', { name: 'Archive workspace' }));
+    expect(await screen.findByText('Harbour is archived')).toBeTruthy();
+    expect(sent.at(-1)?.body).toEqual({ version: 4 });
+    expect(await screen.findByRole('button', { name: 'Reopen workspace' })).toBeTruthy();
+    expect(screen.queryByLabelText('Workspace name')).toBeNull();
+    expect(
+      screen.getByText(
+        'This workspace is archived: nothing in it can change until an owner reopens it.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('closes it only once its name is typed, and leaves it', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour' });
+    workspace('w1', 'Harbour', EVERY);
+    answers[`POST ${base('w1')}/close`] = () => {
+      belongsTo();
+      return done();
+    };
+    const { router } = open('/workspaces/w1/settings');
+    await screen.findByLabelText("Type the workspace's name to close it");
+    type("Type the workspace's name to close it", 'harbour');
+    press('Close workspace');
+    expect(await screen.findAllByText('Type Harbour exactly as it is written')).not.toHaveLength(0);
+    expect(sent).toHaveLength(0);
+    type("Type the workspace's name to close it", 'Harbour');
+    press('Close workspace');
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/workspaces');
+    });
+    expect(await screen.findByText('Harbour is closed')).toBeTruthy();
+  });
+
+  it('tells someone who is not an owner that only owners change its state', async () => {
+    belongsTo({ id: 'w1', name: 'Harbour', role: 'administrator' });
+    workspace('w1', 'Harbour', ['tenant.settings.update'], 'active');
+    open('/workspaces/w1/settings');
+    expect(
+      await screen.findByText('Only an owner can archive, reopen or close the workspace.'),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Archive workspace' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Close workspace' })).toBeNull();
   });
 });

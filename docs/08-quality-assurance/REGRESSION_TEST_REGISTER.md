@@ -50,6 +50,7 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | REG-40 | A person creates a workspace and invites someone, who registers and joins; members are suspended, restored and removed, at 320 and 1280px | P03-A9 | P03 | Active (`workspaces.spec.ts`, `workspace.test.tsx`) |
 | REG-41 | Nothing of one workspace is shown in another, in one tab or several, nor to someone who was let out | Tenant isolation, 9 | P03 | Active (`workspaces.spec.ts`, `workspace.test.tsx`) |
 | REG-42 | A role is made with only permissions its maker holds; a member gets a role until a time in the person's own zone; ownership is offered and accepted, at 320 and 1280px, in both themes | P03-A10 | P03 | Active (`workspaces.spec.ts`, `workspace.test.tsx`, `values.test.ts`) |
+| REG-43 | A workspace is renamed, archived, reopened and closed, its history says so in words, and its security page shows real figures, at 320 and 1280px, in both themes; every recorded action and field has words | P03-A10, P004 §34, §35 | P03 | Active (`workspaces.spec.ts`, `workspace.test.tsx`) |
 
 ## From defects
 

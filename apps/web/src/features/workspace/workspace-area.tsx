@@ -14,6 +14,9 @@ import {
   CircleUser,
   LayoutDashboard,
   Mail,
+  ScrollText,
+  Settings,
+  Shield,
   UserCog,
   Users,
 } from '../../shared/ui/icons';
@@ -109,11 +112,32 @@ function Frame({ place, workspace }: { place: Place; workspace: Workspace }): Re
       icon: UserCog,
       permission: 'tenant.roles.read',
     },
+    {
+      id: 'M17.security',
+      to: `${base}/security`,
+      label: tw('workspace.menu.security'),
+      icon: Shield,
+      permission: 'tenant.security.read',
+    },
+    {
+      id: 'M17.history',
+      to: `${base}/history`,
+      label: tw('workspace.menu.history'),
+      icon: ScrollText,
+      permission: 'tenant.audit.read',
+    },
   ].filter(({ permission }) => here.may(permission));
+  // Owners have every permission, so this also leads them to archiving and closing.
+  const settings = here.may('tenant.settings.update')
+    ? [{ id: 'M18', to: `${base}/settings`, label: tw('workspace.menu.settings'), icon: Settings }]
+    : [];
   const groups: NavGroup[] = [
     { id: 'overview', label: tw('workspace.menu.overview'), items: [overview] },
     ...(access.length > 0
       ? [{ id: 'administration', label: tw('workspace.menu.access'), items: access }]
+      : []),
+    ...(settings.length > 0
+      ? [{ id: 'settings', label: tw('workspace.menu.settings'), items: settings }]
       : []),
   ];
   return (
@@ -122,7 +146,7 @@ function Frame({ place, workspace }: { place: Place; workspace: Workspace }): Re
         variant="workspace"
         title={workspace.name}
         groups={groups}
-        primary={[overview, ...access]}
+        primary={[overview, ...access, ...settings]}
         tools={
           <>
             <Switcher place={place} />

@@ -11,6 +11,7 @@ import { timedChoices, type Chosen } from '../../shared/forms/schemas';
 import { tw } from '../../shared/i18n/workspace';
 import { Button } from '../../shared/ui/button';
 import { DescriptionList } from '../../shared/ui/description-list';
+import { TextLink } from '../../shared/ui/link';
 import { showToast } from '../../shared/ui/toast';
 import { useAttempt } from '../account/problem';
 import { useIdentityCheck } from '../account/security/identity-check';
@@ -83,6 +84,15 @@ export function MemberPage(): ReactNode {
           },
         ]}
       />
+      {may('tenant.audit.read') && (
+        <p>
+          <TextLink
+            to={`/workspaces/${workspace.id}/history?${new URLSearchParams({ member: member.membershipId }).toString()}`}
+          >
+            {tw('workspace.history.ofMember')}
+          </TextLink>
+        </p>
+      )}
       {mayChange ? (
         <AccessForm member={member} roles={roles.data.items} all={roles.data.permissions} />
       ) : (

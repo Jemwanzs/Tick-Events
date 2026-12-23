@@ -16,6 +16,9 @@ export function tw(
 const texts: Record<string, string> = workspace;
 
 /** The text with this name, if there is one. A newer API may know more than this page. */
-export function knownText(id: string): string | undefined {
-  return id in texts ? translate(id) : undefined;
+export function knownText(
+  id: string,
+  values?: Record<string, string | number | boolean | Date | null | undefined>,
+): string | undefined {
+  return id in texts ? translate(id, values) : undefined;
 }

@@ -297,6 +297,9 @@ Three parts. Part 1: a person's workspaces, creating one, changing between them,
 - Part 2: an end is given as a date and a time in the person's own time zone (their profile's, or else the device's), and is stored as an instant. An end left as it was keeps its exact instant, as the field shows minutes only.
 - Part 2: an open offer of ownership shows on the overview of the member it was made to, and on that member's page for the owners. Declining or withdrawing it sends no email.
 - Part 2: when the API refuses to show a page, the page says so. It no longer reads as "the service cannot be reached".
+- Part 3: the history shows each record as a sentence, with what changed in words: names, states, roles and permissions added or taken away, with their ends. Ids are not shown. A test fails if the backend records an action or a field the page has no words for. Limiting it to one member puts the member's id in the address, which names nobody outside the workspace.
+- Part 3: the security page shows only figures the API gives: whether two-step sign-in is required, how many active members have it, and how many are suspended. Someone without two-step sign-in is led to turn it on before they can require it.
+- Part 3: settings offer only the moves the state allows (D-170): archive an active workspace, reopen an archived one, close any but a suspended or closed one. A new workspace is a draft until staff check it (P05), so it cannot be archived yet. Closing needs the name typed, not just a press.
 
 ### Added acceptance criteria
 

@@ -13,6 +13,8 @@ const refusals = {
   STALE_VERSION: 'changed',
   NOT_FOUND: 'changed',
   LAST_OWNER: 'lastOwner',
+  // Someone who has turned two-step sign-in off since the page was read.
+  SECOND_STEP_REQUIRED: 'secondStep',
 } as const;
 
 function isRefusal(code: string): code is keyof typeof refusals {
