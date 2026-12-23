@@ -61,4 +61,7 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | BUG-002 | Ids made at the same instant keep their order (`core/src/id.rs`) | 2026-12-20 |
 | Found on PR #38: WebKit audited a dialog halfway through its fade-in | Every accessibility check waits for fades to end (`checks.ts`) | 2026-12-21 |
 | Found in the P03-M8 isolation review (F-1): two endpoints naming a record had no test from another workspace | The test takes every endpoint that names a record from the table of all endpoints, and fails on one it cannot fill in (`workspaces.rs`, `ten_2_records_of_another_workspace_do_not_exist_here`) | 2026-12-23 |
+<<<<<<< HEAD
 | Found taking the Phase 03 screenshots: the list of browsers on the security page was narrower than the cards above it | The list is as wide as its section (`security.spec.ts`) | 2026-12-24 |
+=======
+>>>>>>> origin/main
