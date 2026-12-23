@@ -122,7 +122,11 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M11 part 3 on `feat/p03-m11-workspace-part-3`, built on part 2: `security-page.tsx`, `history-page.tsx` with `history.ts` (a record in words; `SHOWN_FIELDS` and `UNSHOWN_FIELDS` must cover every field the backend records, and a test reads the Rust to check), `settings-page.tsx`. The menu gains Security, History and Settings. `knownText` takes values. Browser tests make a draft active through `activateWorkspace` in `database.ts`, standing in for staff checks (P05); the application itself cannot.
 - Nobody has looked at the part 2 and part 3 pages by eye yet.
 
-**Next step:** after #40 and part 3 are merged, P03-M8: the independent review (GAP-033), regression, and the Phase 03 report with screenshots per P004 §47. Then stop for approval. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- #40 and #41 merged; P03-M11 is complete. Part 3 had to be resolved against the squash merge of part 2: `main` equalled part 2's branch exactly, so part 3's files were kept.
+- P03-M8 on `test/p03-m8-isolation` (#42): the owner reviews tenant isolation (D-033) from [TENANT_ISOLATION_REVIEW](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md). F-1: sign-out and ownership offers lacked a test from another workspace; `ten_2_records_of_another_workspace_do_not_exist_here` now takes every endpoint that names a record from `ENDPOINTS`. The owner allowed screenshots by browser script for the report (2026-12-23).
+- On this computer, browser runs time out when memory is short (1.7 GB free once). Close other programs before a long run; CI is the evidence.
+
+**Next step:** full regression, screenshots and the Phase 03 report, then stop for approval. The owner's review of #42 is awaited. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
