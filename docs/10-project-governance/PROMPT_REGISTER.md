@@ -103,13 +103,13 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 38 | Privacy | [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md), D-203, D-215 | Documented; needs legal advice. No compliance is claimed |
 | 39 | Mobile-first screens | P03-M7, P03-M11 | Implemented with the P02 components |
 | 40 | Sequence | Amended plan | Mapped to our milestones |
-| 41 | Test scenarios | [SECURITY_TEST_PLAN](../08-quality-assurance/SECURITY_TEST_PLAN.md#p004-scenarios) | Each has a milestone |
+| 41 | Test scenarios | [Phase 03 report](../07-development/PHASE_03_REPORT.md#p004-41-scenarios) | 61 of 62 have a test; injection is covered by design and partial tests |
 | 42 | Regression | CI's five checks on every pull request | Running |
 | 43 | Documents | [Where each one lives](#documents-named-in-p004) | Existing documents are extended, not copied |
 | 44 | Scope boundaries | Amended plan | Same as our own exclusions |
-| 45 | Acceptance criteria | P03-A1 to A8, plus P03-A9 to A14 | Planned |
+| 45 | Acceptance criteria | P03-A1 to A8, plus P03-A9 to A14 | [Report](../07-development/PHASE_03_REPORT.md#acceptance-criteria): all met except P03-A8, which waits for the owner's sign-off |
 | 46 | Git and release | D-020 | Unchanged. One pull request for each milestone |
-| 47 | Completion report | P03-M8 | Planned; then work stops for approval of P04 |
+| 47 | Completion report | [PHASE_03_REPORT](../07-development/PHASE_03_REPORT.md) | Awaiting approval; work stops until then |
 
 ### Documents named in P004
 
