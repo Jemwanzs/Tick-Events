@@ -193,6 +193,27 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'security',
+            lazy: async () => {
+              const page = await import('../features/workspace/security-page');
+              return { Component: page.SecurityPage };
+            },
+          },
+          {
+            path: 'history',
+            lazy: async () => {
+              const page = await import('../features/workspace/history-page');
+              return { Component: page.HistoryPage };
+            },
+          },
+          {
+            path: 'settings',
+            lazy: async () => {
+              const page = await import('../features/workspace/settings-page');
+              return { Component: page.SettingsPage };
+            },
+          },
+          {
             path: 'roles',
             lazy: async () => {
               const page = await import('../features/workspace/roles-page');

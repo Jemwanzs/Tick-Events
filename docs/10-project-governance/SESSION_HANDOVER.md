@@ -119,7 +119,10 @@ Newest session first. Replace details that are out of date; keep a short history
 - P03-M11 part 2 on `feat/p03-m11-workspace-part-2`: pages for roles (`roles-page.tsx`, `role-page.tsx`), a member (`member-page.tsx`, at `people/:membershipId`) and ownership (`ownership.tsx`). The rules of D-168 for the screens are in `rules.ts` (`mayActOn`, `mayGive`); the API still decides. Member access now returns `name` and `status`. New fields: grouped `CheckboxGroupField` and `TimedChoicesField` with `timedChoices`, and an end is in the person's own zone (`useOwnTimeZone`). `Unread` shows a refusal as a refusal, not as an unreachable service. For part 3: the history needs `tenant.audit.read`, and its actions and changes need text (the list is in the API's `audit` module).
 - Nobody has looked at the new pages by eye yet; the browser tests check fit, touch targets and accessibility.
 
-**Next step:** merge #40, then #41 (part 3, which builds on it). Then P03-M8. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P03-M11 part 3 on `feat/p03-m11-workspace-part-3`, built on part 2: `security-page.tsx`, `history-page.tsx` with `history.ts` (a record in words; `SHOWN_FIELDS` and `UNSHOWN_FIELDS` must cover every field the backend records, and a test reads the Rust to check), `settings-page.tsx`. The menu gains Security, History and Settings. `knownText` takes values. Browser tests make a draft active through `activateWorkspace` in `database.ts`, standing in for staff checks (P05); the application itself cannot.
+- Nobody has looked at the part 2 and part 3 pages by eye yet.
+
+**Next step:** after #40 and part 3 are merged, P03-M8: the independent review (GAP-033), regression, and the Phase 03 report with screenshots per P004 §47. Then stop for approval. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

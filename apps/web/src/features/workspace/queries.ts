@@ -136,3 +136,36 @@ export function ownershipQuery(place: Place) {
     retry,
   });
 }
+
+export type Security = ApiBody<'/api/v1/workspaces/{workspaceId}/security'>;
+
+/** The security settings, and how many members have two-step sign-in. */
+export function securityQuery(place: Place) {
+  return queryOptions({
+    queryKey: [...placeKey(place), 'security'],
+    queryFn: ({ signal }) =>
+      apiGet(
+        ['/api/v1/workspaces/{workspaceId}/security', place.workspace],
+        (body) => typeof body.secondStepRequired === 'boolean',
+        signal,
+      ),
+    retry,
+  });
+}
+
+export type AuditRecord = ApiBody<'/api/v1/workspaces/{workspaceId}/audit'>['items'][number];
+
+/** What happened in the workspace, newest first. Only about one member, if given. */
+export function historyQuery(place: Place, member: string | undefined) {
+  return infiniteQueryOptions({
+    queryKey: [...placeKey(place), 'history', member ?? ''],
+    queryFn: ({ signal, pageParam }) =>
+      apiGet(['/api/v1/workspaces/{workspaceId}/audit', place.workspace], hasItems, signal, {
+        member,
+        before: pageParam,
+      }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: ({ items, more }) => (more ? items.at(-1)?.id : undefined),
+    retry,
+  });
+}

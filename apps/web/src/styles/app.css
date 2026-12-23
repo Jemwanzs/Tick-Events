@@ -125,7 +125,7 @@ main:focus {
   list-style: none;
 }
 
-.activity li {
+.activity > li {
   display: grid;
   gap: var(--space-1);
   padding-block: var(--space-3);
@@ -135,6 +135,12 @@ main:focus {
 
 .activity-what {
   font-weight: 600;
+}
+
+/* What a record of a workspace's history changed. */
+.activity-changes {
+  margin: 0;
+  padding-inline-start: var(--space-4);
 }
 
 /* Page frame */
