@@ -1,6 +1,6 @@
 # Event Design Studio: design patterns
 
-**Status:** Proposed, except D-128, which is approved. Prepared in P02-M12 for P003 §23. Nothing here is built: branding, templates and event pages come in P07, passes in P08, and free-form editing after the MVP. Sizes marked "to test" are starting points, not measured results.
+**Status:** Proposed, except D-128, which is approved. Prepared in P02-M12 for P003 §23. Nothing here is built: branding, templates and event pages come in P07, passes in P08, and free-form editing after the MVP. Sizes marked "to test" are starting points, not measured results. Development Prompt 008 (2026-12-24) asks for a full design editor in P07; the proposed [Phase 07 plan](../07-development/PHASE_07_PLAN.md) describes it, and D-256 would replace the choices-only model below with a structured design document that keeps event facts linked. Until the owner decides, D-128 stands.
 
 This document covers how organizer designs look and behave. The module's scope is in [ORGANIZER_WORKSPACE](../05-functional-modules/ORGANIZER_WORKSPACE.md#m04-design-studio), and what organizers may change is in [BRAND_GUIDELINES](BRAND_GUIDELINES.md#organizer-branding).
 
@@ -103,6 +103,7 @@ They look alike and must never be confused.
 
 ## Technical direction
 
+- **Rendering, if D-256 and D-266 are approved:** one Rust renderer for editor, preview and export, compiled to WebAssembly for the browser, measured in a spike in P07-M1. The two points below describe the current approved direction.
 - **No canvas or editing library now.** Templates are ordinary components, so the preview is the real page. Evaluate a library only for the free-form editor, under the [dependency policy](../07-development/DEPENDENCY_POLICY.md), and load it only there.
 - **Exports are made by the server's background worker**, so everyone gets the same file and a phone does no heavy work. The tool for PDF and PNG is not chosen; evaluate it in P08 with passes.
 - **Isolation:** brand kits, uploads, designs and exports are tenant data with `tenant_id`, isolated in the database and covered by cross-tenant tests ([MULTI_TENANCY](../04-architecture/MULTI_TENANCY.md)). Templates from Tick'Events are shared and read-only.

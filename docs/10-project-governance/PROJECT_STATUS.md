@@ -21,10 +21,14 @@
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
 5. Supply vector, light and single-colour versions of the logo (GAP-001).
 6. Start legal advice on ticket money and data transfer (D-201, D-203), and have terms of service and a privacy notice written (GAP-040).
-7. Before P07: which fonts organizers may choose (D-236).
+7. Before P07: which fonts organizers may choose (D-236; a list is proposed in D-259).
 8. Development Prompt 006 is recorded with a proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md). To decide before Phase 05 starts: when attendee access and cleanup are built (D-158, recommended in P06), the attendee identity model, phone library, code figures, storage, onboarding, organizer types and address (D-159 to D-165), and the product questions D-237 to D-243. Paid services to choose: file storage (D-237) and an SMS provider (D-238). Legal review of attendee data retention (GAP-046).
 
 9. Development Prompt 007 is recorded with a proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md), to start after Phase 05. To decide before then: the event record and lifecycle (D-178 to D-187) and the product questions D-244 to D-255, chiefly whether the public event page and registration QR move from P07 into P06 (D-244), and what attendees must be told on postponement or cancellation (GAP-052).
+
+10. Development Prompt 008 is recorded with a proposed [Phase 07 plan](../07-development/PHASE_07_PLAN.md), to start after Phase 06. To decide before then: chiefly whether a structured design editor replaces the approved choices-only model of D-128 (D-256), and the renderer (D-266, a spike in P07-M1); also D-257 to D-269. Missing: original template artwork or a designer (GAP-053), rendering libraries and fonts to evaluate (GAP-054, GAP-055).
+
+11. Development Prompt 009 is recorded with a proposed [Phase 08 plan](../07-development/PHASE_08_PLAN.md), to start after Phase 07. To decide before then: attendee identity per event rather than per number (D-270, needed before P05-M7), bringing transfers, promotion codes, approvals, invitations and waitlists into P08 (D-271), the 10-minute hold and late-payment rule (D-272), and D-273 to D-286. Missing: tax guidance for ticket orders (GAP-056), an XLSX library (GAP-057), printers and phones for pass tests (GAP-059).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 
@@ -101,7 +105,7 @@ Most urgent: legal adviser, payment providers, vector logo files. See the [depen
 
 ## Pending work
 
-Phases 04 to 15, each awaiting its own approval.
+Phases 04 to 15, each awaiting its own approval. Plans are written for P04 (approved), P05 to P08 (proposed).
 
 ## Phase 00 acceptance
 

@@ -13,8 +13,8 @@
 | P04 | 005 | Platform owner console, global administration and SaaS governance | P03 | Planned; plan approved ([plan](PHASE_04_PLAN.md), P005, D-032) |
 | P05 | 006 | Organizer onboarding, workspace and attendee identity | P03, P04 | Planned; plan proposed ([plan](PHASE_05_PLAN.md), P006) |
 | P06 | 007 | Event Book, Event Studio, event lifecycle and publishing | P05 | Planned; plan proposed ([plan](PHASE_06_PLAN.md), P007) |
-| P07 | 008 | Event Design Studio, automated branding, promotional assets and templates; discovery | P06 | Planned. Name from P007 §70 O (D-244) |
-| P08 | 009 | Registration, ticketing and attendee management | P06, P07 | Planned |
+| P07 | 008 | Event Design Studio, automated branding, promotional assets and templates; discovery | P06 | Planned in the proposed [Phase 07 plan](PHASE_07_PLAN.md) (P008). Name from P007 §70 O (D-244) |
+| P08 | 009 | Registration, ticketing and attendee management | P06, P07 | Planned in the proposed [Phase 08 plan](PHASE_08_PLAN.md) (P009) |
 | P09 | 010 | Payment integrations and financial integrity | P08, D-201 | Planned |
 | P10 | 011 | Access control and scanner | P08 | Planned |
 | P11 | 012 | Event operations and communications | P08 | Planned |
@@ -112,21 +112,25 @@ Detailed in the proposed [Phase 06 plan](PHASE_06_PLAN.md) (P007).
 
 ## P07 Event Design Studio, promotional assets and discovery
 
-- **Objective:** attractive, findable events. Named after P007 §70 O.
-- **Scope:** page and artwork templates, banners generated from the event's data and then edited, promotional assets with the registration QR, organizer fonts (D-236), discovery and search, sharing previews. The event page and registration QR move to P06 if D-244 is approved.
-- **Exclusions:** checkout, free-form editor, promoted listings.
-- **Dependencies:** D-120, D-236, D-244; default artwork (GAP-003).
-- **Testing:** private event leakage, unsafe content, share previews, page weight on slow networks.
-- **Acceptance:** criteria in [PUBLIC_MARKETPLACE](../05-functional-modules/PUBLIC_MARKETPLACE.md) and [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md).
+Detailed in the proposed [Phase 07 plan](PHASE_07_PLAN.md) (P008).
+
+- **Objective:** organizers make professional promotional artwork for their events on their own, on a phone or a computer, from the event's own facts; and the public finds published events. Named after P007 §70 O.
+- **Scope:** Design Studio dashboard, template gallery and an original starter library, the structured design editor (D-256), event data binding with change detection, Quick Design and automatic drafts, brand kits and media library, the registration QR in designs, speakers and sponsors, posters, banners, social, invitations, countdowns and status designs, multi-format, approval and publication to the event page, background exports, share links, organizer templates, console template management, entitlements and attribution; discovery listings and search (D-257). The event page and registration QR move to P06 if D-244 is approved.
+- **Exclusions:** AI generation, video, posting to social accounts, a template marketplace, ticket and pass designs with credentials (P08), press-certified print output (D-267), promoted listings.
+- **Dependencies:** Phase 06; D-120, D-236 (answered by D-259), D-237 storage, D-244, D-256 to D-269; rendering libraries (GAP-054); fonts (GAP-055); original artwork (GAP-003, GAP-053).
+- **Testing:** P008 §73 to §77: editor, event integration against PostgreSQL, exports with QR decoding, entitlements, cross-workspace access, unsafe documents and uploads; private event leakage; page weight on slow networks.
+- **Acceptance:** P07-A1 to A15.
 
 ## P08 Registration, ticketing and attendee management
 
-- **Objective:** people register and receive secure passes.
-- **Scope:** forms, categories, holds, orders, free checkout, tickets, credentials, passes, attendee portal, Ticket Book, Attendee Book, exports.
-- **Exclusions:** paid checkout, transfers, promotion codes.
-- **Dependencies:** D-114, D-218, D-240 (replacing D-229); attendee identity from P05 and P06, with no sign-in of its own; legal input C-07 and C-11.
-- **Testing:** overselling under load, credential uniqueness, printed QR quality.
-- **Acceptance:** TKT-1 to TKT-6; a free registration works from link to pass.
+Detailed in the proposed [Phase 08 plan](PHASE_08_PLAN.md) (P009).
+
+- **Objective:** people register for a published event with a verified mobile number and receive a secure digital ticket and pass, without overselling; organizers run forms, categories, inventory, orders, attendees and tickets.
+- **Scope:** registration settings, form builder with conditional rules and versions, public registration, approvals and invitations, categories, sales windows, inventory pools and holds, waitlists, group bookings, orders with pricing snapshots, promotion codes, complimentary tickets, the issuance service, free tickets, paid orders up to pending payment, credentials and manual codes, ticket and pass artwork, delivery, attendee portal, resend, reissue, transfer, amendments, cancellations, Attendee Book, Ticket Book, organizer-assisted and bulk registration, reports, exports, payment and admission contracts. Transfers, promotion codes, approvals and invitations come forward from P11 and P15 if D-271 is approved.
+- **Exclusions:** live payments, settlement, refund execution, scanner and admission, offline scanning, reserved seating, resale, video conferencing, wallet passes. Paid events stay unpublished until P09 (D-254).
+- **Dependencies:** Phases 05 to 07; D-114, D-240 (replacing D-229), D-270 to D-286; an SMS provider (D-238); storage (D-237); legal input C-07 and C-11; tax guidance (GAP-056).
+- **Testing:** P009 §86 to §91: overselling under parallel load, idempotent issuance, credential secrecy, cross-tenant and cross-event access, cleanup, printed QR quality (GAP-059).
+- **Acceptance:** P08-A1 to A16, including TKT-1 to TKT-6; a free registration works from link to pass.
 
 ## P09 Payment integrations and financial integrity
 

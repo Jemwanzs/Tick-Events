@@ -24,7 +24,7 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | FR-EVT-002 | Creation is guided and saves automatically | MVP | P06 | IMG-06 |
 | FR-EVT-003 | Events can be free, paid or mixed | MVP | P06 | P001 §10 |
 | FR-EVT-004 | Events can be public or private | MVP | P06 | P001 §10 |
-| FR-EVT-005 | Events can be invitation-only or approval-based | Post-MVP | P11 | P001 §10 |
+| FR-EVT-005 | Events can be invitation-only or approval-based | Post-MVP; MVP proposed (D-271) | P11; P08 proposed (D-271) | P001 §10 |
 | FR-EVT-006 | Events can run over several days | MVP | P06 | P001 §10 |
 | FR-EVT-007 | Events can recur | Post-MVP | P15 | P001 §10 |
 | FR-EVT-008 | Events can be physical, virtual or hybrid | MVP | P06 | P001 §10 |
@@ -53,8 +53,22 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | FR-REG-001 | Registration forms support standard and custom fields | MVP | P08 | P001 §10 |
 | FR-REG-002 | Each published event has a stable public registration link | MVP | P07 | P001 §10 |
 | FR-REG-003 | The registration link has a downloadable QR code, distinct from admission QR codes | MVP | P07 | P001 §10 |
+| FR-REG-004 | Registration forms are versioned, and their conditional rules are declarative and checked by the backend | MVP | P08 | P009 §10, §13, §14 |
+| FR-REG-005 | Registration can require approval or an invitation | MVP | P08 | P009 §5, §20; D-271 |
+| FR-REG-006 | Organizers register attendees for them, one by one or by file, without skipping verification | MVP | P08 | P009 §36, §37 |
 | FR-DSN-001 | Organizers set event branding without changing platform identity | MVP | P07 | P001 §8 |
 | FR-DSN-002 | Organizers customize pass appearance without affecting ticket security | MVP | P08 | IMG-18 |
+| FR-DSN-003 | Organizers create, edit and save designs from templates on phones and computers, in a structured editor whose documents the backend checks | MVP | P07 | P008 §18, §19, §21 |
+| FR-DSN-004 | Designs take event and organizer facts from their records; custom values are explicit and never change the event | MVP | P07 | P008 §9, §10 |
+| FR-DSN-005 | A change to the event updates linked drafts and marks approved and published designs for review without changing them | MVP | P07 | P008 §11 |
+| FR-DSN-006 | Quick Design and automatic drafts work without a paid AI service and never publish | MVP | P07 | P008 §7, §8, §61 |
+| FR-DSN-007 | Templates are original or licensed, versioned, and managed in the console | MVP | P07 | P008 §12 to §16, §56, §57 |
+| FR-DSN-008 | Brand kits and a private media library with a licence record for each asset | MVP | P07 | P008 §27 to §31 |
+| FR-DSN-009 | PNG, JPEG, PDF and SVG exports are made in the background and match the editor | MVP | P07 | P008 §49 to §52 |
+| FR-DSN-010 | Designs keep immutable versions, can require approval, and publish to the event page with rollback | MVP | P07 | P008 §45 to §48 |
+| FR-DSN-011 | Share links show only approved rendered files and can expire and be revoked | MVP | P07 | P008 §53, §54 |
+| FR-DSN-012 | Only the registration QR appears in promotional work, and every exported QR decodes | MVP | P07 | P008 §32, §33 |
+| FR-DSN-013 | Design limits and attribution follow entitlements enforced by the backend | MVP | P07 | P008 §58 to §60 |
 | FR-MKT-001 | The public can discover and search public events | MVP | P07 | P001 §6 |
 | FR-MKT-002 | Private events never appear in listings, search or sitemaps | MVP | P07 | P001 §10 |
 | FR-TKT-001 | Organizers define category name, price, currency, quantity, description, benefits, availability and visual identifier | MVP | P08 | P001 §10 |
@@ -62,7 +76,16 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | FR-TKT-003 | Sales never exceed capacity, including under concurrent purchase | MVP | P08 | IMG-08; concurrency Proposed |
 | FR-TKT-004 | One order can hold several tickets for different attendees | MVP | P08 | P001 §10 |
 | FR-TKT-005 | Orders, payments, tickets, attendees and admissions are separate records | MVP | P08 | P001 §10 |
-| FR-TKT-006 | Tickets can be transferred with history | Post-MVP | P15 | IMG-14 |
+| FR-TKT-006 | Tickets can be transferred with history | Post-MVP; MVP proposed (D-271) | P15; P08 proposed (D-271) | IMG-14 |
+| FR-TKT-007 | Categories have sales windows, visibility rules and shared or separate inventory pools | MVP | P08 | P009 §23 to §26 |
+| FR-TKT-008 | Holds expire by the server's clock and are released by the worker | MVP | P08 | P009 §27, §28 |
+| FR-TKT-009 | Waitlists offer returned stock in order and guarantee nothing | MVP | P08 | P009 §30; D-271 |
+| FR-TKT-010 | Group bookings with named or bearer ticket holders | MVP | P08 | P009 §31, §32 |
+| FR-TKT-011 | Promotion codes with limits, redeemed once and released with expired orders | MVP | P08 | P009 §44; D-271 |
+| FR-TKT-012 | Complimentary tickets need permission and a reason, and use capacity | MVP | P08 | P009 §45 |
+| FR-TKT-013 | One service issues tickets, exactly once per eligible unit | MVP | P08 | P009 §46 to §48 |
+| FR-TKT-014 | Resend, reissue, amendment and cancellation follow their rules and keep history | MVP | P08 | P009 §59, §61 to §63 |
+| FR-TKT-015 | Each ticket has a private admission credential with no personal data, and explicit entitlements | MVP | P08 | P009 §49, §50, §52, §67 |
 | FR-PAS-001 | A pass is generated after registration and any payment verification | MVP | P08 | P001 §10 |
 | FR-PAS-002 | The default pass uses the CR80 proportions, 85.60 × 53.98 mm | MVP | P08 | P001 §10 |
 | FR-PAS-003 | Fields shown on the pass are configurable; mobile number is masked by default | MVP | P08 | P001 §10 |
@@ -71,6 +94,8 @@ IDs are permanent. Withdrawn requirements are marked, not deleted or renumbered.
 | FR-ATT-002 | Attendees sign in to one event with a mobile number and a one-time code; no password, email or permanent account | MVP | P05, P06 | P006 §24 to §27 |
 | FR-ATT-003 | One mobile number can take part in any number of events at once | MVP | P06 | P006 §28, §30 |
 | FR-ATT-004 | Completing an event ends its attendee access, and deletes temporary identities that no other event needs | MVP | P06 | P006 §35 to §37 |
+| FR-ATT-005 | The attendee event portal shows registration, order and tickets for that event only | MVP | P08 | P009 §58 |
+| FR-ATT-006 | The Attendee Book lists an event's attendees, masked by permission | MVP | P08 | P009 §33 to §35 |
 | FR-ACC-001 | Scanning uses a phone camera in the browser | MVP | P10 | IMG-09 |
 | FR-ACC-002 | Every scan returns one defined result and action | MVP | P10 | IMG-11 |
 | FR-ACC-003 | Gates are configurable and tickets can be restricted to them | MVP | P10 | P001 §10 |

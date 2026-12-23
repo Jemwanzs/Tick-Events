@@ -43,6 +43,12 @@ React, Vite, TypeScript, Rust, PostgreSQL, Git and GitHub, Railway. Do not subst
 - Event states change only through the lifecycle actions, never by sending a status. Completing an event is the only trigger for attendee cleanup, and it touches that event alone. See the [Phase 06 plan](docs/07-development/PHASE_06_PLAN.md).
 - Public answers carry published details only. A private or unpublished event answers like a missing one.
 
+**Designs** (P008)
+- A design reads event facts from the event record and never changes the event. The backend validates every design document. Only the registration QR goes into promotional work; admission credentials never enter a design, template, export or share link. Nothing is published or sent automatically. See the [Phase 07 plan](docs/07-development/PHASE_07_PLAN.md).
+
+**Tickets** (P009)
+- Stock changes only in one database transaction that cannot go below zero. A retried request never reserves or issues again. One service issues tickets, and only when every eligibility condition holds; paid tickets wait for verified payment. Credentials are random, contain no personal data, and never appear in logs, exports or messages. See the [Phase 08 plan](docs/07-development/PHASE_08_PLAN.md).
+
 **Interface**
 - Build from 320px upwards. Verify at the widths in the [responsive test matrix](docs/08-quality-assurance/RESPONSIVE_TEST_MATRIX.md), in light and dark modes.
 - Target WCAG 2.2 AA. Take colours from [design tokens](docs/03-brand-and-design/DESIGN_TOKENS.md), never hardcoded hex values.

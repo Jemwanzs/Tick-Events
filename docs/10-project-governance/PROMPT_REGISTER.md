@@ -1,6 +1,6 @@
 # Development prompt register
 
-**Status:** Current on 2026-12-21.
+**Status:** Current on 2026-12-24.
 
 Each main development prompt from the product owner gets the next sequential reference. Its sections are cited as P00n §n throughout the documents. Requirements taken from a prompt are in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md) and traced in [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md). Conflicts between prompts are settled in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).
 
@@ -14,6 +14,8 @@ Each main development prompt from the product owner gets the next sequential ref
 | P006 | Self-service organizer onboarding, business registration, attendee identity and workspace configuration | 2026-12-18 | P05 | Planned in the proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md), awaiting approval. Starts after Phase 04. [Full text](prompts/P006.md) |
 | P006A | Full-stack deployment audit and Railway verification | 2026-12-20 | Checkpoint inside P03 | Audit done. A private staging copy of the API and database was approved and made the same day (D-177). The message ended in the middle of §13 E. [Full text](prompts/P006A.md) |
 | P007 | Event Book, Event Studio, event lifecycle management and publishing engine | 2026-12-21 | P06 | Planned in the proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md), awaiting approval. Starts after Phase 05. [Full text](prompts/P007.md) |
+| P008 | Event Design Studio, automated branding, promotional assets and template management | 2026-12-24 | P07 | Planned in the proposed [Phase 07 plan](../07-development/PHASE_07_PLAN.md), awaiting approval. Starts after Phase 06. [Full text](prompts/P008.md) |
+| P009 | Dynamic registration forms, Attendee Book, ticket categories, ticket inventory, orders and digital ticketing engine | 2026-12-24 | P08 | Planned in the proposed [Phase 08 plan](../07-development/PHASE_08_PLAN.md), awaiting approval. Starts after Phase 07. [Full text](prompts/P009.md) |
 
 ## P003 section map
 
@@ -349,6 +351,142 @@ Existing documents are extended. A new one is written with its milestone, when t
 | ATTENDEE_IDENTITY_ARCHITECTURE, EVENT_SCOPED_ACCESS, ATTENDEE_ACCOUNT_CLEANUP, DATA_DELETION_MATRIX | [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md), as for [P006](#documents-named-in-p006) |
 | CROSS_MODULE_INTEGRATION | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md) and the plan's design rules |
 | DATABASE_SCHEMA, API_SPECIFICATION, BUG_REGISTER | As for [P004](#documents-named-in-p004); bugs in [BUG_REGISTER](../08-quality-assurance/BUG_REGISTER.md) |
+| The others | Under the same name |
+
+## P008 section map
+
+P008 describes Phase 07. It arrived on 2026-12-24, while the Phase 03 report awaited approval, and asks for every earlier phase to be complete first (§2, §83). It is planned now in the proposed [PHASE_07_PLAN](../07-development/PHASE_07_PLAN.md) and built after the Phase 06 report is approved. Its last line, "Proceed with Phase 07", is read with that order: nothing of Phase 07 is built before then. Every row without another state is Planned.
+
+| § | Subject | Where it is handled | Note on 2026-12-24 |
+|---|---|---|---|
+| 1, 83 | Standing instructions | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged stack. A design rule is added to CLAUDE.md |
+| 2 | Review of earlier phases | [Plan](../07-development/PHASE_07_PLAN.md#where-the-earlier-phases-stand-p008-2), P07-M1 | Only tenant isolation and the stack exist; the rest comes from P04 to P06 |
+| 3 | Objective | [Plan](../07-development/PHASE_07_PLAN.md#objective) | – |
+| 4, 5, 6 | Module menu, dashboard, Event 360 | P07-M2, P07-M3 | Dashboard figures from real records only |
+| 7, 8 | Quick Design and automatic drafts | P07-M4, D-260 | No paid AI; drafts never published |
+| 9, 10, 11 | Event fields, linked and custom, change detection | P07-M4; [plan](../07-development/PHASE_07_PLAN.md#the-design-document-d-256-p008-19) | Facts stay linked to the event by default |
+| 12, 13, 14 | Gallery, categories, styles | P07-M2 | Categories from D-245; styles in the console |
+| 15 | Starter library | P07-M2, D-258, GAP-053 | Original work only; the real count is reported |
+| 16, 17 | Formats and custom sizes | P07-M2, D-268 | Presets are console data |
+| 18, 21 | Editor layout and controls | P07-M3 | Bottom sheets on phones; every drag has buttons too |
+| 19 | Design document | P07-M3, D-256 | Replaces the choices-only model of D-128, if approved |
+| 20 | Rendering | P07-M1 spike, D-266, GAP-054 | One renderer for editor, preview and export |
+| 22 | Type | P07-M3, D-259, GAP-055 | Open-licence fonts served from our site |
+| 23 | Text fitting | P07-M3, P07-M5 | Required fields are never hidden |
+| 24, 25, 26 | Colour, backgrounds, images | P07-M3 | Artwork colours independent of the app's theme |
+| 27, 28 | Brand kits and precedence | P07-M2 | Default kit from P05 branding |
+| 29, 30, 31 | Media library, storage, licences | P07-M2, D-237, D-269, DEP-014 | Waits for storage; no SVG uploads |
+| 32, 33 | Registration QR | P07-M4 | Every export decoded; credentials never in designs |
+| 34, 35, 36 | Speakers, sponsors, logo layout | P07-M5, D-263 | Shared with the agenda (D-249) and P11 partners |
+| 37, 38, 39 | Invitations, countdowns, status designs | P07-M5 | Outdated designs marked after a lifecycle change |
+| 40, 41 | Multi-format and resize | P07-M4 | Copies, never stretched |
+| 42 | Multi-page | P07-M5, D-268 | Within limits |
+| 43, 44, 45 | Saving, undo, versions | P07-M3 | Conflicts shown, never overwritten |
+| 46, 47, 48 | Lifecycle, approval, publication | P07-M6, D-261 | One artwork reference kept by the event |
+| 49, 50, 51, 52 | Exports, print, jobs, history | P07-M7, D-267 | PostgreSQL queue; sRGB only |
+| 53, 54 | Sharing and share links | P07-M7, D-265 | No posting to social accounts claimed |
+| 55, 56, 57 | Organizer templates, console, versions | P07-M2, P07-M6 | Console of P04 |
+| 58, 59, 60 | Entitlements, attribution, usage | P07-M6, D-262, D-264 | Values with the plans in P12 |
+| 61 | AI later | Interface only | Nothing built or claimed |
+| 62 | Languages | Every milestone | Templates per language; right-to-left text |
+| 63 | Permissions | P07-M6; [plan](../07-development/PHASE_07_PLAN.md#permissions-p008-63) | Adapted to our naming |
+| 64 | Settings | P07-M6 | Platform rules win |
+| 65, 66 | Tables and API | [Plan](../07-development/PHASE_07_PLAN.md#data) | Fewer tables; exports use the job queue |
+| 67 | Other modules | [Plan](../07-development/PHASE_07_PLAN.md#design-rules) | Tickets and passes in P08 (D-278) |
+| 68 | Event completion | P07-M4 | No design deleted; no attendee data in designs |
+| 69 | Security | P07-M1 threat model, R-029, R-030 | – |
+| 70, 71 | Performance and phones | Every milestone | Editor loaded only where used |
+| 72 | Sequence | [Milestones](../07-development/PHASE_07_PLAN.md#milestones) | Eight parts plus discovery (D-257) |
+| 73 to 77 | Test scenarios and regression | P07-A1 to A14 | §74 against PostgreSQL |
+| 78 | Documents | [Below](#documents-named-in-p008) | – |
+| 79 | GitHub and Railway | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) | Address left out of the copy in this repository. `production` has the web app only (GAP-050) |
+| 80 | Scope boundaries | [Plan](../07-development/PHASE_07_PLAN.md#scope) | – |
+| 81 | Acceptance criteria | P07-A1 to A15 | – |
+| 82 | Completion report and Phase 08 plan | P07-M9 | Then work stops for approval of P08 |
+
+### Documents named in P008
+
+Existing documents are extended. A new one is written with its milestone, when there is something true to say in it.
+
+| P008 name | Here |
+|---|---|
+| PROMPT_008 | [prompts/P008.md](prompts/P008.md) |
+| DESIGN_STUDIO, DESIGN_EDITOR_ARCHITECTURE, DESIGN_DOCUMENT_SCHEMA, DESIGN_RENDERING_ENGINE, QUICK_DESIGN_ENGINE, AUTOMATIC_DESIGN_GENERATION, EVENT_DATA_BINDINGS, EVENT_BRANDING | [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md) and the [Phase 07 plan](../07-development/PHASE_07_PLAN.md), then ADRs in P07-M1 |
+| TEMPLATE_GALLERY, TEMPLATE_MANAGEMENT, TEMPLATE_VERSIONING, BRAND_KITS, MEDIA_LIBRARY | The plan, then [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md) |
+| ASSET_STORAGE_ARCHITECTURE, ASSET_LICENSING_POLICY | [SECURITY_ARCHITECTURE](../06-security-and-compliance/SECURITY_ARCHITECTURE.md#file-uploads) and [BRAND_ASSET_REGISTER](../03-brand-and-design/BRAND_ASSET_REGISTER.md) |
+| DESIGN_EXPORT_ENGINE, DESIGN_APPROVALS, DESIGN_PUBLICATION, DESIGN_VERSIONING, DESIGN_COMMERCIAL_ENTITLEMENTS, DESIGN_USAGE_METERING | The plan |
+| DESIGN_SECURITY, DESIGN_ACCESSIBILITY | [THREAT_MODEL](../06-security-and-compliance/THREAT_MODEL.md), [ACCESSIBILITY](../03-brand-and-design/ACCESSIBILITY.md) |
+| PUBLIC_REGISTRATION_QR | [PUBLIC_MARKETPLACE](../05-functional-modules/PUBLIC_MARKETPLACE.md) and [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md#two-kinds-of-qr-code) |
+| EVENT_SPEAKER_BRANDING, EVENT_SPONSOR_BRANDING | The plan |
+| CROSS_MODULE_INTEGRATION | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md) and the plan's design rules |
+| DATABASE_SCHEMA, API_SPECIFICATION, BUG_REGISTER | As for [P004](#documents-named-in-p004); bugs in [BUG_REGISTER](../08-quality-assurance/BUG_REGISTER.md) |
+| The others | Under the same name |
+
+## P009 section map
+
+P009 describes Phase 08. It arrived with P008 and asks for Phase 07 to be complete first (§2, §97). It is planned now in the proposed [PHASE_08_PLAN](../07-development/PHASE_08_PLAN.md) and built after the Phase 07 report is approved. Its last line, "Proceed with Phase 08", is read with that order. Every row without another state is Planned.
+
+| § | Subject | Where it is handled | Note on 2026-12-24 |
+|---|---|---|---|
+| 1, 97 | Standing instructions | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged stack. A ticket rule is added to CLAUDE.md |
+| 2 | Review of earlier phases | [Plan](../07-development/PHASE_08_PLAN.md#where-the-earlier-phases-stand-p009-2), P08-M1 | Nothing of P04 to P07 built yet |
+| 3, 4 | Objective and module layout | [Plan](../07-development/PHASE_08_PLAN.md#objective) | Event Book, Attendee Book, Ticket Book, Orders |
+| 5 | Registration settings | P08-M2 | Extends P06's settings |
+| 6, 7, 8 | Attendee identity, numbers, several events | P05, P08-M3, D-270, [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md) | Identity per tenant, event and number, if D-270 is approved |
+| 9 | Completion cleanup | P06 job; P08-M8 | Orders, tickets and audit kept |
+| 10 to 15 | Form builder, fields, default form, conditions, versions, templates | P08-M2, D-286 | Registry of field types; no organizer code |
+| 16, 17, 18 | Public page, entry channels, journey | P08-M3, GAP-058 | No embeddable widget in P08 |
+| 19, 20 | Registration states, approvals | P08-M3, D-271 | P04 approvals engine |
+| 21 to 24 | Categories, settings, sales windows, visibility | P08-M4 | Hidden answers like missing |
+| 25 to 29 | Inventory, capacity, holds, expiry, late payment | P08-M4, D-272 | Counters guarded by the database |
+| 30 | Waitlists | P08-M4, D-271, D-285 | – |
+| 31, 32 | Group bookings and holders | P08-M5, D-282 | – |
+| 33 to 37 | Attendee Book, register, Attendee 360, assisted and bulk registration | P08-M7, D-276, D-277 | CSV first |
+| 38 to 41 | Orders, references, lifecycle, Order 360 | P08-M5, D-274 | Payment states set only by P09 |
+| 42, 43 | Prices, currencies, fees, taxes | P08-M5, D-255, D-281, GAP-056 | No figures in code |
+| 44, 45 | Promotion codes, complimentary tickets | P08-M5, D-271 | – |
+| 46, 47, 48 | Issuance, free tickets, paid preparation | P08-M6 | No payment simulation in production |
+| 49 to 53 | Ticket identity, credential, two QR kinds, manual code, states | P08-M6, D-114, D-273, D-008 | – |
+| 54, 55, 56 | Ticket design, CR80 pass, pass options | P08-M6, D-278, D-279 | Design Studio renderer |
+| 57, 58 | Delivery and attendee portal | P08-M6, [ATTENDEE_PORTAL](../05-functional-modules/ATTENDEE_PORTAL.md), D-240 | No wallet passes claimed |
+| 59 to 63 | Resend, reissue, transfer, amendments, cancellations | P08-M7, D-271, D-284 | Refunds recorded as obligations for P09 |
+| 64, 65, 66 | Ticket Book, register, Ticket 360 | P08-M7 | Real figures only |
+| 67, 68 | Entitlements, virtual access | P08-M6, D-185 | Consumed in P10 |
+| 69 | Notifications | P08-M8 | P03 email engine; SMS when D-238 is decided |
+| 70 | Settings | P08-M8 | Platform rules win |
+| 71 | Console | P08-M8, D-280 | Totals; support access for details |
+| 72 | Entitlements | P08-M8 | Downgrades keep tickets |
+| 73 | Permissions | P08-M1 map, [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | Adapted to our naming |
+| 74 | Audit | P08-M8 | P03 audit, no secrets |
+| 75, 76, 77 | Tables, integrity, API | [Plan](../07-development/PHASE_08_PLAN.md#data) | Constraints carry the invariants |
+| 78, 79 | Payment and admission contracts | P08-M8; [plan](../07-development/PHASE_08_PLAN.md#contracts-for-later-phases-p009-78-79) | ADRs in P08-M1 |
+| 80 | Reports and exports | P08-M8, D-276 | Escaped against formula injection |
+| 81 | Privacy | P08-M8, [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md), C-07, C-11 | No compliance claimed |
+| 82 | Security | P08-M1 threat model, R-031, R-032, R-034 | – |
+| 83, 84 | Phones and performance | Every milestone | 150 KB budget for the public flow |
+| 85 | Sequence | [Milestones](../07-development/PHASE_08_PLAN.md#milestones) | Nine parts; checkpoint after P08-M6 (D-283) |
+| 86 to 91 | Test scenarios and regression | P08-A1 to A15 | Concurrency against PostgreSQL |
+| 92 | Documents | [Below](#documents-named-in-p009) | – |
+| 93 | GitHub and Railway | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) | Address left out of the copy in this repository |
+| 94 | Scope boundaries | [Plan](../07-development/PHASE_08_PLAN.md#scope) | – |
+| 95 | Acceptance criteria | P08-A1 to A16 | – |
+| 96 | Completion report and Phase 09 plan | P08-M9 | Then work stops for approval of P09 |
+
+### Documents named in P009
+
+| P009 name | Here |
+|---|---|
+| PROMPT_009 | [prompts/P009.md](prompts/P009.md) |
+| REGISTRATION_ENGINE, REGISTRATION_FORM_BUILDER, REGISTRATION_FORM_VERSIONING | The [Phase 08 plan](../07-development/PHASE_08_PLAN.md), then [TICKETING_ENGINE](../05-functional-modules/TICKETING_ENGINE.md) |
+| ATTENDEE_IDENTITY, ATTENDEE_RETENTION_POLICY, EVENT_COMPLETION_CLEANUP | [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md) and [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md) |
+| ATTENDEE_BOOK, ATTENDEE_360, TICKET_BOOK, TICKET_360 | [ORGANIZER_WORKSPACE](../05-functional-modules/ORGANIZER_WORKSPACE.md) and the plan |
+| TICKET_CATEGORY_MANAGEMENT, TICKET_INVENTORY, INVENTORY_CONCURRENCY, INVENTORY_RESERVATIONS, WAITLIST_MANAGEMENT, GROUP_BOOKING, ORDER_MANAGEMENT, ORDER_PRICING, PROMOTIONAL_CODES, COMPLIMENTARY_TICKETS, TICKET_ISSUANCE_ENGINE, TICKET_TRANSFER, TICKET_CANCELLATION | [TICKETING_ENGINE](../05-functional-modules/TICKETING_ENGINE.md) and the plan |
+| ADMISSION_CREDENTIAL_ARCHITECTURE, PUBLIC_VS_PRIVATE_QR, MANUAL_ADMISSION_CODE | [TICKETING_ENGINE](../05-functional-modules/TICKETING_ENGINE.md#admission-credentials) and [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md#two-kinds-of-qr-code) |
+| DIGITAL_TICKET_DESIGN, ATTENDEE_IDENTIFICATION_CARD | [TICKETING_ENGINE](../05-functional-modules/TICKETING_ENGINE.md#pass) and [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md) |
+| ATTENDEE_EVENT_PORTAL | [ATTENDEE_PORTAL](../05-functional-modules/ATTENDEE_PORTAL.md) |
+| PAYMENT_INTEGRATION_CONTRACT, ADMISSION_INTEGRATION_CONTRACT | [PAYMENT_INTEGRATIONS](../05-functional-modules/PAYMENT_INTEGRATIONS.md), [ACCESS_CONTROL](../05-functional-modules/ACCESS_CONTROL.md), then ADRs in P08-M1 |
+| CROSS_MODULE_INTEGRATION | [INTEGRATION_ARCHITECTURE](../04-architecture/INTEGRATION_ARCHITECTURE.md) |
+| DATABASE_SCHEMA, API_SPECIFICATION, BUG_REGISTER | As for [P004](#documents-named-in-p004) |
 | The others | Under the same name |
 
 ## P006A section map
