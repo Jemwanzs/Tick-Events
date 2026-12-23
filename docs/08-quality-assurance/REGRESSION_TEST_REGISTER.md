@@ -60,3 +60,4 @@ This lists behaviours that must never break. Once verified, each stays in the su
 | Found before merge, P03-M10: the migration applied on PostgreSQL 17.5 and not on the newer 17 in CI | No function is tied to the shape of a table (`database.rs`) | 2026-12-19 |
 | BUG-002 | Ids made at the same instant keep their order (`core/src/id.rs`) | 2026-12-20 |
 | Found on PR #38: WebKit audited a dialog halfway through its fade-in | Every accessibility check waits for fades to end (`checks.ts`) | 2026-12-21 |
+| Found in the P03-M8 isolation review (F-1): two endpoints naming a record had no test from another workspace | The test takes every endpoint that names a record from the table of all endpoints, and fails on one it cannot fill in (`workspaces.rs`, `ten_2_records_of_another_workspace_do_not_exist_here`) | 2026-12-23 |

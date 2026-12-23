@@ -496,11 +496,18 @@ async fn ten_2_records_of_another_workspace_do_not_exist_here() {
     let other = create(&team.site, &south, "South").await;
     let custom = team.custom_role("Desk", &[]).await;
     let membership = team.membership_of(&team.owner).await;
+    let (_, helper) = team.join("helper@example.test", &["support"]).await;
     let body = json!({ "email": "later@example.test", "roles": [] });
     let invited = team
         .call(&team.owner, Method::POST, "/invitations", Some(body))
         .await;
     let invitation = invited.body["id"].as_str().unwrap().to_owned();
+    let body = json!({ "membershipId": helper, "stay": true });
+    let offered = team
+        .call(&team.owner, Method::POST, "/ownership", Some(body))
+        .await;
+    assert_eq!(offered.status, StatusCode::CREATED, "{}", offered.body);
+    let offer = offered.body["id"].as_str().unwrap().to_owned();
     let before = team.audit().await.len();
 
     // South's owner asks at their own address for North's records.
@@ -510,37 +517,33 @@ async fn ten_2_records_of_another_workspace_do_not_exist_here() {
         let site = &team.site;
         async move { site.call(method, &path, &session, body).await }
     };
-    let change = json!({
-        "version": 1, "archived": true, "name": "Taken", "description": "", "permissions": []
-    });
-    let access = json!({ "version": 1, "roles": [], "permissions": [] });
-    let theirs = format!("/members/{membership}/access");
-    for (method, rest, body) in [
-        (Method::PUT, format!("/roles/{custom}"), Some(change)),
-        (Method::GET, theirs.clone(), None),
-        (Method::PUT, theirs, Some(access)),
-        (
-            Method::POST,
-            format!("/members/{membership}/suspend"),
-            Some(json!({})),
-        ),
-        (Method::POST, format!("/members/{membership}/restore"), None),
-        (
-            Method::POST,
-            format!("/members/{membership}/remove"),
-            Some(json!({})),
-        ),
-        (
-            Method::POST,
-            format!("/invitations/{invitation}/resend"),
-            None,
-        ),
-        (Method::DELETE, format!("/invitations/{invitation}"), None),
-        (Method::GET, "/members/not-an-id/access".to_owned(), None),
-        (Method::GET, "x".to_owned(), None),
-    ] {
-        let reply = ask(method.clone(), rest.clone(), body).await;
-        assert_eq!(reply.status, StatusCode::NOT_FOUND, "{method} {rest}");
+    // Every endpoint that names a record, so that a new one is never left out.
+    let mut checked = 0;
+    for (method, path, _) in ENDPOINTS {
+        let Some(rest) = path.strip_prefix(INSIDE) else {
+            continue;
+        };
+        if !rest.contains('{') {
+            continue;
+        }
+        let rest = rest
+            .replace("{roleId}", &custom)
+            .replace("{membershipId}", &membership)
+            .replace("{invitationId}", &invitation)
+            .replace("{offerId}", &offer);
+        assert!(
+            !rest.contains('{'),
+            "{method} {path} names a record this test lacks"
+        );
+        let verb: Method = method.to_uppercase().parse().unwrap();
+        let reply = ask(verb, rest, body_for(method, path)).await;
+        assert_eq!(reply.status, StatusCode::NOT_FOUND, "{method} {path}");
+        checked += 1;
+    }
+    assert!(checked >= 11, "only {checked} endpoints name a record");
+    for rest in ["/members/not-an-id/access", "x"] {
+        let reply = ask(Method::GET, rest.to_owned(), None).await;
+        assert_eq!(reply.status, StatusCode::NOT_FOUND, "{rest}");
     }
     // And cannot give North's role to their own member.
     let own = ask(Method::GET, String::new(), None).await;

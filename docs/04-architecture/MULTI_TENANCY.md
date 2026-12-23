@@ -94,9 +94,9 @@ The active tenant is never taken from a header alone. The address names a worksp
 
 | Prepared | Not implemented |
 |---|---|
-| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles, the audit trail and jobs, under forced policies. Confirmed access through `TenantTx`. TEN-1 to TEN-7 pass, TEN-2 for each of the sixteen endpoints inside a workspace | Platform and public roles |
+| Separate logins; the application refuses a privileged one. Users, tenants, memberships, their roles, the audit trail and jobs, under forced policies. Confirmed access through `TenantTx`. TEN-1 to TEN-7 pass. TEN-2 covers all 27 endpoints inside a workspace: outsiders get "not found" at each, and another workspace gets "not found" for each of the 11 that name a record, taken from the table of all endpoints | Platform and public roles |
 
-Isolation is not complete until every endpoint passes TEN-2 and the independent review in P03-M8 is done.
+Isolation is not complete until every endpoint passes TEN-2 and the [review](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md) of P03-M8 is signed off (D-033). An outside specialist reviews again before real customer data (GAP-033).
 
 ## Acceptance criteria
 
