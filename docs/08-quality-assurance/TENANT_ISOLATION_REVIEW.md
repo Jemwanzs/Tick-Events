@@ -1,6 +1,6 @@
 # Tenant isolation review
 
-**Status:** In review. Prepared in P03-M8 for criterion P03-A8. The platform owner is the reviewer of record (D-033). An outside specialist reviews again before real customer data is stored in `production` (GAP-033).
+**Status:** Approved 2026-12-24 by the platform owner as reviewer of record (D-034), with no findings beyond F-1 and F-2. Prepared in P03-M8 for criterion P03-A8 (D-033). An outside specialist reviews again before real customer data is stored in `production` (GAP-033).
 
 ## What is being reviewed
 
@@ -94,3 +94,5 @@ An outside specialist, who did not build Tick'Events, should look at these befor
 ## Sign-off
 
 The reviewer answers each item above, and writes "Approved" or lists the findings, in the pull request or in a message. The decision log records it, and P03-A8 is met for Phase 03.
+
+**Signed off:** the platform owner approved this review on 2026-12-24 (D-034).

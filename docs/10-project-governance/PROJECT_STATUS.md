@@ -7,16 +7,16 @@
 | Current phase | P03 Authentication, tenancy and security |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: all milestones built; [report](../07-development/PHASE_03_REPORT.md) awaiting approval |
 | Last completed milestone | P03-M11, the workspace screens: workspaces, people and invitations (#37), roles, member access and ownership (#40), and security, history and settings (#41), merged by 2026-12-23. Like the account screens, left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P03-M8: built. The tenant isolation review (#42, D-033) and the [Phase 03 report](../07-development/PHASE_03_REPORT.md) with screenshots are awaiting approval. Work has stopped until then |
+| Current milestone | P03-M8: built. The tenant isolation review is approved and merged (#42, D-034). The [Phase 03 report](../07-development/PHASE_03_REPORT.md) with screenshots (#43) is awaiting approval. Work on Phase 04 waits for it |
 | Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | `production` has only the web app. A private `staging` copy of the web app, API and database works on Railway since 2026-12-20 (D-177). Nothing has a public address, and the worker waits for email (GAP-050). `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: (1) review tenant isolation with the [review pack](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md) in #42 and reply "Approved" or with findings; (2) read the [Phase 03 report](../07-development/PHASE_03_REPORT.md) and approve it, or say what is missing. Phase 04 starts only after both. Still awaited: a domain and a Resend account** |
+| **Next action** | **Owner: read the [Phase 03 report](../07-development/PHASE_03_REPORT.md) in #43 and approve it, or say what is missing. Phase 04 starts only after that. Still awaited: a domain and a Resend account** |
 
 ## Decisions needed now
 
 1. Nothing blocks the next milestone. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
-2. Review tenant isolation for P03-A8 with the [pack](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md) (D-033), then approve the [Phase 03 report](../07-development/PHASE_03_REPORT.md) or list what is missing. Before real customer data in `production`, an outside specialist (GAP-033).
+2. Approve the [Phase 03 report](../07-development/PHASE_03_REPORT.md) (#43) or list what is missing. The isolation review is approved (D-034); before real customer data in `production`, an outside specialist still reviews (GAP-033).
 3. Before real email is sent: a domain (DEP-009), verified in your Resend account. Never send the Resend key in chat or commit it.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
 5. Supply vector, light and single-colour versions of the logo (GAP-001).

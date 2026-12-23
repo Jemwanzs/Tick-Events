@@ -8,10 +8,7 @@ Phase 03 gives Tick'Events its foundation of identity, workspaces and security. 
 
 All eleven milestones are built and merged (pull requests #20 to #41). P03-M8, this report, is the last.
 
-**The phase is not marked complete.** Two things remain:
-
-1. **P03-A8, the isolation review:** the [pack](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md) is ready, in pull request #42, and waits for your sign-off as reviewer (D-033).
-2. **Your approval** of this report.
+**The phase is not marked complete.** One thing remains: **your approval** of this report. You approved the [isolation review](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md) on 2026-12-24 (D-034), so every criterion is met.
 
 Nothing here is a business feature: no event, ticket, payment or scan exists (P004 §44). Nothing of it is on the live site. The account and workspace pages are absent from the normal build until the API is hosted (P03-A6), and the API, worker and database run only on a developer's computer, in CI and in a private `staging` copy (GAP-050).
 
@@ -26,7 +23,7 @@ Nothing here is a business feature: no event, ticket, payment or scan exists (P0
 | P03-A5 Nothing reveals whether an address has an account | Pass | `accounts.rs`, `nothing_shows_whether_an_address_has_an_account` |
 | P03-A6 The normal build shows no sign-in | Pass | `check:developer-text`; a browser test opens each address in the normal build |
 | P03-A7 First-load JavaScript within 150 KB | Pass | 123.2 KB (`check:size`) |
-| P03-A8 Independent review of isolation | **Waiting for your sign-off** | [TENANT_ISOLATION_REVIEW](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md), pull request #42. Two findings, both closed. An outside specialist before real customer data (GAP-033) |
+| P03-A8 Independent review of isolation | Pass | [TENANT_ISOLATION_REVIEW](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md), approved by you (D-034). Two findings, both closed. An outside specialist before real customer data (GAP-033) |
 | P03-A9 Invitations: right person, once, in time, sender still allowed | Pass | `people.rs` |
 | P03-A10 No granting above one's own, no change to protected roles, last owner stays | Pass | `workspaces.rs`, `governance.rs`, `people.rs` |
 | P03-A11 Platform rights only from a separate assignment | Pass | `staff.rs` |
@@ -163,12 +160,12 @@ Taken 2026-12-24 by `tests/e2e/evidence/phase-03.spec.ts`, in Chromium, with inv
 
 - **Created:** this report, [TENANT_ISOLATION_REVIEW](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md), ADRs 0005 to 0007, the [prompt texts](../10-project-governance/prompts/) P004 to P007, and the plans for Phases 04 to 06.
 - **Updated through the phase:** PHASE_03_PLAN, MULTI_TENANCY, SECURITY_ARCHITECTURE, ROLES_AND_PERMISSIONS, DATABASE_ARCHITECTURE, API references, SECURITY_TEST_PLAN, the regression and bug registers, CHANGELOG, PROJECT_STATUS and SESSION_HANDOVER.
-- **Decisions:** D-027 to D-033 recorded; D-129 to D-145 and D-155 to D-177 proposed and decided as listed in the [decision log](../10-project-governance/DECISION_LOG.md). D-155 and D-236 are still open.
+- **Decisions:** D-027 to D-034 recorded; D-129 to D-145 and D-155 to D-177 proposed and decided as listed in the [decision log](../10-project-governance/DECISION_LOG.md). D-155 and D-236 are still open.
 - **Traceability:** [REQUIREMENTS_TRACEABILITY](../10-project-governance/REQUIREMENTS_TRACEABILITY.md) and the [P004 section map](../10-project-governance/PROMPT_REGISTER.md#p004-section-map).
 
 ## L. Git and release
 
-- **Pull requests:** #20 to #23, #26, #27, #29 to #34, #36, #37, #39 to #41 merged into `main` for this phase, with #24, #25, #28, #35 and #38 for its documents. #42 (isolation review) and this report's pull request are open.
+- **Pull requests:** #20 to #23, #26, #27, #29 to #34, #36, #37, #39 to #41 merged into `main` for this phase, with #24, #25, #28, #35 and #38 for its documents. #42 (isolation review) is merged; this report's pull request, #43, is open.
 - **Pushed:** every branch, under the standing push policy (D-020). Only you merge.
 - **Deployed:** merging deploys the web service, which shows the under-development page; no sign-in page is in it. The API and database run in a private `staging` copy only (D-177). Nothing is in `production` beyond the web page.
 
@@ -176,7 +173,6 @@ Taken 2026-12-24 by `tests/e2e/evidence/phase-03.spec.ts`, in Chromium, with inv
 
 | Item | Kind | Needed by |
 |---|---|---|
-| Your sign-off of the isolation review (D-033) | Approval | This phase |
 | Outside isolation review (GAP-033) and penetration test (P13) | Security | Before real customer data |
 | Screen reader, real phone, real Safari (GAP-032) | Testing | First pilot |
 | BUG-003, WebKit on Windows | Defect | Open |

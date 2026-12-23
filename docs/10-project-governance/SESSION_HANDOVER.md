@@ -129,7 +129,9 @@ Newest session first. Replace details that are out of date; keep a short history
 - Full regression on 2026-12-24: 182 backend tests and 236 unit tests pass. A unit run straight after a long browser run timed out in 3 sign-in and security tests (10 to 14 seconds); they passed alone and in two more full runs. If it recurs on a quiet computer, look at those waits.
 - A Playwright `filter({ has })` locator is searched inside the outer one: start it from `page`, never from `main(page)`, or it matches nothing.
 
-**Next step:** wait. The owner signs off the isolation review (#42) and approves the Phase 03 report; then record both in the decision log, mark P03-A8 met, and only then start Phase 04 (P04-M1). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- The owner approved the isolation review and merged #42 (D-034); P03-A8 is met. #43 was merged with `main` after the squash: `main` equalled #42's branch, so this branch's files were kept. Check for leftover conflict markers after such a merge: one stayed in a file whose only difference was a final newline.
+
+**Next step:** wait for the owner to approve the Phase 03 report (#43); record it in the decision log, and only then start Phase 04 (P04-M1). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

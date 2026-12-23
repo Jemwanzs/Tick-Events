@@ -107,7 +107,7 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 42 | Regression | CI's five checks on every pull request | Running |
 | 43 | Documents | [Where each one lives](#documents-named-in-p004) | Existing documents are extended, not copied |
 | 44 | Scope boundaries | Amended plan | Same as our own exclusions |
-| 45 | Acceptance criteria | P03-A1 to A8, plus P03-A9 to A14 | [Report](../07-development/PHASE_03_REPORT.md#acceptance-criteria): all met except P03-A8, which waits for the owner's sign-off |
+| 45 | Acceptance criteria | P03-A1 to A8, plus P03-A9 to A14 | [Report](../07-development/PHASE_03_REPORT.md#acceptance-criteria): all met; P03-A8 by the owner's sign-off (D-034) |
 | 46 | Git and release | D-020 | Unchanged. One pull request for each milestone |
 | 47 | Completion report | [PHASE_03_REPORT](../07-development/PHASE_03_REPORT.md) | Awaiting approval; work stops until then |
 
