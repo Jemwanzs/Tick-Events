@@ -123,7 +123,7 @@ In order; each is one pull request from `main`, reviewed before the next.
 - **P03-A5** Nothing reveals whether an email address has an account.
 - **P03-A6** The normal build shows no sign-in until the API is hosted.
 - **P03-A7** First-load JavaScript stays within 150 KB.
-- **P03-A8** An independent review of the isolation design is complete.
+- **P03-A8** An independent review of the isolation design is complete. The platform owner reviews it from a guided [pack](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md) (D-033); an outside specialist reviews again before real customer data (GAP-033).
 
 ## Risks
 
