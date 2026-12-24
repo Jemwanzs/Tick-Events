@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { ApiProcess } from '../api-process.ts';
 import { Authenticator } from '../authenticator.ts';
-import { setStaffRoles } from '../database.ts';
+import { resetPlatformSetting, setStaffRoles } from '../database.ts';
 import { Mailbox } from '../mailbox.ts';
 import {
   button,
@@ -98,9 +98,9 @@ for (const [width, height] of [
       await expectSound(page);
 
       // A role that reads no history: no such item, and the page says why.
-      await setStaffRoles(email, ['finance_administrator']);
+      await setStaffRoles(email, ['support_administrator']);
       await page.goto('/console');
-      await expect(main(page).getByText('Finance administrator')).toBeVisible();
+      await expect(main(page).getByText('Support administrator')).toBeVisible();
       await expect(
         main(page).getByText(/Nothing in the console needs your roles yet/),
       ).toBeVisible();
@@ -116,6 +116,65 @@ for (const [width, height] of [
       await setStaffRoles(email, []);
       await page.goto('/console');
       await expect(heading(page, 'Page not found')).toBeVisible();
+    });
+
+    test(`an owner tightens a setting at once and asks before loosening it ${look}`, async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height });
+      await resetPlatformSetting('security.staff_idle_minutes', 30);
+      const email = newAddress();
+      await registerAndConfirm(page, mailbox, email);
+      const app = await turnOnTwoStep(page);
+      await setStaffRoles(email, ['platform_owner']);
+      await page.goto('/console/settings');
+      await signIn(page, email, FIRST);
+      await field(page, 'Code').fill(await app.code());
+      await button(page, 'Sign in').click();
+      await expect(heading(page, 'General settings')).toBeVisible();
+      await expectSound(page);
+
+      // Safer: a shorter time before sign-out applies at once, and the history says so.
+      await page.getByRole('link', { name: 'Change Sign-out after no use' }).click();
+      await expect(heading(page, 'Sign-out after no use')).toBeVisible();
+      await field(page, 'New value, in minutes').fill('25');
+      await field(page, 'Why').fill('Shorter sessions on shared desks');
+      await button(page, 'Save change').click();
+      await expect(page.getByText('Setting changed')).toBeVisible();
+      // Newest first; earlier runs of this test changed the same setting.
+      await expect(main(page).getByRole('listitem').first()).toContainText(
+        '30 minutes → 25 minutes',
+      );
+
+      // Looser: a longer time waits for approval, and the setting stays as it is.
+      await field(page, 'New value, in minutes').fill('40');
+      await field(page, 'Why').fill('Long reviews time out');
+      await button(page, 'Save change').click();
+      await expect(page.getByText(/Sent for approval/)).toBeVisible();
+      await expectSound(page);
+
+      const menu = await consoleMenu(page, width);
+      await menu.getByRole('link', { name: 'Approvals' }).click();
+      await expect(heading(page, 'Approvals')).toBeVisible();
+      await expectSound(page);
+      await main(page)
+        .getByRole('link', { name: 'Change Sign-out after no use from 25 minutes to 40 minutes' })
+        .click();
+      // Alone, the owner waits before approving it themselves, and is told so.
+      await expect(main(page).getByText(/Nobody else may approve your request yet/)).toBeVisible();
+      await expect(button(page, 'Approve')).toHaveCount(0);
+      await expectSound(page);
+
+      await button(page, 'Take back').click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Take back' }).click();
+      await expect(page.getByText('Request taken back')).toBeVisible();
+      await expect(main(page).getByText('Taken back')).toBeVisible();
+
+      await page.goto('/console/settings');
+      await expect(main(page).getByText('25 minutes')).toBeVisible();
+      await setStaffRoles(email, []);
     });
   }
 }

@@ -15,7 +15,7 @@
 
 | State | Names |
 |---|---|
-| In use | `tenant.settings.update`; `tenant.roles.read`, `.create`, `.update`, `.assign` (P03-M5); `tenant.members.read`, `.invite`, `.suspend` (restoring too), `.revoke`; `tenant.audit.read`; `tenant.security.read`, `.update` (P03-M9). For staff: `platform.audit.read` (P03-M10) |
+| In use | `tenant.settings.update`; `tenant.roles.read`, `.create`, `.update`, `.assign` (P03-M5); `tenant.members.read`, `.invite`, `.suspend` (restoring too), `.revoke`; `tenant.audit.read`; `tenant.security.read`, `.update` (P03-M9). For staff: `platform.audit.read` (P03-M10); `platform.approvals.review` and `platform.settings.manage` (P04-M2) |
 | Reserved for later phases | `tenant.settings.read`, `events.*` (named in the [Phase 06 plan](../07-development/PHASE_06_PLAN.md#teams-and-permissions-d-181-p007-33-55)), `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*`. For staff, the other `platform.*` names of P005 §41, in P04 |
 
 ## Default tenant roles
@@ -100,7 +100,7 @@ Platform roles and tenant roles never mix in one account; the database refuses i
 
 ### Platform permissions (D-287)
 
-The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Approved 2026-12-24 (D-036). Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Until then only `platform.audit.read` exists. "Second person" means the action is a request (ADR 0008).
+The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Approved 2026-12-24 (D-036). Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Built so far: `platform.audit.read`, `platform.approvals.review` and `platform.settings.manage` (P04-M2). Deciding on a request needs `platform.approvals.review` and also the permission of what the request would do. "Second person" means the action is a request (ADR 0008).
 
 Columns: O owner, Su super administrator, Op operations, Se security, F finance, Sp support, C compliance, A auditor.
 
@@ -109,8 +109,8 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.dashboard.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | M8 |
 | `platform.analytics.read` | ✓ | ✓ | | | ✓ | | | ✓ | M8 |
 | `platform.audit.read` (approved, D-176) | ✓ | | | ✓ | | | | ✓ | Built |
-| `platform.approvals.review` | ✓ | ✓ | | ✓ | ✓ | | ✓ | | M2 |
-| `platform.settings.manage` | ✓ | ✓ | | | | | | | M2 |
+| `platform.approvals.review` | ✓ | ✓ | | ✓ | ✓ | | ✓ | | Built (M2) |
+| `platform.settings.manage` | ✓ | ✓ | | | | | | | Built (M2) |
 | `platform.staff.read` | ✓ | ✓ | | ✓ | | | | ✓ | M2 |
 | `platform.staff.manage` (owners: second person) | ✓ | ✓ | | | | | | | M2 |
 | `platform.tenants.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | M3 |

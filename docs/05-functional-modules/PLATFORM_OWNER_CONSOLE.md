@@ -1,6 +1,6 @@
 # Platform owner console (X05)
 
-**Status:** Being built in P04. The frame, home page and audit log exist since P04-M1 at `/console`, left out of the live site until the API is hosted (P03-A6). A separate console for authorized SyncScore administrators is Approved (P001 §10). Details are in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md). Built in P04; extended in P05, P06, P09, P11, P12 and P13.
+**Status:** Being built in P04. The frame, home page and audit log exist since P04-M1 at `/console`; approvals by a second person and the four platform settings (D-189) since P04-M2 part 1; left out of the live site until the API is hosted (P03-A6). A separate console for authorized SyncScore administrators is Approved (P001 §10). Details are in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md). Built in P04; extended in P05, P06, P09, P11, P12 and P13.
 
 ## Purpose
 

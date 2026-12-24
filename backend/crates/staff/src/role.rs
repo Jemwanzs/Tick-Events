@@ -39,12 +39,24 @@ impl Role {
         }
     }
 
+    /// The approved map (D-287), one permission at a time as routes check them.
     pub fn allows(self, permission: Permission) -> bool {
         match permission {
             Permission::AuditRead => matches!(
                 self,
                 Self::PlatformOwner | Self::SecurityAdministrator | Self::PlatformAuditor
             ),
+            Permission::ApprovalsReview => matches!(
+                self,
+                Self::PlatformOwner
+                    | Self::SuperAdministrator
+                    | Self::SecurityAdministrator
+                    | Self::FinanceAdministrator
+                    | Self::ComplianceAdministrator
+            ),
+            Permission::SettingsManage => {
+                matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
+            }
         }
     }
 }
@@ -54,14 +66,19 @@ impl Role {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Permission {
     AuditRead,
+    /// Deciding on requests, together with the permission of what they would do.
+    ApprovalsReview,
+    SettingsManage,
 }
 
 impl Permission {
-    pub const ALL: [Self; 1] = [Self::AuditRead];
+    pub const ALL: [Self; 3] = [Self::AuditRead, Self::ApprovalsReview, Self::SettingsManage];
 
     pub fn name(self) -> &'static str {
         match self {
             Self::AuditRead => "platform.audit.read",
+            Self::ApprovalsReview => "platform.approvals.review",
+            Self::SettingsManage => "platform.settings.manage",
         }
     }
 }

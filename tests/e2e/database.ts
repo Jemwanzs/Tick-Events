@@ -77,3 +77,27 @@ export async function setStaffRoles(email: string, roles: readonly string[]): Pr
     await admin.query('COMMIT');
   });
 }
+
+/**
+ * Puts a platform setting back to a known value and lets any request still open for it
+ * expire, so that each test starts from the same place. Only in the database made for
+ * this run of the tests.
+ */
+export async function resetPlatformSetting(key: string, value: number): Promise<void> {
+  await asAdmin(async (admin) => {
+    const { rows } = await admin.query<{ id: string }>(
+      `UPDATE platform_settings SET value = to_jsonb($2::int), version = version + 1
+       WHERE key = $1 RETURNING id`,
+      [key, value],
+    );
+    const id = rows[0]?.id;
+    if (!id) throw new Error('No such setting');
+    await admin.query(
+      `UPDATE approval_requests SET wait_until = now() - interval '2 seconds',
+         expires_at = now() - interval '1 second'
+       WHERE target_kind = 'setting' AND target_id = $1
+         AND status IN ('pending', 'returned', 'approved')`,
+      [id],
+    );
+  });
+}

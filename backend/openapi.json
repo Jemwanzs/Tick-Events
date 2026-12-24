@@ -1258,6 +1258,638 @@
         }
       }
     },
+    "/api/v1/staff/approvals": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Requests for approval, newest first, 50 at a time. Reviewers see every request,\nanyone else on the staff their own.",
+        "operationId": "approvals",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "`open` (the default) or `closed`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "open"
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last request already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequests"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/approvals/{id}": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "One request, with its history.",
+        "operationId": "approval",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/approvals/{id}/approve": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Approves a request. Someone else than the person who asked, with\n`platform.approvals.review` and the right the request needs; with nobody else who\ncould, the person who asked after the wait (D-148). Needs a confirmed identity.\nChanges nothing yet: see `carry-out`.",
+        "operationId": "approve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalNote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/approvals/{id}/cancel": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "The person who asked takes their request back. Final.",
+        "operationId": "cancel_approval",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/approvals/{id}/carry-out": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Makes the approved change, once, after checking again that the caller may make it\nand that its target has not changed. A changed target fails the request. The person\nwho asked or who approved, with a confirmed identity.",
+        "operationId": "carry_out_approval",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/approvals/{id}/reject": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Refuses a request, with a note for the person who asked. Final.",
+        "operationId": "reject",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalNote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/approvals/{id}/resubmit": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "The person who asked sends a returned request again, changed. It waits from the\nstart. Needs a confirmed identity.",
+        "operationId": "resubmit_approval",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalResubmit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/approvals/{id}/return": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Sends a request back to the person who asked, with a note, to change and resubmit.",
+        "operationId": "return_approval",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalNote"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/audit": {
       "get": {
         "tags": [
@@ -1266,6 +1898,225 @@
         "summary": "What was done to the platform, newest first, 50 at a time. Only for staff with\n`platform.audit.read`.",
         "operationId": "platform_audit",
         "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last record already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/settings": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "The platform settings, with their limits. Only for staff with\n`platform.settings.manage`.",
+        "operationId": "platform_settings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/settings/{key}": {
+      "put": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Changes a setting. A change that makes the platform safer applies at once; one that\nloosens a rule becomes a request for someone else to approve. Needs a confirmed\nidentity.",
+        "operationId": "change_setting",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "security.staff_idle_minutes"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/settings/{key}/history": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Every change to one setting, newest first, 50 at a time.",
+        "operationId": "setting_history",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "security.staff_idle_minutes"
+          },
           {
             "name": "before",
             "in": "query",
@@ -3732,6 +4583,207 @@
           }
         }
       },
+      "ApprovalNote": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required to reject or return a request."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ApprovalRequest": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "targetKind",
+          "targetId",
+          "change",
+          "reason",
+          "mine",
+          "status",
+          "noSecondPerson",
+          "singleApprover",
+          "waitUntil",
+          "expiresAt",
+          "createdAt",
+          "updatedAt",
+          "allowed",
+          "steps"
+        ],
+        "properties": {
+          "allowed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the reader may do now: `approve`, `reject`, `return`, `cancel`, `resubmit`,\n`carry_out`. Each is checked again when taken.",
+            "example": [
+              "approve",
+              "reject",
+              "return"
+            ]
+          },
+          "change": {
+            "type": "object",
+            "description": "What it changes, with the value before. For `setting.change`: `key`, `from`, `to`."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decidedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "example": "setting.change"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Whether the reader asked for it."
+          },
+          "noSecondPerson": {
+            "type": "boolean",
+            "description": "Nobody else could approve it, so the person who asked did (D-148)."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "singleApprover": {
+            "type": "boolean",
+            "description": "Nobody but the person who asked may approve it now."
+          },
+          "status": {
+            "type": "string",
+            "description": "`pending`, `returned`, `approved`, `rejected`, `cancelled`, `expired`,\n`carried_out` or `failed`.",
+            "example": "pending"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalStep"
+            },
+            "description": "Its history, oldest first. Empty in lists."
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetKind": {
+            "type": "string",
+            "example": "setting"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "waitUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Before this, the person who asked may not approve it themselves."
+          }
+        }
+      },
+      "ApprovalRequests": {
+        "type": "object",
+        "required": [
+          "items",
+          "more"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApprovalRequest"
+            }
+          },
+          "more": {
+            "type": "boolean",
+            "description": "Whether there may be more. Ask again with the last `id` as `before`."
+          }
+        }
+      },
+      "ApprovalResubmit": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The new value. For `setting.change`, the setting's new value."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ApprovalStep": {
+        "type": "object",
+        "required": [
+          "action",
+          "occurredAt"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "`requested`, `approved`, `rejected`, `returned`, `resubmitted`, `cancelled`,\n`expired`, `carried_out` or `failed`.",
+            "example": "requested"
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Absent when it ran out of time."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "AuditPerson": {
         "type": "object",
         "required": [
@@ -4618,7 +5670,7 @@
               "string",
               "null"
             ],
-            "description": "The staff member it was about, if it was about one."
+            "description": "The staff member it was about, or the key of the setting."
           }
         }
       },
@@ -4638,6 +5690,90 @@
           "more": {
             "type": "boolean",
             "description": "Whether there may be more. Ask again with the last `id` as `before`."
+          }
+        }
+      },
+      "PlatformSetting": {
+        "type": "object",
+        "required": [
+          "key",
+          "value",
+          "version",
+          "unit",
+          "min",
+          "max",
+          "updatedAt"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "security.staff_idle_minutes"
+          },
+          "loosensWhen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Which way makes the platform less safe, so that a change that way waits for\nsomeone else's approval: `higher` or `lower`. Absent when neither does.",
+            "example": "higher"
+          },
+          "max": {
+            "type": "integer",
+            "format": "int64",
+            "example": 60
+          },
+          "min": {
+            "type": "integer",
+            "format": "int64",
+            "example": 5
+          },
+          "openRequest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The request to change it that is still open."
+          },
+          "unit": {
+            "type": "string",
+            "description": "`minutes`, `hours` or `days`.",
+            "example": "minutes"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who changed it last. Absent while it has its first value."
+          },
+          "value": {
+            "type": "integer",
+            "format": "int64",
+            "example": 30
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Send it back with a change."
+          }
+        }
+      },
+      "PlatformSettings": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlatformSetting"
+            }
           }
         }
       },
@@ -4997,6 +6133,53 @@
             "items": {
               "$ref": "#/components/schemas/Session"
             }
+          }
+        }
+      },
+      "SettingChange": {
+        "type": "object",
+        "required": [
+          "version",
+          "value"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in platform history, and shown to whoever decides on a request.",
+            "example": "Staff asked for longer sessions during the launch"
+          },
+          "value": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The version that was read."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SettingOutcome": {
+        "type": "object",
+        "required": [
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "description": "`changed`, or `requested` when the change waits for approval.",
+            "example": "requested"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         }
       },

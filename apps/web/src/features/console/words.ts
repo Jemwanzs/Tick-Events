@@ -1,0 +1,72 @@
+import { knownText, tc } from '../../shared/i18n/console';
+import type { StatusTone } from '../../shared/ui/status-badge';
+import type { ApprovalRequest, PlatformSetting } from './queries';
+
+/** A number of minutes, hours or days. A newer API may count in another unit. */
+export function amount(unit: string, count: number): string {
+  return knownText(`console.unit.${unit}`, { count }) ?? String(count);
+}
+
+/** Minutes, hours or days, as a word. */
+export function unitName(unit: string): string {
+  return knownText(`console.unitName.${unit}`) ?? unit;
+}
+
+/** What a setting is called. */
+export function settingName(key: string): string {
+  return knownText(`console.setting.${key}`) ?? tc('console.setting.other');
+}
+
+export function settingHint(key: string): string | undefined {
+  return knownText(`console.setting.${key}.hint`);
+}
+
+/** Which group of the settings page a setting belongs to. */
+export function settingGroup(setting: PlatformSetting): 'security' | 'approvals' {
+  return setting.key.startsWith('approvals.') ? 'approvals' : 'security';
+}
+
+/** The unit of each setting, for a request that names only its key. */
+export function settingUnit(key: string): string | undefined {
+  if (key.endsWith('_minutes')) return 'minutes';
+  if (key.endsWith('_hours')) return 'hours';
+  if (key.endsWith('_days')) return 'days';
+  return undefined;
+}
+
+function counted(key: string, value: unknown): string {
+  const unit = settingUnit(key);
+  return typeof value === 'number' && unit ? amount(unit, value) : String(value);
+}
+
+/** What a request would do, in a sentence. */
+export function requestText({ kind, change }: Pick<ApprovalRequest, 'kind' | 'change'>): string {
+  const { key, from, to } = change as { key?: unknown; from?: unknown; to?: unknown };
+  if (kind === 'setting.change' && typeof key === 'string') {
+    return tc('console.approval.kind.setting.change', {
+      setting: settingName(key),
+      from: counted(key, from),
+      to: counted(key, to),
+    });
+  }
+  return tc('console.approval.kind.other');
+}
+
+export function statusName(status: string): string {
+  return knownText(`console.approval.status.${status}`) ?? tc('console.approval.status.other');
+}
+
+const tones: Record<string, StatusTone> = {
+  pending: 'info',
+  returned: 'warning',
+  approved: 'info',
+  carried_out: 'success',
+  rejected: 'error',
+  failed: 'error',
+  cancelled: 'neutral',
+  expired: 'neutral',
+};
+
+export function statusTone(status: string): StatusTone {
+  return tones[status] ?? 'neutral';
+}

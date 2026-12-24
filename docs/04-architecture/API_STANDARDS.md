@@ -43,9 +43,9 @@ Use the RFC 9457 problem format:
 | Status | Use |
 |---|---|
 | 400 / 422 | Malformed / fails validation |
-| 401 / 403 | Not signed in, wrong credentials, or a code needed too (`SECOND_STEP_NEEDED`) / not permitted in own tenant, asked for by another site, or identity not confirmed lately (`NOT_CONFIRMED`) |
+| 401 / 403 | Not signed in, wrong credentials, or a code needed too (`SECOND_STEP_NEEDED`) / not permitted in own tenant, asked for by another site, or identity not confirmed lately (`NOT_CONFIRMED`), or deciding on one's own request (`OWN_REQUEST`) |
 | 404 | Missing, or belongs to another tenant |
-| 409 | Conflict, stale version (`STALE_VERSION`), an archived workspace, or idempotency key reused with different content |
+| 409 | Conflict, stale version (`STALE_VERSION`), an archived workspace, or idempotency key reused with different content. For approvals: a request already open for the same thing (`REQUEST_OPEN`), a request in the wrong state (`WRONG_REQUEST_STATE`) or past its time (`REQUEST_EXPIRED`), the single-approver wait not over (`STILL_WAITING`), or a target changed since the request (`TARGET_CHANGED`) |
 | 429 | Rate limited, with `Retry-After` |
 | 5xx | Server fault, with request ID |
 

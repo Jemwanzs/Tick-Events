@@ -185,6 +185,34 @@ const accountArea: RouteObject[] = __ACCOUNTS__
               return { Component: page.AuditPage };
             },
           },
+          {
+            path: 'approvals',
+            lazy: async () => {
+              const page = await import('../features/console/approvals-page');
+              return { Component: page.ApprovalsPage };
+            },
+          },
+          {
+            path: 'approvals/:id',
+            lazy: async () => {
+              const page = await import('../features/console/approval-page');
+              return { Component: page.ApprovalPage };
+            },
+          },
+          {
+            path: 'settings',
+            lazy: async () => {
+              const page = await import('../features/console/settings-page');
+              return { Component: page.SettingsPage };
+            },
+          },
+          {
+            path: 'settings/:key',
+            lazy: async () => {
+              const page = await import('../features/console/setting-page');
+              return { Component: page.SettingPage };
+            },
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

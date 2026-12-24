@@ -4,6 +4,9 @@ import { ApiError, apiGet, type ApiBody } from '../../shared/api/client';
 
 export type StaffAccess = ApiBody<'/api/v1/staff/access'>;
 export type PlatformRecord = ApiBody<'/api/v1/staff/audit'>['items'][number];
+export type PlatformSetting = ApiBody<'/api/v1/staff/settings'>['items'][number];
+export type ApprovalRequest = ApiBody<'/api/v1/staff/approvals/{id}'>;
+export type Listing = 'open' | 'closed';
 
 /** What is kept about the console carries the person's id, so nobody else is shown it. */
 export function consoleKey(person: string) {
@@ -39,6 +42,55 @@ export function platformHistoryQuery(person: string) {
       apiGet('/api/v1/staff/audit', hasItems, signal, { before: pageParam }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: ({ items, more }) => (more ? items.at(-1)?.id : undefined),
+    retry,
+  });
+}
+
+export function settingsQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'settings'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/settings', hasItems, signal),
+    retry,
+  });
+}
+
+export function settingHistoryQuery(person: string, key: string) {
+  return infiniteQueryOptions({
+    queryKey: [...consoleKey(person), 'settings', key, 'history'],
+    queryFn: ({ signal, pageParam }) =>
+      apiGet(['/api/v1/staff/settings/{key}/history', key], hasItems, signal, {
+        before: pageParam,
+      }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: ({ items, more }) => (more ? items.at(-1)?.id : undefined),
+    retry,
+  });
+}
+
+/** Every list and request together, so that one change refreshes them all. */
+export function approvalsKey(person: string) {
+  return [...consoleKey(person), 'approvals'] as const;
+}
+
+export function approvalsQuery(person: string, status: Listing) {
+  return infiniteQueryOptions({
+    queryKey: [...approvalsKey(person), 'list', status],
+    queryFn: ({ signal, pageParam }) =>
+      apiGet('/api/v1/staff/approvals', hasItems, signal, { status, before: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: ({ items, more }) => (more ? items.at(-1)?.id : undefined),
+    retry,
+  });
+}
+
+function isRequest(body: Partial<ApprovalRequest>): boolean {
+  return typeof body.id === 'string' && Array.isArray(body.allowed) && Array.isArray(body.steps);
+}
+
+export function approvalQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...approvalsKey(person), 'one', id],
+    queryFn: ({ signal }) => apiGet(['/api/v1/staff/approvals/{id}', id], isRequest, signal),
     retry,
   });
 }

@@ -38,7 +38,16 @@ Platform requests and workspace requests are kept apart: workspace requests carr
 
 ## How it will be checked
 
-Each approval scenario of P005 §44 is an integration test on real PostgreSQL in P04-M2: approving one's own request, two approvals at once, a right lost before execution, a changed target, an expired request, and the single-approver wait.
+Each approval scenario of P005 §44 is an integration test on real PostgreSQL in P04-M2 (`backend/crates/server/tests/integration/approvals.rs`): approving one's own request, two approvals at once, a right lost before execution, a changed target, an expired request, and the single-approver wait.
+
+## As built (P04-M2)
+
+- The engine is in the `staff` crate (`approval.rs`), with `approval_requests` and `approval_actions` under forced row-level security. The database itself refuses an approval by the requester unless the request records that no second person was available (`approval_requests_second_person`), and allows one open request per target.
+- The person who asked, or the one who approved, may carry it out; either needs the action's permission and a fresh confirmation of identity. If the target changed since the request, the request fails with `TARGET_CHANGED` and nothing is changed.
+- Expiry is lazy: a request past its time answers as expired, and is marked so at the next action on it. No job is needed.
+- Every active platform owner gets an email for each request, through the worker (`staff.email`).
+- Whether anyone else may approve is answered by one SECURITY DEFINER function, `staff_role_holders()` (D-190, needs the owner's security review).
+- The first kind is `setting.change` (D-189). Owner and role changes follow in the rest of P04-M2.
 
 ## Revisit when
 

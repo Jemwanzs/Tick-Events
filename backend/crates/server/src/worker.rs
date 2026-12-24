@@ -7,6 +7,7 @@ use tickevents_accounts::notice as account;
 use tickevents_core::clock::Clock;
 use tickevents_email::Mailer;
 use tickevents_jobs::Worker;
+use tickevents_staff::notice as staff;
 use tickevents_workspaces::notice as workspace;
 use tokio::{sync::watch, task::JoinSet};
 
@@ -25,6 +26,7 @@ pub fn jobs(pool: PgPool, clock: Arc<dyn Clock>, mailer: Mailer, web_origin: Web
         web_origin,
     });
     let for_workspaces = notices.clone();
+    let for_staff = notices.clone();
     Worker::new(pool, clock)
         .handle(account::KIND, move |job| {
             let notices = notices.clone();
@@ -33,6 +35,10 @@ pub fn jobs(pool: PgPool, clock: Arc<dyn Clock>, mailer: Mailer, web_origin: Web
         .handle(workspace::KIND, move |job| {
             let notices = for_workspaces.clone();
             async move { notices.send_for_workspace(job).await }
+        })
+        .handle(staff::KIND, move |job| {
+            let notices = for_staff.clone();
+            async move { notices.send_for_staff(job).await }
         })
 }
 

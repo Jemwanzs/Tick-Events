@@ -1,6 +1,6 @@
 //! Sessions. See `docs/adr/0006-server-side-sessions.md`.
 
-use sqlx::{PgPool, Postgres, Transaction};
+use sqlx::{PgConnection, PgPool, Postgres, Transaction};
 use tickevents_audit::{AccountEvent, Changes, record_for_account};
 use tickevents_core::id::UserId;
 use tickevents_tenancy::{LookupTx, UserTx};
@@ -16,12 +16,53 @@ use crate::{
 const IDLE: Duration = Duration::hours(12);
 pub const LONGEST: Duration = Duration::days(7);
 
-/// The same for staff.
-const STAFF_IDLE: Duration = Duration::minutes(30);
-const STAFF_LONGEST: Duration = Duration::hours(12);
+/// For staff, both are platform settings, in minutes and hours. The staff crate keeps
+/// them within their limits; the migration that made them holds the first values.
+pub const STAFF_IDLE_MINUTES: &str = "security.staff_idle_minutes";
+pub const STAFF_SESSION_HOURS: &str = "security.staff_session_hours";
 
-pub(crate) fn idle(staff: bool) -> Duration {
-    if staff { STAFF_IDLE } else { IDLE }
+/// How long one person's sessions last.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Limits {
+    pub staff: bool,
+    pub active: bool,
+    pub idle: Duration,
+    pub longest: Duration,
+}
+
+/// Read in the transaction that uses them, so that a change applies to the next request.
+pub(crate) async fn limits(
+    connection: &mut PgConnection,
+    user: UserId,
+) -> Result<Limits, sqlx::Error> {
+    let row = sqlx::query!(
+        r#"SELECT u.is_staff, u.status = 'active' AS "active!",
+                  (SELECT (value #>> '{}')::integer FROM platform_settings WHERE key = $2)
+                      AS "idle!",
+                  (SELECT (value #>> '{}')::integer FROM platform_settings WHERE key = $3)
+                      AS "longest!"
+             FROM users u WHERE u.id = $1"#,
+        user.0,
+        STAFF_IDLE_MINUTES,
+        STAFF_SESSION_HOURS,
+    )
+    .fetch_one(connection)
+    .await?;
+    Ok(if row.is_staff {
+        Limits {
+            staff: true,
+            active: row.active,
+            idle: Duration::minutes(row.idle.into()),
+            longest: Duration::hours(row.longest.into()),
+        }
+    } else {
+        Limits {
+            staff: false,
+            active: row.active,
+            idle: IDLE,
+            longest: LONGEST,
+        }
+    })
 }
 
 /// For this long after giving their password, and code, a person may make
@@ -104,13 +145,8 @@ impl Accounts {
 
         let user = UserId(row.user_id);
         let mut tx = tx.into_user(user).await?;
-        let staff = sqlx::query_scalar!(
-            "SELECT is_staff FROM users WHERE id = $1 AND status = 'active'",
-            user.0,
-        )
-        .fetch_optional(tx.connection())
-        .await?;
-        if staff.is_none_or(|staff| now - row.last_used_at >= idle(staff)) {
+        let limits = limits(tx.connection(), user).await?;
+        if !limits.active || now - row.last_used_at >= limits.idle {
             return Ok(None);
         }
         if now - row.last_used_at >= NOTED_EVERY {
@@ -139,7 +175,7 @@ impl Accounts {
     pub async fn sessions(&self, user: UserId) -> Result<Vec<Session>, AccountError> {
         let now = self.clock.now();
         let mut tx = UserTx::begin(&self.pool, user).await?;
-        let staff = self.is_staff(&mut tx).await?;
+        let idle = limits(tx.connection(), user).await?.idle;
         let sessions = sqlx::query_as!(
             Session,
             r#"SELECT s.id, s.device_id, d.name AS "device_name?", s.browser, s.system,
@@ -150,7 +186,7 @@ impl Accounts {
                 ORDER BY s.last_used_at DESC, s.id DESC"#,
             user.0,
             now,
-            now - idle(staff),
+            now - idle,
         )
         .fetch_all(tx.connection())
         .await?;
@@ -264,13 +300,12 @@ impl Accounts {
     ) -> Result<Opened, AccountError> {
         let now = self.clock.now();
         // Appointing someone ends their sessions, so this holds for each one they have.
-        let staff = self.is_staff(tx).await?;
-        let longest = if staff { STAFF_LONGEST } else { LONGEST };
+        let user = tx.user();
+        let limits = limits(tx.connection(), user).await?;
         // Staff do not stay signed in when they close the browser (D-173).
-        let persistent = start.stay && !staff;
+        let persistent = start.stay && !limits.staff;
         let device = self.recognize(tx, caller).await?;
         let secret = Secret::generate().map_err(|_| AccountError::Internal("random"))?;
-        let user = tx.user();
         sqlx::query!(
             "INSERT INTO sessions
                  (id, user_id, secret_hash, browser, system,
@@ -282,7 +317,7 @@ impl Accounts {
             caller.device.browser,
             caller.device.system,
             now,
-            now + longest,
+            now + limits.longest,
             device.id,
             persistent,
         )

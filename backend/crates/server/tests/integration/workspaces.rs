@@ -27,7 +27,7 @@ enum Access {
     /// A part in the offer that the address names.
     Offered,
     Needs(Permission),
-    /// Those who run Tick'Events itself. `staff.rs` tests the refusals.
+    /// Those who run Tick'Events itself. `staff.rs` and `approvals.rs` test the refusals.
     PlatformStaff,
 }
 
@@ -36,7 +36,7 @@ use Access::{Member, Needs, Offered, Owner, PlatformStaff, Public, SignedIn};
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 63] = [
+const ENDPOINTS: [(&str, &str, Access); 74] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -182,6 +182,29 @@ const ENDPOINTS: [(&str, &str, Access); 63] = [
     ("post", "/api/v1/invitations/accept", SignedIn),
     ("get", "/api/v1/staff/access", PlatformStaff),
     ("get", "/api/v1/staff/audit", PlatformStaff),
+    ("get", "/api/v1/staff/settings", PlatformStaff),
+    ("put", "/api/v1/staff/settings/{key}", PlatformStaff),
+    ("get", "/api/v1/staff/settings/{key}/history", PlatformStaff),
+    ("get", "/api/v1/staff/approvals", PlatformStaff),
+    ("get", "/api/v1/staff/approvals/{id}", PlatformStaff),
+    (
+        "post",
+        "/api/v1/staff/approvals/{id}/approve",
+        PlatformStaff,
+    ),
+    ("post", "/api/v1/staff/approvals/{id}/reject", PlatformStaff),
+    ("post", "/api/v1/staff/approvals/{id}/return", PlatformStaff),
+    ("post", "/api/v1/staff/approvals/{id}/cancel", PlatformStaff),
+    (
+        "post",
+        "/api/v1/staff/approvals/{id}/resubmit",
+        PlatformStaff,
+    ),
+    (
+        "post",
+        "/api/v1/staff/approvals/{id}/carry-out",
+        PlatformStaff,
+    ),
 ];
 
 /// A signed-in person.

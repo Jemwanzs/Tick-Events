@@ -346,6 +346,11 @@ impl StaffTx {
     pub fn connection(&mut self) -> &mut PgConnection {
         &mut self.tx
     }
+
+    /// Without this, nothing done in it is kept.
+    pub async fn commit(self) -> Result<(), sqlx::Error> {
+        self.tx.commit().await
+    }
 }
 
 /// A transaction for background work. It reaches what the person or workspace

@@ -59,6 +59,22 @@ pub enum ApiError {
     AlreadyMember,
     #[error("Someone else changed this in the meantime. Load it again")]
     Stale,
+    /// Another request to change the same thing is still open.
+    #[error("A request to change this is open already")]
+    RequestOpen,
+    /// Such as a second click on "approve".
+    #[error("The request cannot go from its state to that one")]
+    RequestState,
+    #[error("The request has expired. Start a new one")]
+    RequestExpired,
+    #[error("Someone else has to decide on your own request")]
+    OwnRequest,
+    /// Nobody else may approve it, and the wait of D-148 is not over.
+    #[error("Your own request has to wait before you may approve it yourself")]
+    StillWaiting,
+    /// The request has failed and cannot be carried out.
+    #[error("What the request would change has changed since. Start a new one")]
+    TargetChanged,
     #[error("This page may not make changes here")]
     OriginNotAllowed,
     /// Try again after this many seconds.
@@ -128,6 +144,12 @@ impl ApiError {
             Self::OtherAddress => (StatusCode::FORBIDDEN, "OTHER_ADDRESS"),
             Self::AlreadyMember => (StatusCode::CONFLICT, "ALREADY_MEMBER"),
             Self::Stale => (StatusCode::CONFLICT, "STALE_VERSION"),
+            Self::RequestOpen => (StatusCode::CONFLICT, "REQUEST_OPEN"),
+            Self::RequestState => (StatusCode::CONFLICT, "WRONG_REQUEST_STATE"),
+            Self::RequestExpired => (StatusCode::CONFLICT, "REQUEST_EXPIRED"),
+            Self::OwnRequest => (StatusCode::FORBIDDEN, "OWN_REQUEST"),
+            Self::StillWaiting => (StatusCode::CONFLICT, "STILL_WAITING"),
+            Self::TargetChanged => (StatusCode::CONFLICT, "TARGET_CHANGED"),
             Self::OriginNotAllowed => (StatusCode::FORBIDDEN, "ORIGIN_NOT_ALLOWED"),
             Self::TooManyAttempts(_) => (StatusCode::TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS"),
             Self::NotFound => (StatusCode::NOT_FOUND, "NOT_FOUND"),

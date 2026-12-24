@@ -142,7 +142,13 @@ Newest session first. Replace details that are out of date; keep a short history
 - Tests: all backend tests pass (126 integration tests and the unit tests of each crate); console unit tests and the new `console.spec.ts` (320 and 1280px, light and dark) pass in Chromium. Firefox and WebKit run only in CI. In the full unit run, 4 tests of earlier pages timed out on first page load. One of them fails the same way on `main` on this computer, so the cause is not this change; CI decides.
 - Every test person is called Amara, so platform history in a reused test database holds many records with that name. Assert on the newest one.
 
-**Next step:** P04-M2: the staff register, approvals by a second person and platform settings with history, on the approved permission map (D-287). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P04-M2 part 1 on `feat/p04-m2-approvals`, built on #45: migration 0012 (`platform_settings`, `approval_requests`, `approval_actions`, staff records in `platform_events`), the approval engine in `staff/src/approval.rs` ([ADR 0008, as built](../adr/0008-approvals-by-a-second-person.md#as-built-p04-m2)), four settings (D-189), `platform.approvals.review` and `platform.settings.manage`, eleven staff routes, an email to every owner per request (`staff.email`), and the console pages Approvals and General settings. Staff session limits are read from the settings at each request (`accounts::session::limits`).
+- The isolation guard in `tenancy.rs` now allows exactly one SECURITY DEFINER function, `staff_role_holders()`, matched by name, settings and body (D-190). Do not widen that exception; a new definer function needs its own decision.
+- `npm run db:migrate` fails while `.sqlx` lacks new queries, because it builds offline. Apply a new migration with sqlx-cli and `MIGRATION_DATABASE_URL`, then run `cargo sqlx prepare --workspace`.
+- Full regression on 2026-12-25: 134 backend integration tests, 266 unit tests and 244 browser tests (Chromium) pass.
+- Platform settings are shared by every test in a browser run. `resetPlatformSetting` in `tests/e2e/database.ts` puts one back at the start of a test; assert on the newest history entry.
+
+**Next step:** P04-M2 part 2: the staff register, invitations, role changes (owner and high-privilege changes as approval kinds) and access history. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

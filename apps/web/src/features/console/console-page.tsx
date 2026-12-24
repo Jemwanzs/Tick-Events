@@ -12,7 +12,7 @@ export function ConsolePage({
   children,
 }: {
   title: string;
-  lead?: string;
+  lead?: string | undefined;
   children: ReactNode;
 }): ReactNode {
   return (

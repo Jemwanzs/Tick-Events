@@ -9,7 +9,13 @@ import { AppShell } from '../../shared/layout/app-shell';
 import type { NavGroup } from '../../shared/layout/nav';
 import { NotFoundPage } from '../../shared/not-found-page';
 import { Page } from '../../shared/page';
-import { CircleUser, LayoutDashboard, ScrollText } from '../../shared/ui/icons';
+import {
+  CircleUser,
+  ClipboardList,
+  LayoutDashboard,
+  ScrollText,
+  Settings,
+} from '../../shared/ui/icons';
 import { SignedIn } from '../account/account-area';
 import { Waiting } from '../account/security/waiting';
 import { staffAccessQuery, type StaffAccess } from './queries';
@@ -47,6 +53,26 @@ function menu(): NavGroup[] {
           label: tc('console.menu.audit'),
           icon: ScrollText,
           permission: 'platform.audit.read',
+        },
+        {
+          id: 'X05.approvals',
+          to: `${consoleBase}/approvals`,
+          label: tc('console.menu.approvals'),
+          icon: ClipboardList,
+          permission: 'platform.approvals.review',
+        },
+      ],
+    },
+    {
+      id: 'platform',
+      label: tc('console.menu.platform'),
+      items: [
+        {
+          id: 'X05.configuration',
+          to: `${consoleBase}/settings`,
+          label: tc('console.menu.settings'),
+          icon: Settings,
+          permission: 'platform.settings.manage',
         },
       ],
     },
