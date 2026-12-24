@@ -983,6 +983,8 @@ main:focus {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   list-style: none;
+  /* Full width, also inside a .stack, which otherwise shrinks it to its content. */
+  justify-self: stretch;
 }
 
 .register-card {

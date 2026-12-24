@@ -76,6 +76,13 @@ for (const [width, height] of [
           has: page.getByRole('heading', { level: 3, name: 'Chrome on Android' }),
         });
       await expect(card).toBeVisible();
+      // The cards use the width of the page, as the cards above them do.
+      const list = await main(page)
+        .getByRole('list')
+        .filter({ has: page.getByRole('heading', { level: 3, name: 'Chrome on Android' }) })
+        .boundingBox();
+      const section = await main(page).getByRole('region', { name: 'Your browsers' }).boundingBox();
+      expect(list?.width).toBe(section?.width);
       await expectSound(page);
       await card.getByRole('button', { name: 'Rename Chrome on Android' }).click();
       const rename = page.getByRole('dialog', { name: 'Rename this browser' });

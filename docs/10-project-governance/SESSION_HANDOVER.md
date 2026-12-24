@@ -125,8 +125,13 @@ Newest session first. Replace details that are out of date; keep a short history
 - #40 and #41 merged; P03-M11 is complete. Part 3 had to be resolved against the squash merge of part 2: `main` equalled part 2's branch exactly, so part 3's files were kept.
 - P03-M8 on `test/p03-m8-isolation` (#42): the owner reviews tenant isolation (D-033) from [TENANT_ISOLATION_REVIEW](../08-quality-assurance/TENANT_ISOLATION_REVIEW.md). F-1: sign-out and ownership offers lacked a test from another workspace; `ten_2_records_of_another_workspace_do_not_exist_here` now takes every endpoint that names a record from `ENDPOINTS`. The owner allowed screenshots by browser script for the report (2026-12-23).
 - On this computer, browser runs time out when memory is short (1.7 GB free once). Close other programs before a long run; CI is the evidence.
+- #42 passed all eight checks. The [Phase 03 report](../07-development/PHASE_03_REPORT.md) is on `docs/p03-m8-report`, built on #42. Its screenshots come from `tests/e2e/evidence/phase-03.spec.ts`, run on demand with `playwright.evidence.config.ts` and never in CI; it never takes the authenticator key, QR code or recovery codes, and runs in UTC so that no picture shows where it was taken. Looking at the pictures found the list of browsers narrower than the cards above it: `.register-cards` now stretches inside a `.stack`.
+- Full regression on 2026-12-24: 182 backend tests and 236 unit tests pass. A unit run straight after a long browser run timed out in 3 sign-in and security tests (10 to 14 seconds); they passed alone and in two more full runs. If it recurs on a quiet computer, look at those waits.
+- A Playwright `filter({ has })` locator is searched inside the outer one: start it from `page`, never from `main(page)`, or it matches nothing.
 
-**Next step:** full regression, screenshots and the Phase 03 report, then stop for approval. The owner's review of #42 is awaited. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- The owner approved the isolation review and merged #42 (D-034); P03-A8 is met. #43 was merged with `main` after the squash: `main` equalled #42's branch, so this branch's files were kept. Check for leftover conflict markers after such a merge: one stayed in a file whose only difference was a final newline.
+
+**Next step:** wait for the owner to approve the Phase 03 report (#43); record it in the decision log, and only then start Phase 04 (P04-M1). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

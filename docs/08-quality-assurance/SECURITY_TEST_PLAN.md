@@ -23,7 +23,7 @@
 
 ## P004 scenarios
 
-Where each group of P004 §41 is tested. P03-M8 checks them one by one (P03-A13).
+Where each group of P004 §41 is tested. P03-M8 checked them one by one (P03-A13): each scenario and its test are in the [Phase 03 report](../07-development/PHASE_03_REPORT.md#p004-41-scenarios).
 
 | Group | Milestone | State |
 |---|---|---|
@@ -33,7 +33,7 @@ Where each group of P004 §41 is tested. P03-M8 checks them one by one (P03-A13)
 | Tenant isolation, 9 | P03-M1 in the database; P03-M5 for requests; P03-M11 for the browser | Active (`tenancy.rs`, `workspaces.rs`, `workspaces.spec.ts`) |
 | Authorization, 8 | P03-M5, P03-M9, P03-M10 | Active for roles, rights, ownership and the last owner (`workspaces.rs`, `people.rs`, `governance.rs`) and for staff (`staff.rs`) |
 | Invitations, 7 | P03-M9 | Active (`people.rs`) |
-| Abuse prevention, 8 | P03-M4; invitations in P03-M9; redirects in P03-M7 | Partly active (`accounts.rs`, `limits.rs`, `people.rs`) |
+| Abuse prevention, 8 | P03-M4; invitations in P03-M9; redirects in P03-M7 | Active (`accounts.rs`, `limits.rs`, `people.rs`, `account.test.tsx`), except a dedicated injection test: queries are parameterized and input is checked; P13's penetration test covers the rest |
 
 ## Manual, by phase
 
@@ -60,4 +60,4 @@ Test only in development and staging, with generated data. Record findings priva
 
 | ID | Date | Finding | Severity | Status |
 |---|---|---|---|---|
-| – | – | None recorded; no application to test | – | – |
+| F-1 | 2026-12-23 | Two endpoints that name a record had no test from another workspace (isolation review) | Low: test gap, no leak | Closed |

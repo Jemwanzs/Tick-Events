@@ -32,11 +32,13 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Screens for workspaces: creating and changing between them, inviting people, joining, and managing who belongs. Not in the live site yet.
 - Screens for roles, for what each member may do and until when, and for handing a workspace over to another member. Not in the live site yet.
 - Screens for a workspace's security, its history, and renaming, archiving, reopening and closing it. Not in the live site yet.
+- The tenant isolation review pack, the Phase 03 completion report and its screenshots, and a script that retakes them.
 
 ### Fixed
 
 - Layouts hold with text at twice the size, and controls keep their meaning in high-contrast mode.
 - `npm run db:start` no longer hangs when its output is piped on Windows.
 - People and invitations list roles in the order they were given.
+- The list of browsers on the security page uses the full width, as the cards above it do.
 
 No product features exist yet.
