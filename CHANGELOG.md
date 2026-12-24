@@ -33,10 +33,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Screens for roles, for what each member may do and until when, and for handing a workspace over to another member. Not in the live site yet.
 - Screens for a workspace's security, its history, and renaming, archiving, reopening and closing it. Not in the live site yet.
 - The tenant isolation review pack, the Phase 03 completion report and its screenshots, and a script that retakes them.
-<<<<<<< HEAD
 - Proposed plans for Phase 07 (Design Studio) and Phase 08 (registration and tickets), from Development Prompts 008 and 009, with their decisions, gaps and risks. Nothing of them is built yet.
-=======
->>>>>>> origin/main
 
 ### Fixed
 
