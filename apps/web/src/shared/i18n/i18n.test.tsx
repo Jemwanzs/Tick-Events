@@ -14,6 +14,7 @@ import { createIntl, type PrimitiveType } from 'react-intl';
 import { describe, expect, it } from 'vitest';
 
 import account from './en.account.json';
+import consoleText from './en.console.json';
 import developer from './en.developer.json';
 import english from './en.json';
 import { chooseLocale, t, tRich } from './index';
@@ -22,6 +23,7 @@ import { stretchCatalogue, stretchText } from './pseudo';
 const catalogues = {
   'en.json': english,
   'en.account.json': account,
+  'en.console.json': consoleText,
   'en.developer.json': developer,
 } as Record<string, Record<string, string>>;
 

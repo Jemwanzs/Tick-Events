@@ -1,0 +1,112 @@
+import { useInfiniteQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+
+import { ApiError } from '../../shared/api/client';
+import { knownText, tc } from '../../shared/i18n/console';
+import { Button } from '../../shared/ui/button';
+import { Problem } from '../account/problem';
+import { Moment } from '../account/security/moment';
+import { Waiting } from '../account/security/waiting';
+import { ConsolePage, NotAllowed, staffRoleName } from './console-page';
+import { platformHistoryQuery, type PlatformRecord } from './queries';
+import { useConsole } from './use-console';
+
+const PERMISSION = 'platform.audit.read';
+
+/** What was done to the platform itself, newest first. */
+export function AuditPage(): ReactNode {
+  const { may } = useConsole();
+  return (
+    <ConsolePage title={tc('console.menu.audit')} lead={tc('console.audit.lead')}>
+      {may(PERMISSION) ? <Records /> : <NotAllowed />}
+    </ConsolePage>
+  );
+}
+
+function Records(): ReactNode {
+  const { person } = useConsole();
+  const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
+    platformHistoryQuery(person),
+  );
+  // A role lost since the console opened: say so, rather than offer to try again.
+  if (error instanceof ApiError && error.code === 'NOT_ALLOWED') return <NotAllowed />;
+  if (!data) {
+    return (
+      <Waiting
+        error={error}
+        onRetry={() => {
+          void refetch();
+        }}
+      />
+    );
+  }
+  const records = data.pages.flatMap(({ items }) => items);
+  return (
+    <>
+      {records.length === 0 ? (
+        <p>{tc('console.audit.none')}</p>
+      ) : (
+        <ol className="activity measure">
+          {records.map((record) => (
+            <Entry key={record.id} record={record} />
+          ))}
+        </ol>
+      )}
+      {error !== null && <Problem error={error} />}
+      {hasNextPage && (
+        <div>
+          <Button
+            variant="secondary"
+            isPending={isFetchingNextPage}
+            onClick={() => {
+              void fetchNextPage();
+            }}
+          >
+            {tc('console.audit.older')}
+          </Button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** What one record says happened, in a sentence. */
+export function recordText(record: PlatformRecord): string {
+  const by = record.by ?? tc('console.audit.server');
+  const target = record.targetName ?? tc('console.audit.someone');
+  return (
+    knownText(`console.audit.action.${record.action}`, { by, target }) ??
+    tc('console.audit.action.other')
+  );
+}
+
+/** The changes a record holds that mean something to a reader. Ids are left out. */
+export function changeLines(record: PlatformRecord): { label: string; value: string }[] {
+  const changes = record.changes as Record<string, { from?: unknown; to?: unknown } | undefined>;
+  const role = changes.role?.to;
+  return typeof role === 'string'
+    ? [{ label: tc('console.audit.field.role'), value: staffRoleName(role) }]
+    : [];
+}
+
+function Entry({ record }: { record: PlatformRecord }): ReactNode {
+  const lines = changeLines(record);
+  return (
+    <li>
+      <span className="activity-what">{recordText(record)}</span>
+      {lines.length > 0 && (
+        <ul className="activity-changes">
+          {lines.map(({ label, value }) => (
+            <li key={label}>
+              <span className="muted">{label}:</span> {value}
+            </li>
+          ))}
+        </ul>
+      )}
+      {record.reason && <span>{tc('console.audit.reason', { reason: record.reason })}</span>}
+      <span className="muted">
+        <Moment at={record.occurredAt} />
+      </span>
+    </li>
+  );
+}

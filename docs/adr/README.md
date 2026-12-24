@@ -19,12 +19,15 @@ An ADR keeps the context and consequences of a significant technical decision. T
 | [0005](0005-tenant-isolation.md) | Tenant isolation | D-103 | Accepted |
 | [0006](0006-server-side-sessions.md) | Sessions | D-111, D-130 | Accepted |
 | [0007](0007-background-jobs-in-postgresql.md) | Background jobs and outbox | D-112 | Accepted |
+| [0008](0008-approvals-by-a-second-person.md) | Approvals by a second person | D-147, D-148 | Accepted |
+| [0009](0009-one-access-check.md) | One access check | D-150 | Accepted |
+| [0010](0010-console-data-paths.md) | Console data paths | D-188 | Proposed |
 
 ## Queue
 
 | Planned | Subject | Decision | Write when |
 |---|---|---|---|
 | – | Web server and single address | D-118 | Before first staging |
-| 0008 | Public page rendering | D-120 | Before P07 |
-| 0009 | Admission credentials | D-114 | Before P08 |
-| 0010 | Ledger and funds flow | D-201 | Before P09 |
+| 0011 | Public page rendering | D-120 | Before P07 |
+| 0012 | Admission credentials | D-114 | Before P08 |
+| 0013 | Ledger and funds flow | D-201 | Before P09 |

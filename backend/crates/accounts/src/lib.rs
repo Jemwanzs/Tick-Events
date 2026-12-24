@@ -115,6 +115,8 @@ pub struct Account {
     pub language: Option<String>,
     pub time_zone: Option<String>,
     pub country: Option<String>,
+    /// Whether they run the platform now: a staff account with at least one role.
+    pub staff: bool,
 }
 
 pub struct Accounts {
@@ -459,8 +461,10 @@ impl Accounts {
         let mut tx = UserTx::begin(&self.pool, user).await?;
         sqlx::query_as!(
             Account,
-            "SELECT id, first_name, last_name, display_name, email, language, time_zone, country
-               FROM users WHERE id = $1",
+            r#"SELECT id, first_name, last_name, display_name, email, language, time_zone, country,
+                      is_staff AND EXISTS (SELECT 1 FROM staff_roles r WHERE r.user_id = users.id)
+                          AS "staff!"
+                 FROM users WHERE id = $1"#,
             user.0
         )
         .fetch_optional(tx.connection())

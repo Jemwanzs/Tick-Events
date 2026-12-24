@@ -112,6 +112,9 @@ pub(super) struct Account {
     id: Uuid,
     email: String,
     details: Details,
+    /// Whether this person runs the platform and may open the console. The console's
+    /// own routes check this again at every request.
+    staff: bool,
 }
 
 #[derive(Deserialize, ToSchema)]
@@ -543,6 +546,7 @@ pub(super) async fn account(
             time_zone: account.time_zone,
             country: account.country,
         },
+        staff: account.staff,
     }))
 }
 

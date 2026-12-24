@@ -46,3 +46,34 @@ export async function activateWorkspace(id: string): Promise<void> {
     if (!rowCount) throw new Error('No such draft workspace');
   });
 }
+
+/**
+ * Gives a person exactly these platform roles, as the command and later the console do,
+ * and ends their sessions as appointing does. The first time, it records the appointment
+ * by the server, as the command does. Only in the database made for this run of the tests.
+ */
+export async function setStaffRoles(email: string, roles: readonly string[]): Promise<void> {
+  await asAdmin(async (admin) => {
+    await admin.query('BEGIN');
+    const { rows } = await admin.query<{ id: string; is_staff: boolean }>(
+      'SELECT id, is_staff FROM users WHERE email = $1',
+      [email],
+    );
+    const user = rows[0];
+    if (!user) throw new Error('No such person');
+    await admin.query('UPDATE users SET is_staff = true WHERE id = $1', [user.id]);
+    await admin.query('DELETE FROM staff_roles WHERE user_id = $1', [user.id]);
+    for (const role of roles) {
+      await admin.query('INSERT INTO staff_roles (user_id, role) VALUES ($1, $2)', [user.id, role]);
+    }
+    if (!user.is_staff) {
+      await admin.query('DELETE FROM sessions WHERE user_id = $1', [user.id]);
+      await admin.query(
+        `INSERT INTO platform_events (id, action, target_kind, target_id, changes)
+         VALUES (gen_random_uuid(), 'staff.appointed', 'user', $1, $2)`,
+        [user.id, { role: { from: null, to: roles[0] } }],
+      );
+    }
+    await admin.query('COMMIT');
+  });
+}

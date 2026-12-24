@@ -9,7 +9,7 @@ import { ta } from '../../shared/i18n/account';
 import type { NavItem } from '../../shared/layout/nav';
 import { Page } from '../../shared/page';
 import { Loading, ServiceUnavailable } from '../../shared/ui/feedback';
-import { Activity, Building2, CircleUser, Shield } from '../../shared/ui/icons';
+import { Activity, Building2, CircleUser, LayoutDashboard, Shield } from '../../shared/ui/icons';
 import { accountQuery, isSignedOut, type Account } from './account';
 import { AccountContext } from './use-account';
 
@@ -41,10 +41,19 @@ const links: readonly NavItem[] = [
   },
 ];
 
+/** Offered to staff only. The console's own routes check again. */
+const consoleLink: NavItem = {
+  id: 'account-console',
+  to: '/console',
+  label: ta('account.menu.console'),
+  icon: LayoutDashboard,
+};
+
 /** The frame around a person's own pages. The API decides who may see what is in them. */
 export function AccountArea(): ReactNode {
+  const { data } = useQuery(accountQuery);
   return (
-    <Layout links={links}>
+    <Layout links={data?.staff ? [...links, consoleLink] : links}>
       <SignedIn>{() => <Outlet />}</SignedIn>
     </Layout>
   );

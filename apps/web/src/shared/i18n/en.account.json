@@ -84,6 +84,7 @@
   "account.menu.workspaces": "Workspaces",
   "account.menu.security": "Security",
   "account.menu.activity": "Recent activity",
+  "account.menu.console": "Platform console",
   "account.profile.title": "Your profile",
   "account.profile.lead": "You sign in with {email}.",
   "account.profile.displayName": "Name others see",

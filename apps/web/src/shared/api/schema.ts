@@ -971,6 +971,11 @@ export interface components {
             email: string;
             /** Format: uuid */
             id: string;
+            /**
+             * @description Whether this person runs the platform and may open the console. The console's
+             *     own routes check this again at every request.
+             */
+            staff: boolean;
         };
         Activity: {
             items: components["schemas"]["ActivityItem"][];

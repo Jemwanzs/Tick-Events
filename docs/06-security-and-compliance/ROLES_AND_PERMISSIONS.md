@@ -83,7 +83,7 @@ Approved (D-029). Single rights for one member are built (P03-M5); the approval 
 
 ## Platform roles
 
-Approved (D-140, D-146); built in P03-M10. `platform.audit.read` belongs to the owner, the security administrator and the auditor (D-176). The first owner is appointed on the [server](SECURITY_ARCHITECTURE.md#platform-staff-p03-m10); P04-M2 appoints the others.
+Approved (D-140, D-146); built in P03-M10. `platform.audit.read` belongs to the owner, the security administrator and the auditor (D-176). The other permissions are proposed below (D-287). The first owner is appointed on the [server](SECURITY_ARCHITECTURE.md#platform-staff-p03-m10); P04-M2 appoints the others.
 
 | Role | Purpose |
 |---|---|
@@ -97,6 +97,50 @@ Approved (D-140, D-146); built in P03-M10. `platform.audit.read` belongs to the 
 | Platform auditor | Reads, changes nothing |
 
 Platform roles and tenant roles never mix in one account; the database refuses it.
+
+### Proposed platform permissions (D-287)
+
+The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Proposed, not approved. Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Until then only `platform.audit.read` exists. "Second person" means the action is a request (ADR 0008).
+
+Columns: O owner, Su super administrator, Op operations, Se security, F finance, Sp support, C compliance, A auditor.
+
+| Permission | O | Su | Op | Se | F | Sp | C | A | Milestone |
+|---|---|---|---|---|---|---|---|---|---|
+| `platform.dashboard.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | M8 |
+| `platform.analytics.read` | ✓ | ✓ | | | ✓ | | | ✓ | M8 |
+| `platform.audit.read` (approved, D-176) | ✓ | | | ✓ | | | | ✓ | Built |
+| `platform.approvals.review` | ✓ | ✓ | | ✓ | ✓ | | ✓ | | M2 |
+| `platform.settings.manage` | ✓ | ✓ | | | | | | | M2 |
+| `platform.staff.read` | ✓ | ✓ | | ✓ | | | | ✓ | M2 |
+| `platform.staff.manage` (owners: second person) | ✓ | ✓ | | | | | | | M2 |
+| `platform.tenants.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | M3 |
+| `platform.tenants.create` | ✓ | ✓ | | | | | | | M3 |
+| `platform.tenants.restrict` | ✓ | ✓ | | ✓ | | | | | M3 |
+| `platform.tenants.suspend` (second person) | ✓ | ✓ | | | | | | | M3 |
+| `platform.tenants.restore` | ✓ | ✓ | | | | | | | M3 |
+| `platform.users.read` (masked) | ✓ | ✓ | | ✓ | | ✓ | | ✓ | M3 |
+| `platform.users.reveal` (with a reason) | ✓ | | | ✓ | | ✓ | | | M3 |
+| `platform.users.restrict` | ✓ | ✓ | | ✓ | | | | | M3 |
+| `platform.markets.manage` | ✓ | ✓ | | | | | | | M4 |
+| `platform.markets.activate` (second person) | ✓ | ✓ | | | | | | | M4 |
+| `platform.integrations.configure` (credentials: second person) | ✓ | ✓ | | | | | | | M4 |
+| `platform.plans.read` | ✓ | ✓ | | | ✓ | ✓ | | ✓ | M5 |
+| `platform.plans.create` | ✓ | | | | ✓ | | | | M5 |
+| `platform.plans.publish` (second person) | ✓ | | | | ✓ | | | | M5 |
+| `platform.subscriptions.manage` | ✓ | | | | ✓ | | | | M5 |
+| `platform.discounts.request` | ✓ | | | | ✓ | | | | M5 |
+| `platform.discounts.approve` | ✓ | | | | ✓ | | | | M5 |
+| `platform.features.manage` | ✓ | ✓ | ✓ | | | | | | M5 |
+| `platform.verification.review` | ✓ | | | | | | ✓ | | M6 |
+| `platform.verification.approve` | ✓ | | | | | | ✓ | | M6 |
+| `platform.legal.manage` (publishing: second person) | ✓ | | | | | | ✓ | | M6 |
+| `platform.support.manage` | ✓ | | ✓ | | | ✓ | | | M7 |
+| `platform.communications.publish` (broad notices: second person) | ✓ | ✓ | ✓ | | | | | | M7 |
+| `platform.security.read` | ✓ | | | ✓ | | | | ✓ | M8 |
+| `platform.security.respond` | ✓ | | | ✓ | | | | | M8 |
+| `platform.health.read` | ✓ | ✓ | ✓ | ✓ | | | | | M8 |
+
+Approving needs `platform.approvals.review` and the permission of the action itself, so a finance administrator approves prices and not suspensions.
 
 ## Rules
 

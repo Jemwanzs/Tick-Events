@@ -263,7 +263,8 @@ async fn an_account_works_once_its_address_is_confirmed() {
     let account = site.call(Method::GET, "account", &session, None).await;
     assert_eq!(account.body["details"], json!({ "firstName": "Ana" }));
     assert_eq!(account.body["email"], "Ana@Example.test");
-    assert_eq!(account.body.as_object().unwrap().len(), 3);
+    assert_eq!(account.body["staff"], json!(false));
+    assert_eq!(account.body.as_object().unwrap().len(), 4);
 
     let reply = site
         .call(Method::DELETE, "sessions/current", &session, None)
