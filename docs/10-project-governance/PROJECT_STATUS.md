@@ -7,11 +7,11 @@
 | Current phase | P04 Platform owner console, global administration and SaaS governance |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: complete and approved (D-035), with GAP-032 and GAP-033 open ([report](../07-development/PHASE_03_REPORT.md)). P04: started 2026-12-24 |
 | Last completed milestone | P03-M11, the workspace screens: workspaces, people and invitations (#37), roles, member access and ownership (#40), and security, history and settings (#41), merged by 2026-12-23. Like the account screens, left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P04-M2 part 1 (approval engine and platform settings): implemented on `feat/p04-m2-approvals` (#46), awaiting review; D-189 and D-190 approved (D-037). P04-M1 merged (#45). Phase 03 checked against the plan, console threats T-21 to T-32, ADRs 0008 to 0010, the staff permission map (D-287), and the console at `/console`. D-287 and D-188 approved (D-036) |
+| Current milestone | P04-M2 part 2a (staff register and access history, read only): implemented on `feat/p04-m2-staff`, awaiting review. Part 2b (invitations, role changes, suspension) waits for the owner's choice on D-191 to D-194. Part 1 merged (#46), P04-M1 merged (#45). Phase 03 checked against the plan, console threats T-21 to T-32, ADRs 0008 to 0010, the staff permission map (D-287), and the console at `/console`. D-287 and D-188 approved (D-036) |
 | Approved scope | [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md) (D-032); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | `production` has only the web app. A private `staging` copy of the web app, API and database works on Railway since 2026-12-20 (D-177). Nothing has a public address, and the worker waits for email (GAP-050). `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: review and merge #46 (P04-M2 part 1). Building next: P04-M2 part 2, the staff register, invitations, roles and access history. Still awaited: a domain and a Resend account** |
+| **Next action** | **Owner: decide D-191 (whether the running API may write staff roles) and D-192 to D-194, and review the part 2a pull request. Building next: P04-M2 part 2b, invitations, role changes and suspension. Still awaited: a domain and a Resend account** |
 
 ## Decisions needed now
 
@@ -44,7 +44,7 @@ Asked for in P006A §10. "Tested" means in CI and on a developer's computer. The
 | Isolation between workspaces | P004 | Yes, in the database and the API | Yes. The independent review is open (GAP-033) | No |
 | Roles and permissions | P004 | API and screens (P03-M11 part 2) | Yes | No |
 | Platform owner | P004 | Staff accounts and their separation, in the API | Yes | No |
-| Platform owner console | P005 | The frame, home page and audit log, with a menu built from each person's platform permissions (P04-M1). Approvals and platform settings with history (P04-M2 part 1). The other areas follow in P04-M2 to M8 | Yes, in CI and in Chromium locally | No |
+| Platform owner console | P005 | The frame, home page and audit log, with a menu built from each person's platform permissions (P04-M1). Approvals and platform settings with history (P04-M2 part 1). The staff register and access history (part 2a). The other areas follow in P04-M2 to M8 | Yes, in CI and in Chromium locally | No |
 | Organizer onboarding | P006 | Documented. Plan proposed; not built | – | No |
 | Temporary attendee identity | P006 | Documented. Plan proposed; not built | – | No |
 | Stored data | P002 | PostgreSQL, 11 migrations | Yes, also after restarts | No |

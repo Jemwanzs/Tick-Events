@@ -186,6 +186,20 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'staff',
+            lazy: async () => {
+              const page = await import('../features/console/staff-page');
+              return { Component: page.StaffPage };
+            },
+          },
+          {
+            path: 'staff/:id',
+            lazy: async () => {
+              const page = await import('../features/console/member-page');
+              return { Component: page.MemberPage };
+            },
+          },
+          {
             path: 'approvals',
             lazy: async () => {
               const page = await import('../features/console/approvals-page');

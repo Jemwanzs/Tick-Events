@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tickevents_accounts::SignedIn;
 use tickevents_staff::{
-    Actor, Changed, Listing, PAGE, Record, Request, Setting, SettingState, StaffError,
+    Actor, Changed, Listing, Member, PAGE, Record, Request, Setting, SettingState, StaffError,
 };
 use time::OffsetDateTime;
 use utoipa::{IntoParams, ToSchema};
@@ -524,7 +524,7 @@ pub(super) async fn approvals(
     }))
 }
 
-async fn request_id_in(
+async fn id_in(
     state: &AppState,
     person: SignedIn,
     path: Result<Path<Uuid>, PathRejection>,
@@ -550,7 +550,7 @@ pub(super) async fn approval(
     Person(person): Person,
     path: Result<Path<Uuid>, PathRejection>,
 ) -> Result<Json<ApprovalRequest>, ApiError> {
-    let id = request_id_in(&state, person, path).await?;
+    let id = id_in(&state, person, path).await?;
     Ok(Json(state.staff.request(person.user, id).await?.into()))
 }
 
@@ -579,7 +579,7 @@ pub(super) async fn approve(
     path: Result<Path<Uuid>, PathRejection>,
     body: Result<Input<ApprovalNote>, ApiError>,
 ) -> Result<Json<ApprovalRequest>, ApiError> {
-    let id = request_id_in(&state, person, path).await?;
+    let id = id_in(&state, person, path).await?;
     let Input(body) = readable(&state, person, body).await?;
     let request = state
         .staff
@@ -610,7 +610,7 @@ pub(super) async fn reject(
     path: Result<Path<Uuid>, PathRejection>,
     body: Result<Input<ApprovalNote>, ApiError>,
 ) -> Result<Json<ApprovalRequest>, ApiError> {
-    let id = request_id_in(&state, person, path).await?;
+    let id = id_in(&state, person, path).await?;
     let Input(body) = readable(&state, person, body).await?;
     let request = state
         .staff
@@ -641,7 +641,7 @@ pub(super) async fn return_approval(
     path: Result<Path<Uuid>, PathRejection>,
     body: Result<Input<ApprovalNote>, ApiError>,
 ) -> Result<Json<ApprovalRequest>, ApiError> {
-    let id = request_id_in(&state, person, path).await?;
+    let id = id_in(&state, person, path).await?;
     let Input(body) = readable(&state, person, body).await?;
     let request = state
         .staff
@@ -668,7 +668,7 @@ pub(super) async fn cancel_approval(
     Person(person): Person,
     path: Result<Path<Uuid>, PathRejection>,
 ) -> Result<Json<ApprovalRequest>, ApiError> {
-    let id = request_id_in(&state, person, path).await?;
+    let id = id_in(&state, person, path).await?;
     Ok(Json(state.staff.cancel(actor(person), id).await?.into()))
 }
 
@@ -695,7 +695,7 @@ pub(super) async fn resubmit_approval(
     path: Result<Path<Uuid>, PathRejection>,
     body: Result<Input<ApprovalResubmit>, ApiError>,
 ) -> Result<Json<ApprovalRequest>, ApiError> {
-    let id = request_id_in(&state, person, path).await?;
+    let id = id_in(&state, person, path).await?;
     let Input(body) = readable(&state, person, body).await?;
     let request = state
         .staff
@@ -724,8 +724,110 @@ pub(super) async fn carry_out_approval(
     Person(person): Person,
     path: Result<Path<Uuid>, PathRejection>,
 ) -> Result<Json<ApprovalRequest>, ApiError> {
-    let id = request_id_in(&state, person, path).await?;
+    let id = id_in(&state, person, path).await?;
     Ok(Json(state.staff.carry_out(actor(person), id).await?.into()))
+}
+
+#[derive(Serialize, ToSchema)]
+pub(super) struct StaffMember {
+    id: Uuid,
+    #[schema(example = "Amara Okafor")]
+    name: String,
+    #[schema(example = "amara@example.com")]
+    email: String,
+    /// Empty for someone whose last role ended.
+    #[schema(example = json!(["platform_owner"]))]
+    roles: Vec<&'static str>,
+    /// A disabled account cannot sign in, whatever its roles.
+    active: bool,
+}
+
+impl From<Member> for StaffMember {
+    fn from(member: Member) -> Self {
+        Self {
+            id: member.id,
+            name: member.name,
+            email: member.email,
+            roles: member.roles.into_iter().map(|role| role.key()).collect(),
+            active: member.active,
+        }
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+pub(super) struct StaffMembers {
+    items: Vec<StaffMember>,
+}
+
+/// Every staff account, by name. Needs `platform.staff.read`.
+#[utoipa::path(
+    get,
+    path = "/api/v1/staff/members",
+    responses(
+        (status = 200, body = StaffMembers),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn staff_members(
+    State(state): State<AppState>,
+    Person(person): Person,
+) -> Result<Json<StaffMembers>, ApiError> {
+    let members = state.staff.members(person.user).await?;
+    Ok(Json(StaffMembers {
+        items: members.into_iter().map(StaffMember::from).collect(),
+    }))
+}
+
+/// One staff account. Needs `platform.staff.read`.
+#[utoipa::path(
+    get,
+    path = "/api/v1/staff/members/{id}",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 200, body = StaffMember),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn staff_member(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+) -> Result<Json<StaffMember>, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    Ok(Json(state.staff.member(person.user, id).await?.into()))
+}
+
+/// What was done to one staff member's access, newest first, 50 at a time. Needs
+/// `platform.staff.read`.
+#[utoipa::path(
+    get,
+    path = "/api/v1/staff/members/{id}/history",
+    params(("id" = Uuid, Path), PlatformAuditQuery),
+    responses(
+        (status = 200, body = PlatformRecords),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn staff_member_history(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    query: Result<Query<PlatformAuditQuery>, QueryRejection>,
+) -> Result<Json<PlatformRecords>, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    let Query(query) = readable(&state, person, query.map_err(|_| ApiError::Malformed)).await?;
+    let records = state
+        .staff
+        .member_history(person.user, id, query.before)
+        .await?;
+    Ok(Json(page_of(records)))
 }
 
 impl From<StaffError> for ApiError {

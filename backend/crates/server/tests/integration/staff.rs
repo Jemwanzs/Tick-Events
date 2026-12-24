@@ -20,7 +20,7 @@ use crate::{
 };
 
 pub(crate) const OWNER: &str = "platform@example.test";
-const ROUTES: [&str; 2] = ["staff/access", "staff/audit"];
+const ROUTES: [&str; 3] = ["staff/access", "staff/audit", "staff/members"];
 
 pub(crate) fn refusal(reply: &Reply) -> (u16, &str) {
     (
@@ -149,7 +149,8 @@ async fn only_a_protected_account_outside_any_workspace_becomes_the_owner() {
         json!({
             "roles": ["platform_owner"],
             "permissions": [
-                "platform.audit.read", "platform.approvals.review", "platform.settings.manage"
+                "platform.audit.read", "platform.approvals.review", "platform.settings.manage",
+                "platform.staff.read"
             ]
         })
     );

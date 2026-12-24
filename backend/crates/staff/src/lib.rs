@@ -7,6 +7,7 @@
 
 mod appoint;
 mod approval;
+mod member;
 pub mod notice;
 mod role;
 mod setting;
@@ -26,6 +27,7 @@ use uuid::Uuid;
 
 pub use appoint::{AppointError, appoint_first_owner};
 pub use approval::{Allowed, Kind, Listing, Request, Status, Step};
+pub use member::Member;
 pub use role::{Permission, Role};
 pub use setting::{Changed, Setting, SettingState, Unit};
 

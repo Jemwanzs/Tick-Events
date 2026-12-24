@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { ApiProcess } from '../api-process.ts';
 import { Authenticator } from '../authenticator.ts';
-import { resetPlatformSetting, setStaffRoles } from '../database.ts';
+import { endAllStaffRoles, resetPlatformSetting, setStaffRoles, userId } from '../database.ts';
 import { Mailbox } from '../mailbox.ts';
 import {
   button,
@@ -97,6 +97,21 @@ for (const [width, height] of [
       await expect(newest).toContainText('Role: Platform owner');
       await expectSound(page);
 
+      // The staff register, and this person's own access history.
+      const again = await consoleMenu(page, width);
+      await again.getByRole('link', { name: 'Staff' }).click();
+      await expect(heading(page, 'Staff')).toBeVisible();
+      await expectSound(page);
+      await expect(main(page).getByRole('link', { name: 'Amara' }).first()).toBeVisible();
+      // Every test person is called Amara, so open this one's page by its id.
+      await page.goto(`/console/staff/${await userId(email)}`);
+      await expect(page.getByRole('heading', { name: 'Access history' })).toBeVisible();
+      await expect(main(page).getByText(email)).toBeVisible();
+      await expect(main(page).getByRole('listitem').first()).toContainText(
+        'The server appointed Amara to the platform staff',
+      );
+      await expectSound(page);
+
       // A role that reads no history: no such item, and the page says why.
       await setStaffRoles(email, ['support_administrator']);
       await page.goto('/console');
@@ -125,6 +140,7 @@ for (const [width, height] of [
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width, height });
       await resetPlatformSetting('security.staff_idle_minutes', 30);
+      await endAllStaffRoles();
       const email = newAddress();
       await registerAndConfirm(page, mailbox, email);
       const app = await turnOnTwoStep(page);
