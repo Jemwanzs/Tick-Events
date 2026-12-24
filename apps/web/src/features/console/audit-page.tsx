@@ -9,6 +9,7 @@ import { Moment } from '../account/security/moment';
 import { Waiting } from '../account/security/waiting';
 import { ConsolePage, NotAllowed, staffRoleName } from './console-page';
 import { platformHistoryQuery, type PlatformRecord } from './queries';
+import { amount, settingName, settingUnit } from './words';
 import { useConsole } from './use-console';
 
 const PERMISSION = 'platform.audit.read';
@@ -73,7 +74,9 @@ function Records(): ReactNode {
 /** What one record says happened, in a sentence. */
 export function recordText(record: PlatformRecord): string {
   const by = record.by ?? tc('console.audit.server');
-  const target = record.targetName ?? tc('console.audit.someone');
+  const named = record.targetName ?? tc('console.audit.someone');
+  // A setting is named by its key, which has a name of its own.
+  const target = record.targetKind === 'setting' ? settingName(named) : named;
   return (
     knownText(`console.audit.action.${record.action}`, { by, target }) ??
     tc('console.audit.action.other')
@@ -83,13 +86,25 @@ export function recordText(record: PlatformRecord): string {
 /** The changes a record holds that mean something to a reader. Ids are left out. */
 export function changeLines(record: PlatformRecord): { label: string; value: string }[] {
   const changes = record.changes as Record<string, { from?: unknown; to?: unknown } | undefined>;
+  const lines: { label: string; value: string }[] = [];
   const role = changes.role?.to;
-  return typeof role === 'string'
-    ? [{ label: tc('console.audit.field.role'), value: staffRoleName(role) }]
-    : [];
+  if (typeof role === 'string') {
+    lines.push({ label: tc('console.audit.field.role'), value: staffRoleName(role) });
+  }
+  const value = changes.value;
+  const unit = record.targetName ? settingUnit(record.targetName) : undefined;
+  if (record.targetKind === 'setting' && typeof value?.to === 'number' && unit) {
+    const from = typeof value.from === 'number' ? `${amount(unit, value.from)} → ` : '';
+    lines.push({ label: tc('console.audit.field.value'), value: from + amount(unit, value.to) });
+  }
+  if (changes.noSecondPerson?.to === true) {
+    lines.push({ label: tc('console.audit.field.noSecondPerson'), value: tc('console.audit.yes') });
+  }
+  return lines;
 }
 
-function Entry({ record }: { record: PlatformRecord }): ReactNode {
+/** One record in a list of them. */
+export function Entry({ record }: { record: PlatformRecord }): ReactNode {
   const lines = changeLines(record);
   return (
     <li>

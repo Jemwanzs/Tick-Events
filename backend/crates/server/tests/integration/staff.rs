@@ -19,10 +19,10 @@ use crate::{
     workspaces::{Team, create, someone},
 };
 
-const OWNER: &str = "platform@example.test";
+pub(crate) const OWNER: &str = "platform@example.test";
 const ROUTES: [&str; 2] = ["staff/access", "staff/audit"];
 
-fn refusal(reply: &Reply) -> (u16, &str) {
+pub(crate) fn refusal(reply: &Reply) -> (u16, &str) {
     (
         reply.status.as_u16(),
         reply.body["code"].as_str().unwrap_or_default(),
@@ -45,11 +45,11 @@ async fn appoint(site: &Site, email: &str) -> Result<(), AppointError> {
     appoint_with(site, site.database.migrator_url(), email).await
 }
 
-async fn get(site: &Site, path: &str, session: &str) -> Reply {
+pub(crate) async fn get(site: &Site, path: &str, session: &str) -> Reply {
     site.call(Method::GET, path, session, None).await
 }
 
-async fn sign_in(site: &Site, email: &str, secret: &[u8], stay: bool) -> Reply {
+pub(crate) async fn sign_in(site: &Site, email: &str, secret: &[u8], stay: bool) -> Reply {
     let body = json!({
         "email": email, "password": PASSWORD, "code": app_code(site, secret), "staySignedIn": stay
     });
@@ -60,7 +60,7 @@ async fn sign_in(site: &Site, email: &str, secret: &[u8], stay: bool) -> Reply {
 }
 
 /// The platform owner, signed in, and the secret of their app.
-async fn owner(site: &Site) -> (String, Vec<u8>) {
+pub(crate) async fn owner(site: &Site) -> (String, Vec<u8>) {
     let session = site.member(OWNER).await;
     let (secret, _) = turn_on(site, &session).await;
     appoint(site, OWNER).await.unwrap();
@@ -70,7 +70,7 @@ async fn owner(site: &Site) -> (String, Vec<u8>) {
 }
 
 /// Replaces someone's roles past every rule. Changing them is part of P04.
-async fn set_roles(site: &Site, email: &str, roles: &[&str]) {
+pub(crate) async fn set_roles(site: &Site, email: &str, roles: &[&str]) {
     let user = site.user_id(email).await.0;
     let mut sql = format!("DELETE FROM staff_roles WHERE user_id = '{user}';");
     for role in roles {
@@ -146,7 +146,12 @@ async fn only_a_protected_account_outside_any_workspace_becomes_the_owner() {
     let access = get(&site, "staff/access", &session).await.body;
     assert_eq!(
         access,
-        json!({ "roles": ["platform_owner"], "permissions": ["platform.audit.read"] })
+        json!({
+            "roles": ["platform_owner"],
+            "permissions": [
+                "platform.audit.read", "platform.approvals.review", "platform.settings.manage"
+            ]
+        })
     );
     let trail = get(&site, "staff/audit", &session).await.body;
     assert_eq!(trail["items"].as_array().unwrap().len(), 1);

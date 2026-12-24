@@ -148,6 +148,7 @@ impl TestDatabase {
             limiter.clone(),
         );
         let keys = Keys::new(&[SecretBox::new(Box::new([9; 32]))]).unwrap();
+        let staff = Staff::new(self.pool.clone(), clock.clone(), ids.clone());
         let accounts = Accounts::new(self.pool.clone(), clock, ids.clone(), limiter, keys).unwrap();
         let state = AppState {
             pool: self.pool.clone(),
@@ -155,7 +156,7 @@ impl TestDatabase {
             ids,
             accounts: Arc::new(accounts),
             workspaces: Arc::new(workspaces),
-            staff: Arc::new(Staff::new(self.pool.clone())),
+            staff: Arc::new(staff),
             web_origin: WEB_ORIGIN.parse().unwrap(),
             client_address: ClientAddress::Header("x-real-ip".parse().unwrap()),
         };

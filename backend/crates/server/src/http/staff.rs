@@ -3,16 +3,26 @@
 
 use axum::{
     Json,
-    extract::{Query, State, rejection::QueryRejection},
+    extract::{
+        Path, Query, State,
+        rejection::{PathRejection, QueryRejection},
+    },
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tickevents_staff::{PAGE, StaffError};
+use tickevents_accounts::SignedIn;
+use tickevents_staff::{
+    Actor, Changed, Listing, PAGE, Record, Request, Setting, SettingState, StaffError,
+};
 use time::OffsetDateTime;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use super::{AppState, caller::Person};
+use super::{
+    AppState,
+    caller::{Input, Person},
+    request_id,
+};
 use crate::error::{ApiError, Problem};
 
 #[derive(Serialize, ToSchema)]
@@ -43,7 +53,7 @@ pub(super) struct PlatformRecord {
     #[schema(example = "user")]
     target_kind: String,
     target_id: Uuid,
-    /// The staff member it was about, if it was about one.
+    /// The staff member it was about, or the key of the setting.
     #[serde(skip_serializing_if = "Option::is_none")]
     target_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -108,7 +118,11 @@ pub(super) async fn platform_audit(
         return Err(ApiError::Malformed);
     };
     let records = state.staff.audit(person.user, query.before).await?;
-    Ok(Json(PlatformRecords {
+    Ok(Json(page_of(records)))
+}
+
+fn page_of(records: Vec<Record>) -> PlatformRecords {
+    PlatformRecords {
         more: records.len() == PAGE,
         items: records
             .into_iter()
@@ -124,7 +138,594 @@ pub(super) async fn platform_audit(
                 occurred_at: record.occurred_at,
             })
             .collect(),
+    }
+}
+
+fn actor(person: SignedIn) -> Actor {
+    Actor {
+        user: person.user,
+        confirmed: person.confirmed,
+        request_id: request_id::current(),
+    }
+}
+
+/// Something in the address that cannot be read still says nothing to someone who is
+/// not staff.
+async fn readable<T>(
+    state: &AppState,
+    person: SignedIn,
+    part: Result<T, ApiError>,
+) -> Result<T, ApiError> {
+    match part {
+        Ok(part) => Ok(part),
+        Err(error) => {
+            state.staff.access(person.user).await?;
+            Err(error)
+        }
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct PlatformSetting {
+    #[schema(example = "security.staff_idle_minutes")]
+    key: &'static str,
+    #[schema(example = 30)]
+    value: i64,
+    /// Send it back with a change.
+    version: i32,
+    /// `minutes`, `hours` or `days`.
+    #[schema(example = "minutes")]
+    unit: &'static str,
+    #[schema(example = 5)]
+    min: i64,
+    #[schema(example = 60)]
+    max: i64,
+    /// Which way makes the platform less safe, so that a change that way waits for
+    /// someone else's approval: `higher` or `lower`. Absent when neither does.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(example = "higher")]
+    loosens_when: Option<&'static str>,
+    /// Who changed it last. Absent while it has its first value.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    updated_by: Option<String>,
+    #[serde(with = "time::serde::rfc3339")]
+    updated_at: OffsetDateTime,
+    /// The request to change it that is still open.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    open_request: Option<Uuid>,
+}
+
+impl From<SettingState> for PlatformSetting {
+    fn from(state: SettingState) -> Self {
+        let setting = state.setting;
+        let (min, max) = setting.range();
+        let loosens_when = if setting.loosens(0, 1) {
+            Some("higher")
+        } else if setting.loosens(1, 0) {
+            Some("lower")
+        } else {
+            None
+        };
+        Self {
+            key: setting.key(),
+            value: state.value,
+            version: state.version,
+            unit: setting.unit().key(),
+            min,
+            max,
+            loosens_when,
+            updated_by: state.updated_by,
+            updated_at: state.updated_at,
+            open_request: state.open_request,
+        }
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+pub(super) struct PlatformSettings {
+    items: Vec<PlatformSetting>,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct SettingChange {
+    /// The version that was read.
+    version: i32,
+    value: i64,
+    /// Kept in platform history, and shown to whoever decides on a request.
+    #[schema(example = "Staff asked for longer sessions during the launch")]
+    reason: Option<String>,
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct SettingOutcome {
+    /// `changed`, or `requested` when the change waits for approval.
+    #[schema(example = "requested")]
+    outcome: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    request_id: Option<Uuid>,
+}
+
+/// The platform settings, with their limits. Only for staff with
+/// `platform.settings.manage`.
+#[utoipa::path(
+    get,
+    path = "/api/v1/staff/settings",
+    responses(
+        (status = 200, body = PlatformSettings),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn platform_settings(
+    State(state): State<AppState>,
+    Person(person): Person,
+) -> Result<Json<PlatformSettings>, ApiError> {
+    let settings = state.staff.settings(person.user).await?;
+    Ok(Json(PlatformSettings {
+        items: settings.into_iter().map(PlatformSetting::from).collect(),
     }))
+}
+
+/// Changes a setting. A change that makes the platform safer applies at once; one that
+/// loosens a rule becomes a request for someone else to approve. Needs a confirmed
+/// identity.
+#[utoipa::path(
+    put,
+    path = "/api/v1/staff/settings/{key}",
+    params(("key" = String, Path, example = "security.staff_idle_minutes")),
+    request_body = SettingChange,
+    responses(
+        (status = 200, body = SettingOutcome),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn change_setting(
+    State(state): State<AppState>,
+    Person(person): Person,
+    Path(key): Path<String>,
+    body: Result<Input<SettingChange>, ApiError>,
+) -> Result<Json<SettingOutcome>, ApiError> {
+    let setting = readable(
+        &state,
+        person,
+        Setting::from_key(&key).ok_or(ApiError::NotFound),
+    )
+    .await?;
+    let Input(body) = readable(&state, person, body).await?;
+    let changed = state
+        .staff
+        .change_setting(
+            actor(person),
+            setting,
+            body.version,
+            body.value,
+            body.reason.as_deref(),
+        )
+        .await?;
+    Ok(Json(match changed {
+        Changed::Done => SettingOutcome {
+            outcome: "changed",
+            request_id: None,
+        },
+        Changed::Requested(id) => SettingOutcome {
+            outcome: "requested",
+            request_id: Some(id),
+        },
+    }))
+}
+
+/// Every change to one setting, newest first, 50 at a time.
+#[utoipa::path(
+    get,
+    path = "/api/v1/staff/settings/{key}/history",
+    params(("key" = String, Path, example = "security.staff_idle_minutes"), PlatformAuditQuery),
+    responses(
+        (status = 200, body = PlatformRecords),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn setting_history(
+    State(state): State<AppState>,
+    Person(person): Person,
+    Path(key): Path<String>,
+    query: Result<Query<PlatformAuditQuery>, QueryRejection>,
+) -> Result<Json<PlatformRecords>, ApiError> {
+    let setting = readable(
+        &state,
+        person,
+        Setting::from_key(&key).ok_or(ApiError::NotFound),
+    )
+    .await?;
+    let Query(query) = readable(&state, person, query.map_err(|_| ApiError::Malformed)).await?;
+    let records = state
+        .staff
+        .setting_history(person.user, setting, query.before)
+        .await?;
+    Ok(Json(page_of(records)))
+}
+
+#[derive(Deserialize, IntoParams)]
+#[serde(deny_unknown_fields)]
+#[into_params(parameter_in = Query)]
+pub(super) struct ApprovalsQuery {
+    /// `open` (the default) or `closed`.
+    #[param(example = "open")]
+    status: Option<String>,
+    /// The last request already seen.
+    before: Option<Uuid>,
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct ApprovalStep {
+    /// `requested`, `approved`, `rejected`, `returned`, `resubmitted`, `cancelled`,
+    /// `expired`, `carried_out` or `failed`.
+    #[schema(example = "requested")]
+    action: String,
+    /// Absent when it ran out of time.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    by: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    note: Option<String>,
+    #[serde(with = "time::serde::rfc3339")]
+    occurred_at: OffsetDateTime,
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct ApprovalRequest {
+    id: Uuid,
+    #[schema(example = "setting.change")]
+    kind: String,
+    #[schema(example = "setting")]
+    target_kind: String,
+    target_id: Uuid,
+    /// What it changes, with the value before. For `setting.change`: `key`, `from`, `to`.
+    #[schema(value_type = Object)]
+    change: Value,
+    reason: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    requested_by: Option<String>,
+    /// Whether the reader asked for it.
+    mine: bool,
+    /// `pending`, `returned`, `approved`, `rejected`, `cancelled`, `expired`,
+    /// `carried_out` or `failed`.
+    #[schema(example = "pending")]
+    status: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    decided_by: Option<String>,
+    #[serde(
+        with = "time::serde::rfc3339::option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    decided_at: Option<OffsetDateTime>,
+    /// Nobody else could approve it, so the person who asked did (D-148).
+    no_second_person: bool,
+    /// Nobody but the person who asked may approve it now.
+    single_approver: bool,
+    /// Before this, the person who asked may not approve it themselves.
+    #[serde(with = "time::serde::rfc3339")]
+    wait_until: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    expires_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    created_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    updated_at: OffsetDateTime,
+    /// What the reader may do now: `approve`, `reject`, `return`, `cancel`, `resubmit`,
+    /// `carry_out`. Each is checked again when taken.
+    #[schema(example = json!(["approve", "reject", "return"]))]
+    allowed: Vec<&'static str>,
+    /// Its history, oldest first. Empty in lists.
+    steps: Vec<ApprovalStep>,
+}
+
+impl From<Request> for ApprovalRequest {
+    fn from(request: Request) -> Self {
+        Self {
+            id: request.id,
+            kind: request.kind,
+            target_kind: request.target_kind,
+            target_id: request.target_id,
+            change: request.change,
+            reason: request.reason,
+            requested_by: request.requested_by,
+            mine: request.mine,
+            status: request.status.key(),
+            decided_by: request.decided_by,
+            decided_at: request.decided_at,
+            no_second_person: request.no_second_person,
+            single_approver: request.single_approver,
+            wait_until: request.wait_until,
+            expires_at: request.expires_at,
+            created_at: request.created_at,
+            updated_at: request.updated_at,
+            allowed: request.allowed.into_iter().map(|step| step.key()).collect(),
+            steps: request
+                .steps
+                .into_iter()
+                .map(|step| ApprovalStep {
+                    action: step.action,
+                    by: step.by,
+                    note: step.note,
+                    occurred_at: step.occurred_at,
+                })
+                .collect(),
+        }
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+pub(super) struct ApprovalRequests {
+    items: Vec<ApprovalRequest>,
+    /// Whether there may be more. Ask again with the last `id` as `before`.
+    more: bool,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ApprovalNote {
+    /// Required to reject or return a request.
+    note: Option<String>,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ApprovalResubmit {
+    /// The new value. For `setting.change`, the setting's new value.
+    value: i64,
+    reason: Option<String>,
+}
+
+/// Requests for approval, newest first, 50 at a time. Reviewers see every request,
+/// anyone else on the staff their own.
+#[utoipa::path(
+    get,
+    path = "/api/v1/staff/approvals",
+    params(ApprovalsQuery),
+    responses(
+        (status = 200, body = ApprovalRequests),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn approvals(
+    State(state): State<AppState>,
+    Person(person): Person,
+    query: Result<Query<ApprovalsQuery>, QueryRejection>,
+) -> Result<Json<ApprovalRequests>, ApiError> {
+    let Query(query) = readable(&state, person, query.map_err(|_| ApiError::Malformed)).await?;
+    let listing = match query.status.as_deref() {
+        None | Some("open") => Ok(Listing::Open),
+        Some("closed") => Ok(Listing::Closed),
+        Some(_) => Err(ApiError::Malformed),
+    };
+    let listing = readable(&state, person, listing).await?;
+    let requests = state
+        .staff
+        .requests(person.user, listing, query.before)
+        .await?;
+    Ok(Json(ApprovalRequests {
+        more: requests.len() == PAGE,
+        items: requests.into_iter().map(ApprovalRequest::from).collect(),
+    }))
+}
+
+async fn request_id_in(
+    state: &AppState,
+    person: SignedIn,
+    path: Result<Path<Uuid>, PathRejection>,
+) -> Result<Uuid, ApiError> {
+    // An id that cannot be read names nothing that exists.
+    let id = path.map(|Path(id)| id).map_err(|_| ApiError::NotFound);
+    readable(state, person, id).await
+}
+
+/// One request, with its history.
+#[utoipa::path(
+    get,
+    path = "/api/v1/staff/approvals/{id}",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 200, body = ApprovalRequest),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn approval(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+) -> Result<Json<ApprovalRequest>, ApiError> {
+    let id = request_id_in(&state, person, path).await?;
+    Ok(Json(state.staff.request(person.user, id).await?.into()))
+}
+
+/// Approves a request. Someone else than the person who asked, with
+/// `platform.approvals.review` and the right the request needs; with nobody else who
+/// could, the person who asked after the wait (D-148). Needs a confirmed identity.
+/// Changes nothing yet: see `carry-out`.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/approvals/{id}/approve",
+    params(("id" = Uuid, Path)),
+    request_body = ApprovalNote,
+    responses(
+        (status = 200, body = ApprovalRequest),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn approve(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<ApprovalNote>, ApiError>,
+) -> Result<Json<ApprovalRequest>, ApiError> {
+    let id = request_id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    let request = state
+        .staff
+        .approve(actor(person), id, body.note.as_deref())
+        .await?;
+    Ok(Json(request.into()))
+}
+
+/// Refuses a request, with a note for the person who asked. Final.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/approvals/{id}/reject",
+    params(("id" = Uuid, Path)),
+    request_body = ApprovalNote,
+    responses(
+        (status = 200, body = ApprovalRequest),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn reject(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<ApprovalNote>, ApiError>,
+) -> Result<Json<ApprovalRequest>, ApiError> {
+    let id = request_id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    let request = state
+        .staff
+        .reject(actor(person), id, body.note.as_deref())
+        .await?;
+    Ok(Json(request.into()))
+}
+
+/// Sends a request back to the person who asked, with a note, to change and resubmit.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/approvals/{id}/return",
+    params(("id" = Uuid, Path)),
+    request_body = ApprovalNote,
+    responses(
+        (status = 200, body = ApprovalRequest),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn return_approval(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<ApprovalNote>, ApiError>,
+) -> Result<Json<ApprovalRequest>, ApiError> {
+    let id = request_id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    let request = state
+        .staff
+        .send_back(actor(person), id, body.note.as_deref())
+        .await?;
+    Ok(Json(request.into()))
+}
+
+/// The person who asked takes their request back. Final.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/approvals/{id}/cancel",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 200, body = ApprovalRequest),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn cancel_approval(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+) -> Result<Json<ApprovalRequest>, ApiError> {
+    let id = request_id_in(&state, person, path).await?;
+    Ok(Json(state.staff.cancel(actor(person), id).await?.into()))
+}
+
+/// The person who asked sends a returned request again, changed. It waits from the
+/// start. Needs a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/approvals/{id}/resubmit",
+    params(("id" = Uuid, Path)),
+    request_body = ApprovalResubmit,
+    responses(
+        (status = 200, body = ApprovalRequest),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn resubmit_approval(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<ApprovalResubmit>, ApiError>,
+) -> Result<Json<ApprovalRequest>, ApiError> {
+    let id = request_id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    let request = state
+        .staff
+        .resubmit(actor(person), id, body.value, body.reason.as_deref())
+        .await?;
+    Ok(Json(request.into()))
+}
+
+/// Makes the approved change, once, after checking again that the caller may make it
+/// and that its target has not changed. A changed target fails the request. The person
+/// who asked or who approved, with a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/approvals/{id}/carry-out",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 200, body = ApprovalRequest),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn carry_out_approval(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+) -> Result<Json<ApprovalRequest>, ApiError> {
+    let id = request_id_in(&state, person, path).await?;
+    Ok(Json(state.staff.carry_out(actor(person), id).await?.into()))
 }
 
 impl From<StaffError> for ApiError {
@@ -132,6 +733,15 @@ impl From<StaffError> for ApiError {
         match error {
             StaffError::NotFound => Self::NotFound,
             StaffError::NotAllowed => Self::NotAllowed,
+            StaffError::NotConfirmed => Self::NotConfirmed,
+            StaffError::Invalid(fields) => Self::Invalid(fields),
+            StaffError::Stale => Self::Stale,
+            StaffError::RequestOpen => Self::RequestOpen,
+            StaffError::RequestState => Self::RequestState,
+            StaffError::RequestExpired => Self::RequestExpired,
+            StaffError::OwnRequest => Self::OwnRequest,
+            StaffError::StillWaiting => Self::StillWaiting,
+            StaffError::TargetChanged => Self::TargetChanged,
             StaffError::Database(error) => error.into(),
         }
     }

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT h.user_id AS \"user_id!\", h.role AS \"role!\" FROM staff_role_holders() h\n             JOIN users u ON u.id = h.user_id\n            WHERE h.user_id <> $1 AND u.status = 'active'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "role!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "160a5042e70c6306086aa293084da3f96aed503ef03848b6b72a0219d34e9b81"
+}

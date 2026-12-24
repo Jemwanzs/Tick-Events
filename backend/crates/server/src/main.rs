@@ -97,13 +97,14 @@ async fn api() -> Result<(), Box<dyn Error>> {
         Keys::new(&config.encryption_keys)?,
     )?;
     let workspaces = Workspaces::new(pool.clone(), Arc::new(SystemClock), ids.clone(), limiter);
+    let staff = Staff::new(pool.clone(), Arc::new(SystemClock), ids.clone());
     let state = AppState {
         pool: pool.clone(),
         environment: config.environment,
         ids,
         accounts: Arc::new(accounts),
         workspaces: Arc::new(workspaces),
-        staff: Arc::new(Staff::new(pool.clone())),
+        staff: Arc::new(staff),
         web_origin: config.web_origin,
         client_address: config.client_address,
     };

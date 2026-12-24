@@ -47,7 +47,10 @@ pub use sealed::Keys;
 pub use second_step::SecondStep;
 pub use secret::Secret;
 use session::Start;
-pub use session::{CONFIRMED, LONGEST, Opened, Session, SignedIn, purge_expired};
+pub use session::{
+    CONFIRMED, LONGEST, Opened, STAFF_IDLE_MINUTES, STAFF_SESSION_HOURS, Session, SignedIn,
+    purge_expired,
+};
 
 #[derive(Debug, Error)]
 pub enum AccountError {

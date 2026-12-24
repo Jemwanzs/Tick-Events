@@ -6,18 +6,28 @@
 //! change it: see [`appoint_first_owner`].
 
 mod appoint;
+mod approval;
+pub mod notice;
 mod role;
+mod setting;
+
+use std::sync::Arc;
 
 use serde_json::Value;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use thiserror::Error;
-use tickevents_core::id::UserId;
+use tickevents_core::{
+    clock::Clock,
+    id::{IdSource, UserId},
+};
 use tickevents_tenancy::{AccessError, StaffTx};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
 pub use appoint::{AppointError, appoint_first_owner};
+pub use approval::{Allowed, Kind, Listing, Request, Status, Step};
 pub use role::{Permission, Role};
+pub use setting::{Changed, Setting, SettingState, Unit};
 
 /// Entries in one page.
 pub const PAGE: usize = 50;
@@ -30,8 +40,53 @@ pub enum StaffError {
     /// Staff, but without the right to do this.
     #[error("Not allowed")]
     NotAllowed,
+    /// The client asks for the password and code, and tries again.
+    #[error("Confirm who you are first")]
+    NotConfirmed,
+    /// Each field that cannot be accepted, with a code for the client.
+    #[error("Some values cannot be accepted")]
+    Invalid(Vec<(&'static str, &'static str)>),
+    /// Someone else changed it since it was read.
+    #[error("Changed in the meantime")]
+    Stale,
+    /// Another request for the same thing is still open.
+    #[error("A request for this is open already")]
+    RequestOpen,
+    /// The request is past the state that allows this, such as a second click.
+    #[error("The request cannot go from its state to that one")]
+    RequestState,
+    #[error("The request has expired")]
+    RequestExpired,
+    /// Somebody else has to decide on it.
+    #[error("Someone else has to approve this request")]
+    OwnRequest,
+    /// Nobody else may approve it, and the wait of D-148 is not over.
+    #[error("The request has to wait before you may approve it yourself")]
+    StillWaiting,
+    /// What it would change is no longer as it was. The request has failed.
+    #[error("What the request changes has changed since")]
+    TargetChanged,
     #[error("Database error: {0}")]
     Database(#[from] sqlx::Error),
+}
+
+/// The staff member asking, and the request it comes with.
+#[derive(Debug, Clone, Copy)]
+pub struct Actor {
+    pub user: UserId,
+    /// Whether they showed who they are in the last minutes.
+    pub confirmed: bool,
+    pub request_id: Option<Uuid>,
+}
+
+impl Actor {
+    fn must_be_confirmed(self) -> Result<(), StaffError> {
+        if self.confirmed {
+            Ok(())
+        } else {
+            Err(StaffError::NotConfirmed)
+        }
+    }
 }
 
 /// What someone may do now.
@@ -52,7 +107,7 @@ pub struct Record {
     /// Such as `user`.
     pub target_kind: String,
     pub target_id: Uuid,
-    /// The staff member it was about, if it was about one.
+    /// The staff member it was about, or the key of the setting.
     pub target_name: Option<String>,
     pub reason: Option<String>,
     pub changes: Value,
@@ -61,11 +116,13 @@ pub struct Record {
 
 pub struct Staff {
     pool: PgPool,
+    clock: Arc<dyn Clock>,
+    ids: Arc<dyn IdSource>,
 }
 
 impl Staff {
-    pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+    pub fn new(pool: PgPool, clock: Arc<dyn Clock>, ids: Arc<dyn IdSource>) -> Self {
+        Self { pool, clock, ids }
     }
 
     /// Confirms the roles and the needed permission in the transaction that does the
@@ -109,35 +166,104 @@ impl Staff {
         before: Option<Uuid>,
     ) -> Result<Vec<Record>, StaffError> {
         let (mut tx, _) = self.open(user, Some(Permission::AuditRead)).await?;
-        let records = sqlx::query!(
-            r#"SELECT e.id, e.action, e.target_kind, e.target_id, e.reason, e.occurred_at,
-                      e.changes::text AS "changes!",
-                      person_name(a.display_name, a.first_name, a.last_name) AS by_name,
-                      person_name(t.display_name, t.first_name, t.last_name) AS target_name
-                 FROM platform_events e
-                 LEFT JOIN users a ON a.id = e.actor_user_id
-                 LEFT JOIN users t ON e.target_kind = 'user' AND t.id = e.target_id
-                WHERE $1::uuid IS NULL OR (e.occurred_at, e.id) <
-                      (SELECT occurred_at, id FROM platform_events WHERE id = $1)
-                ORDER BY e.occurred_at DESC, e.id DESC LIMIT $2"#,
-            before,
-            i64::try_from(PAGE).unwrap_or(i64::MAX),
+        Ok(records(tx.connection(), None, before).await?)
+    }
+}
+
+/// Platform history, newest first: all of it, or what was done to one thing.
+pub(crate) async fn records(
+    connection: &mut PgConnection,
+    target: Option<(&str, Uuid)>,
+    before: Option<Uuid>,
+) -> Result<Vec<Record>, sqlx::Error> {
+    let (kind, id) = target.unzip();
+    let records = sqlx::query!(
+        r#"SELECT e.id AS "id!", e.action AS "action!", e.target_kind AS "target_kind!",
+                  e.target_id AS "target_id!", e.reason, e.occurred_at AS "occurred_at!",
+                  e.changes::text AS "changes!",
+                  person_name(a.display_name, a.first_name, a.last_name) AS by_name,
+                  coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key)
+                      AS target_name
+             FROM platform_events e
+             LEFT JOIN users a ON a.id = e.actor_user_id
+             LEFT JOIN users t ON e.target_kind = 'user' AND t.id = e.target_id
+             LEFT JOIN platform_settings s ON e.target_kind = 'setting' AND s.id = e.target_id
+            WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))
+              AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <
+                   (SELECT occurred_at, id FROM platform_events WHERE id = $3))
+            ORDER BY e.occurred_at DESC, e.id DESC LIMIT $4"#,
+        kind,
+        id,
+        before,
+        i64::try_from(PAGE).unwrap_or(i64::MAX),
+    )
+    .fetch_all(connection)
+    .await?;
+    Ok(records
+        .into_iter()
+        .map(|row| Record {
+            id: row.id,
+            action: row.action,
+            by: row.by_name,
+            target_kind: row.target_kind,
+            target_id: row.target_id,
+            target_name: row.target_name,
+            reason: row.reason,
+            changes: serde_json::from_str(&row.changes).unwrap_or_default(),
+            occurred_at: row.occurred_at,
+        })
+        .collect())
+}
+
+/// A record of what was done to the platform, under the name of whoever does it.
+pub(crate) struct Event<'a> {
+    pub action: &'static str,
+    pub target_kind: &'static str,
+    pub target_id: Uuid,
+    pub reason: Option<&'a str>,
+    pub changes: Value,
+}
+
+impl Staff {
+    pub(crate) async fn record(
+        &self,
+        connection: &mut PgConnection,
+        actor: Actor,
+        event: Event<'_>,
+    ) -> Result<(), sqlx::Error> {
+        sqlx::query!(
+            "INSERT INTO platform_events
+                 (id, actor_user_id, action, target_kind, target_id, reason, changes, request_id,
+                  occurred_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+            self.ids.next_id(),
+            actor.user.0,
+            event.action,
+            event.target_kind,
+            event.target_id,
+            event.reason,
+            event.changes,
+            actor.request_id,
+            self.clock.now(),
         )
-        .fetch_all(tx.connection())
+        .execute(connection)
         .await?;
-        Ok(records
-            .into_iter()
-            .map(|row| Record {
-                id: row.id,
-                action: row.action,
-                by: row.by_name,
-                target_kind: row.target_kind,
-                target_id: row.target_id,
-                target_name: row.target_name,
-                reason: row.reason,
-                changes: serde_json::from_str(&row.changes).unwrap_or_default(),
-                occurred_at: row.occurred_at,
-            })
-            .collect())
+        Ok(())
+    }
+}
+
+/// A reason or note that someone typed: trimmed, and within 1000 characters.
+pub(crate) fn typed<'a>(
+    field: &'static str,
+    text: Option<&'a str>,
+    required: bool,
+) -> Result<Option<&'a str>, StaffError> {
+    let text = text.map(str::trim).filter(|text| !text.is_empty());
+    match text {
+        None if required => Err(StaffError::Invalid(vec![(field, "REQUIRED")])),
+        Some(text) if text.chars().count() > 1000 => {
+            Err(StaffError::Invalid(vec![(field, "TOO_LONG")]))
+        }
+        text => Ok(text),
     }
 }

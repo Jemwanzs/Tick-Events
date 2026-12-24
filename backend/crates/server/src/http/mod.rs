@@ -115,6 +115,17 @@ pub struct AppState {
         governance::audit,
         staff::staff_access,
         staff::platform_audit,
+        staff::platform_settings,
+        staff::change_setting,
+        staff::setting_history,
+        staff::approvals,
+        staff::approval,
+        staff::approve,
+        staff::reject,
+        staff::return_approval,
+        staff::cancel_approval,
+        staff::resubmit_approval,
+        staff::carry_out_approval,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -286,7 +297,33 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
             post(people::accept_invitation),
         )
         .route("/api/v1/staff/access", get(staff::staff_access))
-        .route("/api/v1/staff/audit", get(staff::platform_audit));
+        .route("/api/v1/staff/audit", get(staff::platform_audit))
+        .route("/api/v1/staff/settings", get(staff::platform_settings))
+        .route("/api/v1/staff/settings/{key}", put(staff::change_setting))
+        .route(
+            "/api/v1/staff/settings/{key}/history",
+            get(staff::setting_history),
+        )
+        .route("/api/v1/staff/approvals", get(staff::approvals))
+        .route("/api/v1/staff/approvals/{id}", get(staff::approval))
+        .route("/api/v1/staff/approvals/{id}/approve", post(staff::approve))
+        .route("/api/v1/staff/approvals/{id}/reject", post(staff::reject))
+        .route(
+            "/api/v1/staff/approvals/{id}/return",
+            post(staff::return_approval),
+        )
+        .route(
+            "/api/v1/staff/approvals/{id}/cancel",
+            post(staff::cancel_approval),
+        )
+        .route(
+            "/api/v1/staff/approvals/{id}/resubmit",
+            post(staff::resubmit_approval),
+        )
+        .route(
+            "/api/v1/staff/approvals/{id}/carry-out",
+            post(staff::carry_out_approval),
+        );
 
     // A developer tool. It does not exist in production.
     if state.environment != Environment::Production {

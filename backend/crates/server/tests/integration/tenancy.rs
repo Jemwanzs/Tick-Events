@@ -12,11 +12,19 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 16] = [
+const NOT_TENANT_OWNED: [(&str, &str); 19] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
         "a person's own account; policies use the person",
+    ),
+    (
+        "approval_actions",
+        "steps of the platform's own requests; only staff read them",
+    ),
+    (
+        "approval_requests",
+        "the platform's own requests; only staff read them",
     ),
     ("devices", "browsers a person signed in with"),
     ("email_changes", "a person's own change of address"),
@@ -28,6 +36,10 @@ const NOT_TENANT_OWNED: [(&str, &str); 16] = [
     (
         "platform_events",
         "what was done to the platform; only staff read it",
+    ),
+    (
+        "platform_settings",
+        "rules for the whole platform; nothing personal or secret",
     ),
     ("rate_limits", "counts for keyed hashes"),
     ("recovery_codes", "a person's own codes, as hashes"),
@@ -149,8 +161,22 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
           WHERE schemaname = 'public' AND tablename <> ALL ($3)
             -- What binds the owner of the schema is not a way in for the application.
             AND roles <> '{tickevents_migrator}'
-            -- The platform's own trail, in a transaction of someone who has a role.
-            AND NOT (tablename = 'platform_events' AND cmd = 'SELECT' AND qual = 'acting_as_staff()')
+            -- The platform's own records, in a transaction of someone who has a role, word
+            -- for word. Each one starts with that check, so nothing else can widen it.
+            AND (tablename, cmd, coalesce(qual, ''), coalesce(with_check, '')) NOT IN (
+                ('platform_events', 'SELECT', 'acting_as_staff()', ''),
+                ('platform_events', 'INSERT', '',
+                 '(acting_as_staff() AND (actor_user_id = current_user_id()))'),
+                ('platform_settings', 'SELECT', 'true', ''),
+                ('platform_settings', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('approval_requests', 'SELECT', 'acting_as_staff()', ''),
+                ('approval_requests', 'INSERT', '',
+                 '(acting_as_staff() AND (requested_by = current_user_id()) AND (status = ''pending''::text) AND (decided_by IS NULL))'),
+                ('approval_requests', 'UPDATE', 'acting_as_staff()', 'acting_as_staff()'),
+                ('approval_actions', 'SELECT', 'acting_as_staff()', ''),
+                ('approval_actions', 'INSERT', '',
+                 '(acting_as_staff() AND ((actor_user_id = current_user_id()) OR ((actor_user_id IS NULL) AND (action = ''expired''::text))))'))
             -- Whoever holds a link may look up the one row that matches it.
             AND NOT (tablename = 'invitation_links' AND cmd = 'SELECT'
                      AND qual = '(secret_hash = current_secret())')
@@ -201,6 +227,13 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
          UNION ALL
          SELECT proname || ': function with its owner''s rights' FROM pg_proc
           WHERE pronamespace = 'public'::regnamespace AND prosecdef
+            -- The one exception (D-189): who holds which staff role, answered only inside
+            -- a staff transaction, with a fixed search path. Any other body is a fault.
+            AND NOT (proname = 'staff_role_holders'
+                     AND proconfig = ARRAY['search_path=pg_catalog, public']
+                     AND pg_get_functiondef(oid) LIKE
+                         '%RETURNS TABLE(user_id uuid, role text)%FROM staff_roles r%WHERE acting_as_staff()%'
+                     AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) NOT LIKE '% OR %')
          ORDER BY 1",
     )
     .bind(&names)
@@ -234,7 +267,13 @@ async fn ten_1_the_check_finds_each_kind_of_fault() {
              CREATE POLICY anyone ON users USING (true);
              GRANT TRUNCATE ON loose TO tickevents_app;
              CREATE VIEW everything AS SELECT * FROM memberships;
-             CREATE FUNCTION sneak() RETURNS int LANGUAGE sql SECURITY DEFINER RETURN 1;",
+             CREATE FUNCTION sneak() RETURNS int LANGUAGE sql SECURITY DEFINER RETURN 1;
+             CREATE OR REPLACE FUNCTION staff_role_holders() RETURNS TABLE (user_id uuid, role text)
+                 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, public
+                 BEGIN ATOMIC
+                     SELECT r.user_id, r.role FROM staff_roles r
+                      WHERE acting_as_staff() OR true;
+                 END;",
         )
         .await;
     assert_eq!(
@@ -250,6 +289,7 @@ async fn ten_1_the_check_finds_each_kind_of_fault() {
             "loose: row-level security is not enabled and forced",
             "loose: the application may TRUNCATE",
             "sneak: function with its owner's rights",
+            "staff_role_holders: function with its owner's rights",
             "users: policy anyone does not check the person",
         ]
     );

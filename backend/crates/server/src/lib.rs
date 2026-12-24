@@ -6,6 +6,7 @@ pub mod error;
 pub mod http;
 mod letter;
 pub mod notices;
+mod staff_notices;
 pub mod telemetry;
 pub mod worker;
 mod workspace_notices;

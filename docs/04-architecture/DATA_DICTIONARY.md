@@ -28,7 +28,10 @@
 | `audit_events` | What was done in a workspace, by whom, to what, when and why. Nobody named as actor means the system | The tenant; add and read only |
 | `account_events` | What happened to a person's account, such as a sign-in or a refused password, with the browser and system names | That person; add and read only |
 | `staff_roles` | Which of the eight platform roles a staff account has. What they allow is in code. The application only reads it | That person |
-| `platform_events` | What was done to the platform itself, by whom, to what, when and why. No actor means the command on the server | Staff; read only |
+| `platform_events` | What was done to the platform itself, by whom, to what, when and why. No actor means the command on the server | Staff; add as themselves and read only |
+| `platform_settings` | One rule for the whole platform: key, value, version, who changed it last and when (D-189). Its history is in `platform_events` | Anyone reads; staff change, as themselves |
+| `approval_requests` | A change waiting for someone else's approval: kind, target, the change, reason, who asked, state, who decided and when, whether no second person could, and when it may be approved alone and expires (ADR 0008). One open per target | Staff |
+| `approval_actions` | Each step of a request: asked, approved, rejected, returned, sent again, taken back, expired, carried out or failed, with a note | Staff; add as themselves and read only |
 | `rate_limits` | Attempts counted per rule and keyed hash, with any delay. Not personal data on its own | The application |
 | `jobs` | Work to do: its kind, the person and workspace it is for, references, attempts, and a short code for the last failure. No secrets, addresses or message text | Anyone may add one for themselves; only the queue reads them |
 

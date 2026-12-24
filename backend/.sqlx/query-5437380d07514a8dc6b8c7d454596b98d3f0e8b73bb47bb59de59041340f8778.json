@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE approval_requests\n                SET status = 'pending', change = $2, reason = $3, wait_until = $4,\n                    expires_at = $5, updated_at = $6\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5437380d07514a8dc6b8c7d454596b98d3f0e8b73bb47bb59de59041340f8778"
+}
