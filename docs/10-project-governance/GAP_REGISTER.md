@@ -62,4 +62,5 @@
 | GAP-056 | No guidance on taxes and fees on ticket orders by market (P009 §43) | Paid orders are built with configured components only; paid events stay unpublished until P09 | P08-M5 | Owner, accountant | Open |
 | GAP-057 | No XLSX library evaluated (P009 §37) | Bulk registration and exports use CSV only | P08-M7 | Engineering | Open |
 | GAP-058 | An embeddable registration widget needs a review of framing, cookies and clickjacking (P009 §17) | Not built in P08; organizers link to the event page instead | P08 | Engineering | Open |
+| GAP-060 | In Firefox on CI, a form filled and sent within about 150 ms of a page load is sometimes never sent (`workspaces.spec.ts`, after #46 and on #47). Not seen in Chromium, WebKit or locally | A failed check is rerun; the cause is not known yet | Before P04-M9 | Engineering | Open |
 | GAP-059 | No printer, card stock or set of real phones to test printed passes and print exports (P008 §75, P009 §90) | Printed QR quality is tested on screen files only | P08-M6 | Owner | Open |
