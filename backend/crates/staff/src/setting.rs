@@ -136,7 +136,8 @@ impl Staff {
         let (mut tx, _) = self.open(user, Some(Permission::SettingsManage)).await?;
         let now = self.clock.now();
         let rows = sqlx::query!(
-            r#"SELECT s.key, (s.value #>> '{}')::bigint AS "value!", s.version, s.updated_at,
+            r#"SELECT s.key AS "key!", (s.value #>> '{}')::bigint AS "value!",
+                      s.version AS "version!", s.updated_at AS "updated_at!",
                       person_name(u.display_name, u.first_name, u.last_name) AS updated_by,
                       r.id AS "open_request?"
                  FROM platform_settings s

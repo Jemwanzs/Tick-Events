@@ -1,11 +1,11 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT s.key, (s.value #>> '{}')::bigint AS \"value!\", s.version, s.updated_at,\n                      person_name(u.display_name, u.first_name, u.last_name) AS updated_by,\n                      r.id AS \"open_request?\"\n                 FROM platform_settings s\n                 LEFT JOIN users u ON u.id = s.updated_by\n                 LEFT JOIN approval_requests r ON r.target_kind = 'setting' AND r.target_id = s.id\n                      AND r.status IN ('pending', 'returned', 'approved') AND r.expires_at > $1",
+  "query": "SELECT s.key AS \"key!\", (s.value #>> '{}')::bigint AS \"value!\",\n                      s.version AS \"version!\", s.updated_at AS \"updated_at!\",\n                      person_name(u.display_name, u.first_name, u.last_name) AS updated_by,\n                      r.id AS \"open_request?\"\n                 FROM platform_settings s\n                 LEFT JOIN users u ON u.id = s.updated_by\n                 LEFT JOIN approval_requests r ON r.target_kind = 'setting' AND r.target_id = s.id\n                      AND r.status IN ('pending', 'returned', 'approved') AND r.expires_at > $1",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "key",
+        "name": "key!",
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -22,7 +22,7 @@
       },
       {
         "ordinal": 2,
-        "name": "version",
+        "name": "version!",
         "type_info": "Int4",
         "origin": {
           "Table": {
@@ -33,7 +33,7 @@
       },
       {
         "ordinal": 3,
-        "name": "updated_at",
+        "name": "updated_at!",
         "type_info": "Timestamptz",
         "origin": {
           "Table": {
@@ -74,5 +74,5 @@
       true
     ]
   },
-  "hash": "a30926063cdc0f84bcecd2a6d8150de34ff157095346b2efcca1be6e3ff001e8"
+  "hash": "fd97795bcdf8e66041543f0d4caee6c3dcb26916ac57636980f13f59a1c76803"
 }

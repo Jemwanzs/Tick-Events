@@ -1,11 +1,11 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT s.action, s.note, s.occurred_at,\n                      person_name(u.display_name, u.first_name, u.last_name) AS by\n                 FROM approval_actions s\n                 LEFT JOIN users u ON u.id = s.actor_user_id\n                WHERE s.request_id = $1\n                ORDER BY s.occurred_at, s.id",
+  "query": "SELECT s.action AS \"action!\", s.note, s.occurred_at AS \"occurred_at!\",\n                      person_name(u.display_name, u.first_name, u.last_name) AS by\n                 FROM approval_actions s\n                 LEFT JOIN users u ON u.id = s.actor_user_id\n                WHERE s.request_id = $1\n                ORDER BY s.occurred_at, s.id",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "action",
+        "name": "action!",
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -27,7 +27,7 @@
       },
       {
         "ordinal": 2,
-        "name": "occurred_at",
+        "name": "occurred_at!",
         "type_info": "Timestamptz",
         "origin": {
           "Table": {
@@ -55,5 +55,5 @@
       null
     ]
   },
-  "hash": "a19a0e72630bbdbc12a82b581427fc54d508c1dc8fdfbe38aecadfc9caea55df"
+  "hash": "6c9bc0d9cb5cf267072aa9fd8435c136a0a9839c1fa14ab20e785b606f23c6a8"
 }

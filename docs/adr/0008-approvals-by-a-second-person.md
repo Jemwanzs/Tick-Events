@@ -46,7 +46,7 @@ Each approval scenario of P005 §44 is an integration test on real PostgreSQL in
 - The person who asked, or the one who approved, may carry it out; either needs the action's permission and a fresh confirmation of identity. If the target changed since the request, the request fails with `TARGET_CHANGED` and nothing is changed.
 - Expiry is lazy: a request past its time answers as expired, and is marked so at the next action on it. No job is needed.
 - Every active platform owner gets an email for each request, through the worker (`staff.email`).
-- Whether anyone else may approve is answered by one SECURITY DEFINER function, `staff_role_holders()` (D-190, needs the owner's security review).
+- Whether anyone else may approve is answered by one SECURITY DEFINER function, `staff_role_holders()` (D-190, approved D-037).
 - The first kind is `setting.change` (D-189). Owner and role changes follow in the rest of P04-M2.
 
 ## Revisit when

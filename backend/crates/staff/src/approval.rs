@@ -344,7 +344,7 @@ impl Staff {
         let mut request = found.into_iter().next().ok_or(StaffError::NotFound)?;
         request.steps = sqlx::query_as!(
             Step,
-            r#"SELECT s.action, s.note, s.occurred_at,
+            r#"SELECT s.action AS "action!", s.note, s.occurred_at AS "occurred_at!",
                       person_name(u.display_name, u.first_name, u.last_name) AS by
                  FROM approval_actions s
                  LEFT JOIN users u ON u.id = s.actor_user_id
@@ -371,10 +371,12 @@ impl Staff {
         let only = (!reviewer).then_some(user.0);
         let open = listing.map(|listing| listing == Listing::Open);
         let rows = sqlx::query!(
-            r#"SELECT r.id, r.kind, r.target_kind, r.target_id, r.change::text AS "change!",
-                      r.reason, r.requested_by, r.decided_by, r.decided_at, r.no_second_person,
-                      r.wait_until,
-                      r.expires_at, r.created_at, r.updated_at,
+            r#"SELECT r.id AS "id!", r.kind AS "kind!", r.target_kind AS "target_kind!",
+                      r.target_id AS "target_id!", r.change::text AS "change!",
+                      r.reason AS "reason!", r.requested_by AS "requested_by!",
+                      r.decided_by, r.decided_at, r.no_second_person AS "no_second_person!",
+                      r.wait_until AS "wait_until!", r.expires_at AS "expires_at!",
+                      r.created_at AS "created_at!", r.updated_at AS "updated_at!",
                       CASE WHEN r.status IN ('pending', 'returned', 'approved')
                                 AND r.expires_at <= $1 THEN 'expired'
                            ELSE r.status END AS "status!",

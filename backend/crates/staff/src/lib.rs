@@ -178,7 +178,8 @@ pub(crate) async fn records(
 ) -> Result<Vec<Record>, sqlx::Error> {
     let (kind, id) = target.unzip();
     let records = sqlx::query!(
-        r#"SELECT e.id, e.action, e.target_kind, e.target_id, e.reason, e.occurred_at,
+        r#"SELECT e.id AS "id!", e.action AS "action!", e.target_kind AS "target_kind!",
+                  e.target_id AS "target_id!", e.reason, e.occurred_at AS "occurred_at!",
                   e.changes::text AS "changes!",
                   person_name(a.display_name, a.first_name, a.last_name) AS by_name,
                   coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key)
