@@ -162,6 +162,33 @@ const accountArea: RouteObject[] = __ACCOUNTS__
         ],
       },
       {
+        // The platform console. To anyone who is not staff it looks like a missing page.
+        path: 'console',
+        errorElement: <ErrorPage />,
+        hydrateFallbackElement: <Loading />,
+        lazy: async () => {
+          const area = await import('../features/console/console-area');
+          return { Component: area.ConsoleArea };
+        },
+        children: [
+          {
+            index: true,
+            lazy: async () => {
+              const page = await import('../features/console/home-page');
+              return { Component: page.HomePage };
+            },
+          },
+          {
+            path: 'audit',
+            lazy: async () => {
+              const page = await import('../features/console/audit-page');
+              return { Component: page.AuditPage };
+            },
+          },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
         // The address names the workspace, so that several can be open in several tabs.
         path: 'workspaces/:workspaceId',
         errorElement: <ErrorPage />,

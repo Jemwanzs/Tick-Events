@@ -1,5 +1,5 @@
 // Fails if a normal build carries the text of pages that are left out of it: the
-// developer pages (GAP-024), and the account and workspace pages until the API is hosted (P03-A6).
+// developer pages (GAP-024), and the account, workspace and console pages until the API is hosted (P03-A6).
 // Only those pages import these catalogues, so their absence proves that the pages
 // are absent too. Run after npm run build without WEB_DIAGNOSTICS or WEB_ACCOUNTS.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ const read = (file) =>
 const shared = new Set(Object.values(read('en.json')));
 
 // Distinctive messages only: short ones such as "Cancel" also appear in the main catalogue.
-const leftOut = ['en.developer.json', 'en.account.json', 'en.workspace.json']
+const leftOut = ['en.developer.json', 'en.account.json', 'en.workspace.json', 'en.console.json']
   .flatMap((file) => Object.entries(read(file)))
   .filter(([, text]) => text.length >= 20 && !shared.has(text));
 

@@ -1,6 +1,6 @@
 # Phase 04 plan: platform owner console, global administration and SaaS governance
 
-**Status:** Approved 2026-12-17 (D-032); not started. Requested by Development Prompt 005 (P005, [full text](../10-project-governance/prompts/P005.md), D-031). Work starts when Phase 03 is complete and its report is approved, as P005 §2 and P004 §48 require. P03-M8 checks this plan against what Phase 03 really delivered before work begins. Every section of P005 is mapped in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p005-section-map).
+**Status:** Approved 2026-12-17 (D-032); started 2026-12-24 after the Phase 03 report was approved (D-035). P04-M1 in progress. Requested by Development Prompt 005 (P005, [full text](../10-project-governance/prompts/P005.md), D-031). Work starts when Phase 03 is complete and its report is approved, as P005 §2 and P004 §48 require. P03-M8 checks this plan against what Phase 03 really delivered before work begins. Every section of P005 is mapped in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p005-section-map).
 
 ## Objective
 
@@ -34,6 +34,24 @@ A module that waits for a later phase has no menu item in the normal build. A fi
 | API and database on Railway, at least a staging copy | Owner: cost, region (D-203), D-107, D-119 | Everything is built and tested, but SyncScore cannot use the console |
 | A domain and a Resend account | Owner (DEP-009) | No email to customers; notices show inside the product only |
 | A second person at SyncScore with approval rights | Not planned: the owner approves alone (D-032) | The waiting period of D-148 applies |
+
+## Phase 03 checked against this plan (P04-M1)
+
+What Phase 03 really delivered, checked in the code on 2026-12-24 against what this plan expects. No milestone has to change. Three things limit who can use the console, and none of them blocks building it.
+
+| This plan expects | Phase 03 delivered | Effect here |
+|---|---|---|
+| Staff roles, required two-step sign-in, a first owner | Eight roles in `staff_roles` (D-140, D-146). The database keeps no staff account without two-step sign-in and a confirmed address. The first owner is appointed by a command on the server. Staff sessions end after 30 minutes unused and 12 hours at most | M2 appoints the others through the console |
+| Confirming identity again | Each session records when its person last confirmed it. Sensitive workspace actions ask again after 15 minutes | Sensitive console actions use the same check |
+| Staff kept apart from workspaces | A staff account can never hold a membership, in the database. Staff routes answer like a missing address to everyone else, and roles are read in the transaction that does the work | The boundary for P04-A1 exists. M1 adds the console screens on top |
+| Platform history | `platform_events`, readable by the owner, security administrator and auditor (D-176). The application login may only read it | M2 lets the application add console records, never change them |
+| Workspace states, permissions on every route, invitations | The seven states (D-142), `tenant.*` permissions checked on every route, invitations by email (P03-M5, M9, M11) | The tenant register (M3) reads these tables through named functions (ADR 0010) |
+| The console frame | The P02 frame has a console variant, shown only in developer builds with the menu of P003 §14 | M1 makes it real, with the groups of P005 §4 (D-152) |
+| API and database on Railway | A private `staging` copy since 2026-12-20 (D-177), with no public address | **Limit:** SyncScore can try the console only once staging has an address that staff can reach (D-153) |
+| Email | Sent by the worker through Resend once a domain exists. Locally it goes to `.local/mail` | **Limit:** the notice to every owner in the single-approver wait (D-148) reaches nobody until DEP-009 and GAP-050 are done |
+| Independent checks | Isolation reviewed by the owner (D-034) | **Limit:** GAP-032 (manual device checks) and GAP-033 (outside specialist) stay open |
+
+Recorded with this check: the console's [threat model](../06-security-and-compliance/THREAT_MODEL.md#platform-owner-console-p04-m1), [ADR 0008](../adr/0008-approvals-by-a-second-person.md) (approvals), [ADR 0009](../adr/0009-one-access-check.md) (the access check), [ADR 0010](../adr/0010-console-data-paths.md) (console data paths, D-188) and the [permission map](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md#platform-permissions-d-287) (D-287, approved D-036).
 
 ## Design rules
 

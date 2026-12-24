@@ -1,6 +1,6 @@
 # Platform owner console (X05)
 
-**Status:** Outline. A separate console for authorized SyncScore administrators is Approved (P001 §10). Details are in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md). Built in P04; extended in P05, P06, P09, P11, P12 and P13.
+**Status:** Being built in P04. The frame, home page and audit log exist since P04-M1 at `/console`, left out of the live site until the API is hosted (P03-A6). A separate console for authorized SyncScore administrators is Approved (P001 §10). Details are in the approved [Phase 04 plan](../07-development/PHASE_04_PLAN.md). Built in P04; extended in P05, P06, P09, P11, P12 and P13.
 
 ## Purpose
 
@@ -33,7 +33,7 @@ Requested in detail by Development Prompt 005; milestones are in [PHASE_04_PLAN]
 | Security & Governance | Security Centre, Platform Administrators, Roles & Permissions, Audit Logs, Compliance |
 | Platform Settings | General Settings, Brand & Templates, Legal Documents, Maintenance, Developer & System Information |
 
-An item appears only when its function is built and the person may use it. Today's shell (P02-M7, regrouped in P02-M10) still shows the older groups of P003 §14, only in developer previews; P04-M1 replaces them. The shell is dark with the platform logo, so it is never mistaken for a customer's workspace. Items keep stable `X05.*` ids. The backend enforces access, and the preview has no data.
+An item appears only when its function is built and the person may use it. Since P04-M1 the real console uses these groups: today Overview (Home, for every staff role) and Security & Governance (Audit Logs, for `platform.audit.read`). The other items arrive with their milestones. The developer preview keeps the older groups of P003 §14 as a layout sample. The shell is dark with the platform logo, so it is never mistaken for a customer's workspace. Items keep stable `X05.*` ids. The backend enforces access, and the preview has no data.
 
 ## Access rules (Proposed)
 

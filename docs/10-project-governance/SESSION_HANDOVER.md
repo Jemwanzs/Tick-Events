@@ -137,7 +137,12 @@ Newest session first. Replace details that are out of date; keep a short history
 
 - The owner merged #43 and approved the Phase 03 report (D-035). #44 was merged with `main` the same way; a conflict marker was left in `CHANGELOG.md` and removed.
 
-**Next step:** Phase 04 has started: build P04-M1 of the [Phase 04 plan](../07-development/PHASE_04_PLAN.md). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P04-M1 built on `feat/p04-m1-console`, built on #44: the [check of Phase 03](../07-development/PHASE_04_PLAN.md#phase-03-checked-against-this-plan-p04-m1), console threats T-21 to T-32, ADRs 0008 (approvals), 0009 (one access check) and 0010 (console data paths, D-188), and the staff permission map (D-287). The owner approved both on 2026-12-24 (D-036); #44 was merged and `main` merged into #45 with our side kept. The planned ADRs for public pages, admission credentials and the ledger move to 0011 to 0013.
+- The console at `/console`: the menu comes from `GET /api/v1/staff/access`, and anyone without a staff role sees the same "Page not found" as for a missing address. `GET /api/v1/account` now says `staff`, true only for a staff account that holds a role, so the account menu offers the console. Permissions enter the code only when a route checks them; today that is only `platform.audit.read`.
+- Tests: all backend tests pass (126 integration tests and the unit tests of each crate); console unit tests and the new `console.spec.ts` (320 and 1280px, light and dark) pass in Chromium. Firefox and WebKit run only in CI. In the full unit run, 4 tests of earlier pages timed out on first page load. One of them fails the same way on `main` on this computer, so the cause is not this change; CI decides.
+- Every test person is called Amara, so platform history in a reused test database holds many records with that name. Assert on the newest one.
+
+**Next step:** P04-M2: the staff register, approvals by a second person and platform settings with history, on the approved permission map (D-287). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

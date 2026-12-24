@@ -26,6 +26,7 @@ export const ada = {
   id: 'person-1',
   email: 'ada@example.org',
   details: { firstName: 'Ada', language: 'en', timeZone: 'Asia/Tokyo' },
+  staff: false,
 };
 
 // The first visit to a page loads its code, which is slow on a busy computer.

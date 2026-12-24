@@ -1,0 +1,121 @@
+import { expect, test, type Page } from '@playwright/test';
+
+import { ApiProcess } from '../api-process.ts';
+import { Authenticator } from '../authenticator.ts';
+import { setStaffRoles } from '../database.ts';
+import { Mailbox } from '../mailbox.ts';
+import {
+  button,
+  expectSound,
+  field,
+  FIRST,
+  heading,
+  main,
+  newAddress,
+  registerAndConfirm,
+  signIn,
+} from '../people.ts';
+
+const api = new ApiProcess();
+const mailbox = new Mailbox();
+
+test.beforeAll(async () => {
+  await api.start();
+  mailbox.start();
+});
+test.afterAll(async () => {
+  await mailbox.stop();
+  await api.stop();
+});
+
+/** Staff need two-step sign-in. Returns the app that gives the codes. */
+async function turnOnTwoStep(page: Page): Promise<Authenticator> {
+  await page.goto('/account/security/two-step');
+  await button(page, 'Set up').click();
+  await expect(heading(page, "Add Tick'Events to your app")).toBeVisible();
+  const app = new Authenticator(await main(page).locator('code').innerText());
+  await field(page, 'Code').fill(await app.code());
+  await button(page, 'Turn on').click();
+  await button(page, 'I have saved them').click();
+  await expect(main(page).getByText('You have 10 recovery codes left.')).toBeVisible();
+  return app;
+}
+
+/** The console's menu: the sidebar on a wide screen, behind "Menu" on a phone. */
+async function consoleMenu(page: Page, width: number) {
+  if (width < 640) {
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    return page.getByRole('dialog', { name: 'Platform console' });
+  }
+  return page.getByRole('navigation', { name: 'Platform console' });
+}
+
+async function closeMenu(page: Page, width: number) {
+  if (width < 640) await page.keyboard.press('Escape');
+}
+
+for (const [width, height] of [
+  [320, 568],
+  [1280, 800],
+] as const) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const look = `at ${String(width)}px in ${colorScheme} mode`;
+
+    test(`the console opens to staff only, with their own areas ${look}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height });
+      const email = newAddress();
+      await registerAndConfirm(page, mailbox, email);
+      const app = await turnOnTwoStep(page);
+
+      // Someone who is not staff finds nothing there.
+      await page.goto('/console');
+      await expect(heading(page, 'Page not found')).toBeVisible();
+      await page.goto('/console/audit');
+      await expect(heading(page, 'Page not found')).toBeVisible();
+
+      // Appointed: signed out, then back in with a code, to where they were going.
+      await setStaffRoles(email, ['platform_owner']);
+      await page.goto('/console');
+      await expect(heading(page, 'Welcome back.')).toBeVisible();
+      await signIn(page, email, FIRST);
+      await expect(heading(page, 'Enter your code')).toBeVisible();
+      await field(page, 'Code').fill(await app.code());
+      await button(page, 'Sign in').click();
+      await expect(heading(page, 'Platform console')).toBeVisible();
+      await expect(main(page).getByText('Platform owner')).toBeVisible();
+      await expectSound(page);
+
+      const menu = await consoleMenu(page, width);
+      await expect(menu.getByRole('link', { name: 'Home' })).toBeVisible();
+      await menu.getByRole('link', { name: 'Audit log' }).click();
+      await expect(heading(page, 'Audit log')).toBeVisible();
+      // Newest first. Every person in these tests is called Amara, so take this one's record.
+      const newest = main(page).getByRole('listitem').first();
+      await expect(newest).toContainText('The server appointed Amara to the platform staff');
+      await expect(newest).toContainText('Role: Platform owner');
+      await expectSound(page);
+
+      // A role that reads no history: no such item, and the page says why.
+      await setStaffRoles(email, ['finance_administrator']);
+      await page.goto('/console');
+      await expect(main(page).getByText('Finance administrator')).toBeVisible();
+      await expect(
+        main(page).getByText(/Nothing in the console needs your roles yet/),
+      ).toBeVisible();
+      const narrower = await consoleMenu(page, width);
+      await expect(narrower.getByRole('link', { name: 'Home' })).toBeVisible();
+      await expect(narrower.getByRole('link', { name: 'Audit log' })).toHaveCount(0);
+      await closeMenu(page, width);
+      await page.goto('/console/audit');
+      await expect(main(page).getByText('Your roles do not include this')).toBeVisible();
+      await expectSound(page);
+
+      // No role left: a missing page again, at the next request.
+      await setStaffRoles(email, []);
+      await page.goto('/console');
+      await expect(heading(page, 'Page not found')).toBeVisible();
+    });
+  }
+}

@@ -196,6 +196,8 @@ async fn nobody_else_learns_that_staff_routes_exist() {
     let team = Team::new().await;
     let site = &team.site;
     turn_on(site, &team.owner.session).await;
+    let account = get(site, "account", &team.owner.session).await;
+    assert_eq!(account.body["staff"], json!(false));
     let missing = get(site, "staff/nothing", &team.owner.session).await;
     for path in ROUTES {
         assert_eq!(refusal(&get(site, path, "").await), (401, "NOT_SIGNED_IN"));
@@ -213,6 +215,8 @@ async fn nobody_else_learns_that_staff_routes_exist() {
 async fn each_role_reaches_only_what_it_allows() {
     let site = Site::open().await;
     let (session, _) = owner(&site).await;
+    let staff = |reply: Reply| reply.body["staff"].clone();
+    assert_eq!(staff(get(&site, "account", &session).await), json!(true));
     for role in Role::ALL {
         set_roles(&site, OWNER, &[role.key()]).await;
         let access = get(&site, "staff/access", &session).await;
@@ -241,8 +245,9 @@ async fn each_role_reaches_only_what_it_allows() {
     assert!(matches!(refused, Err(AccessError::NotFound)));
     site.database.as_admin(status("active")).await;
 
-    // And a lost role, with the next request.
+    // And a lost role, with the next request. The account then no longer offers the console.
     set_roles(&site, OWNER, &[]).await;
+    assert_eq!(staff(get(&site, "account", &session).await), json!(false));
     for path in ROUTES {
         assert_eq!(
             refusal(&get(&site, path, &session).await),

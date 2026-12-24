@@ -3635,7 +3635,8 @@
         "required": [
           "id",
           "email",
-          "details"
+          "details",
+          "staff"
         ],
         "properties": {
           "details": {
@@ -3647,6 +3648,10 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "staff": {
+            "type": "boolean",
+            "description": "Whether this person runs the platform and may open the console. The console's\nown routes check this again at every request."
           }
         }
       },

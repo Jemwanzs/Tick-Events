@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, first_name, last_name, display_name, email, language, time_zone, country\n               FROM users WHERE id = $1",
+  "query": "SELECT id, first_name, last_name, display_name, email, language, time_zone, country,\n                      is_staff AND EXISTS (SELECT 1 FROM staff_roles r WHERE r.user_id = users.id)\n                          AS \"staff!\"\n                 FROM users WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -90,6 +90,12 @@
             "name": "country"
           }
         }
+      },
+      {
+        "ordinal": 8,
+        "name": "staff!",
+        "type_info": "Bool",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -105,8 +111,9 @@
       false,
       true,
       true,
-      true
+      true,
+      null
     ]
   },
-  "hash": "e2db1d7c2fde8c34f87be3bf8dc1ae19ce4c4ccf1e6a3685796fada7b66dd97e"
+  "hash": "c167c25d2682e56a3b5e13b06a850c87a7955585fb0076512db370e27fc4a86d"
 }

@@ -75,7 +75,7 @@ Browser clients use a secure, HTTP-only session cookie plus cross-site request f
 | `DELETE /api/v1/sessions` | Signs out everywhere, here included |
 | `DELETE /api/v1/sessions/current`, `/others`, `/{id}` | Signs out here, everywhere else, or of one |
 | `POST /api/v1/sessions/current/confirm` | Confirms identity with the password (and code) for 15 minutes |
-| `GET`, `PUT /api/v1/account` | One's own address, names, language, time zone and country |
+| `GET`, `PUT /api/v1/account` | One's own address, names, language, time zone and country. `GET` also says whether the person is staff with a role now (`staff`), so the browser can offer the console; staff routes check again |
 | `POST /api/v1/account/email`, `/email/confirm` | Asks for a new address (always 202), and confirms it with the link. Needs a confirmed identity |
 | `PUT /api/v1/account/password` | Changes the password with the current one |
 | `GET /api/v1/account/devices`; `PUT`, `DELETE …/devices/{id}` | Lists, names or forgets one's devices |
