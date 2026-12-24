@@ -1,9 +1,9 @@
 # 0010. Reach workspace data from the console only through narrow, named and audited paths
 
-- **Status:** Proposed. Design rule 5 is approved (D-032); the detail below is D-188
+- **Status:** Accepted. Design rule 5 is approved (D-032); the detail below is D-188, approved 2026-12-24 (D-036)
 - **Date:** 2026-12-24
 - **Decision ID:** D-188
-- **Approved by:** Awaiting the product owner
+- **Approved by:** Product owner (D-036)
 - **Requirements:** P004 §8, P005 §5, §7, §12, §28, P04-A1, P04-A6, P04-A11
 
 ## Context

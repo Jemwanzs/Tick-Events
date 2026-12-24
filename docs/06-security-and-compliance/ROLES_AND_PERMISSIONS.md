@@ -83,7 +83,7 @@ Approved (D-029). Single rights for one member are built (P03-M5); the approval 
 
 ## Platform roles
 
-Approved (D-140, D-146); built in P03-M10. `platform.audit.read` belongs to the owner, the security administrator and the auditor (D-176). The other permissions are proposed below (D-287). The first owner is appointed on the [server](SECURITY_ARCHITECTURE.md#platform-staff-p03-m10); P04-M2 appoints the others.
+Approved (D-140, D-146); built in P03-M10. `platform.audit.read` belongs to the owner, the security administrator and the auditor (D-176). The other permissions are mapped below (D-287, approved D-036). The first owner is appointed on the [server](SECURITY_ARCHITECTURE.md#platform-staff-p03-m10); P04-M2 appoints the others.
 
 | Role | Purpose |
 |---|---|
@@ -98,9 +98,9 @@ Approved (D-140, D-146); built in P03-M10. `platform.audit.read` belongs to the 
 
 Platform roles and tenant roles never mix in one account; the database refuses it.
 
-### Proposed platform permissions (D-287)
+### Platform permissions (D-287)
 
-The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Proposed, not approved. Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Until then only `platform.audit.read` exists. "Second person" means the action is a request (ADR 0008).
+The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Approved 2026-12-24 (D-036). Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Until then only `platform.audit.read` exists. "Second person" means the action is a request (ADR 0008).
 
 Columns: O owner, Su super administrator, Op operations, Se security, F finance, Sp support, C compliance, A auditor.
 

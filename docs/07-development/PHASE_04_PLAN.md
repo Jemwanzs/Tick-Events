@@ -51,7 +51,7 @@ What Phase 03 really delivered, checked in the code on 2026-12-24 against what t
 | Email | Sent by the worker through Resend once a domain exists. Locally it goes to `.local/mail` | **Limit:** the notice to every owner in the single-approver wait (D-148) reaches nobody until DEP-009 and GAP-050 are done |
 | Independent checks | Isolation reviewed by the owner (D-034) | **Limit:** GAP-032 (manual device checks) and GAP-033 (outside specialist) stay open |
 
-Recorded with this check: the console's [threat model](../06-security-and-compliance/THREAT_MODEL.md#platform-owner-console-p04-m1), [ADR 0008](../adr/0008-approvals-by-a-second-person.md) (approvals), [ADR 0009](../adr/0009-one-access-check.md) (the access check), [ADR 0010](../adr/0010-console-data-paths.md) (console data paths, D-188) and the [proposed permission map](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md#proposed-platform-permissions-d-287) (D-287).
+Recorded with this check: the console's [threat model](../06-security-and-compliance/THREAT_MODEL.md#platform-owner-console-p04-m1), [ADR 0008](../adr/0008-approvals-by-a-second-person.md) (approvals), [ADR 0009](../adr/0009-one-access-check.md) (the access check), [ADR 0010](../adr/0010-console-data-paths.md) (console data paths, D-188) and the [permission map](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md#platform-permissions-d-287) (D-287, approved D-036).
 
 ## Design rules
 

@@ -21,7 +21,7 @@ An ADR keeps the context and consequences of a significant technical decision. T
 | [0007](0007-background-jobs-in-postgresql.md) | Background jobs and outbox | D-112 | Accepted |
 | [0008](0008-approvals-by-a-second-person.md) | Approvals by a second person | D-147, D-148 | Accepted |
 | [0009](0009-one-access-check.md) | One access check | D-150 | Accepted |
-| [0010](0010-console-data-paths.md) | Console data paths | D-188 | Proposed |
+| [0010](0010-console-data-paths.md) | Console data paths | D-188 | Accepted |
 
 ## Queue
 
