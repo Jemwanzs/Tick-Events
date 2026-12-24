@@ -11,7 +11,7 @@
 | Approved scope | [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md) (D-032); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | `production` has only the web app. A private `staging` copy of the web app, API and database works on Railway since 2026-12-20 (D-177). Nothing has a public address, and the worker waits for email (GAP-050). `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: review and merge #47 (P04-M2 part 2a). Building next: P04-M2 part 2b, invitations, role changes and suspension. Still awaited: a domain and a Resend account** |
+| **Next action** | **Owner: review and merge #47 (P04-M2 part 2a), then the hosting pull request, which turns on the account pages in production (D-039). The whole application now runs in production on Railway for testing, without email. Building next: P04-M2 part 2b, invitations, role changes and suspension. Still awaited: a domain and a Resend account** |
 
 ## Decisions needed now
 
