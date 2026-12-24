@@ -59,8 +59,22 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-REG-001 | MVP | P08 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
 | FR-REG-002 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
 | FR-REG-003 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
+| FR-REG-004 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A1, A3, A4 | Planned | – |
+| FR-REG-005 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A1, A3, A4 | Planned | – |
+| FR-REG-006 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A1, A3, A4 | Planned | – |
 | FR-DSN-001 | MVP | P07 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
 | FR-DSN-002 | MVP | P08 | [Organizer workspace](../05-functional-modules/ORGANIZER_WORKSPACE.md) | – | Planned | – |
+| FR-DSN-003 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-004 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-005 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-006 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-007 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-008 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-009 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-010 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-011 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-012 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
+| FR-DSN-013 | MVP | P07 | [Phase 07 plan](../07-development/PHASE_07_PLAN.md) | P07-A1 to A15 | Planned | – |
 | FR-MKT-001 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
 | FR-MKT-002 | MVP | P07 | [Public marketplace](../05-functional-modules/PUBLIC_MARKETPLACE.md) | – | Planned | – |
 | FR-TKT-001 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
@@ -68,7 +82,16 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-TKT-003 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | TKT-1 | Planned | – |
 | FR-TKT-004 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
 | FR-TKT-005 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
-| FR-TKT-006 | Post-MVP | P15 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-TKT-006 | Post-MVP; MVP proposed (D-271) | P15; P08 proposed (D-271) | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
+| FR-TKT-007 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A5 to A11 | Planned | – |
+| FR-TKT-008 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A5 to A11 | Planned | – |
+| FR-TKT-009 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A5 to A11 | Planned | – |
+| FR-TKT-010 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A5 to A11 | Planned | – |
+| FR-TKT-011 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A5 to A11 | Planned | – |
+| FR-TKT-012 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A5 to A11 | Planned | – |
+| FR-TKT-013 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A5 to A11 | Planned | – |
+| FR-TKT-014 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A5 to A11 | Planned | – |
+| FR-TKT-015 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A5 to A11 | Planned | – |
 | FR-PAS-001 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | TKT-2, TKT-4 | Planned | – |
 | FR-PAS-002 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
 | FR-PAS-003 | MVP | P08 | [Ticketing engine](../05-functional-modules/TICKETING_ENGINE.md) | – | Planned | – |
@@ -77,6 +100,8 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-ATT-002 | MVP | P05, P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
 | FR-ATT-003 | MVP | P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
 | FR-ATT-004 | MVP | P06 | [Attendee identity](../05-functional-modules/ATTENDEE_IDENTITY.md) | – | Planned | – |
+| FR-ATT-005 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A2, A12, A13 | Planned | – |
+| FR-ATT-006 | MVP | P08 | [Phase 08 plan](../07-development/PHASE_08_PLAN.md) | P08-A2, A12, A13 | Planned | – |
 | FR-ACC-001 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
 | FR-ACC-002 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | ACC-6, ACC-7 | Planned | – |
 | FR-ACC-003 | MVP | P10 | [Access control](../05-functional-modules/ACCESS_CONTROL.md) | – | Planned | – |
@@ -184,5 +209,11 @@ P001 is Development Prompt 001, received 2026-12-12. P002 is Development Prompt 
 | IMG-29 | P006 concept: modules from organizer and attendee onboarding through the Event Book to cleanup and retention. Matches the plan's design rules; picture not stored |
 | IMG-30 | P006 concept: the attendee's mobile screen, with event photo, mobile number and "no password or permanent account required". Its photo has no recorded licence (GAP-003), its wordmark is not the approved logo, and it preselects Kenya; see the conflicts in the decision log. Picture not stored |
 | IMG-31 | P006 concept: organizer onboarding, step 2 of 9, with four organizer groups. Basis for D-164; picture not stored |
+| IMG-32 | P008/P009 concept: four cards: a self-service registration form; "Buy ticket" with three categories, a promotion code and tax; a phone showing a festival poster with a QR to scan; conference badges. Picture not stored |
+| IMG-33 | P008 concept: template examples: wedding invitation, technology conference with three speaker photos, basketball poster, "Register now" poster with a QR. Its photos and designs have no recorded licence and one carries a third party's watermark; inspiration only (D-258, R-030). Picture not stored |
+| IMG-34 | P008 concept, "Target design experience": a typographic poster over a photograph and a festival poster. Photos without a recorded licence; inspiration only. Picture not stored |
+| IMG-35 | P009 concept, "Intended attendee experience": discover an event, select a ticket, register with a mobile number (country and code preselected for Kenya, a sample name, nationality), receive a digital ticket with an illustrative QR. Prices in KES; no market is fixed in the product. Picture not stored |
+| IMG-36 | P009 concept: the attendee pass, CR80 landscape, QR on the left, name, category, date, nationality and a ticket number `TE-TKT-2027-000001` on the right, footer with the company name, and switches for a masked mobile number and nationality. Basis for D-279. Picture not stored |
+| IMG-37 | P009 concept: booking with three categories, exact counts left ("108 available"), at most ten per order, an illustrative 10% discount and an order summary. Basis for D-275. Picture not stored |
 
 Where sources disagree, the newer prompt's text takes precedence, then the older prompt, then images. Conflicts are listed in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).

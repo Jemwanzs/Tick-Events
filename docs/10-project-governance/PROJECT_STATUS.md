@@ -4,27 +4,31 @@
 
 | Item | State |
 |---|---|
-| Current phase | P03 Authentication, tenancy and security |
-| Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: all milestones built; [report](../07-development/PHASE_03_REPORT.md) awaiting approval |
+| Current phase | P04 Platform owner console, global administration and SaaS governance |
+| Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: complete and approved (D-035), with GAP-032 and GAP-033 open ([report](../07-development/PHASE_03_REPORT.md)). P04: started 2026-12-24 |
 | Last completed milestone | P03-M11, the workspace screens: workspaces, people and invitations (#37), roles, member access and ownership (#40), and security, history and settings (#41), merged by 2026-12-23. Like the account screens, left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P03-M8: built. The tenant isolation review is approved and merged (#42, D-034). The [Phase 03 report](../07-development/PHASE_03_REPORT.md) with screenshots (#43) is awaiting approval. Work on Phase 04 waits for it |
-| Approved scope | [PHASE_03_PLAN](../07-development/PHASE_03_PLAN.md) (D-027); prompts in the [prompt register](PROMPT_REGISTER.md) |
+| Current milestone | P04-M1: review of Phase 03, the console's threat model and ADRs, staff permissions and the console frame. In progress |
+| Approved scope | [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md) (D-032); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | `production` has only the web app. A private `staging` copy of the web app, API and database works on Railway since 2026-12-20 (D-177). Nothing has a public address, and the worker waits for email (GAP-050). `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md#current-railway-project) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: read the [Phase 03 report](../07-development/PHASE_03_REPORT.md) in #43 and approve it, or say what is missing. Phase 04 starts only after that. Still awaited: a domain and a Resend account** |
+| **Next action** | **Owner: merge #44 (the record of Prompts 008 and 009). Development continues with P04-M1. Still awaited: a domain and a Resend account** |
 
 ## Decisions needed now
 
 1. Nothing blocks the next milestone. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
-2. Approve the [Phase 03 report](../07-development/PHASE_03_REPORT.md) (#43) or list what is missing. The isolation review is approved (D-034); before real customer data in `production`, an outside specialist still reviews (GAP-033).
+2. Before real customer data in `production`, an outside specialist reviews tenant isolation (GAP-033). The Phase 03 report is approved (D-035).
 3. Before real email is sent: a domain (DEP-009), verified in your Resend account. Never send the Resend key in chat or commit it.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.
 5. Supply vector, light and single-colour versions of the logo (GAP-001).
 6. Start legal advice on ticket money and data transfer (D-201, D-203), and have terms of service and a privacy notice written (GAP-040).
-7. Before P07: which fonts organizers may choose (D-236).
+7. Before P07: which fonts organizers may choose (D-236; a list is proposed in D-259).
 8. Development Prompt 006 is recorded with a proposed [Phase 05 plan](../07-development/PHASE_05_PLAN.md). To decide before Phase 05 starts: when attendee access and cleanup are built (D-158, recommended in P06), the attendee identity model, phone library, code figures, storage, onboarding, organizer types and address (D-159 to D-165), and the product questions D-237 to D-243. Paid services to choose: file storage (D-237) and an SMS provider (D-238). Legal review of attendee data retention (GAP-046).
 
 9. Development Prompt 007 is recorded with a proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md), to start after Phase 05. To decide before then: the event record and lifecycle (D-178 to D-187) and the product questions D-244 to D-255, chiefly whether the public event page and registration QR move from P07 into P06 (D-244), and what attendees must be told on postponement or cancellation (GAP-052).
+
+10. Development Prompt 008 is recorded with a proposed [Phase 07 plan](../07-development/PHASE_07_PLAN.md), to start after Phase 06. To decide before then: chiefly whether a structured design editor replaces the approved choices-only model of D-128 (D-256), and the renderer (D-266, a spike in P07-M1); also D-257 to D-269. Missing: original template artwork or a designer (GAP-053), rendering libraries and fonts to evaluate (GAP-054, GAP-055).
+
+11. Development Prompt 009 is recorded with a proposed [Phase 08 plan](../07-development/PHASE_08_PLAN.md), to start after Phase 07. To decide before then: attendee identity per event rather than per number (D-270, needed before P05-M7), bringing transfers, promotion codes, approvals, invitations and waitlists into P08 (D-271), the 10-minute hold and late-payment rule (D-272), and D-273 to D-286. Missing: tax guidance for ticket orders (GAP-056), an XLSX library (GAP-057), printers and phones for pass tests (GAP-059).
 
 Everything else is in the [decision log](DECISION_LOG.md).
 
@@ -101,7 +105,7 @@ Most urgent: legal adviser, payment providers, vector logo files. See the [depen
 
 ## Pending work
 
-Phases 04 to 15, each awaiting its own approval.
+Phases 04 to 15, each awaiting its own approval. Plans are written for P04 (approved), P05 to P08 (proposed).
 
 ## Phase 00 acceptance
 

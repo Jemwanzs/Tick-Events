@@ -1,6 +1,6 @@
 # Ticketing engine
 
-**Status:** Detailed draft. Requirements from P001 §10 are Approved; mechanisms are Proposed. Phase 08.
+**Status:** Detailed draft. Requirements from P001 §10 are Approved; mechanisms are Proposed. Phase 08. Development Prompt 009 (2026-12-24) extends this module; the proposed [Phase 08 plan](../07-development/PHASE_08_PLAN.md) holds its full design, and the changes it proposes here are marked with their decisions (D-270 to D-286).
 
 ## Ticket categories
 
@@ -22,14 +22,14 @@ Sold categories cannot be deleted. Price changes affect only new orders. Capacit
 ## Order flow
 
 1. **Select.** The backend calculates the price. Client totals are ignored.
-2. **Hold.** Stock is reserved for a limited time. Proposed default: 15 minutes (D-218).
+2. **Hold.** Stock is reserved for a limited time. Proposed default: 15 minutes (D-218); P009 §28 proposes 10 minutes, set per event within a platform maximum (D-272).
 3. **Details.** Buyer and attendee information is checked against the form version.
 4. **Confirm.** Free orders confirm at once. Paid orders wait for verified payment.
 5. **Issue.** Tickets activate in the same transaction that confirms the order. Pass rendering and messages run as jobs.
 
 Two situations need a rule (D-218):
 
-- **Payment confirmed after the hold expired.** Proposed: issue if stock remains; otherwise refund automatically and tell the buyer.
+- **Payment confirmed after the hold expired.** Proposed: issue if stock remains; otherwise refund automatically and tell the buyer. P009 §29 proposes instead: never issue by itself; reallocate in one transaction where stock and policy allow, otherwise a financial exception for refund (D-272).
 - **Payment in progress when the hold is about to end.** Proposed: extend the hold until the provider's own timeout.
 
 ## Order item record
@@ -38,7 +38,7 @@ Category name, unit price, discount, fees, tax and currency are copied onto the 
 
 ## Admission credentials
 
-Each ticket has two independent credentials.
+Each ticket has one credential record that can be presented in two forms. Both resolve to the same ticket and entitlements, so using one uses the other (P009 §52, D-273).
 
 | | QR credential | Manual code |
 |---|---|---|

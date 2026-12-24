@@ -131,7 +131,13 @@ Newest session first. Replace details that are out of date; keep a short history
 
 - The owner approved the isolation review and merged #42 (D-034); P03-A8 is met. #43 was merged with `main` after the squash: `main` equalled #42's branch, so this branch's files were kept. Check for leftover conflict markers after such a merge: one stayed in a file whose only difference was a final newline.
 
-**Next step:** wait for the owner to approve the Phase 03 report (#43); record it in the decision log, and only then start Phase 04 (P04-M1). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- #43 passed all eight checks after the merge with `main`, so the report's claim about browser tests holds.
+- Development Prompts 008 and 009 received on 2026-12-24 with six concept images (IMG-32 to IMG-37) and recorded on `docs/p008-p009-record`, built on #43: full texts in [prompts/P008.md](prompts/P008.md) and [prompts/P009.md](prompts/P009.md) (the Railway address left out), section maps in the [prompt register](PROMPT_REGISTER.md#p008-section-map), proposed [Phase 07](../07-development/PHASE_07_PLAN.md) and [Phase 08](../07-development/PHASE_08_PLAN.md) plans, D-256 to D-286, GAP-053 to GAP-059, R-028 to R-034, FR-DSN-003 to 013, FR-REG-004 to 006, FR-TKT-007 to 015, FR-ATT-005 and 006. Nothing of them is built: both phases wait for the earlier ones.
+- Decisions with the widest effect: D-256 (a structured design editor replacing the approved choices-only model of D-128) and D-270 (attendee identity per event, which must be settled before P05-M7 builds identities). The mockups show a sample name, Kenyan defaults and unlicensed photos: never copy them into the product.
+
+- The owner merged #43 and approved the Phase 03 report (D-035). #44 was merged with `main` the same way; a conflict marker was left in `CHANGELOG.md` and removed.
+
+**Next step:** Phase 04 has started: build P04-M1 of the [Phase 04 plan](../07-development/PHASE_04_PLAN.md). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
