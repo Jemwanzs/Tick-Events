@@ -11,7 +11,7 @@ use crate::{
     accounts::Reply,
     second_step::turn_on,
     tenancy::code,
-    workspaces::{Someone, Team, confirmed, create, someone},
+    workspaces::{Someone, Team, confirmed, create, someone, without_second_step},
 };
 
 fn refusal(reply: &Reply) -> (u16, &str) {
@@ -91,12 +91,6 @@ impl Team {
             self.id
         );
         self.site.database.as_admin(sql).await;
-    }
-
-    async fn require(&self, who: &Someone, required: bool) -> Reply {
-        let body =
-            json!({ "version": self.version(&self.owner).await, "secondStepRequired": required });
-        self.call(who, Method::PUT, "/security", Some(body)).await
     }
 
     async fn sign_out(&self, who: &Someone, membership: &str) -> Reply {
@@ -356,8 +350,6 @@ async fn an_owner_archives_reopens_and_closes() {
     // Still readable, and nothing else can be changed.
     let actions = team.history(&admin, "").await;
     assert_eq!(actions[0]["action"], "workspace.archived");
-    let reply = team.require(&admin, true).await;
-    assert_eq!(refusal(&reply), (409, "WORKSPACE_READ_ONLY"));
     let own = team.membership_of(&admin).await;
     let reply = team.offer_to(&team.owner, &own, true).await;
     assert_eq!(refusal(&reply), (409, "WORKSPACE_READ_ONLY"));
@@ -417,40 +409,40 @@ async fn only_staff_open_restrict_and_suspend() {
     team.site.close().await;
 }
 
+/// Every workspace requires it (D-288), from the next request, whatever it is.
 #[tokio::test]
-async fn a_workspace_can_ask_for_two_step_sign_in() {
+async fn every_workspace_requires_two_step_sign_in() {
     let team = Team::new().await;
-    let (helper, helper_id) = team.join("helper@example.test", &["support"]).await;
-    let read = || async { team.get(&team.owner, "/security").await.body };
-    let before = read().await;
-    assert_eq!(before["secondStepRequired"], false);
-    assert_eq!(before["activeMembers"], 2);
-    assert_eq!(before["withSecondStep"], 0);
-
-    // Nobody locks themselves out.
-    let reply = team.require(&team.owner, true).await;
-    assert_eq!(refusal(&reply), (403, "SECOND_STEP_REQUIRED"));
-    turn_on(&team.site, &team.owner.session).await;
-    assert_eq!(team.require(&team.owner, true).await.status, DONE);
-    let (action, changes) = team.audit().await.pop().unwrap();
-    assert_eq!(action, "workspace.security_changed");
+    let helper = without_second_step(&team.site, "helper@example.test").await;
+    let helper_id = team.add(&helper, &["support"]).await;
+    let security = team.get(&team.owner, "/security").await.body;
     assert_eq!(
-        changes["secondStepRequired"],
-        json!({ "from": false, "to": true })
+        security,
+        json!({ "activeMembers": 2, "withSecondStep": 1, "suspendedMembers": 0 })
     );
-    let now = read().await;
-    assert_eq!(now["secondStepRequired"], true);
-    assert_eq!(now["withSecondStep"], 1);
 
-    // From the next request, whatever it is. The way out is their own account.
+    // The way out is their own account.
     for path in ["", "/ownership", "/roles"] {
         let reply = team.get(&helper, path).await;
         assert_eq!(refusal(&reply), (403, "SECOND_STEP_REQUIRED"), "{path:?}");
     }
     let leave = team.call(&helper, Method::POST, "/leave", None).await;
     assert_eq!(refusal(&leave), (403, "SECOND_STEP_REQUIRED"));
+    let body = Some(json!({ "name": "Own" }));
+    let started = team
+        .site
+        .call(Method::POST, "workspaces", &helper.session, body)
+        .await;
+    assert_eq!(refusal(&started), (403, "SECOND_STEP_REQUIRED"));
+    let account = team
+        .site
+        .call(Method::GET, "account", &helper.session, None)
+        .await;
+    assert_eq!(account.status, StatusCode::OK);
     turn_on(&team.site, &helper.session).await;
     assert_eq!(team.status(&helper, "").await, StatusCode::OK);
+    let security = team.get(&team.owner, "/security").await.body;
+    assert_eq!(security["withSecondStep"], 2);
 
     // Someone who replaces their app is out only until the new one is on.
     let off = team
@@ -476,7 +468,6 @@ async fn a_workspace_can_ask_for_two_step_sign_in() {
     team.give(&team.owner, &helper_id, json!([]), rights).await;
     let list = team.get(&helper, "/members").await.body;
     assert_eq!(second_step(list), None);
-    assert_eq!(team.require(&team.owner, false).await.status, DONE);
     team.site.close().await;
 }
 
@@ -484,18 +475,18 @@ async fn a_workspace_can_ask_for_two_step_sign_in() {
 #[tokio::test]
 async fn nobody_reaches_the_second_step_of_someone_else() {
     let team = Team::new().await;
-    let (helper, _) = team.join("helper@example.test", &[]).await;
-    turn_on(&team.site, &helper.session).await;
+    team.join("helper@example.test", &[]).await;
     let mut tx = team.tx().await;
     let seen: i64 = sqlx::query_scalar("SELECT count(*) FROM user_factors")
         .fetch_one(tx.connection())
         .await
         .unwrap();
-    assert_eq!(seen, 0);
-    let changed = sqlx::query("UPDATE users SET has_second_step = false WHERE has_second_step")
-        .execute(tx.connection())
-        .await
-        .unwrap();
+    assert_eq!(seen, 1, "the owner's own, never the helper's");
+    let changed =
+        sqlx::query("UPDATE users SET has_second_step = false WHERE email = 'helper@example.test'")
+            .execute(tx.connection())
+            .await
+            .unwrap();
     assert_eq!(changed.rows_affected(), 0);
     drop(tx);
     team.site.close().await;

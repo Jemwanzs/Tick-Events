@@ -7,9 +7,10 @@ use tickevents_tenancy::TenantTx;
 use time::Duration;
 
 use crate::{
-    accounts::{PASSWORD, Reply, link_in},
+    accounts::{Reply, link_in},
+    second_step::turn_on,
     tenancy::count,
-    workspaces::{Someone, Team, confirmed, create, someone},
+    workspaces::{Someone, Team, confirmed, create, signed_in, someone, without_second_step},
 };
 
 const NEW: &str = "new@example.test";
@@ -99,14 +100,15 @@ async fn a_new_person_joins_with_the_offered_roles() {
     assert_eq!(offer.body["workspaceName"], "North");
     assert_eq!(offer.body["email"], "New@Example.test");
     assert_eq!(offer.body.as_object().unwrap().len(), 3);
-    let nobody = Someone {
-        email: "",
-        session: String::new(),
-    };
+    let nobody = Someone::nobody();
     let refused = team.accept(&nobody, &token).await;
     assert_eq!(refusal(&refused), (401, "NOT_SIGNED_IN"));
 
-    let person = someone(&team.site, NEW).await;
+    // Only with two-step sign-in, as every workspace requires (D-288).
+    let person = without_second_step(&team.site, NEW).await;
+    let refused = team.accept(&person, &token).await;
+    assert_eq!(refusal(&refused), (403, "SECOND_STEP_REQUIRED"));
+    turn_on(&team.site, &person.session).await;
     assert_eq!(team.status(&person, "").await, StatusCode::NOT_FOUND);
     let joined = team.accept(&person, &token).await;
     assert_eq!(joined.status, StatusCode::OK, "{}", joined.body);
@@ -166,13 +168,8 @@ async fn a_link_works_once_in_time_and_until_it_is_withdrawn() {
     let expired = team.get(&team.owner, "/invitations?status=expired").await;
     // Sessions have ended in a week. The owner signs in again.
     assert_eq!(expired.status, StatusCode::UNAUTHORIZED);
-    let site = &team.site;
-    let sign_in = |email: &'static str| async move {
-        let session = site.sign_in(email, PASSWORD).await.cookie();
-        Someone { email, session }
-    };
-    let owner = sign_in(team.owner.email).await;
-    let person = sign_in(NEW).await;
+    let owner = signed_in(&team.site, &team.owner).await;
+    let person = signed_in(&team.site, &person).await;
     let expired = team.get(&owner, "/invitations?status=expired").await;
     assert_eq!(expired.body["items"][0]["id"], id);
     let pending = team.get(&owner, "/invitations?status=pending").await;
@@ -401,7 +398,7 @@ async fn invitations_are_limited() {
 async fn suspending_pauses_and_removing_ends_a_membership() {
     let team = Team::new().await;
     let (helper, id) = team.join("helper@example.test", &["administrator"]).await;
-    assert_eq!(team.permissions(&helper).await.len(), 12);
+    assert_eq!(team.permissions(&helper).await.len(), 11);
     let act = |what: &'static str| team.act(&team.owner, &id, what);
 
     assert_eq!(act("suspend").await.status, StatusCode::NO_CONTENT);
@@ -423,7 +420,7 @@ async fn suspending_pauses_and_removing_ends_a_membership() {
     assert_eq!(access.body["name"], "Ana");
 
     assert_eq!(act("restore").await.status, StatusCode::NO_CONTENT);
-    assert_eq!(team.permissions(&helper).await.len(), 12, "as before");
+    assert_eq!(team.permissions(&helper).await.len(), 11, "as before");
     assert_eq!(refusal(&act("restore").await), (409, "STALE_VERSION"));
     assert!(team.site.mail().await[0].contains("again, with the roles"));
 
@@ -555,7 +552,7 @@ async fn anyone_may_leave_except_the_last_owner() {
         &second
     };
     assert_eq!(refusal(&team.leave(last).await), (409, "LAST_OWNER"));
-    assert_eq!(team.permissions(last).await.len(), 12);
+    assert_eq!(team.permissions(last).await.len(), 11);
     team.site.close().await;
 }
 

@@ -12,13 +12,15 @@ import { Waiting } from '../account/security/waiting';
 import { useAccount } from '../account/use-account';
 import { roleNames, State } from './names';
 import { workspacesQuery } from './queries';
+import { SecondStepNotice, useLacksSecondStep } from './second-step-first';
 
-/** A person's own workspaces. */
+/** A person's own workspaces, and the way to two-step sign-in, which all of them need. */
 export function WorkspacesPage(): ReactNode {
   const { id } = useAccount();
   const { data, error, refetch } = useQuery(workspacesQuery(id));
+  const lacksSecondStep = useLacksSecondStep();
   const title = tw('workspace.list.title');
-  const create = (
+  const create = !lacksSecondStep && (
     <ButtonLink to="/workspaces/new" icon={Plus}>
       {tw('workspace.list.create')}
     </ButtonLink>
@@ -31,6 +33,7 @@ export function WorkspacesPage(): ReactNode {
           description={<p>{tw('workspace.list.lead')}</p>}
           actions={data && data.items.length > 0 && create}
         />
+        {lacksSecondStep && <SecondStepNotice />}
         {!data && (
           <Waiting
             error={error}

@@ -58,19 +58,10 @@ pub(super) struct Version {
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct Security {
-    version: i32,
-    second_step_required: bool,
     active_members: i64,
     /// Active members who have two-step sign-in.
     with_second_step: i64,
     suspended_members: i64,
-}
-
-#[derive(Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(super) struct SecurityChange {
-    version: i32,
-    second_step_required: bool,
 }
 
 #[derive(Deserialize, IntoParams)]
@@ -315,8 +306,8 @@ async fn change_state(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// The security settings, and how well members are protected. Needs
-/// `tenant.security.read`.
+/// How well members are protected. Every workspace requires two-step sign-in
+/// (D-288); this counts who has it. Needs `tenant.security.read`.
 #[utoipa::path(
     get,
     path = "/api/v1/workspaces/{workspaceId}/security",
@@ -337,40 +328,10 @@ pub(super) async fn security(
         .security(inside.actor(), inside.workspace)
         .await?;
     Ok(Json(Security {
-        version: security.version,
-        second_step_required: security.second_step_required,
         active_members: security.active_members,
         with_second_step: security.with_second_step,
         suspended_members: security.suspended_members,
     }))
-}
-
-/// Ask every member for two-step sign-in, or no longer. Needs
-/// `tenant.security.update`, and that the caller has it on.
-#[utoipa::path(
-    put,
-    path = "/api/v1/workspaces/{workspaceId}/security",
-    params(("workspaceId" = Uuid, Path)),
-    request_body = SecurityChange,
-    responses(
-        (status = 204, description = "Changed"),
-        (status = 401, body = Problem, content_type = "application/problem+json"),
-        (status = 403, body = Problem, content_type = "application/problem+json"),
-        (status = 404, body = Problem, content_type = "application/problem+json"),
-        (status = 409, body = Problem, content_type = "application/problem+json"),
-    )
-)]
-pub(super) async fn change_security(
-    State(state): State<AppState>,
-    inside: Inside,
-    Input(input): Input<SecurityChange>,
-) -> Result<StatusCode, ApiError> {
-    let required = input.second_step_required;
-    state
-        .workspaces
-        .require_second_step(inside.actor(), inside.workspace, input.version, required)
-        .await?;
-    Ok(StatusCode::NO_CONTENT)
 }
 
 /// Make a member show who they are before they open this workspace again. Nothing

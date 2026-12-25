@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { ApiProcess } from '../api-process.ts';
-import { Authenticator } from '../authenticator.ts';
 import { endAllStaffRoles, resetPlatformSetting, setStaffRoles, userId } from '../database.ts';
 import { Mailbox } from '../mailbox.ts';
 import {
@@ -14,6 +13,7 @@ import {
   newAddress,
   registerAndConfirm,
   signIn,
+  turnOnTwoStep,
 } from '../people.ts';
 
 const api = new ApiProcess();
@@ -27,19 +27,6 @@ test.afterAll(async () => {
   await mailbox.stop();
   await api.stop();
 });
-
-/** Staff need two-step sign-in. Returns the app that gives the codes. */
-async function turnOnTwoStep(page: Page): Promise<Authenticator> {
-  await page.goto('/account/security/two-step');
-  await button(page, 'Set up').click();
-  await expect(heading(page, "Add Tick'Events to your app")).toBeVisible();
-  const app = new Authenticator(await main(page).locator('code').innerText());
-  await field(page, 'Code').fill(await app.code());
-  await button(page, 'Turn on').click();
-  await button(page, 'I have saved them').click();
-  await expect(main(page).getByText('You have 10 recovery codes left.')).toBeVisible();
-  return app;
-}
 
 /** The console's menu: the sidebar on a wide screen, behind "Menu" on a phone. */
 async function consoleMenu(page: Page, width: number) {

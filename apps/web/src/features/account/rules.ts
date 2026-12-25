@@ -3,7 +3,7 @@ import * as v from 'valibot';
 import { ta } from '../../shared/i18n/account';
 
 /** The API's own limits. It checks again, and knows which passwords are too common. */
-const MINIMUM = 15;
+const MINIMUM = 8;
 const MAXIMUM = 128;
 
 /** Counted as the API counts: characters, with every way to type an accent made equal. */

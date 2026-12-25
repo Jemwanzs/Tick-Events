@@ -12,7 +12,9 @@ import {
   main,
   newAddress,
   registerAndConfirm,
+  registerForWorkspaces,
   signIn,
+  turnOnTwoStep,
 } from '../people.ts';
 
 const api = new ApiProcess();
@@ -61,6 +63,14 @@ for (const [width, height] of [
       const guest = newAddress();
       await registerAndConfirm(page, mailbox, email);
 
+      // Every workspace needs two-step sign-in, so that comes first (D-288).
+      await page.goto('/workspaces');
+      await expect(main(page).getByText('Turn on two-step sign-in first')).toBeVisible();
+      await expect(main(page).getByRole('link', { name: 'Create a workspace' })).toHaveCount(0);
+      await expectSound(page);
+      await main(page).getByRole('link', { name: 'Set up two-step sign-in' }).click();
+      await expect(page).toHaveURL(/\/account\/security\/two-step$/);
+      const app = await turnOnTwoStep(page);
       await page.goto('/workspaces');
       await expect(main(page).getByText('You have no workspace yet')).toBeVisible();
       await expectSound(page);
@@ -79,6 +89,7 @@ for (const [width, height] of [
       await invite(page, workspace, guest);
       const identity = page.getByRole('dialog', { name: 'Confirm that it is you' });
       await identity.getByLabel('Current password', { exact: true }).fill(FIRST);
+      await identity.getByLabel('Code', { exact: true }).fill(await app.code());
       await identity.getByRole('button', { name: 'Confirm' }).click();
       await expect(heading(page, 'Invitations')).toBeVisible();
       await expect(main(page).getByText(guest).first()).toBeVisible();
@@ -93,7 +104,7 @@ for (const [width, height] of [
       await expect(main(other).getByText(guest).first()).toBeVisible();
       await expectSound(other);
       const link = await mailbox.link(guest, 'invitation');
-      await registerAndConfirm(other, mailbox, guest);
+      await registerForWorkspaces(other, mailbox, guest);
       await other.goto(link);
       await expectSound(other);
       await button(other, 'Join workspace').click();
@@ -116,7 +127,7 @@ for (const [width, height] of [
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width, height });
       const guest = newAddress();
-      await registerAndConfirm(page, mailbox, newAddress());
+      await registerForWorkspaces(page, mailbox, newAddress());
       const workspace = await createWorkspace(page, 'Harbour Lights');
 
       await page.goto(`${workspace}/roles`);
@@ -137,7 +148,7 @@ for (const [width, height] of [
       await expect(heading(page, 'Invitations')).toBeVisible();
       const context = await browser.newContext({ colorScheme, viewport: { width, height } });
       const other = await context.newPage();
-      await registerAndConfirm(other, mailbox, guest);
+      await registerForWorkspaces(other, mailbox, guest);
       await other.goto(await mailbox.link(guest, 'invitation'));
       await button(other, 'Join workspace').click();
       await expect(heading(other, 'Overview')).toBeVisible();
@@ -192,7 +203,7 @@ for (const [width, height] of [
       test.setTimeout(120_000);
       await page.emulateMedia({ colorScheme });
       await page.setViewportSize({ width, height });
-      await registerAndConfirm(page, mailbox, newAddress());
+      await registerForWorkspaces(page, mailbox, newAddress());
       const workspace = await createWorkspace(page, 'Harbour Lights');
 
       await page.goto(`${workspace}/settings`);
@@ -231,11 +242,11 @@ for (const [width, height] of [
       await expect(history.filter({ hasText: 'Amara created the workspace' })).toBeVisible();
       await expectSound(page);
 
-      // Amara has no two-step sign-in, so cannot require it of others.
+      // Required of everyone, and Amara has it.
       await page.goto(`${workspace}/security`);
-      await expect(main(page).getByText('0 of 1')).toBeVisible();
+      await expect(main(page).getByText('1 of 1')).toBeVisible();
       await expect(
-        main(page).getByRole('link', { name: 'Turn on two-step sign-in' }),
+        main(page).getByText('Required of every member, in every workspace'),
       ).toBeVisible();
       await expectSound(page);
 
@@ -263,14 +274,14 @@ for (const [width, height] of [
     test.setTimeout(120_000);
     await page.setViewportSize({ width, height });
     const guest = newAddress();
-    await registerAndConfirm(page, mailbox, newAddress());
+    await registerForWorkspaces(page, mailbox, newAddress());
     const workspace = await createWorkspace(page, 'Night Market');
     await invite(page, workspace, guest);
     await expect(heading(page, 'Invitations')).toBeVisible();
 
     const context = await browser.newContext();
     const other = await context.newPage();
-    await registerAndConfirm(other, mailbox, guest);
+    await registerForWorkspaces(other, mailbox, guest);
     await other.goto(await mailbox.link(guest, 'invitation'));
     await button(other, 'Join workspace').click();
     await expect(heading(other, 'Overview')).toBeVisible();
@@ -310,7 +321,7 @@ for (const [width, height] of [
 }
 
 test('two workspaces stay apart in two tabs, and in one', async ({ page, context }) => {
-  await registerAndConfirm(page, mailbox, newAddress());
+  await registerForWorkspaces(page, mailbox, newAddress());
   const guest = newAddress();
   const first = await createWorkspace(page, 'Harbour Lights');
   await invite(page, first, guest);
@@ -342,7 +353,7 @@ test('someone else cannot open a workspace, nor learn that it exists', async ({
   page,
   browser,
 }) => {
-  await registerAndConfirm(page, mailbox, newAddress());
+  await registerForWorkspaces(page, mailbox, newAddress());
   const workspace = await createWorkspace(page, 'Harbour Lights');
 
   const context = await browser.newContext();

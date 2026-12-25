@@ -6,7 +6,7 @@
 
 | Control | Choice | Phase |
 |---|---|---|
-| Passwords | Argon2id, tuned on the host. Minimum 15 characters (D-136), checked against known breached passwords, no forced periodic change | P03 |
+| Passwords | Argon2id, tuned on the host. Minimum 8 characters, because every account also has two-step sign-in before it uses a workspace (D-288); checked against known breached passwords; no forced periodic change | P03, P04 |
 | Multi-factor | Authenticator app first, passkeys next. Mandatory for platform staff; strongly encouraged for owners and finance roles. SMS is not the only factor for privileged users | P03 |
 | Sessions | Random identifier in a `Secure`, `HttpOnly`, `SameSite` cookie; only a hash is stored; idle and absolute limits; new identifier after sign-in or privilege change (D-111) | P03 |
 | Recovery | Single-use, short-lived links; all sessions ended after reset; same response whether or not the account exists | P03 |
@@ -31,7 +31,7 @@ The `accounts` crate holds the rules; `http/accounts.rs` holds the endpoints.
 | The cookie is `__Host-tickevents-session`: `Secure`, `HttpOnly`, `SameSite=Strict`, this host only | Development has no HTTPS, so there it has a plain name and no `Secure` |
 | Every change must come from a page at `WEB_ORIGIN` | Stops forged requests from other sites. Provider callbacks will need their own check |
 
-**Passwords** are 15 to 128 characters and hashed with Argon2id (19 MiB, two passes). They are refused if they are the person's own address or one of 145,701 breached passwords of that length (D-157). That list comes from [SecLists](https://github.com/danielmiessler/SecLists) (MIT), holds fingerprints only and ships with the server (`scripts/breached-passwords.mjs`). Measure the hashing on the host and raise it before launch: a hash made with older settings is replaced when its owner next signs in.
+**Passwords** are 8 to 128 characters and hashed with Argon2id (19 MiB, two passes). NIST SP 800-63B allows 8 only where a second step is always required, so every account turns on two-step sign-in before it creates, joins or opens a workspace (D-288). Passwords are refused if they are the person's own address or one of 999,341 breached passwords: the million most common of three SecLists files from 8 characters, and the long tail of ten million from 15, which keeps every entry of the earlier list (D-157, D-288). That list comes from [SecLists](https://github.com/danielmiessler/SecLists) (MIT), holds fingerprints only and ships with the server; `scripts/breached-passwords.mjs` names the files. Measure the hashing on the host and raise it before launch: a hash made with older settings is replaced when its owner next signs in.
 
 **The database** lets a transaction without a signed-in person see one row: the account with the address it was given, or the session or link with the hash it was given. Password hashes live in their own table.
 
@@ -63,7 +63,7 @@ To replace the key: put the new one first, keep the old one after a comma, and r
 
 **Ownership.** An owner offers, a member accepts, and both confirm who they are. Accepting checks again that the one who offered is still an active owner. Offering, accepting and leaving hold the workspace still, so two of them at once cannot leave it without an owner (D-169).
 
-**Two-step sign-in in a workspace.** When a workspace requires it, every request there checks it, so turning it off stops a member at once (D-171). A workspace can see whether a member has it, never the secret, its age or the recovery codes.
+**Two-step sign-in in a workspace.** Every workspace requires it (D-288, replacing the per-workspace choice of D-171). Every request inside a workspace checks it, and so do creating one and accepting an invitation, so turning it off, for example to change phones, stops a member at once until it is on again. Without it an account manages only itself. A workspace can see whether a member has it, never the secret, its age or the recovery codes.
 
 **Signing out a member.** The membership keeps the moment. A session that confirmed who the person is before that moment does not open the workspace until it confirms again (D-172). A copied session is therefore worth nothing there without the password.
 

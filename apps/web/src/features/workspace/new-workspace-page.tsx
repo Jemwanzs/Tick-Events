@@ -18,6 +18,7 @@ import { useAccount } from '../account/use-account';
 import { LONGEST_NAME, showProblems } from './form-problems';
 import { workspacesKey } from './queries';
 import { Refusal } from './refusal';
+import { SecondStepFirst } from './second-step-first';
 
 export function NewWorkspacePage(): ReactNode {
   const { id: person } = useAccount();
@@ -37,43 +38,45 @@ export function NewWorkspacePage(): ReactNode {
           crumbs={[{ label: tw('workspace.list.title'), to: '/workspaces' }]}
           description={<p>{tw('workspace.create.lead')}</p>}
         />
-        <Form
-          form={form}
-          onValid={({ name }) =>
-            attempt(async () => {
-              let created;
-              try {
-                created = await apiAsk(
-                  'post',
-                  '/api/v1/workspaces',
-                  (body) => typeof body.id === 'string',
-                  { name },
-                );
-              } catch (reason) {
-                if (showProblems(form, reason)) return;
-                throw reason;
-              }
-              void client.invalidateQueries({ queryKey: workspacesKey(person) });
-              showToast(tw('workspace.create.done', { name }), 'success');
-              await navigate(`/workspaces/${created.id}`);
-            })
-          }
-        >
-          <TextField
-            name="name"
-            label={tw('workspace.create.name')}
-            description={tw('workspace.create.nameHint')}
-            autoComplete="organization"
-          />
-          {error !== undefined && <Refusal error={error} />}
-          <Button
-            type="submit"
-            isPending={form.formState.isSubmitting}
-            pendingLabel={tw('workspace.create.sending')}
+        <SecondStepFirst>
+          <Form
+            form={form}
+            onValid={({ name }) =>
+              attempt(async () => {
+                let created;
+                try {
+                  created = await apiAsk(
+                    'post',
+                    '/api/v1/workspaces',
+                    (body) => typeof body.id === 'string',
+                    { name },
+                  );
+                } catch (reason) {
+                  if (showProblems(form, reason)) return;
+                  throw reason;
+                }
+                void client.invalidateQueries({ queryKey: workspacesKey(person) });
+                showToast(tw('workspace.create.done', { name }), 'success');
+                await navigate(`/workspaces/${created.id}`);
+              })
+            }
           >
-            {tw('workspace.create.submit')}
-          </Button>
-        </Form>
+            <TextField
+              name="name"
+              label={tw('workspace.create.name')}
+              description={tw('workspace.create.nameHint')}
+              autoComplete="organization"
+            />
+            {error !== undefined && <Refusal error={error} />}
+            <Button
+              type="submit"
+              isPending={form.formState.isSubmitting}
+              pendingLabel={tw('workspace.create.sending')}
+            >
+              {tw('workspace.create.submit')}
+            </Button>
+          </Form>
+        </SecondStepFirst>
       </div>
     </Main>
   );

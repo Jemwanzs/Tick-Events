@@ -37,6 +37,11 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - The platform console for SyncScore staff: its frame, a home page and the platform's audit log, each shown only to the roles that may use it. Not in the live site yet. With it, the console's threat model, three architecture decisions and the approved map of staff permissions.
 - Approvals by a second person in the console, and platform settings with their history. A change that tightens a rule applies at once; one that loosens it waits for approval, and an owner who is alone waits 24 hours and is recorded as approving alone. Every platform owner is emailed about each request. Not in the live site yet.
 - The staff register in the console: everyone who runs Tick'Events, with their roles, and the history of each person's access. Read only for now.
+- The whole application runs in production on Railway, for testing, at an address Railway made.
+
+### Changed
+
+- Passwords may be 8 characters, and every account turns on two-step sign-in before it creates, joins or opens a workspace. Common short passwords are refused as well as long ones. Existing passwords keep working. A workspace no longer chooses whether to require two-step sign-in, since all of them do.
 
 ### Fixed
 
