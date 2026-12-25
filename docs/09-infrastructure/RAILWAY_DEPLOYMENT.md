@@ -6,24 +6,42 @@ Platform facts below come from Railway's documentation, read on 2026-12-12 and 2
 
 ## Current Railway project
 
-As of 2026-12-20, after the changes of D-177.
+As of 2026-12-25, after D-039: the whole application in `production` for testing. `staging` is unchanged since 2026-12-20 (D-177) and no longer used.
 
 | Item | `production` | `staging` |
 |---|---|---|
-| Services | `@tickevents/web` only. **No API, worker or database** | `@tickevents/web`, `api`, `migrate`, `Postgres` (17) |
-| Region | Amsterdam | Amsterdam, also the database's volume |
-| Public address, TCP proxy | None | None |
+| Services | `@tickevents/web`, `api`, `migrate`, `Postgres` (17). **No worker** until a domain and Resend exist | `@tickevents/web`, `api`, `migrate`, `Postgres` (17) |
+| Region | Amsterdam, also the database's volume | Amsterdam, also the database's volume |
+| Public address, TCP proxy | A Railway-generated address on `web`, given to the owner and kept out of this repository; no TCP proxy | None |
 | Source | `main` | `main` |
-| Waits for CI | Yes | Yes, all three services built from the repository |
-| Rebuilds when these change | `apps/web/**`, `package.json`, `package-lock.json` | The same for web; `backend/**` for `api` and `migrate` |
-| Build | `apps/web/Dockerfile` | The same; `backend/Dockerfile` |
-| Health check | `/` | `/`; `/health/ready` for `api` |
-| Variables | `API_UPSTREAM`, which names an API that does not exist here | Those under [Settings](#production-settings), set on the service that needs them |
-| Backups | Nothing to back up | Daily, weekly and monthly, switched on. The first had not run yet on 2026-12-20 |
+| Waits for CI | Yes, all three services built from the repository | Yes, all three services built from the repository |
+| Rebuilds when these change | `apps/web/**`, `package.json`, `package-lock.json` for web; `backend/**` for `api` and `migrate` | The same |
+| Build | `apps/web/Dockerfile`; `backend/Dockerfile` | The same |
+| Health check | `/`; `/health/ready` for `api` | The same |
+| Variables | Those under [Settings](#production-settings), with new secrets made for production; `WEB_ACCOUNTS=true` on web (D-039) | Those under [Settings](#production-settings), set on the service that needs them |
+| Backups | Daily, weekly and monthly, switched on 2026-12-25; a restore has not been tried | Daily, weekly and monthly, switched on. The first had not run yet on 2026-12-20 |
 
 Pro plan: 20 dollars a month, which includes 20 dollars of use.
 
 The set-up was corrected on 2026-12-14 with the owner's approval (D-126): before that it ran the development server and deployed without waiting for CI. Saving a setting in the dashboard has moved the region to us-west2 before. Check the region after any dashboard change.
+
+## Production for testing (D-039)
+
+Made on 2026-12-25 at the owner's request, without staging first. The database was created in Amsterdam (Railway first put it in us-west2, and it was moved while empty), the two logins were made with [bootstrap.sql](../../backend/database/bootstrap.sql) from inside the database container, and new passwords and keys were made for production and stored only in Railway. `ENCRYPTION_KEYS` is readable by the owner in Railway's variables: keep a copy in a password manager.
+
+| Check, through the public address | Result |
+|---|---|
+| Web server, API and database together: `/api/v1/status` | `available` |
+| Migrations before traffic | `migrate` ran and ended; `api` became ready after it |
+| An app address that is not the home page | Loads |
+| `/api/v1/system/status` | 404, as production should |
+| Security headers | HSTS, CSP, `nosniff`, `DENY` framing, referrer policy |
+| A change sent from another site | Refused with 403 |
+| Search engines | `noindex` on every page |
+
+**Not done yet:** a worker and email (no domain, no Resend key), so nobody can confirm an address by email; the account pages, which need the Dockerfile change of D-039 merged; a restore test; monitoring (GAP-042); the forged visitor address check (GAP-036).
+
+**Found on the way:** CI on `main` failed after #46 in one Firefox test (GAP-060), so #46 had not been deployed anywhere until the job was rerun. Railway skips a deployment whose commit failed its checks and does not try again after a rerun; the first production deployments were started by hand.
 
 ## Audit of 2026-12-20
 
