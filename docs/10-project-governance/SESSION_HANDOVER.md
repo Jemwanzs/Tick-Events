@@ -154,6 +154,10 @@ Newest session first. Replace details that are out of date; keep a short history
 - On 2026-12-25 the full unit run on this computer failed 1 to 3 first-page-load tests (10 seconds) every time, on plain `main` as well; they pass alone and passed in CI for #46. Treat CI as the evidence, and look at the first lazy page load if CI ever shows it.
 - Browser tests: `endAllStaffRoles` clears roles before the single-approver test, because an earlier failed test can leave another owner behind.
 
+- D-039: the owner asked for everything in `production`, no staging, not waiting for Resend. Production now has `Postgres` 17 (Amsterdam, backups scheduled), `migrate` and `api`, with new secrets stored only in Railway, and a Railway-generated address on `web` that is kept out of the repository. Checked from outside: status `available`, 404 for the system status, security headers, 403 from another site, `noindex`. No worker, so no email: nobody can confirm an address by email until DEP-009 and DEP-003 are done.
+- The production deployment needed the Railway API: `railway environment edit` cannot add a service to an environment where it has no instance, and a patch cannot create a volume; `railway volume add` can. New services and volumes start in us-west2: move them before they hold data.
+- Railway skips a deployment whose commit failed CI and does not retry after a rerun; start it with a redeploy of the latest commit.
+
 **Next step:** P04-M2 part 2b once D-191 to D-194 are decided: invitations, role changes (owner and high-privilege changes as approval kinds) and suspension. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
