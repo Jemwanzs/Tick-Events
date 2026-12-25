@@ -164,7 +164,12 @@ Newest session first. Replace details that are out of date; keep a short history
 - The breached-password list is 999,341 fingerprints (8.0 MB in the server). `scripts/breached-passwords.mjs` names the SecLists files and takes `--from=<n>` for a list counted from a longer length.
 - D-289: passkeys in Phase 04 (P04-X2), with `webauthn-rs` (MPL-2.0), approved D-041 with migration 0013. Add MPL-2.0 for that crate only to `backend/deny.toml` when it is added.
 
-**Next step:** P04-M2 part 2b once D-191 to D-194 are decided: invitations, role changes (owner and high-privilege changes as approval kinds) and suspension. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- P04-M2 part 2b-1 on `feat/p04-m2-staff-invitations`, built on #51: staff invitations (D-191 to D-193 as decided, details in D-195 for the owner to confirm). Migration 0014 adds `staff_invitations`, their roles and links. The API login may write `staff_roles` and `users.is_staff` only for the person accepting a link whose invitation offered those roles; a trigger refuses any other change to `is_staff` by the API login (D-191). `UserTx::into_staff` continues the acceptance as staff in the same transaction. Approval kind `staff.invite` (not resubmittable); permission `platform.staff.manage`; six routes; console pages Invite and the invitation register on Staff; the join page `/staff-invitation#<secret>`.
+- Tests: 6 new backend integration tests (`staff_invitations.rs`), the isolation guard (`tenancy.rs`) now covers the three tables, 11 console unit tests, and the browser test "an owner invites someone, who joins the staff from the link" at 320 and 1280px in light and dark (Chromium). The full browser suite was not run locally; CI runs it.
+- `LOCK TABLE` is denied to the API login; serialise on an address with `pg_advisory_xact_lock(hashtextextended(...))` instead.
+- The tenant isolation review signed off at P03 (TENANT_ISOLATION_REVIEW) predates the P04 staff tables. The outside review (GAP-033) must cover migrations 0012 to 0014 as well.
+
+**Next step:** the owner confirms D-195 and merges the invitations pull request (migration 0014 runs in production). Then P04-M2 part 2b-2: role changes and restoring access as approval kinds (`staff.roles`, `staff.restore`), suspension, ending sessions, last-owner protection, and withdrawing the open invitations of anyone who loses `platform.staff.manage`. Then P04-X2 passkeys. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

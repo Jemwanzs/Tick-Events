@@ -36,7 +36,8 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Proposed plans for Phase 07 (Design Studio) and Phase 08 (registration and tickets), from Development Prompts 008 and 009, with their decisions, gaps and risks. Nothing of them is built yet.
 - The platform console for SyncScore staff: its frame, a home page and the platform's audit log, each shown only to the roles that may use it. Not in the live site yet. With it, the console's threat model, three architecture decisions and the approved map of staff permissions.
 - Approvals by a second person in the console, and platform settings with their history. A change that tightens a rule applies at once; one that loosens it waits for approval, and an owner who is alone waits 24 hours and is recorded as approving alone. Every platform owner is emailed about each request. Not in the live site yet.
-- The staff register in the console: everyone who runs Tick'Events, with their roles, and the history of each person's access. Read only for now.
+- The staff register in the console: everyone who runs Tick'Events, with their roles, and the history of each person's access.
+- Staff invitations: a platform owner or super administrator invites someone by email with chosen roles and a reason. The owner, super administrator and security administrator roles are sent only after a second person approves. The invited person accepts from the link with an account of their own that has two-step sign-in; their other sessions end. Invitations can be sent again or withdrawn, and the database makes an account staff only through an accepted invitation (D-191 to D-195).
 - The whole application runs in production on Railway, for testing, at an address Railway made.
 
 ### Changed
