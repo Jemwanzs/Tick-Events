@@ -39,6 +39,19 @@ impl Role {
         }
     }
 
+    pub fn from_key(key: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|role| role.key() == key)
+    }
+
+    /// Roles that can change staff, settings or security. Giving or taking one, also
+    /// by invitation, waits for a second person (D-193).
+    pub fn needs_second_person(self) -> bool {
+        matches!(
+            self,
+            Self::PlatformOwner | Self::SuperAdministrator | Self::SecurityAdministrator
+        )
+    }
+
     /// The approved map (D-287), one permission at a time as routes check them.
     pub fn allows(self, permission: Permission) -> bool {
         match permission {
@@ -55,6 +68,9 @@ impl Role {
                     | Self::ComplianceAdministrator
             ),
             Permission::SettingsManage => {
+                matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
+            }
+            Permission::StaffManage => {
                 matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
             }
             Permission::StaffRead => matches!(
@@ -78,14 +94,18 @@ pub enum Permission {
     SettingsManage,
     /// The staff register and what was done to each member's access.
     StaffRead,
+    /// Inviting staff, and later changing their roles and suspending them (D-192 to
+    /// D-194).
+    StaffManage,
 }
 
 impl Permission {
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
         Self::StaffRead,
+        Self::StaffManage,
     ];
 
     pub fn name(self) -> &'static str {
@@ -94,6 +114,52 @@ impl Permission {
             Self::ApprovalsReview => "platform.approvals.review",
             Self::SettingsManage => "platform.settings.manage",
             Self::StaffRead => "platform.staff.read",
+            Self::StaffManage => "platform.staff.manage",
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Permission, Role};
+
+    /// Who holds each permission, in the order of [`Role::ALL`]: the table of D-287.
+    #[test]
+    fn the_map_is_the_approved_one() {
+        let holders = |permission| Role::ALL.map(|role| role.allows(permission));
+        let o = true;
+        let x = false;
+        assert_eq!(holders(Permission::AuditRead), [o, x, x, o, x, x, x, o]);
+        assert_eq!(
+            holders(Permission::ApprovalsReview),
+            [o, o, x, o, o, x, o, x]
+        );
+        assert_eq!(
+            holders(Permission::SettingsManage),
+            [o, o, x, x, x, x, x, x]
+        );
+        assert_eq!(holders(Permission::StaffRead), [o, o, x, o, x, x, x, o]);
+        assert_eq!(holders(Permission::StaffManage), [o, o, x, x, x, x, x, x]);
+    }
+
+    /// D-193: the roles that can change staff, settings or security.
+    #[test]
+    fn three_roles_need_a_second_person() {
+        let needing: Vec<_> = Role::ALL
+            .into_iter()
+            .filter(|role| role.needs_second_person())
+            .collect();
+        assert_eq!(
+            needing,
+            [
+                Role::PlatformOwner,
+                Role::SuperAdministrator,
+                Role::SecurityAdministrator
+            ]
+        );
+        for role in Role::ALL {
+            assert_eq!(Role::from_key(role.key()), Some(role));
+        }
+        assert_eq!(Role::from_key("ruler"), None);
     }
 }

@@ -7,12 +7,14 @@ use axum::{
         Path, Query, State,
         rejection::{PathRejection, QueryRejection},
     },
+    http::StatusCode,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tickevents_accounts::SignedIn;
 use tickevents_staff::{
-    Actor, Changed, Listing, Member, PAGE, Record, Request, Setting, SettingState, StaffError,
+    Accepting, Actor, Changed, Invitation, Invited, Listing, Member, NewInvitation, PAGE, Record,
+    Request, Setting, SettingState, StaffError,
 };
 use time::OffsetDateTime;
 use utoipa::{IntoParams, ToSchema};
@@ -20,7 +22,8 @@ use uuid::Uuid;
 
 use super::{
     AppState,
-    caller::{Input, Person},
+    caller::{Anyone, Input, Person},
+    people::InvitationLink,
     request_id,
 };
 use crate::error::{ApiError, Problem};
@@ -53,7 +56,7 @@ pub(super) struct PlatformRecord {
     #[schema(example = "user")]
     target_kind: String,
     target_id: Uuid,
-    /// The staff member it was about, or the key of the setting.
+    /// The staff member it was about, the key of the setting, or the address invited.
     #[serde(skip_serializing_if = "Option::is_none")]
     target_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -393,6 +396,7 @@ pub(super) struct ApprovalRequest {
     target_kind: String,
     target_id: Uuid,
     /// What it changes, with the value before. For `setting.change`: `key`, `from`, `to`.
+    /// For `staff.invite`: `email` and `roles`.
     #[schema(value_type = Object)]
     change: Value,
     reason: String,
@@ -830,6 +834,298 @@ pub(super) async fn staff_member_history(
     Ok(Json(page_of(records)))
 }
 
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct StaffInvitation {
+    id: Uuid,
+    #[schema(example = "amara@example.com")]
+    email: String,
+    #[schema(example = json!(["support_administrator"]))]
+    roles: Vec<&'static str>,
+    /// `awaiting_approval`, `not_approved`, `pending`, `expired`, `accepted` or
+    /// `withdrawn`.
+    #[schema(example = "pending")]
+    status: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    invited_by: Option<String>,
+    reason: String,
+    /// The request it waits or waited for, when it offers a role that needs a second
+    /// person.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    request_id: Option<Uuid>,
+    #[serde(
+        with = "time::serde::rfc3339::option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    sent_at: Option<OffsetDateTime>,
+    #[serde(
+        with = "time::serde::rfc3339::option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    expires_at: Option<OffsetDateTime>,
+    /// The staff account it made.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    accepted_by: Option<Uuid>,
+    #[serde(with = "time::serde::rfc3339")]
+    created_at: OffsetDateTime,
+    /// What the reader may do now: `resend`, `withdraw`. Each is checked again.
+    #[schema(example = json!(["resend", "withdraw"]))]
+    allowed: Vec<&'static str>,
+}
+
+impl From<Invitation> for StaffInvitation {
+    fn from(invitation: Invitation) -> Self {
+        Self {
+            id: invitation.id,
+            email: invitation.email,
+            roles: invitation
+                .roles
+                .into_iter()
+                .map(|role| role.key())
+                .collect(),
+            status: invitation.status.key(),
+            invited_by: invitation.invited_by,
+            reason: invitation.reason,
+            request_id: invitation.request,
+            sent_at: invitation.sent_at,
+            expires_at: invitation.expires_at,
+            accepted_by: invitation.accepted_by,
+            created_at: invitation.created_at,
+            allowed: invitation
+                .allowed
+                .into_iter()
+                .map(|step| step.key())
+                .collect(),
+        }
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+pub(super) struct StaffInvitations {
+    items: Vec<StaffInvitation>,
+    /// Whether there may be more. Ask again with the last `id` as `before`.
+    more: bool,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct StaffInvite {
+    #[schema(example = "amara@example.com")]
+    email: String,
+    #[schema(example = json!(["support_administrator"]))]
+    roles: Vec<String>,
+    /// Kept in platform history, and shown to whoever decides on a request.
+    #[schema(example = "Joins the support team in March")]
+    reason: Option<String>,
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct StaffInviteOutcome {
+    /// `sent`, or `requested` when a role offered needs a second person first.
+    #[schema(example = "sent")]
+    outcome: &'static str,
+    invitation_id: Uuid,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    request_id: Option<Uuid>,
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct OpenStaffInvitation {
+    /// The address an account needs to accept it.
+    email: String,
+    #[schema(example = json!(["support_administrator"]))]
+    roles: Vec<&'static str>,
+    #[serde(with = "time::serde::rfc3339")]
+    expires_at: OffsetDateTime,
+}
+
+/// Invitations to the staff, newest first, 50 at a time. Needs `platform.staff.read`.
+#[utoipa::path(
+    get,
+    path = "/api/v1/staff/invitations",
+    params(PlatformAuditQuery),
+    responses(
+        (status = 200, body = StaffInvitations),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn staff_invitations(
+    State(state): State<AppState>,
+    Person(person): Person,
+    query: Result<Query<PlatformAuditQuery>, QueryRejection>,
+) -> Result<Json<StaffInvitations>, ApiError> {
+    let Query(query) = readable(&state, person, query.map_err(|_| ApiError::Malformed)).await?;
+    let invitations = state.staff.invitations(person.user, query.before).await?;
+    Ok(Json(StaffInvitations {
+        more: invitations.len() == PAGE,
+        items: invitations.into_iter().map(StaffInvitation::from).collect(),
+    }))
+}
+
+/// Invites an address to the staff, with roles and a reason. An invitation that offers
+/// the platform owner, super administrator or security administrator role becomes a
+/// request for a second person, and its email goes out once that is carried out
+/// (D-193); any other goes out at once. Only a platform owner offers the owner role.
+/// Needs `platform.staff.manage` and a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/invitations",
+    request_body = StaffInvite,
+    responses(
+        (status = 201, body = StaffInviteOutcome),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+        (status = 429, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn invite_staff(
+    State(state): State<AppState>,
+    Person(person): Person,
+    body: Result<Input<StaffInvite>, ApiError>,
+) -> Result<(StatusCode, Json<StaffInviteOutcome>), ApiError> {
+    let Input(body) = readable(&state, person, body).await?;
+    let new = NewInvitation {
+        email: body.email,
+        roles: body.roles,
+        reason: body.reason,
+    };
+    let outcome = match state.staff.invite(actor(person), new).await? {
+        Invited::Sent(id) => StaffInviteOutcome {
+            outcome: "sent",
+            invitation_id: id,
+            request_id: None,
+        },
+        Invited::Requested {
+            invitation,
+            request,
+        } => StaffInviteOutcome {
+            outcome: "requested",
+            invitation_id: invitation,
+            request_id: Some(request),
+        },
+    };
+    Ok((StatusCode::CREATED, Json(outcome)))
+}
+
+/// Sends a waiting invitation again with a new link; the old link stops working. The
+/// time it may be accepted stays as it was. Needs `platform.staff.manage`.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/invitations/{id}/resend",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 204),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 429, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn resend_staff_invitation(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+) -> Result<StatusCode, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    state.staff.resend_invitation(actor(person), id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Withdraws a sent invitation; its link stops working at once. Needs
+/// `platform.staff.manage`.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/invitations/{id}/withdraw",
+    params(("id" = Uuid, Path)),
+    responses(
+        (status = 204),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn withdraw_staff_invitation(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+) -> Result<StatusCode, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    state.staff.withdraw_invitation(actor(person), id).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// What the link of a staff invitation offers. Works without signing in, so that the
+/// person knows which address to sign in with.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff-invitations/open",
+    request_body = InvitationLink,
+    responses(
+        (status = 200, body = OpenStaffInvitation),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+        (status = 429, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn open_staff_invitation(
+    State(state): State<AppState>,
+    Anyone(caller): Anyone,
+    Input(input): Input<InvitationLink>,
+) -> Result<Json<OpenStaffInvitation>, ApiError> {
+    let link = input.hash()?;
+    let invitation = state.staff.open_invitation(&caller.address, &link).await?;
+    Ok(Json(OpenStaffInvitation {
+        email: invitation.email,
+        roles: invitation
+            .roles
+            .into_iter()
+            .map(|role| role.key())
+            .collect(),
+        expires_at: invitation.expires_at,
+    }))
+}
+
+/// Joins the staff with the roles offered. Only for the account with the invited
+/// address, confirmed, with two-step sign-in, that never belonged to a workspace. Its
+/// other sessions end.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff-invitations/accept",
+    request_body = InvitationLink,
+    responses(
+        (status = 204),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+        (status = 429, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn accept_staff_invitation(
+    State(state): State<AppState>,
+    Person(person): Person,
+    Input(input): Input<InvitationLink>,
+) -> Result<StatusCode, ApiError> {
+    let link = input.hash()?;
+    let who = Accepting {
+        user: person.user,
+        session: person.session,
+        request_id: request_id::current(),
+    };
+    state.staff.accept_invitation(who, &link).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 impl From<StaffError> for ApiError {
     fn from(error: StaffError) -> Self {
         match error {
@@ -844,6 +1140,12 @@ impl From<StaffError> for ApiError {
             StaffError::OwnRequest => Self::OwnRequest,
             StaffError::StillWaiting => Self::StillWaiting,
             StaffError::TargetChanged => Self::TargetChanged,
+            StaffError::LinkNotValid => Self::LinkNotValid,
+            StaffError::OtherAddress => Self::OtherAddress,
+            StaffError::SecondStepRequired => Self::SecondStepRequired,
+            StaffError::WorkspaceAccount => Self::WorkspaceAccount,
+            StaffError::StaffAccount => Self::StaffAccount,
+            StaffError::TooMany(wait) => Self::too_many(wait),
             StaffError::Database(error) => error.into(),
         }
     }

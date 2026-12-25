@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT e.id AS \"id!\", e.action AS \"action!\", e.target_kind AS \"target_kind!\",\n                  e.target_id AS \"target_id!\", e.reason, e.occurred_at AS \"occurred_at!\",\n                  e.changes::text AS \"changes!\",\n                  person_name(a.display_name, a.first_name, a.last_name) AS by_name,\n                  coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key)\n                      AS target_name\n             FROM platform_events e\n             LEFT JOIN users a ON a.id = e.actor_user_id\n             LEFT JOIN users t ON e.target_kind = 'user' AND t.id = e.target_id\n             LEFT JOIN platform_settings s ON e.target_kind = 'setting' AND s.id = e.target_id\n            WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))\n              AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <\n                   (SELECT occurred_at, id FROM platform_events WHERE id = $3))\n            ORDER BY e.occurred_at DESC, e.id DESC LIMIT $4",
+  "query": "SELECT e.id AS \"id!\", e.action AS \"action!\", e.target_kind AS \"target_kind!\",\n                  e.target_id AS \"target_id!\", e.reason, e.occurred_at AS \"occurred_at!\",\n                  e.changes::text AS \"changes!\",\n                  person_name(a.display_name, a.first_name, a.last_name) AS by_name,\n                  coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key, i.email)\n                      AS target_name\n             FROM platform_events e\n             LEFT JOIN users a ON a.id = e.actor_user_id\n             LEFT JOIN users t ON e.target_kind = 'user' AND t.id = e.target_id\n             LEFT JOIN platform_settings s ON e.target_kind = 'setting' AND s.id = e.target_id\n             LEFT JOIN staff_invitations i\n                    ON e.target_kind = 'staff_invitation' AND i.id = e.target_id\n            WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))\n              AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <\n                   (SELECT occurred_at, id FROM platform_events WHERE id = $3))\n            ORDER BY e.occurred_at DESC, e.id DESC LIMIT $4",
   "describe": {
     "columns": [
       {
@@ -108,5 +108,5 @@
       null
     ]
   },
-  "hash": "ca0e704fffd7b2c42af32a58af4e426f3d2362518b80b077b45ccee4125ba6bd"
+  "hash": "2dcca89642172fa2af88d1d3f92c828acd657e05a7ae2d1e8a5e59ecf6465a87"
 }

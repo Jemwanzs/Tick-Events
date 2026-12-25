@@ -148,7 +148,12 @@ impl TestDatabase {
             limiter.clone(),
         );
         let keys = Keys::new(&[SecretBox::new(Box::new([9; 32]))]).unwrap();
-        let staff = Staff::new(self.pool.clone(), clock.clone(), ids.clone());
+        let staff = Staff::new(
+            self.pool.clone(),
+            clock.clone(),
+            ids.clone(),
+            limiter.clone(),
+        );
         let accounts = Accounts::new(self.pool.clone(), clock, ids.clone(), limiter, keys).unwrap();
         let state = AppState {
             pool: self.pool.clone(),

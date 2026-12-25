@@ -44,8 +44,10 @@ pub enum Notice {
     AddressChanged {
         change: Uuid,
     },
-    /// The account now runs Tick'Events itself.
+    /// The account now runs Tick'Events itself, appointed on the server.
     BecameStaff,
+    /// The account accepted an invitation to the staff (D-192).
+    JoinedStaff,
 }
 
 /// Saves the notice with the caller's change, for the person it acts for.
