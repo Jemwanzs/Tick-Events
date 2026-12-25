@@ -1,4 +1,5 @@
 import { knownText, tc } from '../../shared/i18n/console';
+import { staffRoleName } from './console-page';
 import type { StatusTone } from '../../shared/ui/status-badge';
 import type { ApprovalRequest, PlatformSetting } from './queries';
 
@@ -39,15 +40,25 @@ function counted(key: string, value: unknown): string {
   return typeof value === 'number' && unit ? amount(unit, value) : String(value);
 }
 
+/** Staff roles in words, for a list of role keys. */
+export function roleList(roles: unknown): string | undefined {
+  if (!Array.isArray(roles) || !roles.every((role) => typeof role === 'string')) return undefined;
+  return roles.map(staffRoleName).join(', ');
+}
+
 /** What a request would do, in a sentence. */
 export function requestText({ kind, change }: Pick<ApprovalRequest, 'kind' | 'change'>): string {
-  const { key, from, to } = change as { key?: unknown; from?: unknown; to?: unknown };
+  const { key, from, to, email, roles } = change as Record<string, unknown>;
   if (kind === 'setting.change' && typeof key === 'string') {
     return tc('console.approval.kind.setting.change', {
       setting: settingName(key),
       from: counted(key, from),
       to: counted(key, to),
     });
+  }
+  const named = roleList(roles);
+  if (kind === 'staff.invite' && typeof email === 'string' && named !== undefined) {
+    return tc('console.approval.kind.staff.invite', { email, roles: named });
   }
   return tc('console.approval.kind.other');
 }

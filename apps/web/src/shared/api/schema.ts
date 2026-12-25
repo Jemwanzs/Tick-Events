@@ -425,6 +425,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff-invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Joins the staff with the roles offered. Only for the account with the invited
+         *     address, confirmed, with two-step sign-in, that never belonged to a workspace. Its
+         *     other sessions end.
+         */
+        post: operations["accept_staff_invitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff-invitations/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What the link of a staff invitation offers. Works without signing in, so that the
+         *     person knows which address to sign in with.
+         */
+        post: operations["open_staff_invitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/access": {
         parameters: {
             query?: never;
@@ -607,6 +648,70 @@ export interface paths {
         get: operations["platform_audit"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invitations to the staff, newest first, 50 at a time. Needs `platform.staff.read`. */
+        get: operations["staff_invitations"];
+        put?: never;
+        /**
+         * Invites an address to the staff, with roles and a reason. An invitation that offers
+         *     the platform owner, super administrator or security administrator role becomes a
+         *     request for a second person, and its email goes out once that is carried out
+         *     (D-193); any other goes out at once. Only a platform owner offers the owner role.
+         *     Needs `platform.staff.manage` and a confirmed identity.
+         */
+        post: operations["invite_staff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/invitations/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sends a waiting invitation again with a new link; the old link stops working. The
+         *     time it may be accepted stays as it was. Needs `platform.staff.manage`.
+         */
+        post: operations["resend_staff_invitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/invitations/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraws a sent invitation; its link stops working at once. Needs
+         *     `platform.staff.manage`.
+         */
+        post: operations["withdraw_staff_invitation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1281,7 +1386,10 @@ export interface components {
              *     ]
              */
             allowed: string[];
-            /** @description What it changes, with the value before. For `setting.change`: `key`, `from`, `to`. */
+            /**
+             * @description What it changes, with the value before. For `setting.change`: `key`, `from`, `to`.
+             *     For `staff.invite`: `email` and `roles`.
+             */
             change: Record<string, never>;
             /** Format: date-time */
             createdAt: string;
@@ -1620,6 +1728,18 @@ export interface components {
             expiresAt: string;
             workspaceName: string;
         };
+        OpenStaffInvitation: {
+            /** @description The address an account needs to accept it. */
+            email: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /**
+             * @example [
+             *       "support_administrator"
+             *     ]
+             */
+            roles: string[];
+        };
         /** @description A role someone has. */
         OwnRole: {
             /**
@@ -1673,7 +1793,7 @@ export interface components {
             targetId: string;
             /** @example user */
             targetKind: string;
-            /** @description The staff member it was about, or the key of the setting. */
+            /** @description The staff member it was about, the key of the setting, or the address invited. */
             targetName?: string | null;
         };
         PlatformRecords: {
@@ -1882,6 +2002,82 @@ export interface components {
              *     ]
              */
             roles: string[];
+        };
+        StaffInvitation: {
+            /**
+             * Format: uuid
+             * @description The staff account it made.
+             */
+            acceptedBy?: string | null;
+            /**
+             * @description What the reader may do now: `resend`, `withdraw`. Each is checked again.
+             * @example [
+             *       "resend",
+             *       "withdraw"
+             *     ]
+             */
+            allowed: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** @example amara@example.com */
+            email: string;
+            /** Format: date-time */
+            expiresAt?: string | null;
+            /** Format: uuid */
+            id: string;
+            invitedBy?: string | null;
+            reason: string;
+            /**
+             * Format: uuid
+             * @description The request it waits or waited for, when it offers a role that needs a second
+             *     person.
+             */
+            requestId?: string | null;
+            /**
+             * @example [
+             *       "support_administrator"
+             *     ]
+             */
+            roles: string[];
+            /** Format: date-time */
+            sentAt?: string | null;
+            /**
+             * @description `awaiting_approval`, `not_approved`, `pending`, `expired`, `accepted` or
+             *     `withdrawn`.
+             * @example pending
+             */
+            status: string;
+        };
+        StaffInvitations: {
+            items: components["schemas"]["StaffInvitation"][];
+            /** @description Whether there may be more. Ask again with the last `id` as `before`. */
+            more: boolean;
+        };
+        StaffInvite: {
+            /** @example amara@example.com */
+            email: string;
+            /**
+             * @description Kept in platform history, and shown to whoever decides on a request.
+             * @example Joins the support team in March
+             */
+            reason?: string | null;
+            /**
+             * @example [
+             *       "support_administrator"
+             *     ]
+             */
+            roles: string[];
+        };
+        StaffInviteOutcome: {
+            /** Format: uuid */
+            invitationId: string;
+            /**
+             * @description `sent`, or `requested` when a role offered needs a second person first.
+             * @example sent
+             */
+            outcome: string;
+            /** Format: uuid */
+            requestId?: string | null;
         };
         StaffMember: {
             /** @description A disabled account cannot sign in, whatever its roles. */
@@ -3061,6 +3257,106 @@ export interface operations {
             };
         };
     };
+    accept_staff_invitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvitationLink"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    open_staff_invitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvitationLink"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenStaffInvitation"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     staff_access: {
         parameters: {
             query?: never;
@@ -3627,6 +3923,249 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    staff_invitations: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInvitations"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    invite_staff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffInvite"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInviteOutcome"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    resend_staff_invitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    withdraw_staff_invitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -11,6 +11,7 @@ function staff(permissions: string[]) {
   answers['GET /api/v1/account'] = () => Response.json({ ...ada, staff: true });
   answers['GET /api/v1/staff/access'] = () =>
     Response.json({ roles: ['platform_owner'], permissions });
+  answers['GET /api/v1/staff/invitations'] = () => Response.json({ items: [], more: false });
 }
 
 const grace: StaffMember = {

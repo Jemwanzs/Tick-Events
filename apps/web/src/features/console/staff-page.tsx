@@ -3,14 +3,15 @@ import type { ReactNode } from 'react';
 
 import { tc } from '../../shared/i18n/console';
 import { DataRegister, type Column } from '../../shared/register/data-register';
-import { Users } from '../../shared/ui/icons';
-import { TextLink } from '../../shared/ui/link';
+import { Plus, Users } from '../../shared/ui/icons';
+import { ButtonLink, TextLink } from '../../shared/ui/link';
 import { StatusBadge } from '../../shared/ui/status-badge';
 import { EmptyState } from '../../shared/ui/status';
 import { consoleBase } from './console-area';
 import { ConsolePage, NotAllowed, staffRoleName } from './console-page';
 import { staffMembersQuery, type StaffMember } from './queries';
 import { ConsoleUnread } from './refusal';
+import { MANAGE_PERMISSION, StaffInvitations } from './staff-invitations';
 import { useConsole } from './use-console';
 
 export const STAFF_PERMISSION = 'platform.staff.read';
@@ -55,32 +56,40 @@ const columns: readonly Column<StaffMember>[] = [
   },
 ];
 
-/** Everyone who runs Tick'Events, with their roles. */
+/** Everyone who runs Tick'Events, with their roles, and who was invited. */
 export function StaffPage(): ReactNode {
   const { may, person } = useConsole();
   const allowed = may(STAFF_PERMISSION);
   const { data, error, refetch } = useQuery({ ...staffMembersQuery(person), enabled: allowed });
+  const invite = allowed && may(MANAGE_PERMISSION) && (
+    <ButtonLink to={`${consoleBase}/staff/invite`} icon={Plus}>
+      {tc('console.invite.title')}
+    </ButtonLink>
+  );
   return (
-    <ConsolePage title={tc('console.menu.staff')} lead={tc('console.staff.lead')}>
+    <ConsolePage title={tc('console.menu.staff')} lead={tc('console.staff.lead')} actions={invite}>
       {allowed ? (
-        <DataRegister
-          label={tc('console.staff.register')}
-          rows={data?.items ?? []}
-          rowKey={({ id }) => id}
-          rowLabel={({ name }) => name}
-          columns={columns}
-          error={
-            !data && (
-              <ConsoleUnread
-                error={error}
-                onRetry={() => {
-                  void refetch();
-                }}
-              />
-            )
-          }
-          empty={<EmptyState icon={Users} title={tc('console.staff.none')} />}
-        />
+        <>
+          <DataRegister
+            label={tc('console.staff.register')}
+            rows={data?.items ?? []}
+            rowKey={({ id }) => id}
+            rowLabel={({ name }) => name}
+            columns={columns}
+            error={
+              !data && (
+                <ConsoleUnread
+                  error={error}
+                  onRetry={() => {
+                    void refetch();
+                  }}
+                />
+              )
+            }
+            empty={<EmptyState icon={Users} title={tc('console.staff.none')} />}
+          />
+          <StaffInvitations />
+        </>
       ) : (
         <NotAllowed />
       )}

@@ -7,6 +7,7 @@ export type PlatformRecord = ApiBody<'/api/v1/staff/audit'>['items'][number];
 export type PlatformSetting = ApiBody<'/api/v1/staff/settings'>['items'][number];
 export type ApprovalRequest = ApiBody<'/api/v1/staff/approvals/{id}'>;
 export type StaffMember = ApiBody<'/api/v1/staff/members/{id}'>;
+export type StaffInvitation = ApiBody<'/api/v1/staff/invitations'>['items'][number];
 export type Listing = 'open' | 'closed';
 
 /** What is kept about the console carries the person's id, so nobody else is shown it. */
@@ -106,6 +107,18 @@ export function staffMemberHistoryQuery(person: string, id: string): RecordsQuer
   return recordPages([...consoleKey(person), 'staff', id, 'history'], (signal, before) =>
     apiGet(['/api/v1/staff/members/{id}/history', id], hasItems, signal, { before }),
   );
+}
+
+/** Invitations to the staff, newest first, a page at a time. */
+export function staffInvitationsQuery(person: string) {
+  return infiniteQueryOptions({
+    queryKey: [...consoleKey(person), 'staff-invitations'],
+    queryFn: ({ signal, pageParam }) =>
+      apiGet('/api/v1/staff/invitations', hasItems, signal, { before: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: ({ items, more }) => (more ? items.at(-1)?.id : undefined),
+    retry,
+  });
 }
 
 /** Every list and request together, so that one change refreshes them all. */

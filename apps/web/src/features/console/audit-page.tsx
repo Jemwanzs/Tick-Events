@@ -9,7 +9,7 @@ import { Moment } from '../account/security/moment';
 import { Waiting } from '../account/security/waiting';
 import { ConsolePage, NotAllowed, staffRoleName } from './console-page';
 import { platformHistoryQuery, type PlatformRecord } from './queries';
-import { amount, settingName, settingUnit } from './words';
+import { amount, roleList, settingName, settingUnit } from './words';
 import { useConsole } from './use-console';
 
 const PERMISSION = 'platform.audit.read';
@@ -91,6 +91,8 @@ export function changeLines(record: PlatformRecord): { label: string; value: str
   if (typeof role === 'string') {
     lines.push({ label: tc('console.audit.field.role'), value: staffRoleName(role) });
   }
+  const roles = roleList(changes.roles?.to);
+  if (roles) lines.push({ label: tc('console.audit.field.roles'), value: roles });
   const value = changes.value;
   const unit = record.targetName ? settingUnit(record.targetName) : undefined;
   if (record.targetKind === 'setting' && typeof value?.to === 'number' && unit) {
