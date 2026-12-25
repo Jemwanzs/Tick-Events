@@ -45,7 +45,7 @@ Made on 2026-12-25 at the owner's request, without staging first. The database w
 
 **Operator actions while there is no email.** An address can only be confirmed by its link, and no link can be sent. For the owner's own account, on 2026-12-25, an operator set `email_verified_at` for that one address with `psql` as `postgres`, through `railway ssh` into the `Postgres` service, printing only counts. Do this only for an address whose owner asked in person, and stop once the worker sends email.
 
-**Appointing the first platform owner.** The image has no shell, so `tickevents appoint-platform-owner <address>` runs as a one-time start command of `migrate`, which holds the migration login (D-119). Afterwards the start command goes back to `/usr/local/bin/tickevents migrate`, so that the address does not stay in the service settings. The account must be confirmed and have two-step sign-in.
+**Appointing the first platform owner.** The image has no shell, so `tickevents appoint-platform-owner <address>` runs as a one-time start command of `migrate`, which holds the migration login (D-119). Afterwards the start command goes back to `/usr/local/bin/tickevents migrate`, so that the address does not stay in the service settings. The account must be confirmed and have two-step sign-in. Done on 2026-12-26 for the owner's account, after migration 0013 was applied: the command answered that the account is the platform owner and was signed out everywhere, and the start command was put back.
 
 ## Audit of 2026-12-20
 

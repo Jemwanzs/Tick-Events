@@ -7,11 +7,11 @@
 | Current phase | P04 Platform owner console, global administration and SaaS governance |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: complete and approved (D-035), with GAP-032 and GAP-033 open ([report](../07-development/PHASE_03_REPORT.md)). P04: started 2026-12-24 |
 | Last completed milestone | P03-M11, the workspace screens: workspaces, people and invitations (#37), roles, member access and ownership (#40), and security, history and settings (#41), merged by 2026-12-23. Like the account screens, left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P04-X1 (passwords from 8 characters, two-step sign-in for every account, D-288): implemented on `feat/p04-password-two-step`, awaiting review. P04-M2 part 2b (invitations, role changes, suspension) next, then P04-X2 (passkeys, D-289, library approved D-041). P04-M2 parts 1 and 2a merged (#46, #47), P04-M1 merged (#45) |
+| Current milestone | P04-X1 (passwords from 8 characters, two-step sign-in for every account, D-288) merged (#50) and deployed. P04-M2 part 2b (invitations, role changes, suspension) next, then P04-X2 (passkeys, D-289, library approved D-041). P04-M2 parts 1 and 2a merged (#46, #47), P04-M1 merged (#45) |
 | Approved scope | [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md) (D-032); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The whole application runs in `production` for testing (D-039, #49): web, API, migrations and PostgreSQL 17 in Amsterdam with daily, weekly and monthly backups, at a Railway-generated address kept out of the repository. No worker yet, so no email (DEP-009, DEP-003). `staging` is unused. `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Owner: turn on two-step sign-in on your production account, so that you can be appointed platform owner. Then review the pull request for D-288 (migration 0013 approved, D-041). Building next: P04-M2 part 2b** |
+| **Next action** | **The owner is platform owner in production (2026-12-26) and can open the console. Building next: P04-M2 part 2b, then passkeys. Still awaited: a domain and a Resend account, for email** |
 
 ## Decisions needed now
 
