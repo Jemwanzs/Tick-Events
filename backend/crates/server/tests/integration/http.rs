@@ -72,15 +72,31 @@ async fn public_status_says_only_whether_the_service_works() {
 
 #[tokio::test]
 async fn configured_limits_are_enforced() {
+    use sqlx::{Connection, Executor};
+
     let database = TestDatabase::migrated().await;
-    // Too short for any database round trip.
     let limits = RequestLimits {
-        time: Duration::from_nanos(1),
+        time: Duration::from_millis(200),
         body_bytes: 8,
     };
     let app = database.app_with_limits(Environment::Staging, limits);
 
+    // The readiness check reads the migration table. Holding a lock on it makes
+    // the request wait past the limit however fast the database is: the timer
+    // fires in millisecond steps, so a shorter limit could lose to a quick answer.
+    let mut blocker = sqlx::PgConnection::connect(secrecy::ExposeSecret::expose_secret(
+        &database.migrator_url(),
+    ))
+    .await
+    .unwrap();
+    blocker.execute("BEGIN").await.unwrap();
+    blocker
+        .execute("LOCK TABLE _sqlx_migrations IN ACCESS EXCLUSIVE MODE")
+        .await
+        .unwrap();
     let (status, headers, body) = get(app.clone(), "/health/ready").await;
+    blocker.execute("ROLLBACK").await.unwrap();
+    blocker.close().await.unwrap();
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
     assert_eq!(body["code"], "TIMEOUT");
     assert!(headers.contains_key("x-request-id"));
