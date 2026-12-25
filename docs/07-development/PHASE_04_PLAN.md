@@ -1,6 +1,6 @@
 # Phase 04 plan: platform owner console, global administration and SaaS governance
 
-**Status:** Approved 2026-12-17 (D-032); started 2026-12-24 after the Phase 03 report was approved (D-035). P04-M1 in progress. Requested by Development Prompt 005 (P005, [full text](../10-project-governance/prompts/P005.md), D-031). Work starts when Phase 03 is complete and its report is approved, as P005 §2 and P004 §48 require. P03-M8 checks this plan against what Phase 03 really delivered before work begins. Every section of P005 is mapped in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p005-section-map).
+**Status:** Approved 2026-12-17 (D-032); started 2026-12-24 after the Phase 03 report was approved (D-035). P04-M1 merged; P04-M2 parts 1 and 2a merged; the owner added X1 and X2 (D-040). Requested by Development Prompt 005 (P005, [full text](../10-project-governance/prompts/P005.md), D-031). Work starts when Phase 03 is complete and its report is approved, as P005 §2 and P004 §48 require. P03-M8 checks this plan against what Phase 03 really delivered before work begins. Every section of P005 is mapped in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p005-section-map).
 
 ## Objective
 
@@ -127,6 +127,8 @@ P005 §43 in the order its parts depend on each other. Approvals and settings mo
 |---|---|---|---|
 | P04-M1 | Review of Phase 03; administrative threat model; ADRs for approvals, access checks and console data paths; `platform.*` permissions; the real console shell with the new menu | 04.1; §4, §5, §41 | A tenant owner gets 404 everywhere; each staff role sees only its own items |
 | P04-M2 | Approvals; platform settings with history; staff register, invitations, roles, access history | §13, §36, §37 | Every approval test of §44 passes, including a double click and a lost right. Part 1 (approval engine, settings) implemented; part 2a (staff register and access history, read only) implemented; part 2b (invitations, role changes, suspension) next, on D-191 to D-194 (approved D-038) |
+| P04-X1 | Added by the owner (D-040): passwords from 8 characters with two-step sign-in for every account before it uses a workspace (D-288) | P004 §12, §17 | Implemented: a workspace refuses anyone without it, a short or common password is refused, and existing accounts keep theirs |
+| P04-X2 | Added by the owner (D-040): passkeys, unlocked by the device's PIN, fingerprint or face (D-289). After P04-M2, with `webauthn-rs` (D-041) | P004 §17 | Signing in with a passkey works on a phone and a computer; a passkey from another site or device is refused; attempts are limited |
 | P04-M3 | Tenant register, Organizer 360, states, controlled creation; register of people, restriction, ending sessions | 04.2; §7 to §10, §12 | Failed creation leaves nothing behind; suspension stops the next request; personal data is masked and each reveal is audited |
 | P04-M4 | Markets, currencies, languages, integration registry with protected secrets | 04.3; §21 to §25 | No country is open by default; no answer ever contains a secret |
 | P04-M5 | Plans, versions, prices, calculator, entitlements, flags, subscriptions, discounts | 04.4; §14 to §20 | Generated money cases pass in 0, 2 and 3 decimal currencies; a published version cannot change; nothing charges |

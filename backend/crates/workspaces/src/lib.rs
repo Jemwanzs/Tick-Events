@@ -15,7 +15,7 @@ mod security;
 
 use std::sync::Arc;
 
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use thiserror::Error;
 use tickevents_audit::{Changes, Event, record};
 use tickevents_core::{
@@ -197,8 +197,8 @@ impl Workspaces {
     }
 
     /// What holds for every member before anything else: whether they were signed out
-    /// since they last showed who they are, and whether they sign in as safely as the
-    /// workspace asks.
+    /// since they last showed who they are, and whether they have two-step sign-in,
+    /// which every workspace requires (D-288).
     async fn enter(
         &self,
         actor: Actor,
@@ -206,10 +206,8 @@ impl Workspaces {
     ) -> Result<(TenantTx, Access), WorkspaceError> {
         let membership = tx.membership();
         let rules = sqlx::query!(
-            r#"SELECT m.signed_out_at,
-                      t.second_step_required AND NOT u.has_second_step AS "lacks_second_step!"
+            r#"SELECT m.signed_out_at, NOT u.has_second_step AS "lacks_second_step!"
                  FROM memberships m
-                 JOIN tenants t ON t.id = m.tenant_id
                  JOIN users u ON u.id = m.user_id
                 WHERE m.id = $1"#,
             membership,
@@ -229,13 +227,17 @@ impl Workspaces {
         Ok((tx, access))
     }
 
-    /// Creates a workspace as a draft, owned by the person who asks.
+    /// Creates a workspace as a draft, owned by the person who asks, if they have
+    /// two-step sign-in (D-288).
     pub async fn create(&self, actor: Actor, name: &str) -> Result<Uuid, WorkspaceError> {
         let name = checked_name(name, 200)?;
         self.use_quota(CREATE, &actor.user.0.to_string()).await?;
         let tenant = TenantId(self.ids.next_id());
         let membership = self.ids.next_id();
         let mut tx = TenantTx::create(&self.pool, actor.user, tenant, membership, name).await?;
+        if !has_second_step(tx.connection(), actor.user).await? {
+            return Err(WorkspaceError::SecondStepRequired);
+        }
         sqlx::query!(
             "INSERT INTO membership_roles (id, tenant_id, membership_id, role) VALUES ($1, $2, $3, $4)",
             self.ids.next_id(),
@@ -389,6 +391,17 @@ impl Workspaces {
             request_id: actor.request_id,
         }
     }
+}
+
+/// Whether the person signs in with two steps, which every workspace requires of
+/// those who create, join or use it (D-288).
+pub(crate) async fn has_second_step(
+    connection: &mut PgConnection,
+    user: UserId,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar!("SELECT has_second_step FROM users WHERE id = $1", user.0)
+        .fetch_one(connection)
+        .await
 }
 
 /// A name as it will be stored, or why it cannot be.

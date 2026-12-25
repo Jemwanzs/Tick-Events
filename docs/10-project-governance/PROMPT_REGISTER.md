@@ -76,12 +76,12 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 9 | Registration | P03-M4; form in P03-M7 | Merged. First and last name: D-137. Terms: GAP-040 |
 | 10 | Email verification | P03-M4; changing an address in P03-M6 | Merged except the change of address |
 | 11 | Sign-in | P03-M4; screen in P03-M7 | Merged. Remember me: D-143 |
-| 12 | Passwords | P03-M4; P03-M6 | Merged, with a minimum of 12. P004 asks for 15: D-136. Upgrading old hashes: P03-M6 |
+| 12 | Passwords | P03-M4; P03-M6; P04 | Merged, with a minimum of 12, then 15 (D-136). Lowered to 8 with two-step sign-in for every account (D-288), Implemented. Upgrading old hashes: P03-M6 |
 | 13 | Password recovery | P03-M4 | Merged in full |
 | 14 | Session architecture | ADR 0006, P03-M4 | Merged in full |
 | 15 | Session management | P03-M4; "all sessions" in P03-M6; screen in P03-M7 | Merged without place (D-135). An administrator signs a member out of their workspace only: P03-M9, Implemented (D-172) |
 | 16 | Devices and security preferences | P03-M6; workspace policies later | Planned (D-144). Device-only access and session limits per workspace are prepared, not built |
-| 17 | Two-step sign-in | P03-M6; enforced per workspace in P03-M9, for staff in P03-M10 | Merged for accounts and workspaces (D-171), Implemented for staff |
+| 17 | Two-step sign-in | P03-M6; enforced per workspace in P03-M9, for staff in P03-M10; for every account in P04 | Merged for accounts, workspaces (D-171) and staff. Required for every workspace (D-288): Implemented |
 | 18 | Membership and its history | P03-M9 | Implemented: active, suspended and ended, with reasons and history. "Invited" is the invitation, not a membership |
 | 19 | Workspace switcher | API in P03-M5; screen in P03-M11 part 1 | Implemented |
 | 20 | Roles, custom roles | P03-M5, D-138 | API Merged (P03-M5). Screens Implemented (P03-M11 part 2) |

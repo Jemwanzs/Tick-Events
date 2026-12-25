@@ -74,7 +74,7 @@ describe('creating an account', () => {
     ).toEqual([
       'Enter your first name',
       'Enter an email address, like name@example.com',
-      'Use 15 characters or more',
+      'Use 8 characters or more',
       'The two passwords are not the same',
     ]);
     expect(sent).toEqual([]);
@@ -83,11 +83,11 @@ describe('creating an account', () => {
   test('counts what is missing as the API counts', async () => {
     open('/create-account');
     await heading('Create your account');
-    expect(screen.getByText(/15 more to go/)).toBeTruthy();
+    expect(screen.getByText(/8 more to go/)).toBeTruthy();
     // An accent typed as two characters counts once, and an emoji counts once.
-    type('Password', 'e\u0301'.repeat(7) + '\u{1F600}'.repeat(7));
+    type('Password', 'e\u0301'.repeat(4) + '\u{1F600}'.repeat(3));
     expect(await screen.findByText(/1 more to go/)).toBeTruthy();
-    type('Password', 'e\u0301'.repeat(7) + '\u{1F600}'.repeat(8));
+    type('Password', 'e\u0301'.repeat(4) + '\u{1F600}'.repeat(4));
     expect(await screen.findByText(/Long enough/)).toBeTruthy();
   });
 

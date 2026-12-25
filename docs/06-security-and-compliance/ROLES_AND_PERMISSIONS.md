@@ -15,7 +15,7 @@
 
 | State | Names |
 |---|---|
-| In use | `tenant.settings.update`; `tenant.roles.read`, `.create`, `.update`, `.assign` (P03-M5); `tenant.members.read`, `.invite`, `.suspend` (restoring too), `.revoke`; `tenant.audit.read`; `tenant.security.read`, `.update` (P03-M9). For staff: `platform.audit.read` (P03-M10); `platform.approvals.review`, `platform.settings.manage` and `platform.staff.read` (P04-M2) |
+| In use | `tenant.settings.update`; `tenant.roles.read`, `.create`, `.update`, `.assign` (P03-M5); `tenant.members.read`, `.invite`, `.suspend` (restoring too), `.revoke`; `tenant.audit.read`; `tenant.security.read` (P03-M9; `.update` removed with the setting it changed, D-288). For staff: `platform.audit.read` (P03-M10); `platform.approvals.review`, `platform.settings.manage` and `platform.staff.read` (P04-M2) |
 | Reserved for later phases | `tenant.settings.read`, `events.*` (named in the [Phase 06 plan](../07-development/PHASE_06_PLAN.md#teams-and-permissions-d-181-p007-33-55)), `tickets.*`, `attendees.*`, `payments.*`, `admission.*`, `reports.*`. For staff, the other `platform.*` names of P005 §41, in P04 |
 
 ## Default tenant roles

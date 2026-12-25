@@ -4462,7 +4462,7 @@
         "tags": [
           "governance"
         ],
-        "summary": "The security settings, and how well members are protected. Needs\n`tenant.security.read`.",
+        "summary": "How well members are protected. Every workspace requires two-step sign-in\n(D-288); this counts who has it. Needs `tenant.security.read`.",
         "operationId": "security",
         "parameters": [
           {
@@ -4504,75 +4504,6 @@
             }
           },
           "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "governance"
-        ],
-        "summary": "Ask every member for two-step sign-in, or no longer. Needs\n`tenant.security.update`, and that the caller has it on.",
-        "operationId": "change_security",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SecurityChange"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Changed"
-          },
-          "401": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "403": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "409": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -5594,9 +5525,9 @@
           "password": {
             "type": "string",
             "format": "password",
-            "description": "15 to 128 characters, and not a common breached password.",
+            "description": "8 to 128 characters, and not a common breached password. Every account also\nhas two-step sign-in before it uses a workspace (D-288).",
             "maxLength": 128,
-            "minLength": 15
+            "minLength": 8
           }
         },
         "additionalProperties": false
@@ -5771,9 +5702,9 @@
           "newPassword": {
             "type": "string",
             "format": "password",
-            "description": "15 to 128 characters, and not a common breached password.",
+            "description": "8 to 128 characters, and not a common breached password. Every account also\nhas two-step sign-in before it uses a workspace (D-288).",
             "maxLength": 128,
-            "minLength": 15
+            "minLength": 8
           }
         },
         "additionalProperties": false
@@ -6188,8 +6119,6 @@
       "Security": {
         "type": "object",
         "required": [
-          "version",
-          "secondStepRequired",
           "activeMembers",
           "withSecondStep",
           "suspendedMembers"
@@ -6199,16 +6128,9 @@
             "type": "integer",
             "format": "int64"
           },
-          "secondStepRequired": {
-            "type": "boolean"
-          },
           "suspendedMembers": {
             "type": "integer",
             "format": "int64"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
           },
           "withSecondStep": {
             "type": "integer",
@@ -6216,23 +6138,6 @@
             "description": "Active members who have two-step sign-in."
           }
         }
-      },
-      "SecurityChange": {
-        "type": "object",
-        "required": [
-          "version",
-          "secondStepRequired"
-        ],
-        "properties": {
-          "secondStepRequired": {
-            "type": "boolean"
-          },
-          "version": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
       },
       "ServiceStatus": {
         "type": "object",

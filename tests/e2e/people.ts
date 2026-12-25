@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { expect, type Page } from '@playwright/test';
 
+import { Authenticator } from './authenticator.ts';
 import { expectAccessible, expectFits, expectTouchTargets, settle } from './checks.ts';
 import type { Mailbox } from './mailbox.ts';
 
@@ -48,4 +49,27 @@ export async function signIn(page: Page, email: string, password: string) {
   await field(page, 'Email address').fill(email);
   await field(page, 'Password').fill(password);
   await button(page, 'Sign in').click();
+}
+
+/** Turns on two-step sign-in. Returns the app that gives the codes. */
+export async function turnOnTwoStep(page: Page): Promise<Authenticator> {
+  await page.goto('/account/security/two-step');
+  await button(page, 'Set up').click();
+  await expect(heading(page, "Add Tick'Events to your app")).toBeVisible();
+  const app = new Authenticator(await main(page).locator('code').innerText());
+  await field(page, 'Code').fill(await app.code());
+  await button(page, 'Turn on').click();
+  await button(page, 'I have saved them').click();
+  await expect(main(page).getByText('You have 10 recovery codes left.')).toBeVisible();
+  return app;
+}
+
+/** Someone who may create and join workspaces, which all need two-step sign-in (D-288). */
+export async function registerForWorkspaces(
+  page: Page,
+  mailbox: Mailbox,
+  email: string,
+): Promise<Authenticator> {
+  await registerAndConfirm(page, mailbox, email);
+  return turnOnTwoStep(page);
 }

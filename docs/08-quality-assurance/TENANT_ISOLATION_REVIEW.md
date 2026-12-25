@@ -73,7 +73,7 @@ Some paths must cross workspaces. **Check that each is something you want, and t
 | A member is suspended or removed | Their next request is refused, also with a session that was already open | `people.rs`, `suspending_pauses_and_removing_ends_a_membership` |
 | A workspace is suspended or closed | Nobody opens it, whatever they had open | `tenancy.rs`, `only_an_active_member_of_an_active_workspace_gets_in`; `governance.rs`, `only_staff_open_restrict_and_suspend` |
 | A workspace is archived | It opens read only; the database refuses every change except an owner reopening or closing it | `governance.rs`, `an_owner_archives_reopens_and_closes`, and the trigger in migration 0010 |
-| A workspace requires two-step sign-in | A member without it cannot open it | `governance.rs`, `a_workspace_can_ask_for_two_step_sign_in` |
+| Every workspace requires two-step sign-in (D-288) | A member without it cannot open, create or join one | `governance.rs`, `every_workspace_requires_two_step_sign_in`; `people.rs`, `a_new_person_joins_with_the_offered_roles` |
 
 ## Findings of this review
 

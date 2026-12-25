@@ -16,11 +16,10 @@ pub enum Permission {
     MembersRevoke,
     AuditRead,
     SecurityRead,
-    SecurityUpdate,
 }
 
 impl Permission {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 11] = [
         Self::SettingsUpdate,
         Self::RolesRead,
         Self::RolesCreate,
@@ -32,7 +31,6 @@ impl Permission {
         Self::MembersRevoke,
         Self::AuditRead,
         Self::SecurityRead,
-        Self::SecurityUpdate,
     ];
 
     pub fn name(self) -> &'static str {
@@ -48,7 +46,6 @@ impl Permission {
             Self::MembersRevoke => "tenant.members.revoke",
             Self::AuditRead => "tenant.audit.read",
             Self::SecurityRead => "tenant.security.read",
-            Self::SecurityUpdate => "tenant.security.update",
         }
     }
 
@@ -66,13 +63,11 @@ impl Permission {
             | Self::RolesAssign
             | Self::MembersInvite
             | Self::MembersSuspend
-            | Self::MembersRevoke
-            | Self::SecurityUpdate => true,
+            | Self::MembersRevoke => true,
         }
     }
 
-    /// Whether using it decides who is in, what they may do, or how the workspace is
-    /// protected. A session left open must not be enough for that, so the person
+    /// Whether using it decides who is in or what they may do. A session left open must not be enough for that, so the person
     /// confirms who they are first.
     pub(crate) fn is_sensitive(self) -> bool {
         match self {
@@ -86,8 +81,7 @@ impl Permission {
             | Self::RolesAssign
             | Self::MembersInvite
             | Self::MembersSuspend
-            | Self::MembersRevoke
-            | Self::SecurityUpdate => true,
+            | Self::MembersRevoke => true,
         }
     }
 }

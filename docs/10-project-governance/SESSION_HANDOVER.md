@@ -158,6 +158,12 @@ Newest session first. Replace details that are out of date; keep a short history
 - The production deployment needed the Railway API: `railway environment edit` cannot add a service to an environment where it has no instance, and a patch cannot create a volume; `railway volume add` can. New services and volumes start in us-west2: move them before they hold data.
 - Railway skips a deployment whose commit failed CI and does not retry after a rerun; start it with a redeploy of the latest commit.
 
+- #48 was based on #47's branch and merged into it after #47 had merged, so it never reached `main`; #49 carried the same commit to `main`. Base a stacked pull request on `main` once the one below it merges.
+- The owner registered in production. With no email, their address was confirmed by an operator: `UPDATE users SET email_verified_at = now()` for that one address, run as `postgres` through `railway ssh` into the database service, printing only counts. The appointment (`tickevents appoint-platform-owner`) waits for them to turn on two-step sign-in; it runs once through a one-time start command on `migrate`, which keeps the migration login there (D-119), and the start command goes back to `/usr/local/bin/tickevents migrate` afterwards.
+- D-288 (approved D-040) on `feat/p04-password-two-step`: passwords from 8 characters; every workspace request, creating one and accepting an invitation need the person's own second step; migration 0013 drops `tenants.second_step_required` and `tenant.security.update`. Test people in `workspaces.rs` now have two-step sign-in (`someone`), `without_second_step` makes one without, and `confirmed` and `signed_in` send a code. In the browser tests `registerForWorkspaces` does the same.
+- The breached-password list is 999,341 fingerprints (8.0 MB in the server). `scripts/breached-passwords.mjs` names the SecLists files and takes `--from=<n>` for a list counted from a longer length.
+- D-289: passkeys in Phase 04 (P04-X2), with `webauthn-rs` (MPL-2.0), approved D-041 with migration 0013. Add MPL-2.0 for that crate only to `backend/deny.toml` when it is added.
+
 **Next step:** P04-M2 part 2b once D-191 to D-194 are decided: invitations, role changes (owner and high-privilege changes as approval kinds) and suspension. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002

@@ -86,7 +86,6 @@ const EVERY = [
   'tenant.roles.update',
   'tenant.roles.assign',
   'tenant.security.read',
-  'tenant.security.update',
   'tenant.audit.read',
 ];
 
@@ -119,6 +118,28 @@ describe('the list of workspaces', () => {
     expect(await screen.findByRole('link', { name: 'Harbour' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Night Market' })).toBeNull();
     expect(screen.getByText(/This workspace is suspended/)).toBeTruthy();
+  });
+
+  it('leads someone without two-step sign-in to it before anything else', async () => {
+    belongsTo();
+    answers['GET /api/v1/account/second-step'] = () =>
+      Response.json({ enabled: false, recoveryCodesLeft: 0 });
+    open('/workspaces');
+    expect(await screen.findByText('Turn on two-step sign-in first')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Set up two-step sign-in' }).getAttribute('href')).toBe(
+      '/account/security/two-step',
+    );
+    expect(screen.queryByRole('link', { name: 'Create a workspace' })).toBeNull();
+  });
+
+  it('offers no form to create one without two-step sign-in', async () => {
+    belongsTo();
+    answers['GET /api/v1/account/second-step'] = () =>
+      Response.json({ enabled: false, recoveryCodesLeft: 0 });
+    open('/workspaces/new');
+    await heading('Create a workspace');
+    expect(await screen.findByText('Turn on two-step sign-in first')).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Workspace name' })).toBeNull();
   });
 
   it('creates a workspace and opens it', async () => {
@@ -204,11 +225,11 @@ describe('opening a workspace', () => {
     expect(screen.queryByText('Bela Harbour')).toBeNull();
   });
 
-  it('leads to two-step sign-in where the workspace asks for it', async () => {
+  it('leads to two-step sign-in, which every workspace requires', async () => {
     belongsTo({ id: 'w1', name: 'Harbour' });
     answers[`GET ${base('w1')}`] = () => problem(403, 'SECOND_STEP_REQUIRED');
     open('/workspaces/w1');
-    await heading('This workspace asks for two-step sign-in');
+    await heading('Turn on two-step sign-in first');
     expect(screen.getByRole('link', { name: 'Set up two-step sign-in' }).getAttribute('href')).toBe(
       '/account/security/two-step',
     );
@@ -390,6 +411,17 @@ describe('the link of an invitation', () => {
       path: '/api/v1/invitations/accept',
       body: { token: 'the-secret' },
     });
+  });
+
+  it('asks for two-step sign-in before joining', async () => {
+    belongsTo();
+    offer();
+    answers['GET /api/v1/account/second-step'] = () =>
+      Response.json({ enabled: false, recoveryCodesLeft: 0 });
+    open('/invitation#the-secret');
+    await heading('Join Harbour');
+    expect(await screen.findByText('Turn on two-step sign-in first')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Join workspace' })).toBeNull();
   });
 
   it('brings someone who signs in back to the invitation', async () => {
@@ -713,7 +745,7 @@ describe('the history of a workspace', () => {
       ...code.matchAll(/\("[a-z]+", "(ownership\.[a-z_]+)"\)/g),
       ...code.matchAll(/=> "(workspace\.[a-z_]+)"/g),
     ].map(([, action = '']) => action);
-    expect(new Set(actions).size).toBeGreaterThanOrEqual(22);
+    expect(new Set(actions).size).toBeGreaterThanOrEqual(21);
     for (const action of actions) {
       const values = { by: 'Ada', target: 'Sam' };
       expect(knownText(`workspace.history.action.${action}`, values), action).toBeDefined();
@@ -722,70 +754,33 @@ describe('the history of a workspace', () => {
       ...code.matchAll(/\.field\(\s*"([a-zA-Z]+)"/g),
       ...code.matchAll(/\("([a-z]+)", old\./g),
     ].map(([, field = '']) => field);
-    expect(new Set(fields).size).toBeGreaterThanOrEqual(9);
+    expect(new Set(fields).size).toBeGreaterThanOrEqual(8);
     const known: readonly string[] = [...SHOWN_FIELDS, ...UNSHOWN_FIELDS];
     for (const field of fields) expect(known, field).toContain(field);
   });
 });
 
 describe('the security of a workspace', () => {
-  const security = (secondStepRequired = false) => ({
-    version: 3,
-    secondStepRequired,
-    activeMembers: 5,
-    withSecondStep: 2,
-    suspendedMembers: 1,
-  });
-  const ownSecondStep = (enabled: boolean) => {
-    answers['GET /api/v1/account/second-step'] = () =>
-      Response.json({ enabled, recoveryCodesLeft: enabled ? 10 : 0 });
-  };
+  const security = { activeMembers: 5, withSecondStep: 2, suspendedMembers: 1 };
 
-  it('counts who has two-step sign-in, and requires it after saying who cannot open', async () => {
+  it('counts who has two-step sign-in, which every workspace requires', async () => {
     belongsTo({ id: 'w1', name: 'Harbour' });
     workspace('w1', 'Harbour', EVERY);
-    ownSecondStep(true);
-    answers[`GET ${base('w1')}/security`] = () => Response.json(security());
-    answers[`PUT ${base('w1')}/security`] = () => done();
+    answers[`GET ${base('w1')}/security`] = () => Response.json(security);
     open('/workspaces/w1/security');
     expect(await screen.findByText('2 of 5')).toBeTruthy();
-    expect(screen.getByText('Not required')).toBeTruthy();
+    expect(screen.getByText('Required of every member, in every workspace')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'See who has it' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Security' })).toBeTruthy();
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Require two-step sign-in' })).toHaveProperty(
-        'disabled',
-        false,
-      );
-    });
-    press('Require two-step sign-in');
-    expect(
-      inQuestion().getByText(
-        '3 active members do not have it yet, and cannot open this workspace until they turn it on.',
-      ),
-    ).toBeTruthy();
-    fireEvent.click(inQuestion().getByRole('button', { name: 'Require two-step sign-in' }));
-    expect(await screen.findByText('Two-step sign-in is required')).toBeTruthy();
-    expect(sent.at(-1)?.body).toEqual({ version: 3, secondStepRequired: true });
+    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
   });
 
-  it('leads someone without two-step sign-in to turn it on first', async () => {
-    belongsTo({ id: 'w1', name: 'Harbour' });
-    workspace('w1', 'Harbour', EVERY);
-    ownSecondStep(false);
-    answers[`GET ${base('w1')}/security`] = () => Response.json(security());
-    open('/workspaces/w1/security');
-    expect(await screen.findByRole('link', { name: 'Turn on two-step sign-in' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Require two-step sign-in' })).toBeNull();
-  });
-
-  it('only shows the figures to someone who may not change them', async () => {
+  it('shows the figures without the people to someone who may not see them', async () => {
     belongsTo({ id: 'w1', name: 'Harbour', role: 'auditor' });
     workspace('w1', 'Harbour', ['tenant.security.read']);
-    answers[`GET ${base('w1')}/security`] = () => Response.json(security(true));
+    answers[`GET ${base('w1')}/security`] = () => Response.json(security);
     open('/workspaces/w1/security');
-    expect(await screen.findByText('Required of every member')).toBeTruthy();
-    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull();
+    expect(await screen.findByText('2 of 5')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'See who has it' })).toBeNull();
   });
 });

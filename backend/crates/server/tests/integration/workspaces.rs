@@ -5,14 +5,15 @@ use std::collections::BTreeMap;
 
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
-use tickevents_core::id::TenantId;
+use tickevents_core::{clock::Clock, id::TenantId};
 use tickevents_tenancy::{AccessError, TenantTx};
 use tickevents_workspaces::{DefaultRole, Permission};
 use time::{Duration, format_description::well_known::Rfc3339};
 use uuid::Uuid;
 
 use crate::{
-    accounts::{PASSWORD, Reply, START, Site},
+    accounts::{PASSWORD, Reply, Site},
+    second_step::{app_code, turn_on},
     tenancy::code,
 };
 
@@ -36,7 +37,7 @@ use Access::{Member, Needs, Offered, Owner, PlatformStaff, Public, SignedIn};
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 77] = [
+const ENDPOINTS: [(&str, &str, Access); 76] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -164,11 +165,6 @@ const ENDPOINTS: [(&str, &str, Access); 77] = [
         Needs(Permission::SecurityRead),
     ),
     (
-        "put",
-        "/api/v1/workspaces/{workspaceId}/security",
-        Needs(Permission::SecurityUpdate),
-    ),
-    (
         "post",
         "/api/v1/workspaces/{workspaceId}/members/{membershipId}/sign-out",
         Needs(Permission::MembersSuspend),
@@ -210,10 +206,29 @@ const ENDPOINTS: [(&str, &str, Access); 77] = [
     ),
 ];
 
-/// A signed-in person.
+/// A signed-in person. Everyone who uses a workspace has two-step sign-in
+/// (D-288); `secret` makes their codes, and is empty for those without it.
 pub struct Someone {
     pub email: &'static str,
     pub session: String,
+    pub secret: Vec<u8>,
+}
+
+impl Someone {
+    /// Nobody signed in.
+    pub fn nobody() -> Self {
+        Self {
+            email: "",
+            session: String::new(),
+            secret: Vec::new(),
+        }
+    }
+
+    /// A code from their app, the next one along, so that it was never used.
+    pub fn code(&self, site: &Site) -> String {
+        site.clock.advance(Duration::seconds(30));
+        app_code(site, &self.secret)
+    }
 }
 
 /// A workspace and the people in it. Members are added past the API, which is
@@ -235,8 +250,14 @@ impl Team {
     /// Adds a person with these default roles and returns their membership.
     pub async fn join(&self, email: &'static str, roles: &[&str]) -> (Someone, String) {
         let person = someone(&self.site, email).await;
+        let membership = self.add(&person, roles).await;
+        (person, membership)
+    }
+
+    /// Makes this person a member with these default roles.
+    pub async fn add(&self, person: &Someone, roles: &[&str]) -> String {
         let membership = Uuid::now_v7().to_string();
-        let user = self.site.user_id(email).await.0;
+        let user = self.site.user_id(person.email).await.0;
         let tenant = &self.id;
         let mut sql = format!(
             "INSERT INTO memberships (id, tenant_id, user_id)
@@ -249,7 +270,7 @@ impl Team {
             );
         }
         self.site.database.as_admin(sql).await;
-        (person, membership)
+        membership
     }
 
     pub async fn call(
@@ -329,19 +350,51 @@ impl Team {
     }
 }
 
+/// A new account with two-step sign-in, as every workspace requires (D-288).
 pub async fn someone(site: &Site, email: &'static str) -> Someone {
     let session = site.member(email).await;
-    Someone { email, session }
+    let (secret, _) = turn_on(site, &session).await;
+    // The notice that it is on, which the tests do not need.
+    assert_eq!(site.mail().await.len(), 1);
+    Someone {
+        email,
+        session,
+        secret,
+    }
 }
 
-/// The same person, after giving their password again.
+/// A new account that has not turned on two-step sign-in.
+pub async fn without_second_step(site: &Site, email: &'static str) -> Someone {
+    let session = site.member(email).await;
+    Someone {
+        email,
+        session,
+        secret: Vec::new(),
+    }
+}
+
+/// The same person, after giving their password and a code again.
 pub async fn confirmed(site: &Site, who: &Someone) -> Someone {
-    let body = Some(json!({ "password": PASSWORD }));
+    let body = Some(json!({ "password": PASSWORD, "code": who.code(site) }));
     let path = "sessions/current/confirm";
     let reply = site.call(Method::POST, path, &who.session, body).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT, "{}", reply.body);
     Someone {
         email: who.email,
         session: reply.cookie(),
+        secret: who.secret.clone(),
+    }
+}
+
+/// The same person in a new session.
+pub async fn signed_in(site: &Site, who: &Someone) -> Someone {
+    let body = json!({ "email": who.email, "password": PASSWORD, "code": who.code(site) });
+    let reply = site.post("sessions", body).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT, "{}", reply.body);
+    Someone {
+        email: who.email,
+        session: reply.cookie(),
+        secret: who.secret.clone(),
     }
 }
 
@@ -430,10 +483,7 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
         .await;
     let invitation = invited.body["id"].as_str().unwrap().to_owned();
     let before = team.audit().await.len();
-    let nobody = Someone {
-        email: "",
-        session: String::new(),
-    };
+    let nobody = Someone::nobody();
     let address = |path: &str| {
         path.strip_prefix(INSIDE).map(|rest| {
             rest.replace("{roleId}", &custom)
@@ -472,7 +522,7 @@ async fn s_1_every_workspace_endpoint_refuses_everyone_else() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 27);
+    assert_eq!(checked, 26);
     assert_eq!(team.audit().await.len(), before, "nothing was changed");
 
     // The one permission an endpoint names is enough for it, and no other is.
@@ -613,7 +663,7 @@ async fn a_new_workspace_is_a_draft_with_one_owner() {
             "id": team.id, "name": "Zebra Nights", "status": "draft", "roles": [{ "id": "owner" }]
         })
     );
-    assert_eq!(team.permissions(&team.owner).await.len(), 12);
+    assert_eq!(team.permissions(&team.owner).await.len(), 11);
 
     for (name, problem) in [
         ("  ".to_owned(), "REQUIRED"),
@@ -673,7 +723,6 @@ async fn the_default_roles_allow_what_the_matrix_says() {
         "tenant.members.revoke",
         "tenant.audit.read",
         "tenant.security.read",
-        "tenant.security.update",
     ];
     assert_eq!(team.permissions(&team.owner).await, full);
     for default in DefaultRole::ALL {
@@ -896,7 +945,8 @@ async fn a_grant_with_an_end_stops_by_itself() {
     let team = Team::new().await;
     let (lead, lead_id) = team.join("lead@example.test", &[]).await;
     let (helper, helper_id) = team.join("helper@example.test", &[]).await;
-    let at = |hours: i64| (START + Duration::hours(hours)).format(&Rfc3339).unwrap();
+    let start = team.site.clock.now();
+    let at = |hours: i64| (start + Duration::hours(hours)).format(&Rfc3339).unwrap();
     let read_until =
         |hours: i64| json!([{ "permission": "tenant.roles.read", "expiresAt": at(hours) }]);
     let rights = json!([

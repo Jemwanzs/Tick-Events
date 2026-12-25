@@ -40,8 +40,9 @@ pub(super) struct NewAccount {
     last_name: Option<String>,
     #[schema(format = "email")]
     email: String,
-    /// 15 to 128 characters, and not a common breached password.
-    #[schema(value_type = String, format = "password", min_length = 15, max_length = 128)]
+    /// 8 to 128 characters, and not a common breached password. Every account also
+    /// has two-step sign-in before it uses a workspace (D-288).
+    #[schema(value_type = String, format = "password", min_length = 8, max_length = 128)]
     password: SecretString,
 }
 
@@ -208,8 +209,9 @@ pub(super) struct PasswordChange {
     /// As when signing in.
     #[schema(value_type = Option<String>, example = "123456")]
     code: Option<SecretString>,
-    /// 15 to 128 characters, and not a common breached password.
-    #[schema(value_type = String, format = "password", min_length = 15, max_length = 128)]
+    /// 8 to 128 characters, and not a common breached password. Every account also
+    /// has two-step sign-in before it uses a workspace (D-288).
+    #[schema(value_type = String, format = "password", min_length = 8, max_length = 128)]
     new_password: SecretString,
 }
 

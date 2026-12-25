@@ -1169,15 +1169,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The security settings, and how well members are protected. Needs
-         *     `tenant.security.read`.
+         * How well members are protected. Every workspace requires two-step sign-in
+         *     (D-288); this counts who has it. Needs `tenant.security.read`.
          */
         get: operations["security"];
-        /**
-         * Ask every member for two-step sign-in, or no longer. Needs
-         *     `tenant.security.update`, and that the caller has it on.
-         */
-        put: operations["change_security"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1578,7 +1574,8 @@ export interface components {
             lastName?: string | null;
             /**
              * Format: password
-             * @description 15 to 128 characters, and not a common breached password.
+             * @description 8 to 128 characters, and not a common breached password. Every account also
+             *     has two-step sign-in before it uses a workspace (D-288).
              */
             password: string;
         };
@@ -1646,7 +1643,8 @@ export interface components {
             currentPassword: string;
             /**
              * Format: password
-             * @description 15 to 128 characters, and not a common breached password.
+             * @description 8 to 128 characters, and not a common breached password. Every account also
+             *     has two-step sign-in before it uses a workspace (D-288).
              */
             newPassword: string;
         };
@@ -1806,21 +1804,13 @@ export interface components {
         Security: {
             /** Format: int64 */
             activeMembers: number;
-            secondStepRequired: boolean;
             /** Format: int64 */
             suspendedMembers: number;
-            /** Format: int32 */
-            version: number;
             /**
              * Format: int64
              * @description Active members who have two-step sign-in.
              */
             withSecondStep: number;
-        };
-        SecurityChange: {
-            secondStepRequired: boolean;
-            /** Format: int32 */
-            version: number;
         };
         ServiceStatus: {
             /** @example available */
@@ -5577,62 +5567,6 @@ export interface operations {
                 };
             };
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-        };
-    };
-    change_security: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                workspaceId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SecurityChange"];
-            };
-        };
-        responses: {
-            /** @description Changed */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["Problem"];
-                };
-            };
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };

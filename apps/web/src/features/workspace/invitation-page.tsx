@@ -12,10 +12,12 @@ import { showToast } from '../../shared/ui/toast';
 import { accountQuery } from '../account/account';
 import { EntryPage } from '../account/entry-page';
 import { Problem, useAttempt } from '../account/problem';
+import { secondStepQuery } from '../account/security/queries';
 import { Waiting } from '../account/security/waiting';
 import { SignOut } from '../account/sign-out';
 import { useLinkToken } from '../account/use-link-token';
 import { workspacesKey } from './queries';
+import { SecondStepNotice } from './second-step-first';
 
 /**
  * Where the link of an invitation leads. It opens without signing in, so that someone
@@ -109,7 +111,11 @@ function Join({ token, name, person }: { token: string; name: string; person: st
   const navigate = useNavigate();
   const { error, attempt } = useAttempt();
   const [isPending, setPending] = useState(false);
+  const own = useQuery({ ...secondStepQuery(person), enabled: person !== '' });
   const code = error instanceof ApiError ? error.code : undefined;
+
+  // Every workspace requires it (D-288). The link still works once it is on.
+  if (own.data?.enabled === false) return <SecondStepNotice />;
 
   // Withdrawn or used since this page opened.
   if (code === 'LINK_NOT_VALID') {
@@ -132,6 +138,8 @@ function Join({ token, name, person }: { token: string; name: string; person: st
             </ButtonLink>
           }
         />
+      ) : code === 'SECOND_STEP_REQUIRED' ? (
+        <SecondStepNotice announce />
       ) : code === 'STAFF_ACCOUNT' ? (
         <InlineAlert tone="error" title={tw('workspace.join.staff')} announce>
           {tw('workspace.join.staffHint')}

@@ -365,7 +365,7 @@ impl Workspaces {
     }
 
     /// Joins the workspace, and answers which one it is. The person must have the
-    /// invited address, confirmed, as their own.
+    /// invited address, confirmed, as their own, and two-step sign-in (D-288).
     pub async fn accept(&self, actor: Actor, link: &[u8; 32]) -> Result<Uuid, WorkspaceError> {
         self.use_quota(OPEN, &actor.user.0.to_string()).await?;
         let (mut tx, valid) = self.valid(link, Some(actor.user)).await?;
@@ -382,6 +382,9 @@ impl Workspaces {
         .await?;
         if !own {
             return Err(WorkspaceError::OtherAddress);
+        }
+        if !crate::has_second_step(tx.connection(), actor.user).await? {
+            return Err(WorkspaceError::SecondStepRequired);
         }
         let mut tx = tx
             .join(actor.user, self.ids.next_id())

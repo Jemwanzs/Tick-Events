@@ -395,7 +395,7 @@ async fn changing_the_password_takes_the_old_one_and_ends_other_sessions() {
         }
     };
 
-    let reply = change(session.clone(), PASSWORD, "fourteen chars", None).await;
+    let reply = change(session.clone(), PASSWORD, "seven c", None).await;
     assert_eq!(
         reply.body["errors"],
         json!([{ "field": "newPassword", "code": "TOO_SHORT" }])

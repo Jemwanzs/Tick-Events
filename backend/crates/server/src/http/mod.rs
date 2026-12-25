@@ -110,7 +110,6 @@ pub struct AppState {
         governance::reopen,
         governance::close,
         governance::security,
-        governance::change_security,
         governance::sign_out_member,
         governance::audit,
         staff::staff_access,
@@ -284,7 +283,7 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         )
         .route(
             "/api/v1/workspaces/{workspaceId}/security",
-            get(governance::security).put(governance::change_security),
+            get(governance::security),
         )
         .route(
             "/api/v1/workspaces/{workspaceId}/members/{membershipId}/sign-out",

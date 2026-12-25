@@ -13,7 +13,9 @@ use unicode_normalization::UnicodeNormalization;
 
 use crate::AccountError;
 
-pub const MINIMUM: usize = 15;
+/// Short, because every account also has two-step sign-in before it does anything
+/// beyond itself (D-288): NIST SP 800-63B allows 8 then, and 15 without it.
+pub const MINIMUM: usize = 8;
 /// Long enough for any password manager. Keeps the work per request small.
 pub const MAXIMUM: usize = 128;
 
@@ -157,9 +159,16 @@ mod tests {
 
     #[test]
     fn refuses_short_long_and_known_passwords() {
-        assert_eq!(check("fourteen chars"), Some("TOO_SHORT"));
+        assert_eq!(check("seven c"), Some("TOO_SHORT"));
         assert_eq!(check(&"x".repeat(129)), Some("TOO_LONG"));
-        for known in ["1qaz2wsx3edc4rfv", "1QAZ2WSX3EDC4RFV", "qwertyuiopasdfgh"] {
+        // Common short ones as well as long ones, since the minimum is 8 (D-288).
+        for known in [
+            "1qaz2wsx3edc4rfv",
+            "1QAZ2WSX3EDC4RFV",
+            "qwertyuiopasdfgh",
+            "password",
+            "Iloveyou1",
+        ] {
             assert_eq!(check(known), Some("TOO_COMMON"), "{known}");
         }
         assert_eq!(
@@ -168,14 +177,15 @@ mod tests {
             "their own address"
         );
         assert_eq!(check("plum kettle orbit"), None);
+        assert_eq!(check("Kx7#mPq2"), None, "8 characters are enough");
         // Characters count, not bytes.
-        assert_eq!(check("éééééééééééééé"), Some("TOO_SHORT"));
+        assert_eq!(check("ééééééé"), Some("TOO_SHORT"));
     }
 
     #[test]
     fn the_list_is_sorted_and_whole() {
         let (entries, rest) = BREACHED.as_chunks::<FINGERPRINT>();
-        assert!(rest.is_empty() && entries.len() > 50_000);
+        assert!(rest.is_empty() && entries.len() > 900_000);
         assert!(entries.is_sorted());
     }
 

@@ -34,9 +34,6 @@ pub struct Who {
 
 #[derive(Debug)]
 pub struct Security {
-    /// The version of the workspace, sent back with a change.
-    pub version: i32,
-    pub second_step_required: bool,
     pub active_members: i64,
     /// Active members who have two-step sign-in.
     pub with_second_step: i64,
@@ -102,73 +99,21 @@ impl Workspaces {
         let need = Need::Permission(Permission::SecurityRead);
         let (mut tx, _) = self.open(actor, tenant, need).await?;
         let row = sqlx::query!(
-            r#"SELECT t.version, t.second_step_required,
-                      count(*) FILTER (WHERE m.status = 'active') AS "active!",
+            r#"SELECT count(*) FILTER (WHERE m.status = 'active') AS "active!",
                       count(*) FILTER (WHERE m.status = 'active' AND u.has_second_step) AS "protected!",
                       count(*) FILTER (WHERE m.status = 'suspended') AS "suspended!"
-                 FROM tenants t
-                 JOIN memberships m ON m.tenant_id = t.id
+                 FROM memberships m
                  LEFT JOIN users u ON u.id = m.user_id
-                WHERE t.id = $1
-                GROUP BY t.id"#,
+                WHERE m.tenant_id = $1"#,
             tenant.0,
         )
         .fetch_one(tx.connection())
         .await?;
         Ok(Security {
-            version: row.version,
-            second_step_required: row.second_step_required,
             active_members: row.active,
             with_second_step: row.protected,
             suspended_members: row.suspended,
         })
-    }
-
-    /// Asks every member for two-step sign-in, or no longer. Who does not have it is
-    /// stopped at their next request, until they turn it on. So the person who asks
-    /// for it must have it themselves.
-    pub async fn require_second_step(
-        &self,
-        actor: Actor,
-        tenant: TenantId,
-        version: i32,
-        required: bool,
-    ) -> Result<(), WorkspaceError> {
-        let need = Need::Permission(Permission::SecurityUpdate);
-        let (mut tx, _) = self.open(actor, tenant, need).await?;
-        let old = sqlx::query!(
-            r#"SELECT t.version, t.second_step_required, u.has_second_step AS "own!"
-                 FROM tenants t JOIN users u ON u.id = $2
-                WHERE t.id = $1 FOR UPDATE OF t"#,
-            tenant.0,
-            actor.user.0,
-        )
-        .fetch_one(tx.connection())
-        .await?;
-        if old.version != version {
-            return Err(WorkspaceError::Stale);
-        }
-        if required && !old.own {
-            return Err(WorkspaceError::SecondStepRequired);
-        }
-        if old.second_step_required == required {
-            return Ok(());
-        }
-        sqlx::query!(
-            "UPDATE tenants SET second_step_required = $2, version = version + 1, updated_at = now()
-              WHERE id = $1",
-            tenant.0,
-            required,
-        )
-        .execute(tx.connection())
-        .await?;
-        let changes =
-            Changes::none().field("secondStepRequired", old.second_step_required, required);
-        let about = ("workspace", tenant.0);
-        let event = self.event(actor, "workspace.security_changed", about, changes);
-        record(&mut tx, event).await?;
-        tx.commit().await?;
-        Ok(())
     }
 
     /// Asks a member to show who they are before they open this workspace again. For

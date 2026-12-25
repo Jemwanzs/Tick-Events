@@ -139,14 +139,14 @@ export function ownershipQuery(place: Place) {
 
 export type Security = ApiBody<'/api/v1/workspaces/{workspaceId}/security'>;
 
-/** The security settings, and how many members have two-step sign-in. */
+/** How many members have two-step sign-in, which every workspace requires. */
 export function securityQuery(place: Place) {
   return queryOptions({
     queryKey: [...placeKey(place), 'security'],
     queryFn: ({ signal }) =>
       apiGet(
         ['/api/v1/workspaces/{workspaceId}/security', place.workspace],
-        (body) => typeof body.secondStepRequired === 'boolean',
+        (body) => typeof body.withSecondStep === 'number',
         signal,
       ),
     retry,
