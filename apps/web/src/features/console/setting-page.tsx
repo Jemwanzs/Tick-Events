@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 import * as v from 'valibot';
@@ -10,11 +10,10 @@ import { tc } from '../../shared/i18n/console';
 import { NotFoundPage } from '../../shared/not-found-page';
 import { Button } from '../../shared/ui/button';
 import { TextLink } from '../../shared/ui/link';
-import { Cancelled, Problem } from '../account/problem';
-import { Waiting } from '../account/security/waiting';
-import { Entry } from './audit-page';
+import { Cancelled } from '../account/problem';
 import { consoleBase } from './console-area';
 import { ConsolePage, NotAllowed } from './console-page';
+import { RecordHistory } from './record-history';
 import { settingHistoryQuery, settingsQuery, type PlatformSetting } from './queries';
 import { ConsoleUnread } from './refusal';
 import { PERMISSION, SettingFacts } from './settings-page';
@@ -59,7 +58,11 @@ export function SettingPage(): ReactNode {
       <SettingFacts setting={setting} />
       <p className="measure">{looserText(setting)}</p>
       <ChangeForm key={setting.version} setting={setting} />
-      <History settingKey={setting.key} />
+      <RecordHistory
+        query={settingHistoryQuery(person, setting.key)}
+        title={tc('console.settings.history')}
+        empty={tc('console.settings.historyNone')}
+      />
     </ConsolePage>
   );
 }
@@ -156,49 +159,6 @@ function ChangeForm({ setting }: { setting: PlatformSetting }): ReactNode {
         </div>
       </Form>
       {identity}
-    </section>
-  );
-}
-
-function History({ settingKey }: { settingKey: string }): ReactNode {
-  const { person } = useConsole();
-  const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
-    settingHistoryQuery(person, settingKey),
-  );
-  const records = data?.pages.flatMap(({ items }) => items) ?? [];
-  return (
-    <section className="stack measure" aria-labelledby="setting-history">
-      <h2 id="setting-history">{tc('console.settings.history')}</h2>
-      {!data ? (
-        <Waiting
-          error={error}
-          onRetry={() => {
-            void refetch();
-          }}
-        />
-      ) : records.length === 0 ? (
-        <p>{tc('console.settings.historyNone')}</p>
-      ) : (
-        <ol className="activity">
-          {records.map((record) => (
-            <Entry key={record.id} record={record} />
-          ))}
-        </ol>
-      )}
-      {data && error !== null && <Problem error={error} />}
-      {hasNextPage && (
-        <div>
-          <Button
-            variant="secondary"
-            isPending={isFetchingNextPage}
-            onClick={() => {
-              void fetchNextPage();
-            }}
-          >
-            {tc('console.audit.older')}
-          </Button>
-        </div>
-      )}
     </section>
   );
 }

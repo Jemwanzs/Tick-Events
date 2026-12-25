@@ -126,6 +126,9 @@ pub struct AppState {
         staff::cancel_approval,
         staff::resubmit_approval,
         staff::carry_out_approval,
+        staff::staff_members,
+        staff::staff_member,
+        staff::staff_member_history,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -303,6 +306,12 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/settings/{key}/history",
             get(staff::setting_history),
+        )
+        .route("/api/v1/staff/members", get(staff::staff_members))
+        .route("/api/v1/staff/members/{id}", get(staff::staff_member))
+        .route(
+            "/api/v1/staff/members/{id}/history",
+            get(staff::staff_member_history),
         )
         .route("/api/v1/staff/approvals", get(staff::approvals))
         .route("/api/v1/staff/approvals/{id}", get(staff::approval))

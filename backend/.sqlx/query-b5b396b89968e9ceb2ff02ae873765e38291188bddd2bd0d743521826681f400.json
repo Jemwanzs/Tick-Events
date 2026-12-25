@@ -1,0 +1,61 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id AS \"id!\", u.email AS \"email!\", u.status = 'active' AS \"active!\",\n                  coalesce(person_name(u.display_name, u.first_name, u.last_name), u.email)\n                      AS \"name!\",\n                  coalesce(array_agg(h.role) FILTER (WHERE h.role IS NOT NULL), '{}')\n                      AS \"roles!: Vec<String>\"\n             FROM users u\n             LEFT JOIN staff_role_holders() h ON h.user_id = u.id\n            WHERE u.is_staff AND ($1::uuid IS NULL OR u.id = $1)\n            GROUP BY u.id\n            ORDER BY 4, u.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "active!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "roles!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "b5b396b89968e9ceb2ff02ae873765e38291188bddd2bd0d743521826681f400"
+}

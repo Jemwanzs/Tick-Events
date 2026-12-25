@@ -57,6 +57,13 @@ impl Role {
             Permission::SettingsManage => {
                 matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
             }
+            Permission::StaffRead => matches!(
+                self,
+                Self::PlatformOwner
+                    | Self::SuperAdministrator
+                    | Self::SecurityAdministrator
+                    | Self::PlatformAuditor
+            ),
         }
     }
 }
@@ -69,16 +76,24 @@ pub enum Permission {
     /// Deciding on requests, together with the permission of what they would do.
     ApprovalsReview,
     SettingsManage,
+    /// The staff register and what was done to each member's access.
+    StaffRead,
 }
 
 impl Permission {
-    pub const ALL: [Self; 3] = [Self::AuditRead, Self::ApprovalsReview, Self::SettingsManage];
+    pub const ALL: [Self; 4] = [
+        Self::AuditRead,
+        Self::ApprovalsReview,
+        Self::SettingsManage,
+        Self::StaffRead,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
             Self::AuditRead => "platform.audit.read",
             Self::ApprovalsReview => "platform.approvals.review",
             Self::SettingsManage => "platform.settings.manage",
+            Self::StaffRead => "platform.staff.read",
         }
     }
 }

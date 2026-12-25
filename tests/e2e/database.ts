@@ -101,3 +101,25 @@ export async function resetPlatformSetting(key: string, value: number): Promise<
     );
   });
 }
+
+/** A person's id, as the API names them. Only in the database made for this run. */
+export async function userId(email: string): Promise<string> {
+  return asAdmin(async (admin) => {
+    const { rows } = await admin.query<{ id: string }>('SELECT id FROM users WHERE email = $1', [
+      email,
+    ]);
+    const id = rows[0]?.id;
+    if (!id) throw new Error('No such person');
+    return id;
+  });
+}
+
+/**
+ * Ends every platform role, as if nobody else were staff, so that a test of the
+ * single-approver wait does not depend on what earlier tests left behind.
+ */
+export async function endAllStaffRoles(): Promise<void> {
+  await asAdmin(async (admin) => {
+    await admin.query('DELETE FROM staff_roles');
+  });
+}

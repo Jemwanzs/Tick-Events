@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   ScrollText,
   Settings,
+  Users,
 } from '../../shared/ui/icons';
 import { SignedIn } from '../account/account-area';
 import { Waiting } from '../account/security/waiting';
@@ -53,6 +54,13 @@ function menu(): NavGroup[] {
           label: tc('console.menu.audit'),
           icon: ScrollText,
           permission: 'platform.audit.read',
+        },
+        {
+          id: 'X05.staff',
+          to: `${consoleBase}/staff`,
+          label: tc('console.menu.staff'),
+          icon: Users,
+          permission: 'platform.staff.read',
         },
         {
           id: 'X05.approvals',

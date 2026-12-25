@@ -149,7 +149,12 @@ Newest session first. Replace details that are out of date; keep a short history
 - Full regression on 2026-12-25: 134 backend integration tests, 266 unit tests and 244 browser tests (Chromium) pass.
 - Platform settings are shared by every test in a browser run. `resetPlatformSetting` in `tests/e2e/database.ts` puts one back at the start of a test; assert on the newest history entry.
 
-**Next step:** P04-M2 part 2: the staff register, invitations, role changes (owner and high-privilege changes as approval kinds) and access history. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- #46 merged (D-037 recorded D-189 and D-190). P04-M2 part 2a on `feat/p04-m2-staff`: `platform.staff.read`, `GET /api/v1/staff/members`, `/members/{id}` and `/members/{id}/history`, built on `staff_role_holders()` and `fellow_staff`, with no new database access; console pages Staff and one member, and `RecordHistory`, now shared by setting and member history. Former staff (no role left) and disabled accounts stay listed.
+- Part 2b needs the owner first. D-191 asks whether the running API may write `staff_roles`, which SECURITY_ARCHITECTURE says it cannot: allowing it means a takeover of the API could make an account staff. D-192 to D-194 propose invitations, which changes need a second person, and suspension.
+- On 2026-12-25 the full unit run on this computer failed 1 to 3 first-page-load tests (10 seconds) every time, on plain `main` as well; they pass alone and passed in CI for #46. Treat CI as the evidence, and look at the first lazy page load if CI ever shows it.
+- Browser tests: `endAllStaffRoles` clears roles before the single-approver test, because an earlier failed test can leave another owner behind.
+
+**Next step:** P04-M2 part 2b once D-191 to D-194 are decided: invitations, role changes (owner and high-privilege changes as approval kinds) and suspension. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

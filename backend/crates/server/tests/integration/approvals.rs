@@ -16,11 +16,11 @@ use crate::{
 };
 
 const IDLE: &str = "security.staff_idle_minutes";
-const COLLEAGUE: &str = "colleague@example.test";
+pub(crate) const COLLEAGUE: &str = "colleague@example.test";
 
 /// Someone made staff past every rule, with these roles, and signed in. Appointing
 /// through the console is the second part of P04-M2.
-async fn colleague(site: &Site, email: &str, roles: &[&str]) -> (String, Vec<u8>) {
+pub(crate) async fn colleague(site: &Site, email: &str, roles: &[&str]) -> (String, Vec<u8>) {
     let session = site.member(email).await;
     let (secret, _) = turn_on(site, &session).await;
     site.mail().await;

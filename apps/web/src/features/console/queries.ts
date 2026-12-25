@@ -6,6 +6,7 @@ export type StaffAccess = ApiBody<'/api/v1/staff/access'>;
 export type PlatformRecord = ApiBody<'/api/v1/staff/audit'>['items'][number];
 export type PlatformSetting = ApiBody<'/api/v1/staff/settings'>['items'][number];
 export type ApprovalRequest = ApiBody<'/api/v1/staff/approvals/{id}'>;
+export type StaffMember = ApiBody<'/api/v1/staff/members/{id}'>;
 export type Listing = 'open' | 'closed';
 
 /** What is kept about the console carries the person's id, so nobody else is shown it. */
@@ -54,17 +55,57 @@ export function settingsQuery(person: string) {
   });
 }
 
-export function settingHistoryQuery(person: string, key: string) {
+interface RecordPage {
+  items: PlatformRecord[];
+  more: boolean;
+}
+
+/** Platform history about one thing, newest first, a page at a time. */
+function recordPages(
+  queryKey: readonly unknown[],
+  page: (signal: AbortSignal, before: string | undefined) => Promise<RecordPage>,
+) {
   return infiniteQueryOptions({
-    queryKey: [...consoleKey(person), 'settings', key, 'history'],
-    queryFn: ({ signal, pageParam }) =>
-      apiGet(['/api/v1/staff/settings/{key}/history', key], hasItems, signal, {
-        before: pageParam,
-      }),
+    queryKey,
+    queryFn: ({ signal, pageParam }) => page(signal, pageParam),
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: ({ items, more }) => (more ? items.at(-1)?.id : undefined),
+    getNextPageParam: ({ items, more }: RecordPage) => (more ? items.at(-1)?.id : undefined),
     retry,
   });
+}
+
+export type RecordsQuery = ReturnType<typeof recordPages>;
+
+export function settingHistoryQuery(person: string, key: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'settings', key, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/settings/{key}/history', key], hasItems, signal, { before }),
+  );
+}
+
+export function staffMembersQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'staff'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/members', hasItems, signal),
+    retry,
+  });
+}
+
+function isMember(body: Partial<StaffMember>): boolean {
+  return typeof body.id === 'string' && Array.isArray(body.roles);
+}
+
+export function staffMemberQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'staff', id],
+    queryFn: ({ signal }) => apiGet(['/api/v1/staff/members/{id}', id], isMember, signal),
+    retry,
+  });
+}
+
+export function staffMemberHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'staff', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/members/{id}/history', id], hasItems, signal, { before }),
+  );
 }
 
 /** Every list and request together, so that one change refreshes them all. */

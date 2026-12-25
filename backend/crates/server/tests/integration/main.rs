@@ -13,6 +13,7 @@ mod governance;
 mod http;
 mod jobs;
 mod limits;
+mod members;
 mod people;
 mod second_step;
 mod staff;
