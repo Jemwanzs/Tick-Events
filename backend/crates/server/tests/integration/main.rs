@@ -17,6 +17,7 @@ mod members;
 mod people;
 mod second_step;
 mod staff;
+mod staff_changes;
 mod staff_invitations;
 mod tenancy;
 mod workspaces;

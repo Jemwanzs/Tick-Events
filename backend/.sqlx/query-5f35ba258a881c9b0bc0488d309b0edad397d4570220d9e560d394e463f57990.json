@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT h.user_id AS \"user_id!\" FROM staff_role_holders() h\n                 JOIN users u ON u.id = h.user_id\n                WHERE h.role = $1 AND u.status = 'active'\n                  AND NOT EXISTS (SELECT 1 FROM staff_suspensions s WHERE s.user_id = h.user_id)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5f35ba258a881c9b0bc0488d309b0edad397d4570220d9e560d394e463f57990"
+}

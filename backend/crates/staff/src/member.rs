@@ -1,5 +1,5 @@
 //! The staff register: who runs the platform, with which roles, and what was done to
-//! their access. Read only; changing roles goes through requests (ADR 0008).
+//! their access. Changing it is in `change`.
 
 use sqlx::PgConnection;
 use tickevents_core::id::UserId;
@@ -17,6 +17,8 @@ pub struct Member {
     pub roles: Vec<Role>,
     /// A disabled account cannot sign in, whatever its roles.
     pub active: bool,
+    /// Suspended staff keep their roles and have no staff access (D-194).
+    pub suspended: bool,
 }
 
 impl Staff {
@@ -59,7 +61,9 @@ async fn read(connection: &mut PgConnection, id: Option<Uuid>) -> Result<Vec<Mem
                   coalesce(person_name(u.display_name, u.first_name, u.last_name), u.email)
                       AS "name!",
                   coalesce(array_agg(h.role) FILTER (WHERE h.role IS NOT NULL), '{}')
-                      AS "roles!: Vec<String>"
+                      AS "roles!: Vec<String>",
+                  EXISTS (SELECT 1 FROM staff_suspensions s WHERE s.user_id = u.id)
+                      AS "suspended!"
              FROM users u
              LEFT JOIN staff_role_holders() h ON h.user_id = u.id
             WHERE u.is_staff AND ($1::uuid IS NULL OR u.id = $1)
@@ -80,6 +84,7 @@ async fn read(connection: &mut PgConnection, id: Option<Uuid>) -> Result<Vec<Mem
                 .filter(|role| row.roles.iter().any(|key| key == role.key()))
                 .collect(),
             active: row.active,
+            suspended: row.suspended,
         })
         .collect())
 }

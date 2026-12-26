@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE approval_requests SET status = 'cancelled', updated_at = $3\n              WHERE requested_by = $1 AND kind = ANY($2)\n                AND status IN ('pending', 'returned', 'approved')\n          RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "approval_requests",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2ef9fad8189690af529307bacaf245a76b2f7d9b45fc8b8f191b4fc46a86c242"
+}

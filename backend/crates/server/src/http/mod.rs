@@ -128,6 +128,10 @@ pub struct AppState {
         staff::staff_members,
         staff::staff_member,
         staff::staff_member_history,
+        staff::change_staff_roles,
+        staff::suspend_staff_member,
+        staff::restore_staff_member,
+        staff::end_staff_sessions,
         staff::staff_invitations,
         staff::invite_staff,
         staff::resend_staff_invitation,
@@ -317,6 +321,22 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/members/{id}/history",
             get(staff::staff_member_history),
+        )
+        .route(
+            "/api/v1/staff/members/{id}/roles",
+            post(staff::change_staff_roles),
+        )
+        .route(
+            "/api/v1/staff/members/{id}/suspend",
+            post(staff::suspend_staff_member),
+        )
+        .route(
+            "/api/v1/staff/members/{id}/restore",
+            post(staff::restore_staff_member),
+        )
+        .route(
+            "/api/v1/staff/members/{id}/end-sessions",
+            post(staff::end_staff_sessions),
         )
         .route(
             "/api/v1/staff/invitations",

@@ -223,6 +223,9 @@ async fn each_role_reaches_only_what_it_allows() {
     let (session, _) = owner(&site).await;
     let staff = |reply: Reply| reply.body["staff"].clone();
     assert_eq!(staff(get(&site, "account", &session).await), json!(true));
+    // The database keeps an active platform owner (D-193): someone else is one while
+    // this owner's roles change.
+    crate::approvals::colleague(&site, "keeper@example.test", &["platform_owner"]).await;
     for role in Role::ALL {
         set_roles(&site, OWNER, &[role.key()]).await;
         let access = get(&site, "staff/access", &session).await;
@@ -387,7 +390,6 @@ async fn the_application_cannot_appoint_or_forge() {
     for statement in [
         "INSERT INTO staff_roles (user_id, role) SELECT id, 'platform_owner' FROM users",
         "UPDATE staff_roles SET role = 'platform_owner'",
-        "DELETE FROM staff_roles",
         "INSERT INTO platform_events (id, action, target_kind, target_id)
          SELECT id, 'a.b', 'user', id FROM users",
         "UPDATE platform_events SET action = 'a.b'",
@@ -401,6 +403,14 @@ async fn the_application_cannot_appoint_or_forge() {
             .unwrap_err();
         assert_eq!(code(&error), "42501", "{statement}: {error}");
     }
+    // Outside a staff transaction no role is in reach to remove.
+    let mut tx = UserTx::begin(&site.database.pool, user).await.unwrap();
+    let removed = sqlx::query("DELETE FROM staff_roles")
+        .execute(tx.connection())
+        .await
+        .unwrap();
+    assert_eq!(removed.rows_affected(), 0);
+    drop(tx);
     let wrong_login = appoint_with(&site, site.database.app_url(), "someone@example.test").await;
     assert!(matches!(wrong_login, Err(AppointError::Database(_))));
 

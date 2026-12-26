@@ -20,6 +20,9 @@ use crate::{
     typed,
 };
 
+/// The note on a request that ended because the person who asked lost the right to it.
+const RIGHT_LOST: &str = "right_lost";
+
 /// What a request would do. Each kind names the permission it needs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -28,15 +31,26 @@ pub enum Kind {
     /// An invitation to the staff that offers a role of D-193. Carrying it out sends
     /// the email.
     StaffInvite,
+    /// Giving or taking a role of D-193 from a staff member.
+    StaffRoles,
+    /// Ending the suspension of someone who holds a role of D-193.
+    StaffRestore,
 }
 
 impl Kind {
-    pub const ALL: [Self; 2] = [Self::SettingChange, Self::StaffInvite];
+    pub const ALL: [Self; 4] = [
+        Self::SettingChange,
+        Self::StaffInvite,
+        Self::StaffRoles,
+        Self::StaffRestore,
+    ];
 
     pub fn key(self) -> &'static str {
         match self {
             Self::SettingChange => "setting.change",
             Self::StaffInvite => "staff.invite",
+            Self::StaffRoles => "staff.roles",
+            Self::StaffRestore => "staff.restore",
         }
     }
 
@@ -48,12 +62,19 @@ impl Kind {
     pub fn permission(self) -> Permission {
         match self {
             Self::SettingChange => Permission::SettingsManage,
-            Self::StaffInvite => Permission::StaffManage,
+            Self::StaffInvite | Self::StaffRoles | Self::StaffRestore => Permission::StaffManage,
         }
     }
 
+    /// Whether it changes a staff member's access. They take no part in deciding it:
+    /// nobody changes their own access (D-193).
+    fn about_member(self) -> bool {
+        matches!(self, Self::StaffRoles | Self::StaffRestore)
+    }
+
     /// Whether the person who asked may change it and send it again. An invitation
-    /// names an address, which is not changed afterwards: they take it back instead.
+    /// names an address, and a change of access the roles it starts from, which are not
+    /// changed afterwards: they take it back and ask again.
     fn resubmits(self) -> bool {
         matches!(self, Self::SettingChange)
     }
@@ -299,7 +320,8 @@ impl Staff {
         let owners = sqlx::query_scalar!(
             r#"SELECT h.user_id AS "user_id!" FROM staff_role_holders() h
                  JOIN users u ON u.id = h.user_id
-                WHERE h.role = $1 AND u.status = 'active'"#,
+                WHERE h.role = $1 AND u.status = 'active'
+                  AND NOT EXISTS (SELECT 1 FROM staff_suspensions s WHERE s.user_id = h.user_id)"#,
             Role::PlatformOwner.key(),
         )
         .fetch_all(&mut *connection)
@@ -413,20 +435,29 @@ impl Staff {
         )
         .fetch_all(tx.connection())
         .await?;
-        let mut alone: HashMap<(&'static str, Uuid), bool> = HashMap::new();
+        let mut alone: HashMap<(&'static str, Uuid, Option<Uuid>), bool> = HashMap::new();
         let mut requests = Vec::with_capacity(rows.len());
         for row in rows {
             let kind = Kind::from_key(&row.kind);
             let single = match kind {
-                Some(kind) => match alone.get(&(kind.key(), row.requested_by)) {
-                    Some(single) => *single,
-                    None => {
-                        let single =
-                            !others_may_approve(tx.connection(), row.requested_by, kind).await?;
-                        alone.insert((kind.key(), row.requested_by), single);
-                        single
+                Some(kind) => {
+                    let target = kind.about_member().then_some(row.target_id);
+                    let key = (kind.key(), row.requested_by, target);
+                    match alone.get(&key) {
+                        Some(single) => *single,
+                        None => {
+                            let single = !others_may_approve(
+                                tx.connection(),
+                                row.requested_by,
+                                target,
+                                kind,
+                            )
+                            .await?;
+                            alone.insert(key, single);
+                            single
+                        }
                     }
-                },
+                }
                 None => false,
             };
             let status = Status::from_key(&row.status);
@@ -453,7 +484,13 @@ impl Staff {
                 steps: Vec::new(),
             };
             let decided = row.decided_by == Some(user.0);
-            request.allowed = allowed(access, kind, &request, decided, now);
+            let about_reader = kind.is_some_and(Kind::about_member) && row.target_id == user.0;
+            request.allowed = if about_reader {
+                // Only taking back their own request, which cannot be about them.
+                Vec::new()
+            } else {
+                allowed(access, kind, &request, decided, now)
+            };
             requests.push(request);
         }
         Ok(requests)
@@ -505,6 +542,9 @@ impl Staff {
         };
         let kind = held.kind.ok_or(StaffError::RequestState)?;
         let mine = held.requested_by == actor.user.0;
+        if kind.about_member() && held.target_id == actor.user.0 && decision != Decision::Cancel {
+            return Err(StaffError::NotAllowed);
+        }
         let reviews = access.permissions.contains(&Permission::ApprovalsReview)
             && access.permissions.contains(&kind.permission());
         let now = self.clock.now();
@@ -519,7 +559,8 @@ impl Staff {
                     return Err(StaffError::RequestState);
                 }
                 if mine {
-                    if others_may_approve(tx.connection(), held.requested_by, kind).await? {
+                    let target = kind.about_member().then_some(held.target_id);
+                    if others_may_approve(tx.connection(), held.requested_by, target, kind).await? {
                         return Err(StaffError::OwnRequest);
                     }
                     if now < held.wait_until {
@@ -641,7 +682,9 @@ impl Staff {
                 }
                 json!({ "key": setting.key(), "from": current.value, "to": value })
             }
-            Kind::StaffInvite => return Err(StaffError::RequestState),
+            Kind::StaffInvite | Kind::StaffRoles | Kind::StaffRestore => {
+                return Err(StaffError::RequestState);
+            }
         };
         // A changed request waits again from the start, like a new one.
         let (wait_until, expires_at) = self.times(tx.connection()).await?;
@@ -684,7 +727,8 @@ impl Staff {
         };
         let kind = held.kind.ok_or(StaffError::RequestState)?;
         let involved = held.requested_by == actor.user.0 || held.decided_by == Some(actor.user.0);
-        if !involved || !access.permissions.contains(&kind.permission()) {
+        let about_them = kind.about_member() && held.target_id == actor.user.0;
+        if !involved || about_them || !access.permissions.contains(&kind.permission()) {
             return Err(StaffError::NotAllowed);
         }
         if held.status != Status::Approved {
@@ -713,6 +757,14 @@ impl Staff {
                 _ => false,
             },
             Kind::StaffInvite => self.release(tx.connection(), actor, held.target_id).await?,
+            Kind::StaffRoles => {
+                self.carry_out_roles(&mut tx, actor, held.target_id, &held.change, &held.reason)
+                    .await?
+            }
+            Kind::StaffRestore => {
+                self.carry_out_restore(&mut tx, actor, held.target_id, &held.reason)
+                    .await?
+            }
         };
         let (status, action) = if done {
             (Status::CarriedOut, "carried_out")
@@ -746,6 +798,47 @@ impl Staff {
         } else {
             Err(StaffError::TargetChanged)
         }
+    }
+
+    /// Ends someone's open requests of these kinds, because they lost the right to them
+    /// (D-195). Recorded under the name of whoever took the right away.
+    pub(crate) async fn cancel_requests_of(
+        &self,
+        connection: &mut PgConnection,
+        actor: Actor,
+        requested_by: Uuid,
+        kinds: &[&str],
+    ) -> Result<(), sqlx::Error> {
+        let cancelled = sqlx::query_scalar!(
+            "UPDATE approval_requests SET status = 'cancelled', updated_at = $3
+              WHERE requested_by = $1 AND kind = ANY($2)
+                AND status IN ('pending', 'returned', 'approved')
+          RETURNING id",
+            requested_by,
+            kinds as &[&str],
+            self.clock.now(),
+        )
+        .fetch_all(&mut *connection)
+        .await?;
+        for id in cancelled {
+            self.step(
+                &mut *connection,
+                id,
+                Some(actor.user),
+                "cancelled",
+                Some(RIGHT_LOST),
+            )
+            .await?;
+            let event = Event {
+                action: "approval.cancelled",
+                target_kind: "approval",
+                target_id: id,
+                reason: Some(RIGHT_LOST),
+                changes: json!({}),
+            };
+            self.record(&mut *connection, actor, event).await?;
+        }
+        Ok(())
     }
 
     /// Locks a request the reader may see. `None` means it ran out of time just now,
@@ -798,17 +891,21 @@ impl Staff {
     }
 }
 
-/// Whether anyone but the person who asked holds both rights a decision needs.
+/// Whether anyone but the person who asked, and the member a change is about, holds
+/// both rights a decision needs, and may act as staff now.
 async fn others_may_approve(
     connection: &mut PgConnection,
     requested_by: Uuid,
+    target: Option<Uuid>,
     kind: Kind,
 ) -> Result<bool, sqlx::Error> {
     let rows = sqlx::query!(
         r#"SELECT h.user_id AS "user_id!", h.role AS "role!" FROM staff_role_holders() h
              JOIN users u ON u.id = h.user_id
-            WHERE h.user_id <> $1 AND u.status = 'active'"#,
+            WHERE h.user_id <> $1 AND h.user_id IS DISTINCT FROM $2 AND u.status = 'active'
+              AND NOT EXISTS (SELECT 1 FROM staff_suspensions s WHERE s.user_id = h.user_id)"#,
         requested_by,
+        target,
     )
     .fetch_all(connection)
     .await?;

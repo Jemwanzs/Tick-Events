@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(array_agg(r.role) FILTER (WHERE r.role IS NOT NULL), '{}')\n                      AS \"roles!: Vec<String>\",\n                  EXISTS (SELECT 1 FROM staff_suspensions s WHERE s.user_id = u.id)\n                      AS \"suspended!\"\n             FROM users u\n             LEFT JOIN staff_roles r ON r.user_id = u.id\n            WHERE u.id = $1 AND u.is_staff\n            GROUP BY u.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "roles!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "suspended!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "74620ce01b5c46e34a1e16a0b59a88fd7b9ab4359b0f112d0488a92d512a39ee"
+}

@@ -197,12 +197,12 @@ pub async fn add_link(
     Ok(Some((found.email, found.expires_at)))
 }
 
-fn keys(roles: &[Role]) -> Vec<&'static str> {
+pub(crate) fn keys(roles: &[Role]) -> Vec<&'static str> {
     roles.iter().map(|role| role.key()).collect()
 }
 
 /// In the order of [`Role::ALL`]; unknown keys are left out.
-fn known(keys: &[String]) -> Vec<Role> {
+pub(crate) fn known(keys: &[String]) -> Vec<Role> {
     Role::ALL
         .into_iter()
         .filter(|role| keys.iter().any(|key| key == role.key()))
@@ -705,6 +705,39 @@ async fn hold(
     .await?
     .ok_or(StaffError::NotFound)?;
     Ok(row.expires_at.filter(|_| row.status == "pending"))
+}
+
+/// Withdraws every open invitation someone sent, or asked to send, when they lose
+/// `platform.staff.manage` (D-195). Recorded under the name of whoever took it away.
+pub(crate) async fn withdraw_all_from(
+    staff: &Staff,
+    connection: &mut PgConnection,
+    actor: Actor,
+    invited_by: Uuid,
+) -> Result<(), sqlx::Error> {
+    let withdrawn = sqlx::query!(
+        r#"UPDATE staff_invitations i SET status = 'withdrawn', updated_at = $2
+             FROM staff_invitations old
+            WHERE i.id = old.id AND i.invited_by = $1
+              AND i.status IN ('pending', 'awaiting_approval')
+        RETURNING i.id AS "id!", old.status AS "from!""#,
+        invited_by,
+        staff.clock.now(),
+    )
+    .fetch_all(&mut *connection)
+    .await?;
+    for invitation in withdrawn {
+        drop_links(&mut *connection, invitation.id).await?;
+        let event = Event {
+            action: "staff.invitation_withdrawn",
+            target_kind: TARGET,
+            target_id: invitation.id,
+            reason: Some("right_lost"),
+            changes: json!({ "status": { "from": invitation.from, "to": "withdrawn" } }),
+        };
+        staff.record(&mut *connection, actor, event).await?;
+    }
+    Ok(())
 }
 
 async fn drop_links(connection: &mut PgConnection, invitation: Uuid) -> Result<(), sqlx::Error> {
