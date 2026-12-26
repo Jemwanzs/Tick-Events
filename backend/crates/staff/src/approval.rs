@@ -25,14 +25,18 @@ use crate::{
 pub enum Kind {
     /// A platform setting that loosens a rule.
     SettingChange,
+    /// An invitation to the staff that offers a role of D-193. Carrying it out sends
+    /// the email.
+    StaffInvite,
 }
 
 impl Kind {
-    pub const ALL: [Self; 1] = [Self::SettingChange];
+    pub const ALL: [Self; 2] = [Self::SettingChange, Self::StaffInvite];
 
     pub fn key(self) -> &'static str {
         match self {
             Self::SettingChange => "setting.change",
+            Self::StaffInvite => "staff.invite",
         }
     }
 
@@ -44,7 +48,14 @@ impl Kind {
     pub fn permission(self) -> Permission {
         match self {
             Self::SettingChange => Permission::SettingsManage,
+            Self::StaffInvite => Permission::StaffManage,
         }
+    }
+
+    /// Whether the person who asked may change it and send it again. An invitation
+    /// names an address, which is not changed afterwards: they take it back instead.
+    fn resubmits(self) -> bool {
+        matches!(self, Self::SettingChange)
     }
 }
 
@@ -189,6 +200,7 @@ enum Decision {
 /// A request's row, held until the transaction ends.
 struct Held {
     kind: Option<Kind>,
+    target_id: Uuid,
     change: Value,
     reason: String,
     requested_by: Uuid,
@@ -611,6 +623,9 @@ impl Staff {
             return Err(StaffError::RequestState);
         }
         let kind = held.kind.ok_or(StaffError::RequestState)?;
+        if !kind.resubmits() {
+            return Err(StaffError::RequestState);
+        }
         if !access.permissions.contains(&kind.permission()) {
             return Err(StaffError::NotAllowed);
         }
@@ -626,6 +641,7 @@ impl Staff {
                 }
                 json!({ "key": setting.key(), "from": current.value, "to": value })
             }
+            Kind::StaffInvite => return Err(StaffError::RequestState),
         };
         // A changed request waits again from the start, like a new one.
         let (wait_until, expires_at) = self.times(tx.connection()).await?;
@@ -696,6 +712,7 @@ impl Staff {
                 }
                 _ => false,
             },
+            Kind::StaffInvite => self.release(tx.connection(), actor, held.target_id).await?,
         };
         let (status, action) = if done {
             (Status::CarriedOut, "carried_out")
@@ -741,7 +758,8 @@ impl Staff {
         id: Uuid,
     ) -> Result<Option<Held>, StaffError> {
         let row = sqlx::query!(
-            "SELECT kind, change, reason, requested_by, status, decided_by, wait_until, expires_at
+            "SELECT kind, target_id, change, reason, requested_by, status, decided_by, wait_until,
+                    expires_at
                FROM approval_requests WHERE id = $1 FOR UPDATE",
             id,
         )
@@ -754,6 +772,7 @@ impl Staff {
         }
         let held = Held {
             kind: Kind::from_key(&row.kind),
+            target_id: row.target_id,
             change: row.change,
             reason: row.reason,
             requested_by: row.requested_by,
@@ -831,7 +850,7 @@ fn allowed(
             }
         }
         Status::Returned if request.mine => {
-            if may_change {
+            if may_change && kind.resubmits() {
                 allowed.push(Allowed::Resubmit);
             }
             allowed.push(Allowed::Cancel);

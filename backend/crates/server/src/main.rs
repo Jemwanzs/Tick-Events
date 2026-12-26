@@ -96,8 +96,13 @@ async fn api() -> Result<(), Box<dyn Error>> {
         limiter.clone(),
         Keys::new(&config.encryption_keys)?,
     )?;
-    let workspaces = Workspaces::new(pool.clone(), Arc::new(SystemClock), ids.clone(), limiter);
-    let staff = Staff::new(pool.clone(), Arc::new(SystemClock), ids.clone());
+    let workspaces = Workspaces::new(
+        pool.clone(),
+        Arc::new(SystemClock),
+        ids.clone(),
+        limiter.clone(),
+    );
+    let staff = Staff::new(pool.clone(), Arc::new(SystemClock), ids.clone(), limiter);
     let state = AppState {
         pool: pool.clone(),
         environment: config.environment,

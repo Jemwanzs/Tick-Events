@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE staff_invitations\n                SET status = 'pending', sent_at = $2, expires_at = $3, updated_at = $2\n              WHERE id = $1 AND status = 'awaiting_approval'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cf6be05dcdd81262f9b9bef2e5aa9ee358aaa4ab16275ccda57f48dfde904162"
+}

@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT lower(email) = lower($2) AND status = 'active'\n                      AND email_verified_at IS NOT NULL AS \"own!\",\n                      has_second_step, is_staff\n                 FROM users WHERE id = $1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "own!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "has_second_step",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "has_second_step"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "is_staff",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "is_staff"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "fbeddf2fa619d59ff5137595fef98e2505366b659e82961087ce6fb5865117cd"
+}

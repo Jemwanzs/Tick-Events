@@ -160,7 +160,7 @@ pub(super) struct InvitationLink {
 }
 
 impl InvitationLink {
-    fn hash(&self) -> Result<[u8; 32], ApiError> {
+    pub(super) fn hash(&self) -> Result<[u8; 32], ApiError> {
         let secret: Result<Secret, ()> = self.token.expose_secret().parse();
         Ok(secret.map_err(|()| ApiError::LinkNotValid)?.hash())
     }

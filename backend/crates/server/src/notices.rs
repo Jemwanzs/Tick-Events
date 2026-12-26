@@ -227,6 +227,19 @@ impl Notices {
                     "If you did not expect this, tell the person responsible for Tick'Events at \
                      your company now.",
                 ),
+            Notice::JoinedStaff => Letter::new("You joined the Tick'Events staff")
+                .text(
+                    "This account accepted an invitation and now belongs to the people who run \
+                     Tick'Events. It was signed out everywhere except where you accepted.",
+                )
+                .text(
+                    "Staff sessions are short. Sign-in always needs a code from your \
+                     authenticator app, and the account cannot join a workspace.",
+                )
+                .text(
+                    "If you did not accept an invitation, someone else can use your account. \
+                     Contact Tick'Events at once.",
+                ),
         }
     }
 }
@@ -293,7 +306,8 @@ fn purpose(notice: Notice) -> Option<Purpose> {
         | Notice::CodesGuessed
         | Notice::NewDevice { .. }
         | Notice::AddressChanged { .. }
-        | Notice::BecameStaff => None,
+        | Notice::BecameStaff
+        | Notice::JoinedStaff => None,
     }
 }
 

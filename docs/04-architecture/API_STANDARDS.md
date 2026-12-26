@@ -122,6 +122,14 @@ Any endpoint of a workspace, and creating one, can answer 403 `SECOND_STEP_REQUI
 |---|---|---|
 | `GET /api/v1/staff/access` | One's own platform roles and what they allow | Any staff role |
 | `GET /api/v1/staff/audit` | What was done to the platform, newest first, 50 at a time. `before` | `platform.audit.read` |
+| `GET /api/v1/staff/settings`, `PUT …/settings/{key}`, `GET …/settings/{key}/history` | Platform settings; a change that loosens a rule becomes a request | `platform.settings.manage` |
+| `GET /api/v1/staff/approvals`, `GET …/approvals/{id}` and `POST …/{id}/approve`, `/reject`, `/return`, `/cancel`, `/resubmit`, `/carry-out` | Requests that a second person approves (ADR 0008) | Any staff role; deciding needs `platform.approvals.review` and the right of the request |
+| `GET /api/v1/staff/members`, `GET …/members/{id}`, `GET …/members/{id}/history` | The staff register | `platform.staff.read` |
+| `GET /api/v1/staff/invitations` | Invitations to the staff, newest first. `before` | `platform.staff.read` |
+| `POST /api/v1/staff/invitations` | Invites an address with roles and a reason. 201 with `outcome` `sent`, or `requested` and a `requestId` for a role that needs a second person | `platform.staff.manage`, confirmed identity |
+| `POST /api/v1/staff/invitations/{id}/resend`, `/withdraw` | Sends a waiting invitation again with a new link; withdraws it. 409 `STALE_VERSION` once it is no longer waiting | `platform.staff.manage` |
+| `POST /api/v1/staff-invitations/open` | What a link offers: address, roles, end. 422 `LINK_NOT_VALID` | The link |
+| `POST /api/v1/staff-invitations/accept` | Joins the staff. 403 `OTHER_ADDRESS`, 403 `SECOND_STEP_REQUIRED`, 409 `WORKSPACE_ACCOUNT` for an account that belongs or belonged to a workspace, 409 `STAFF_ACCOUNT` | Signed in, and the link |
 
 A staff account gets 409 `STAFF_ACCOUNT` when it would create or join a workspace, or turn two-step sign-in off.
 

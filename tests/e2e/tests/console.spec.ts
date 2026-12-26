@@ -179,5 +179,65 @@ for (const [width, height] of [
       await expect(main(page).getByText('25 minutes')).toBeVisible();
       await setStaffRoles(email, []);
     });
+
+    test(`an owner invites someone, who joins the staff from the link ${look}`, async ({
+      page,
+      browser,
+    }) => {
+      test.setTimeout(150_000);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height });
+      const email = newAddress();
+      const guest = newAddress();
+      await registerAndConfirm(page, mailbox, email);
+      const app = await turnOnTwoStep(page);
+      await setStaffRoles(email, ['platform_owner']);
+      await page.goto('/console/staff');
+      await signIn(page, email, FIRST);
+      await field(page, 'Code').fill(await app.code());
+      await button(page, 'Sign in').click();
+      await expect(heading(page, 'Staff')).toBeVisible();
+
+      await main(page).getByRole('link', { name: 'Invite to the staff' }).click();
+      await expect(heading(page, 'Invite to the staff')).toBeVisible();
+      await expect(
+        main(page).getByRole('group', { name: /Sent after someone else/ }),
+      ).toBeVisible();
+      await expectSound(page);
+      await field(page, 'Email').fill(guest);
+      await main(page).getByRole('checkbox', { name: 'Support administrator' }).check();
+      await field(page, 'Reason').fill('Joins the support team');
+      await button(page, 'Invite').click();
+      await expect(page.getByText(`An invitation is on its way to ${guest}`)).toBeVisible();
+      await expect(heading(page, 'Staff')).toBeVisible();
+      await expect(main(page).getByText(guest).first()).toBeVisible();
+      await expectSound(page);
+
+      // The link says what it offers; joining needs that address and two-step sign-in.
+      const context = await browser.newContext({ colorScheme, viewport: { width, height } });
+      const other = await context.newPage();
+      const link = await mailbox.link(guest, 'staff-invitation');
+      await other.goto(link);
+      await expect(heading(other, "Join the Tick'Events staff")).toBeVisible();
+      await expect(other).toHaveURL(/\/staff-invitation$/);
+      await expect(main(other).getByText(/Support administrator/)).toBeVisible();
+      await expectSound(other);
+      await registerAndConfirm(other, mailbox, guest);
+      await turnOnTwoStep(other);
+      await other.goto(link);
+      await expectSound(other);
+      await button(other, 'Join the staff').click();
+      await expect(heading(other, 'Platform console')).toBeVisible();
+      await expect(main(other).getByText('Support administrator')).toBeVisible();
+
+      // It works once, and the register shows who joined.
+      await other.goto(link);
+      await expect(heading(other, 'This invitation no longer works')).toBeVisible();
+      await context.close();
+      await page.reload();
+      await expect(main(page).getByText('Accepted').first()).toBeVisible();
+      await setStaffRoles(email, []);
+      await setStaffRoles(guest, []);
+    });
   }
 }

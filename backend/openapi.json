@@ -1220,6 +1220,121 @@
         }
       }
     },
+    "/api/v1/staff-invitations/accept": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Joins the staff with the roles offered. Only for the account with the invited\naddress, confirmed, with two-step sign-in, that never belonged to a workspace. Its\nother sessions end.",
+        "operationId": "accept_staff_invitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff-invitations/open": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "What the link of a staff invitation offers. Works without signing in, so that the\nperson knows which address to sign in with.",
+        "operationId": "open_staff_invitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenStaffInvitation"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/access": {
       "get": {
         "tags": [
@@ -1947,6 +2062,292 @@
             }
           },
           "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/invitations": {
+      "get": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Invitations to the staff, newest first, 50 at a time. Needs `platform.staff.read`.",
+        "operationId": "staff_invitations",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last record already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInvitations"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Invites an address to the staff, with roles and a reason. An invitation that offers\nthe platform owner, super administrator or security administrator role becomes a\nrequest for a second person, and its email goes out once that is carried out\n(D-193); any other goes out at once. Only a platform owner offers the owner role.\nNeeds `platform.staff.manage` and a confirmed identity.",
+        "operationId": "invite_staff",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInvite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInviteOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/invitations/{id}/resend": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Sends a waiting invitation again with a new link; the old link stops working. The\ntime it may be accepted stays as it was. Needs `platform.staff.manage`.",
+        "operationId": "resend_staff_invitation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/invitations/{id}/withdraw": {
+      "post": {
+        "tags": [
+          "staff"
+        ],
+        "summary": "Withdraws a sent invitation; its link stops working at once. Needs\n`platform.staff.manage`.",
+        "operationId": "withdraw_staff_invitation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4744,7 +5145,7 @@
           },
           "change": {
             "type": "object",
-            "description": "What it changes, with the value before. For `setting.change`: `key`, `from`, `to`."
+            "description": "What it changes, with the value before. For `setting.change`: `key`, `from`, `to`.\nFor `staff.invite`: `email` and `roles`."
           },
           "createdAt": {
             "type": "string",
@@ -5643,6 +6044,33 @@
           }
         }
       },
+      "OpenStaffInvitation": {
+        "type": "object",
+        "required": [
+          "email",
+          "roles",
+          "expiresAt"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The address an account needs to accept it."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "support_administrator"
+            ]
+          }
+        }
+      },
       "OwnRole": {
         "type": "object",
         "description": "A role someone has.",
@@ -5783,7 +6211,7 @@
               "string",
               "null"
             ],
-            "description": "The staff member it was about, or the key of the setting."
+            "description": "The staff member it was about, the key of the setting, or the address invited."
           }
         }
       },
@@ -6294,6 +6722,171 @@
             "example": [
               "platform_owner"
             ]
+          }
+        }
+      },
+      "StaffInvitation": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "roles",
+          "status",
+          "reason",
+          "createdAt",
+          "allowed"
+        ],
+        "properties": {
+          "acceptedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The staff account it made."
+          },
+          "allowed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the reader may do now: `resend`, `withdraw`. Each is checked again.",
+            "example": [
+              "resend",
+              "withdraw"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "email": {
+            "type": "string",
+            "example": "amara@example.com"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "invitedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The request it waits or waited for, when it offers a role that needs a second\nperson."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "support_administrator"
+            ]
+          },
+          "sentAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "`awaiting_approval`, `not_approved`, `pending`, `expired`, `accepted` or\n`withdrawn`.",
+            "example": "pending"
+          }
+        }
+      },
+      "StaffInvitations": {
+        "type": "object",
+        "required": [
+          "items",
+          "more"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffInvitation"
+            }
+          },
+          "more": {
+            "type": "boolean",
+            "description": "Whether there may be more. Ask again with the last `id` as `before`."
+          }
+        }
+      },
+      "StaffInvite": {
+        "type": "object",
+        "required": [
+          "email",
+          "roles"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "amara@example.com"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in platform history, and shown to whoever decides on a request.",
+            "example": "Joins the support team in March"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "support_administrator"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "StaffInviteOutcome": {
+        "type": "object",
+        "required": [
+          "outcome",
+          "invitationId"
+        ],
+        "properties": {
+          "invitationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "outcome": {
+            "type": "string",
+            "description": "`sent`, or `requested` when a role offered needs a second person first.",
+            "example": "sent"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         }
       },

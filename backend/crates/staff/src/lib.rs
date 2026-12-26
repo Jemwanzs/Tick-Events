@@ -2,11 +2,13 @@
 //!
 //! They use accounts of their own that belong to no workspace (D-140), so a role in a
 //! workspace never leads here and a mistake there never reaches the platform.
-//! [`Staff::open`] is the only way in. The application can read who is staff and cannot
-//! change it: see [`appoint_first_owner`].
+//! [`Staff::open`] is the only way in. The first platform owner is appointed on the
+//! server ([`appoint_first_owner`]); everyone after that is invited (D-192), and becomes
+//! staff only by accepting.
 
 mod appoint;
 mod approval;
+mod invitation;
 mod member;
 pub mod notice;
 mod role;
@@ -21,12 +23,17 @@ use tickevents_core::{
     clock::Clock,
     id::{IdSource, UserId},
 };
+use tickevents_limits::Limiter;
 use tickevents_tenancy::{AccessError, StaffTx};
-use time::OffsetDateTime;
+use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
 pub use appoint::{AppointError, appoint_first_owner};
 pub use approval::{Allowed, Kind, Listing, Request, Status, Step};
+pub use invitation::{
+    Accepting, INVITED, Invitation, InvitationStatus, InvitationStep, Invited, NewInvitation,
+    OpenInvitation, add_link,
+};
 pub use member::Member;
 pub use role::{Permission, Role};
 pub use setting::{Changed, Setting, SettingState, Unit};
@@ -68,6 +75,24 @@ pub enum StaffError {
     /// What it would change is no longer as it was. The request has failed.
     #[error("What the request changes has changed since")]
     TargetChanged,
+    /// The link of an invitation is unknown, used, withdrawn or too old.
+    #[error("The link does not work")]
+    LinkNotValid,
+    /// Signed in with another address than the invitation's.
+    #[error("The invitation is for another address")]
+    OtherAddress,
+    /// Staff always use two-step sign-in.
+    #[error("Turn on two-step sign-in first")]
+    SecondStepRequired,
+    /// Staff use an account that never belonged to a workspace (D-140).
+    #[error("This account belongs, or belonged, to a workspace")]
+    WorkspaceAccount,
+    /// The account is staff already.
+    #[error("This is a staff account already")]
+    StaffAccount,
+    /// Try again after this long.
+    #[error("Too many attempts")]
+    TooMany(Duration),
     #[error("Database error: {0}")]
     Database(#[from] sqlx::Error),
 }
@@ -109,7 +134,7 @@ pub struct Record {
     /// Such as `user`.
     pub target_kind: String,
     pub target_id: Uuid,
-    /// The staff member it was about, or the key of the setting.
+    /// The staff member it was about, the key of the setting, or the address invited.
     pub target_name: Option<String>,
     pub reason: Option<String>,
     pub changes: Value,
@@ -120,11 +145,22 @@ pub struct Staff {
     pool: PgPool,
     clock: Arc<dyn Clock>,
     ids: Arc<dyn IdSource>,
+    limiter: Limiter,
 }
 
 impl Staff {
-    pub fn new(pool: PgPool, clock: Arc<dyn Clock>, ids: Arc<dyn IdSource>) -> Self {
-        Self { pool, clock, ids }
+    pub fn new(
+        pool: PgPool,
+        clock: Arc<dyn Clock>,
+        ids: Arc<dyn IdSource>,
+        limiter: Limiter,
+    ) -> Self {
+        Self {
+            pool,
+            clock,
+            ids,
+            limiter,
+        }
     }
 
     /// Confirms the roles and the needed permission in the transaction that does the
@@ -184,12 +220,14 @@ pub(crate) async fn records(
                   e.target_id AS "target_id!", e.reason, e.occurred_at AS "occurred_at!",
                   e.changes::text AS "changes!",
                   person_name(a.display_name, a.first_name, a.last_name) AS by_name,
-                  coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key)
+                  coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key, i.email)
                       AS target_name
              FROM platform_events e
              LEFT JOIN users a ON a.id = e.actor_user_id
              LEFT JOIN users t ON e.target_kind = 'user' AND t.id = e.target_id
              LEFT JOIN platform_settings s ON e.target_kind = 'setting' AND s.id = e.target_id
+             LEFT JOIN staff_invitations i
+                    ON e.target_kind = 'staff_invitation' AND i.id = e.target_id
             WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))
               AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <
                    (SELECT occurred_at, id FROM platform_events WHERE id = $3))

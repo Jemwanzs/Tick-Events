@@ -47,7 +47,7 @@ Each approval scenario of P005 §44 is an integration test on real PostgreSQL in
 - Expiry is lazy: a request past its time answers as expired, and is marked so at the next action on it. No job is needed.
 - Every active platform owner gets an email for each request, through the worker (`staff.email`).
 - Whether anyone else may approve is answered by one SECURITY DEFINER function, `staff_role_holders()` (D-190, approved D-037).
-- The first kind is `setting.change` (D-189). Owner and role changes follow in the rest of P04-M2.
+- The first kind is `setting.change` (D-189). The second is `staff.invite` (D-193, P04-M2 part 2b-1): an invitation offering the owner, super administrator or security administrator role is sent only once approved. It cannot be resubmitted, because it names an address; the person who asked invites again. Role changes and restoring access follow in part 2b-2.
 
 ## Revisit when
 

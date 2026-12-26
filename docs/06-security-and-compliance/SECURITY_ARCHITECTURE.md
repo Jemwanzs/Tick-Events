@@ -79,7 +79,7 @@ The `staff` crate holds the rules. `Staff::open` is the only way in.
 |---|---|
 | A staff account belongs to no workspace and never did (D-140) | Foreign keys: `memberships` can only point at an account that is not staff, `staff_roles` only at one that is |
 | Staff always have two-step sign-in and a confirmed address | A constraint on `users`. Turning the second step off is refused, past the API too |
-| The running application cannot make anyone staff | Its login may read `staff_roles` and `platform_events` and write neither |
+| The running application makes someone staff in one way only: the person accepts an invitation (D-191, D-192) | A trigger on `users` refuses `is_staff` unless the invitation of the link the transaction holds was accepted by that person, and never sets it back. `staff_roles` takes only the roles that invitation offers, while the link is in hand; accepting removes the link, so it cannot be repeated. The login cannot change or delete roles |
 | Staff routes answer 404 to everyone else | `StaffTx` reads the roles again in the transaction that does the work, so a lost role ends with the next request |
 | Staff reach no customer's data | `StaffTx` opens no workspace. The database shows staff only their own roles, the platform's history and the names of fellow staff |
 | Sessions end after 30 minutes unused, 12 hours at most, and with the browser (D-130, D-173) | `session.rs` in the `accounts` crate |
@@ -90,7 +90,17 @@ The `staff` crate holds the rules. `Staff::open` is the only way in.
 2. On the server, with `APP_ENV` and `MIGRATION_DATABASE_URL` set, run `tickevents appoint-platform-owner <address>`. Locally: `npm run staff:owner -- <address>`.
 3. Sign in again. The account was signed out everywhere, and got an email. Its own history and the platform's both show the appointment.
 
-The command refuses an account that is unknown, disabled, unconfirmed, without a second step, or in a workspace, and it refuses everyone once there is a platform owner. Appointing others, and changing or ending roles, comes with P04-M2 and its approvals. Keep the login of the migrations out of the services that run all the time (D-119): whoever holds it can do what this command does.
+The command refuses an account that is unknown, disabled, unconfirmed, without a second step, or in a workspace, and it refuses everyone once there is a platform owner. Everyone after that is invited. Changing or ending roles and suspending staff come with P04-M2 part 2b-2. Keep the login of the migrations out of the services that run all the time (D-119): whoever holds it can do what this command does.
+
+**Inviting staff (P04-M2, D-192, D-193, D-195).** `invitation.rs` in the `staff` crate holds the rules.
+
+| Rule | Where it holds |
+|---|---|
+| Only `platform.staff.manage` invites (owner, super administrator), with a reason and a confirmed identity | `Staff::invite`, in the staff transaction that writes |
+| An invitation offering platform owner, super administrator or security administrator waits for a second person as a `staff.invite` request; carrying it out sends the email. Only an owner offers the owner role | The approval engine (ADR 0008), with D-148 when nobody else may approve |
+| The link holds 32 random bytes after `#`, kept as a SHA-256 hash, works once and for 7 days. Sending again replaces it | `staff_invitation_links`; the worker makes the secret, in a staff transaction of whoever queued the email, so a sender who is no longer staff sends nothing |
+| Accepting needs the invited address, confirmed, as one's own, two-step sign-in, and an account that never belonged to a workspace | `Staff::accept_invitation`, and the foreign key of D-140 |
+| Accepting ends the account's other sessions and is recorded in its own history and the platform's | The same transaction |
 
 ### Profile, address, devices and activity (P03-M6)
 

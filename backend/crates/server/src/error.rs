@@ -36,6 +36,10 @@ pub enum ApiError {
     /// two-step sign-in.
     #[error("A staff account cannot do this")]
     StaffAccount,
+    /// Staff use an account that never belonged to a workspace (D-140). The client
+    /// suggests registering another address.
+    #[error("This account belongs, or belonged, to a workspace. Staff use a separate account")]
+    WorkspaceAccount,
     #[error("Sign in first")]
     NotSignedIn,
     /// For a member without the right. Everyone else gets [`ApiError::NotFound`].
@@ -135,6 +139,7 @@ impl ApiError {
             Self::WrongCode => (StatusCode::UNPROCESSABLE_ENTITY, "WRONG_CODE"),
             Self::NotConfirmed => (StatusCode::FORBIDDEN, "NOT_CONFIRMED"),
             Self::StaffAccount => (StatusCode::CONFLICT, "STAFF_ACCOUNT"),
+            Self::WorkspaceAccount => (StatusCode::CONFLICT, "WORKSPACE_ACCOUNT"),
             Self::NotSignedIn => (StatusCode::UNAUTHORIZED, "NOT_SIGNED_IN"),
             Self::NotAllowed => (StatusCode::FORBIDDEN, "NOT_ALLOWED"),
             Self::WorkspaceReadOnly => (StatusCode::CONFLICT, "WORKSPACE_READ_ONLY"),

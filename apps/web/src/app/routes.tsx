@@ -63,6 +63,13 @@ const entryPages: RouteObject[] = __ACCOUNTS__
           return { Component: page.InvitationPage };
         },
       },
+      {
+        path: 'staff-invitation',
+        lazy: async () => {
+          const page = await import('../features/console/staff-invitation-page');
+          return { Component: page.StaffInvitationPage };
+        },
+      },
     ]
   : [];
 
@@ -190,6 +197,13 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             lazy: async () => {
               const page = await import('../features/console/staff-page');
               return { Component: page.StaffPage };
+            },
+          },
+          {
+            path: 'staff/invite',
+            lazy: async () => {
+              const page = await import('../features/console/invite-page');
+              return { Component: page.InvitePage };
             },
           },
           {

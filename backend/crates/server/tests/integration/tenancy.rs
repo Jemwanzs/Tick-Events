@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 19] = [
+const NOT_TENANT_OWNED: [(&str, &str); 22] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -44,6 +44,18 @@ const NOT_TENANT_OWNED: [(&str, &str); 19] = [
     ("rate_limits", "counts for keyed hashes"),
     ("recovery_codes", "a person's own codes, as hashes"),
     ("sessions", "a session identifies a person, never a tenant"),
+    (
+        "staff_invitation_links",
+        "hashes of the links of staff invitations",
+    ),
+    (
+        "staff_invitation_roles",
+        "roles a staff invitation offers; staff and the link holder read them",
+    ),
+    (
+        "staff_invitations",
+        "invitations to the platform's staff; staff and the link holder read them",
+    ),
     ("staff_roles", "a staff member's own roles"),
     ("system_info", "product identifier"),
     ("tenants", "is the tenant; policies use its id"),
@@ -176,9 +188,30 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                 ('approval_requests', 'UPDATE', 'acting_as_staff()', 'acting_as_staff()'),
                 ('approval_actions', 'SELECT', 'acting_as_staff()', ''),
                 ('approval_actions', 'INSERT', '',
-                 '(acting_as_staff() AND ((actor_user_id = current_user_id()) OR ((actor_user_id IS NULL) AND (action = ''expired''::text))))'))
+                 '(acting_as_staff() AND ((actor_user_id = current_user_id()) OR ((actor_user_id IS NULL) AND (action = ''expired''::text))))'),
+                ('staff_invitations', 'SELECT', 'acting_as_staff()', ''),
+                ('staff_invitations', 'INSERT', '',
+                 '(acting_as_staff() AND (invited_by = current_user_id()) AND (status = ANY (ARRAY[''awaiting_approval''::text, ''pending''::text])) AND (accepted_by IS NULL))'),
+                ('staff_invitations', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (status = ANY (ARRAY[''pending''::text, ''withdrawn''::text])) AND (accepted_by IS NULL))'),
+                ('staff_invitation_roles', 'SELECT', 'acting_as_staff()', ''),
+                ('staff_invitation_links', 'SELECT', 'acting_as_staff()', ''),
+                ('staff_invitation_links', 'INSERT', '', 'acting_as_staff()'),
+                ('staff_invitation_links', 'DELETE', 'acting_as_staff()', ''))
+            -- Staff add roles only to an invitation they made themselves.
+            AND NOT (tablename = 'staff_invitation_roles' AND cmd = 'INSERT'
+                     AND regexp_replace(with_check, '[[:space:]]+', ' ', 'g') =
+                         '(acting_as_staff() AND (EXISTS ( SELECT 1 FROM staff_invitations i WHERE ((i.id = staff_invitation_roles.invitation_id) AND (i.invited_by = current_user_id())))))')
+            -- Whoever holds the link of a staff invitation sees it, and accepts it as
+            -- themselves (D-192).
+            AND NOT (tablename IN ('staff_invitations', 'staff_invitation_roles') AND cmd = 'SELECT'
+                     AND qual IN ('(id = linked_staff_invitation())',
+                                  '(invitation_id = linked_staff_invitation())'))
+            AND NOT (tablename = 'staff_invitations' AND cmd = 'UPDATE'
+                     AND qual = '(id = linked_staff_invitation())'
+                     AND with_check = '((id = linked_staff_invitation()) AND (status = ''accepted''::text) AND (accepted_by = current_user_id()))')
             -- Whoever holds a link may look up the one row that matches it.
-            AND NOT (tablename = 'invitation_links' AND cmd = 'SELECT'
+            AND NOT (tablename IN ('invitation_links', 'staff_invitation_links') AND cmd = 'SELECT'
                      AND qual = '(secret_hash = current_secret())')
             -- The queue works for every tenant, and only in its own transactions.
             AND NOT (tablename = 'jobs' AND qual = 'is_worker()' AND cmd <> 'INSERT')

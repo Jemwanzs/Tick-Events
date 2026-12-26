@@ -128,6 +128,12 @@ pub struct AppState {
         staff::staff_members,
         staff::staff_member,
         staff::staff_member_history,
+        staff::staff_invitations,
+        staff::invite_staff,
+        staff::resend_staff_invitation,
+        staff::withdraw_staff_invitation,
+        staff::open_staff_invitation,
+        staff::accept_staff_invitation,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -311,6 +317,26 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/members/{id}/history",
             get(staff::staff_member_history),
+        )
+        .route(
+            "/api/v1/staff/invitations",
+            get(staff::staff_invitations).post(staff::invite_staff),
+        )
+        .route(
+            "/api/v1/staff/invitations/{id}/resend",
+            post(staff::resend_staff_invitation),
+        )
+        .route(
+            "/api/v1/staff/invitations/{id}/withdraw",
+            post(staff::withdraw_staff_invitation),
+        )
+        .route(
+            "/api/v1/staff-invitations/open",
+            post(staff::open_staff_invitation),
+        )
+        .route(
+            "/api/v1/staff-invitations/accept",
+            post(staff::accept_staff_invitation),
         )
         .route("/api/v1/staff/approvals", get(staff::approvals))
         .route("/api/v1/staff/approvals/{id}", get(staff::approval))

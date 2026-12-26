@@ -58,6 +58,12 @@ impl UserTx {
     pub async fn commit(self) -> Result<(), sqlx::Error> {
         self.tx.commit().await
     }
+
+    /// Goes on as staff, in the same transaction, once the person holds a role: for
+    /// someone who has just accepted a staff invitation.
+    pub async fn into_staff(self) -> Result<StaffTx, AccessError> {
+        StaffTx::enter(self.tx, self.user).await
+    }
 }
 
 /// A transaction for someone who is not signed in yet. It sees the one row that
@@ -320,6 +326,13 @@ impl StaffTx {
     pub async fn begin(pool: &PgPool, user: UserId) -> Result<Self, AccessError> {
         let mut tx = pool.begin().await?;
         set_context(&mut tx, Some(user), None).await?;
+        Self::enter(tx, user).await
+    }
+
+    async fn enter(
+        mut tx: Transaction<'static, Postgres>,
+        user: UserId,
+    ) -> Result<Self, AccessError> {
         sqlx::query!("SELECT set_config('app.staff', 'on', true) AS staff")
             .fetch_one(&mut *tx)
             .await?;

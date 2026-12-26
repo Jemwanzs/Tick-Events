@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.email, i.expires_at AS \"expires_at!\",\n                      coalesce(array_agg(x.role), '{}') AS \"roles!: Vec<String>\"\n                 FROM staff_invitations i\n                 LEFT JOIN staff_invitation_roles x ON x.invitation_id = i.id\n                WHERE i.id = linked_staff_invitation() AND i.status = 'pending'\n                  AND i.expires_at > $1\n                GROUP BY i.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "staff_invitations",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "expires_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "staff_invitations",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "roles!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "4fb9ca2281b1fb4c96145041a4c52062a5be956540b2dcef22013681c3a88717"
+}

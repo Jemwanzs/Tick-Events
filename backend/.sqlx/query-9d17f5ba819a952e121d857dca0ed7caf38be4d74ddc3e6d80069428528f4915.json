@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE staff_invitations\n                SET status = 'accepted', accepted_by = $2, accepted_at = $3, updated_at = $3\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9d17f5ba819a952e121d857dca0ed7caf38be4d74ddc3e6d80069428528f4915"
+}

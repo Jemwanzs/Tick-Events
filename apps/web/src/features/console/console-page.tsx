@@ -9,10 +9,12 @@ import { InlineAlert } from '../../shared/ui/status';
 export function ConsolePage({
   title,
   lead,
+  actions,
   children,
 }: {
   title: string;
   lead?: string | undefined;
+  actions?: ReactNode;
   children: ReactNode;
 }): ReactNode {
   return (
@@ -20,7 +22,11 @@ export function ConsolePage({
       <title>
         {t('page.title', { page: `${title} · ${tc('console.name')}`, product: t('product') })}
       </title>
-      <PageHeader title={title} description={lead && <p className="measure">{lead}</p>} />
+      <PageHeader
+        title={title}
+        description={lead && <p className="measure">{lead}</p>}
+        actions={actions}
+      />
       {children}
     </div>
   );

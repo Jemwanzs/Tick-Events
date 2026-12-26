@@ -150,7 +150,7 @@ async fn only_a_protected_account_outside_any_workspace_becomes_the_owner() {
             "roles": ["platform_owner"],
             "permissions": [
                 "platform.audit.read", "platform.approvals.review", "platform.settings.manage",
-                "platform.staff.read"
+                "platform.staff.read", "platform.staff.manage"
             ]
         })
     );
@@ -376,8 +376,15 @@ async fn the_application_cannot_appoint_or_forge() {
     let someone = site.member("someone@example.test").await;
     turn_on(&site, &someone).await;
     let user = site.user_id("someone@example.test").await;
+    // Only accepting an invitation makes someone staff. `staff_invitations.rs` tests it.
+    let mut tx = UserTx::begin(&site.database.pool, user).await.unwrap();
+    let error = sqlx::query("UPDATE users SET is_staff = true")
+        .execute(tx.connection())
+        .await
+        .unwrap_err();
+    assert_eq!(code(&error), "23514", "{error}");
+    drop(tx);
     for statement in [
-        "UPDATE users SET is_staff = true",
         "INSERT INTO staff_roles (user_id, role) SELECT id, 'platform_owner' FROM users",
         "UPDATE staff_roles SET role = 'platform_owner'",
         "DELETE FROM staff_roles",
