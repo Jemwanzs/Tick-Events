@@ -214,6 +214,34 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'staff/:id/roles',
+            lazy: async () => {
+              const page = await import('../features/console/member-change-page');
+              return { Component: page.MemberRolesPage };
+            },
+          },
+          {
+            path: 'staff/:id/suspend',
+            lazy: async () => {
+              const page = await import('../features/console/member-change-page');
+              return { Component: page.SuspendPage };
+            },
+          },
+          {
+            path: 'staff/:id/restore',
+            lazy: async () => {
+              const page = await import('../features/console/member-change-page');
+              return { Component: page.RestorePage };
+            },
+          },
+          {
+            path: 'staff/:id/end-sessions',
+            lazy: async () => {
+              const page = await import('../features/console/member-change-page');
+              return { Component: page.EndSessionsPage };
+            },
+          },
+          {
             path: 'approvals',
             lazy: async () => {
               const page = await import('../features/console/approvals-page');

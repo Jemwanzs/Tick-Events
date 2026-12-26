@@ -359,7 +359,12 @@ function Steps({ request }: { request: ApprovalRequest }): ReactNode {
                 by: step.by ?? tc('console.audit.someone'),
               }) ?? tc('console.approval.step.other')}
             </span>
-            {step.note && <span>{tc('console.approval.stepNote', { note: step.note })}</span>}
+            {step.note && (
+              <span>
+                {knownText(`console.approval.noteCode.${step.note}`) ??
+                  tc('console.approval.stepNote', { note: step.note })}
+              </span>
+            )}
             <span className="muted">
               <Moment at={step.occurredAt} />
             </span>

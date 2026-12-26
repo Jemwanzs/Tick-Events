@@ -20,28 +20,10 @@ import { consoleKey } from './queries';
 import { ConsoleRefusal } from './refusal';
 import { MANAGE_PERMISSION } from './staff-invitations';
 import { useConsole } from './use-console';
+import { NEEDS_APPROVAL, ROLES } from './words';
 
 /** The API's own limit for a reason. */
 const LONGEST_REASON = 1000;
-
-/** In the order the API lists them. */
-const ROLES = [
-  'platform_owner',
-  'super_administrator',
-  'operations_administrator',
-  'security_administrator',
-  'finance_administrator',
-  'support_administrator',
-  'compliance_administrator',
-  'platform_auditor',
-] as const;
-
-/** Roles that can change staff, settings or security: offering one waits for approval (D-193). */
-const NEEDS_APPROVAL: readonly string[] = [
-  'platform_owner',
-  'super_administrator',
-  'security_administrator',
-];
 
 const schema = v.object({
   email: emailAddress(),

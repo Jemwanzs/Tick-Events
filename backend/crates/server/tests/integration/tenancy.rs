@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 22] = [
+const NOT_TENANT_OWNED: [(&str, &str); 23] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -57,6 +57,10 @@ const NOT_TENANT_OWNED: [(&str, &str); 22] = [
         "invitations to the platform's staff; staff and the link holder read them",
     ),
     ("staff_roles", "a staff member's own roles"),
+    (
+        "staff_suspensions",
+        "whether a staff member is suspended; staff read them",
+    ),
     ("system_info", "product identifier"),
     ("tenants", "is the tenant; policies use its id"),
     ("user_factors", "a person's own authenticator app"),
@@ -71,7 +75,7 @@ const NOT_TENANT_OWNED: [(&str, &str); 22] = [
 const WITHOUT_POLICIES: [&str; 3] = ["_sqlx_migrations", "rate_limits", "system_info"];
 
 /// Those whose policies check the person instead of the tenant.
-const PERSON_OWNED: [&str; 10] = [
+const PERSON_OWNED: [&str; 11] = [
     "account_events",
     "devices",
     "email_changes",
@@ -79,6 +83,7 @@ const PERSON_OWNED: [&str; 10] = [
     "recovery_codes",
     "sessions",
     "staff_roles",
+    "staff_suspensions",
     "user_factors",
     "user_passwords",
     "users",
@@ -239,6 +244,26 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
             AND (coalesce(qual, with_check) NOT LIKE '%current_user_id()%'
                  OR coalesce(with_check, qual) NOT LIKE '%current_user_id()%')
          UNION ALL
+         -- Naming the person is not enough: a policy that reaches other people is one of
+         -- these, word for word. Staff change other staff members' access, never their own
+         -- (D-193, D-194), and read it through staff_role_holders() (D-190).
+         SELECT tablename || ': policy ' || policyname || ' reaches other people' FROM pg_policies
+          WHERE schemaname = 'public' AND tablename = ANY ($3)
+            AND roles <> '{tickevents_migrator}'
+            AND ((coalesce(qual, '') || coalesce(with_check, '')) LIKE '%<> current_user_id()%'
+                 OR (coalesce(qual, '') || coalesce(with_check, '')) LIKE '%staff_role_holders()%')
+            AND (tablename, cmd, regexp_replace(coalesce(qual, ''), '[[:space:]]+', ' ', 'g'),
+                 regexp_replace(coalesce(with_check, ''), '[[:space:]]+', ' ', 'g')) NOT IN (
+                ('staff_roles', 'SELECT', '(in_staff_transaction() AND (EXISTS ( SELECT 1 FROM staff_role_holders() h(user_id, role) WHERE (h.user_id = current_user_id()))))', ''),
+                ('staff_roles', 'INSERT', '', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()))'),
+                ('staff_roles', 'DELETE', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()))', ''),
+                ('staff_suspensions', 'SELECT', '(in_staff_transaction() AND (EXISTS ( SELECT 1 FROM staff_role_holders() h(user_id, role) WHERE (h.user_id = current_user_id()))))', ''),
+                ('staff_suspensions', 'INSERT', '',
+                 '(in_staff_transaction() AND acting_as_staff() AND (suspended_by = current_user_id()) AND (user_id <> current_user_id()))'),
+                ('staff_suspensions', 'DELETE', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()))', ''),
+                ('sessions', 'SELECT', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()) AND (EXISTS ( SELECT 1 FROM users u WHERE ((u.id = sessions.user_id) AND u.is_staff))))', ''),
+                ('sessions', 'DELETE', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()) AND (EXISTS ( SELECT 1 FROM users u WHERE ((u.id = sessions.user_id) AND u.is_staff))))', ''))
+         UNION ALL
          -- A key between two tenant-owned tables must pair their tenant columns.
          SELECT o.relname || ': foreign key ' || f.conname || ' leaves out the tenant'
            FROM pg_constraint f
@@ -298,6 +323,7 @@ async fn ten_1_the_check_finds_each_kind_of_fault() {
              CREATE POLICY everyone ON loose USING (true);
              CREATE POLICY writes ON loose FOR INSERT WITH CHECK (true);
              CREATE POLICY anyone ON users USING (true);
+             CREATE POLICY others ON sessions FOR SELECT USING (user_id <> current_user_id());
              GRANT TRUNCATE ON loose TO tickevents_app;
              CREATE VIEW everything AS SELECT * FROM memberships;
              CREATE FUNCTION sneak() RETURNS int LANGUAGE sql SECURITY DEFINER RETURN 1;
@@ -321,6 +347,7 @@ async fn ten_1_the_check_finds_each_kind_of_fault() {
             "loose: policy writes does not check the tenant",
             "loose: row-level security is not enabled and forced",
             "loose: the application may TRUNCATE",
+            "sessions: policy others reaches other people",
             "sneak: function with its owner's rights",
             "staff_role_holders: function with its owner's rights",
             "users: policy anyone does not check the person",

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, first_name, last_name, display_name, email, language, time_zone, country,\n                      is_staff AND EXISTS (SELECT 1 FROM staff_roles r WHERE r.user_id = users.id)\n                          AS \"staff!\"\n                 FROM users WHERE id = $1",
+  "query": "SELECT id, first_name, last_name, display_name, email, language, time_zone, country,\n                      is_staff AND EXISTS (SELECT 1 FROM staff_roles r WHERE r.user_id = users.id)\n                          AND NOT EXISTS (SELECT 1 FROM staff_suspensions s\n                                           WHERE s.user_id = users.id)\n                          AS \"staff!\"\n                 FROM users WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -115,5 +115,5 @@
       null
     ]
   },
-  "hash": "c167c25d2682e56a3b5e13b06a850c87a7955585fb0076512db370e27fc4a86d"
+  "hash": "cc648f608e73d00bef70113993857c0b38eab86bdc42f5d711fbe8b594918ddb"
 }

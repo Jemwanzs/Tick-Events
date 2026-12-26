@@ -80,8 +80,8 @@ The `staff` crate holds the rules. `Staff::open` is the only way in.
 | A staff account belongs to no workspace and never did (D-140) | Foreign keys: `memberships` can only point at an account that is not staff, `staff_roles` only at one that is |
 | Staff always have two-step sign-in and a confirmed address | A constraint on `users`. Turning the second step off is refused, past the API too |
 | The running application makes someone staff in one way only: the person accepts an invitation (D-191, D-192) | A trigger on `users` refuses `is_staff` unless the invitation of the link the transaction holds was accepted by that person, and never sets it back. `staff_roles` takes only the roles that invitation offers, while the link is in hand; accepting removes the link, so it cannot be repeated. The login cannot change or delete roles |
-| Staff routes answer 404 to everyone else | `StaffTx` reads the roles again in the transaction that does the work, so a lost role ends with the next request |
-| Staff reach no customer's data | `StaffTx` opens no workspace. The database shows staff only their own roles, the platform's history and the names of fellow staff |
+| Staff routes answer 404 to everyone else | `StaffTx` reads the roles again in the transaction that does the work, so a lost role or a suspension ends access with the next request |
+| Staff reach no customer's data | `StaffTx` opens no workspace. The database shows staff only staff roles and suspensions, the platform's history and the names of fellow staff |
 | Sessions end after 30 minutes unused, 12 hours at most, and with the browser (D-130, D-173) | `session.rs` in the `accounts` crate |
 
 **The first platform owner (D-174).** There is no default account and no password to hand over.
@@ -90,7 +90,7 @@ The `staff` crate holds the rules. `Staff::open` is the only way in.
 2. On the server, with `APP_ENV` and `MIGRATION_DATABASE_URL` set, run `tickevents appoint-platform-owner <address>`. Locally: `npm run staff:owner -- <address>`.
 3. Sign in again. The account was signed out everywhere, and got an email. Its own history and the platform's both show the appointment.
 
-The command refuses an account that is unknown, disabled, unconfirmed, without a second step, or in a workspace, and it refuses everyone once there is a platform owner. Everyone after that is invited. Changing or ending roles and suspending staff come with P04-M2 part 2b-2. Keep the login of the migrations out of the services that run all the time (D-119): whoever holds it can do what this command does.
+The command refuses an account that is unknown, disabled, unconfirmed, without a second step, or in a workspace, and it refuses everyone once there is a platform owner. Everyone after that is invited, and roles change in the console (below). Keep the login of the migrations out of the services that run all the time (D-119): whoever holds it can do what this command does.
 
 **Inviting staff (P04-M2, D-192, D-193, D-195).** `invitation.rs` in the `staff` crate holds the rules.
 
@@ -101,6 +101,18 @@ The command refuses an account that is unknown, disabled, unconfirmed, without a
 | The link holds 32 random bytes after `#`, kept as a SHA-256 hash, works once and for 7 days. Sending again replaces it | `staff_invitation_links`; the worker makes the secret, in a staff transaction of whoever queued the email, so a sender who is no longer staff sends nothing |
 | Accepting needs the invited address, confirmed, as one's own, two-step sign-in, and an account that never belonged to a workspace | `Staff::accept_invitation`, and the foreign key of D-140 |
 | Accepting ends the account's other sessions and is recorded in its own history and the platform's | The same transaction |
+
+**Changing staff access (P04-M2, D-193, D-194, D-196).** `change.rs` in the `staff` crate holds the rules; migration 0015 the ones the database keeps whatever the API does.
+
+| Rule | Where it holds |
+|---|---|
+| Changing roles, suspending, restoring and ending sessions need `platform.staff.manage`, a confirmed identity and a reason | `Staff::change_roles`, `suspend`, `restore`, `end_member_sessions` |
+| Nobody changes their own access | The code, and the policies on `staff_roles`, `staff_suspensions` and `sessions` (`user_id <> current_user_id()`). Nor does anyone decide on, or carry out, a request about themselves |
+| Giving or taking platform owner, super administrator or security administrator, and restoring someone who holds one, waits for a second person (`staff.roles`, `staff.restore`). Only an owner changes the owner role or suspends another owner | The approval engine (ADR 0008). Carrying out checks the roles are still the ones asked about |
+| Suspending applies at once: staff access stops at the next request and every session ends; the roles stay | `staff_suspensions`, read by `StaffTx` and `acting_as_staff()` |
+| There is always an active platform owner who is not suspended | The code, and the trigger `staff_keeps_an_owner`, which takes the same lock as the code so that two changes at once cannot both pass |
+| Whoever loses a right loses what they started with it: open requests of a kind that needs it, and open invitations | The same transaction as the change |
+| The member gets an email for every change | A `staff.email` job, read in a staff transaction of whoever made the change |
 
 ### Profile, address, devices and activity (P03-M6)
 

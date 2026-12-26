@@ -466,6 +466,8 @@ impl Accounts {
             Account,
             r#"SELECT id, first_name, last_name, display_name, email, language, time_zone, country,
                       is_staff AND EXISTS (SELECT 1 FROM staff_roles r WHERE r.user_id = users.id)
+                          AND NOT EXISTS (SELECT 1 FROM staff_suspensions s
+                                           WHERE s.user_id = users.id)
                           AS "staff!"
                  FROM users WHERE id = $1"#,
             user.0

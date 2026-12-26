@@ -239,5 +239,66 @@ for (const [width, height] of [
       await setStaffRoles(email, []);
       await setStaffRoles(guest, []);
     });
+
+    test(`an owner changes a colleague's roles, suspends and restores them ${look}`, async ({
+      page,
+      browser,
+    }) => {
+      test.setTimeout(150_000);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height });
+      const email = newAddress();
+      const colleague = newAddress();
+      const context = await browser.newContext({ colorScheme, viewport: { width, height } });
+      const other = await context.newPage();
+      await registerAndConfirm(other, mailbox, colleague);
+      const otherApp = await turnOnTwoStep(other);
+      await setStaffRoles(colleague, ['support_administrator']);
+      await registerAndConfirm(page, mailbox, email);
+      const app = await turnOnTwoStep(page);
+      await setStaffRoles(email, ['platform_owner']);
+      const member = `/console/staff/${await userId(colleague)}`;
+      await page.goto(member);
+      await signIn(page, email, FIRST);
+      await field(page, 'Code').fill(await app.code());
+      await button(page, 'Sign in').click();
+      await expect(main(page).getByText('Support administrator').first()).toBeVisible();
+
+      await main(page).getByRole('link', { name: 'Change roles' }).click();
+      await expect(heading(page, 'Change roles')).toBeVisible();
+      await expect(main(page).getByText('Roles now: Support administrator.')).toBeVisible();
+      await expectSound(page);
+      await main(page).getByRole('checkbox', { name: 'Auditor' }).check();
+      await field(page, 'Reason').fill('Covers audits as well');
+      await button(page, 'Change roles').click();
+      await expect(page.getByText(/^The roles of .+ changed\.$/)).toBeVisible();
+      await expect(main(page).getByText('Support administrator, Auditor').first()).toBeVisible();
+
+      // Suspending stops their access at once and keeps their roles.
+      await main(page).getByRole('link', { name: 'Suspend' }).click();
+      await expect(heading(page, 'Suspend')).toBeVisible();
+      await expectSound(page);
+      await field(page, 'Reason').fill('Laptop reported stolen');
+      await button(page, 'Suspend').click();
+      await expect(page.getByText(/ is suspended\.$/)).toBeVisible();
+      await expect(main(page).getByText('Suspended').first()).toBeVisible();
+      await expectSound(page);
+      // Signed out everywhere; signed in again, the console is not there for them.
+      await other.goto('/console');
+      await expect(heading(other, 'Welcome back.')).toBeVisible();
+      await signIn(other, colleague, FIRST);
+      await field(other, 'Code').fill(await otherApp.code());
+      await button(other, 'Sign in').click();
+      await expect(heading(other, 'Page not found')).toBeVisible();
+
+      await main(page).getByRole('link', { name: 'Restore access' }).click();
+      await field(page, 'Reason').fill('Laptop found');
+      await button(page, 'Restore access').click();
+      await expect(page.getByText(/^The access of .+ is restored\.$/)).toBeVisible();
+      await expect(main(page).getByText('Active').first()).toBeVisible();
+      await context.close();
+      await setStaffRoles(email, []);
+      await setStaffRoles(colleague, []);
+    });
   }
 }

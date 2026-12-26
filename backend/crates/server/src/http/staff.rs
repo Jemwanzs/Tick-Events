@@ -13,8 +13,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tickevents_accounts::SignedIn;
 use tickevents_staff::{
-    Accepting, Actor, Changed, Invitation, Invited, Listing, Member, NewInvitation, PAGE, Record,
-    Request, Setting, SettingState, StaffError,
+    Accepting, Actor, Changed, Invitation, Invited, Listing, Member, NewInvitation, Outcome, PAGE,
+    Record, Request, Setting, SettingState, StaffError,
 };
 use time::OffsetDateTime;
 use utoipa::{IntoParams, ToSchema};
@@ -744,6 +744,8 @@ pub(super) struct StaffMember {
     roles: Vec<&'static str>,
     /// A disabled account cannot sign in, whatever its roles.
     active: bool,
+    /// Suspended staff keep their roles and have no staff access until restored.
+    suspended: bool,
 }
 
 impl From<Member> for StaffMember {
@@ -754,6 +756,7 @@ impl From<Member> for StaffMember {
             email: member.email,
             roles: member.roles.into_iter().map(|role| role.key()).collect(),
             active: member.active,
+            suspended: member.suspended,
         }
     }
 }
@@ -1145,8 +1148,186 @@ impl From<StaffError> for ApiError {
             StaffError::SecondStepRequired => Self::SecondStepRequired,
             StaffError::WorkspaceAccount => Self::WorkspaceAccount,
             StaffError::StaffAccount => Self::StaffAccount,
+            StaffError::LastOwner => Self::LastOwner,
             StaffError::TooMany(wait) => Self::too_many(wait),
             StaffError::Database(error) => error.into(),
         }
     }
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct StaffRolesChange {
+    /// Every role the member should hold. None at all is how someone leaves the staff.
+    #[schema(example = json!(["support_administrator", "platform_auditor"]))]
+    roles: Vec<String>,
+    /// Kept in platform history, and shown to whoever decides on a request.
+    #[schema(example = "Moves to the support team")]
+    reason: Option<String>,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct StaffAccessReason {
+    /// Kept in platform history, and shown to whoever decides on a request.
+    #[schema(example = "Laptop reported stolen")]
+    reason: Option<String>,
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct StaffChangeOutcome {
+    /// `done`, or `requested` when it waits for a second person first.
+    #[schema(example = "done")]
+    outcome: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    request_id: Option<Uuid>,
+}
+
+impl From<Outcome> for StaffChangeOutcome {
+    fn from(outcome: Outcome) -> Self {
+        match outcome {
+            Outcome::Done => Self {
+                outcome: "done",
+                request_id: None,
+            },
+            Outcome::Requested(request) => Self {
+                outcome: "requested",
+                request_id: Some(request),
+            },
+        }
+    }
+}
+
+/// Gives another staff member exactly these roles, with a reason. Giving or taking the
+/// platform owner, super administrator or security administrator role becomes a request
+/// for a second person (D-193); other changes apply at once. Only a platform owner
+/// changes the owner role, nobody changes their own roles, and the last active platform
+/// owner keeps the role. Needs `platform.staff.manage` and a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/members/{id}/roles",
+    params(("id" = Uuid, Path)),
+    request_body = StaffRolesChange,
+    responses(
+        (status = 200, body = StaffChangeOutcome),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn change_staff_roles(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<StaffRolesChange>, ApiError>,
+) -> Result<Json<StaffChangeOutcome>, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    let outcome = state
+        .staff
+        .change_roles(actor(person), id, &body.roles, body.reason.as_deref())
+        .await?;
+    Ok(Json(outcome.into()))
+}
+
+/// Suspends another staff member at once, with a reason: their staff access stops and
+/// every session of the account ends; their roles are kept (D-194). Only a platform
+/// owner suspends another owner, and the last active platform owner cannot be
+/// suspended. Needs `platform.staff.manage` and a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/members/{id}/suspend",
+    params(("id" = Uuid, Path)),
+    request_body = StaffAccessReason,
+    responses(
+        (status = 204),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn suspend_staff_member(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<StaffAccessReason>, ApiError>,
+) -> Result<StatusCode, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    state
+        .staff
+        .suspend(actor(person), id, body.reason.as_deref())
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Ends a suspension, with a reason. Restoring someone who holds the platform owner,
+/// super administrator or security administrator role becomes a request for a second
+/// person (D-194). Needs `platform.staff.manage` and a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/members/{id}/restore",
+    params(("id" = Uuid, Path)),
+    request_body = StaffAccessReason,
+    responses(
+        (status = 200, body = StaffChangeOutcome),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn restore_staff_member(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<StaffAccessReason>, ApiError>,
+) -> Result<Json<StaffChangeOutcome>, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    let outcome = state
+        .staff
+        .restore(actor(person), id, body.reason.as_deref())
+        .await?;
+    Ok(Json(outcome.into()))
+}
+
+/// Signs another staff member out on every device, at once, with a reason. Their access
+/// does not change (D-194). Needs `platform.staff.manage` and a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/members/{id}/end-sessions",
+    params(("id" = Uuid, Path)),
+    request_body = StaffAccessReason,
+    responses(
+        (status = 204),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn end_staff_sessions(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<StaffAccessReason>, ApiError>,
+) -> Result<StatusCode, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    state
+        .staff
+        .end_member_sessions(actor(person), id, body.reason.as_deref())
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
 }

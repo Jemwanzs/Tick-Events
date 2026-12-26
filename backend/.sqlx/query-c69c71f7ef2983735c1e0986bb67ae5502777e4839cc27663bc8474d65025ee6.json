@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE staff_invitations i SET status = 'withdrawn', updated_at = $2\n             FROM staff_invitations old\n            WHERE i.id = old.id AND i.invited_by = $1\n              AND i.status IN ('pending', 'awaiting_approval')\n        RETURNING i.id AS \"id!\", old.status AS \"from!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "staff_invitations",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "from!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "staff_invitations",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "c69c71f7ef2983735c1e0986bb67ae5502777e4839cc27663bc8474d65025ee6"
+}

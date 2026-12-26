@@ -15,6 +15,7 @@ const refusals = {
   STILL_WAITING: 'waiting',
   TARGET_CHANGED: 'targetChanged',
   REQUEST_OPEN: 'open',
+  LAST_OWNER: 'lastOwner',
 } as const;
 
 function isRefusal(code: string): code is keyof typeof refusals {

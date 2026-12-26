@@ -22,6 +22,19 @@ pub enum Notice {
     /// An invitation to the staff goes out. The worker makes its link, in a staff
     /// transaction of whoever sent or approved it (D-192).
     Invitation { invitation: Uuid },
+    /// Someone changed this staff member's access. Read in a staff transaction of
+    /// whoever changed it.
+    AccessChanged { user: Uuid, change: AccessChange },
+}
+
+/// What was done to a staff member's access.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AccessChange {
+    Roles,
+    Suspended,
+    Restored,
+    SessionsEnded,
 }
 
 /// One job for each person, so that each message has its own key with the provider.
@@ -54,6 +67,7 @@ pub async fn owner_to_tell(
     sqlx::query_scalar!(
         r#"SELECT u.email FROM users u
                     WHERE u.id = $1 AND u.status = 'active'
+                      AND NOT EXISTS (SELECT 1 FROM staff_suspensions s WHERE s.user_id = u.id)
                       AND EXISTS (SELECT 1 FROM staff_role_holders() h
                                    WHERE h.user_id = u.id AND h.role = $2)
                       AND EXISTS (SELECT 1 FROM approval_requests r
@@ -64,4 +78,25 @@ pub async fn owner_to_tell(
     )
     .fetch_optional(tx.connection())
     .await
+}
+
+/// The address of the staff member whose access changed, and their roles now. None when
+/// they are no longer a staff account the sender can see.
+pub async fn member_to_tell(
+    tx: &mut StaffTx,
+    user: Uuid,
+) -> Result<Option<(String, Vec<String>)>, sqlx::Error> {
+    let row = sqlx::query!(
+        r#"SELECT u.email AS "email!",
+                  coalesce(array_agg(r.role ORDER BY r.role) FILTER (WHERE r.role IS NOT NULL),
+                           '{}') AS "roles!: Vec<String>"
+             FROM users u
+             LEFT JOIN staff_roles r ON r.user_id = u.id
+            WHERE u.id = $1 AND u.is_staff
+            GROUP BY u.id"#,
+        user,
+    )
+    .fetch_optional(tx.connection())
+    .await?;
+    Ok(row.map(|row| (row.email, row.roles)))
 }

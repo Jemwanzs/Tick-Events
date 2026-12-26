@@ -99,6 +99,20 @@ export function changeLines(record: PlatformRecord): { label: string; value: str
     const from = typeof value.from === 'number' ? `${amount(unit, value.from)} → ` : '';
     lines.push({ label: tc('console.audit.field.value'), value: from + amount(unit, value.to) });
   }
+  if (typeof changes.suspended?.to === 'boolean') {
+    const state = changes.suspended.to ? 'console.audit.suspended' : 'console.audit.restored';
+    lines.push({ label: tc('console.audit.field.access'), value: tc(state) });
+  }
+  const sessions = changes.sessions?.from;
+  if (typeof sessions === 'number') {
+    lines.push({
+      label: tc('console.audit.field.sessions'),
+      value: tc('console.audit.sessionsEnded', { count: sessions }),
+    });
+  }
+  if (changes.rightLost?.to === true) {
+    lines.push({ label: tc('console.audit.field.why'), value: tc('console.audit.rightLost') });
+  }
   if (changes.noSecondPerson?.to === true) {
     lines.push({ label: tc('console.audit.field.noSecondPerson'), value: tc('console.audit.yes') });
   }

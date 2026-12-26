@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.email FROM users u\n                    WHERE u.id = $1 AND u.status = 'active'\n                      AND NOT EXISTS (SELECT 1 FROM staff_suspensions s WHERE s.user_id = u.id)\n                      AND EXISTS (SELECT 1 FROM staff_role_holders() h\n                                   WHERE h.user_id = u.id AND h.role = $2)\n                      AND EXISTS (SELECT 1 FROM approval_requests r\n                                   WHERE r.id = $3 AND r.status = 'pending')",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "27a413bbfd7c931287548e208bb6f518445abba09424b72e037350c2400d2474"
+}

@@ -321,8 +321,8 @@ pub struct StaffTx {
 }
 
 impl StaffTx {
-    /// Reads the roles in the same transaction that uses them, so that a lost role ends
-    /// with the next request. Nobody else learns that there is anything here.
+    /// Reads the roles in the same transaction that uses them, so that a lost role or a
+    /// suspension ends access with the next request. Nobody else learns that there is anything here.
     pub async fn begin(pool: &PgPool, user: UserId) -> Result<Self, AccessError> {
         let mut tx = pool.begin().await?;
         set_context(&mut tx, Some(user), None).await?;
@@ -340,6 +340,7 @@ impl StaffTx {
             "SELECT r.role FROM staff_roles r
                JOIN users u ON u.id = r.user_id
               WHERE r.user_id = $1 AND u.status = 'active'
+                AND NOT EXISTS (SELECT 1 FROM staff_suspensions s WHERE s.user_id = r.user_id)
               ORDER BY r.role",
             user.0,
         )

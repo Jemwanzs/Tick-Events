@@ -4,10 +4,12 @@
 //! workspace never leads here and a mistake there never reaches the platform.
 //! [`Staff::open`] is the only way in. The first platform owner is appointed on the
 //! server ([`appoint_first_owner`]); everyone after that is invited (D-192), and becomes
-//! staff only by accepting.
+//! staff only by accepting. Their roles change, and they are suspended and restored, in
+//! [`change`] (D-193, D-194).
 
 mod appoint;
 mod approval;
+mod change;
 mod invitation;
 mod member;
 pub mod notice;
@@ -30,6 +32,7 @@ use uuid::Uuid;
 
 pub use appoint::{AppointError, appoint_first_owner};
 pub use approval::{Allowed, Kind, Listing, Request, Status, Step};
+pub use change::Outcome;
 pub use invitation::{
     Accepting, INVITED, Invitation, InvitationStatus, InvitationStep, Invited, NewInvitation,
     OpenInvitation, add_link,
@@ -90,6 +93,9 @@ pub enum StaffError {
     /// The account is staff already.
     #[error("This is a staff account already")]
     StaffAccount,
+    /// The last active platform owner keeps the role and is not suspended (D-193).
+    #[error("The last platform owner stays one")]
+    LastOwner,
     /// Try again after this long.
     #[error("Too many attempts")]
     TooMany(Duration),
