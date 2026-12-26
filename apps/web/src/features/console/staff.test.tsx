@@ -20,6 +20,7 @@ const grace: StaffMember = {
   email: 'grace@example.test',
   roles: ['platform_owner', 'security_administrator'],
   active: true,
+  suspended: false,
 };
 const former: StaffMember = {
   id: 'u2',
@@ -27,6 +28,7 @@ const former: StaffMember = {
   email: 'kofi@example.test',
   roles: [],
   active: true,
+  suspended: false,
 };
 const disabled: StaffMember = {
   id: 'u3',
@@ -34,6 +36,7 @@ const disabled: StaffMember = {
   email: 'lena@example.test',
   roles: ['platform_auditor'],
   active: false,
+  suspended: false,
 };
 
 describe('the staff register', () => {

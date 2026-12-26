@@ -149,6 +149,6 @@ fn role_name(role: Role) -> &'static str {
         Role::FinanceAdministrator => "Finance administrator",
         Role::SupportAdministrator => "Support administrator",
         Role::ComplianceAdministrator => "Compliance administrator",
-        Role::PlatformAuditor => "Platform auditor",
+        Role::PlatformAuditor => "Auditor",
     }
 }

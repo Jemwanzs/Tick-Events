@@ -24,6 +24,9 @@ export function rolesText({ roles }: Pick<StaffMember, 'roles'>): string {
 /** Whether the account can work now, in words a badge can carry. */
 export function MemberState({ member }: { member: StaffMember }): ReactNode {
   if (!member.active) return <StatusBadge tone="error">{tc('console.staff.disabled')}</StatusBadge>;
+  if (member.suspended) {
+    return <StatusBadge tone="warning">{tc('console.staff.suspended')}</StatusBadge>;
+  }
   if (member.roles.length === 0) {
     return <StatusBadge tone="neutral">{tc('console.staff.former')}</StatusBadge>;
   }

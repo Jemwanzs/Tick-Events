@@ -3,6 +3,25 @@ import { staffRoleName } from './console-page';
 import type { StatusTone } from '../../shared/ui/status-badge';
 import type { ApprovalRequest, PlatformSetting } from './queries';
 
+/** Staff roles, in the order the API lists them. */
+export const ROLES = [
+  'platform_owner',
+  'super_administrator',
+  'operations_administrator',
+  'security_administrator',
+  'finance_administrator',
+  'support_administrator',
+  'compliance_administrator',
+  'platform_auditor',
+] as const;
+
+/** Roles that can change staff, settings or security: giving or taking one waits for approval (D-193). */
+export const NEEDS_APPROVAL: readonly string[] = [
+  'platform_owner',
+  'super_administrator',
+  'security_administrator',
+];
+
 /** A number of minutes, hours or days. A newer API may count in another unit. */
 export function amount(unit: string, count: number): string {
   return knownText(`console.unit.${unit}`, { count }) ?? String(count);
@@ -59,6 +78,20 @@ export function requestText({ kind, change }: Pick<ApprovalRequest, 'kind' | 'ch
   const named = roleList(roles);
   if (kind === 'staff.invite' && typeof email === 'string' && named !== undefined) {
     return tc('console.approval.kind.staff.invite', { email, roles: named });
+  }
+  if (kind === 'staff.roles') {
+    const before = roleList(from);
+    const after = roleList(to);
+    if (before !== undefined && after !== undefined) {
+      const none = tc('console.staff.noRole');
+      return tc('console.approval.kind.staff.roles', {
+        from: before || none,
+        to: after || none,
+      });
+    }
+  }
+  if (kind === 'staff.restore' && named !== undefined) {
+    return tc('console.approval.kind.staff.restore', { roles: named });
   }
   return tc('console.approval.kind.other');
 }

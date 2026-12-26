@@ -100,7 +100,7 @@ async fn roles_change_at_once_or_after_a_second_person() {
     assert_eq!(mail.len(), 1, "{mail:#?}");
     assert!(mail[0].contains("Your Tick'Events staff roles changed"));
     assert!(mail[0].contains("Support administrator"), "{}", mail[0]);
-    assert!(mail[0].contains("Platform auditor"), "{}", mail[0]);
+    assert!(mail[0].contains("Auditor"), "{}", mail[0]);
 
     // What cannot be accepted.
     let same = roles(

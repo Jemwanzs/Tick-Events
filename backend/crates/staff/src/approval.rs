@@ -833,8 +833,8 @@ impl Staff {
                 action: "approval.cancelled",
                 target_kind: "approval",
                 target_id: id,
-                reason: Some(RIGHT_LOST),
-                changes: json!({}),
+                reason: None,
+                changes: json!({ "rightLost": { "from": false, "to": true } }),
             };
             self.record(&mut *connection, actor, event).await?;
         }

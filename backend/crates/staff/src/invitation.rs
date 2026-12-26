@@ -732,8 +732,11 @@ pub(crate) async fn withdraw_all_from(
             action: "staff.invitation_withdrawn",
             target_kind: TARGET,
             target_id: invitation.id,
-            reason: Some("right_lost"),
-            changes: json!({ "status": { "from": invitation.from, "to": "withdrawn" } }),
+            reason: None,
+            changes: json!({
+                "status": { "from": invitation.from, "to": "withdrawn" },
+                "rightLost": { "from": false, "to": true },
+            }),
         };
         staff.record(&mut *connection, actor, event).await?;
     }

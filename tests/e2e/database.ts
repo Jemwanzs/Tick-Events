@@ -55,6 +55,7 @@ export async function activateWorkspace(id: string): Promise<void> {
 export async function setStaffRoles(email: string, roles: readonly string[]): Promise<void> {
   await asAdmin(async (admin) => {
     await admin.query('BEGIN');
+    await pastTheOwnerRule(admin);
     const { rows } = await admin.query<{ id: string; is_staff: boolean }>(
       'SELECT id, is_staff FROM users WHERE email = $1',
       [email],
@@ -74,6 +75,7 @@ export async function setStaffRoles(email: string, roles: readonly string[]): Pr
         [user.id, { role: { from: null, to: roles[0] } }],
       );
     }
+    await admin.query('ALTER TABLE staff_roles ENABLE TRIGGER staff_keeps_an_owner');
     await admin.query('COMMIT');
   });
 }
@@ -120,6 +122,19 @@ export async function userId(email: string): Promise<string> {
  */
 export async function endAllStaffRoles(): Promise<void> {
   await asAdmin(async (admin) => {
+    await admin.query('BEGIN');
+    await pastTheOwnerRule(admin);
     await admin.query('DELETE FROM staff_roles');
+    await admin.query('ALTER TABLE staff_roles ENABLE TRIGGER staff_keeps_an_owner');
+    await admin.query('COMMIT');
   });
+}
+
+/**
+ * The database keeps an active platform owner (D-193). These helpers set roles past
+ * every rule, so they turn that check off for their own transaction only: the change is
+ * undone with it, and each turns it on again before it commits.
+ */
+async function pastTheOwnerRule(admin: pg.Client): Promise<void> {
+  await admin.query('ALTER TABLE staff_roles DISABLE TRIGGER staff_keeps_an_owner');
 }

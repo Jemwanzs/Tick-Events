@@ -6,18 +6,20 @@ import { ApiError } from '../../shared/api/client';
 import { tc } from '../../shared/i18n/console';
 import { NotFoundPage } from '../../shared/not-found-page';
 import { DescriptionList } from '../../shared/ui/description-list';
-import { TextLink } from '../../shared/ui/link';
+import { ButtonLink, TextLink } from '../../shared/ui/link';
 import { consoleBase } from './console-area';
+import { memberSteps } from './member-change-page';
 import { ConsolePage, NotAllowed } from './console-page';
 import { staffMemberHistoryQuery, staffMemberQuery } from './queries';
 import { RecordHistory } from './record-history';
 import { ConsoleUnread } from './refusal';
+import { MANAGE_PERMISSION } from './staff-invitations';
 import { MemberState, rolesText, STAFF_PERMISSION } from './staff-page';
 import { useConsole } from './use-console';
 
 /** One staff member: their roles, and what was done to their access. */
 export function MemberPage(): ReactNode {
-  const { may, person } = useConsole();
+  const { may, person, access } = useConsole();
   const { id = '' } = useParams();
   const allowed = may(STAFF_PERMISSION);
   const { data, error, refetch } = useQuery({
@@ -44,8 +46,23 @@ export function MemberPage(): ReactNode {
       </ConsolePage>
     );
   }
+  const owner = access.roles.includes('platform_owner');
+  const steps = may(MANAGE_PERMISSION) ? memberSteps(data, { person, owner }) : [];
+  const actions = steps.length > 0 && (
+    <div className="cluster">
+      {steps.map((step) => (
+        <ButtonLink
+          key={step}
+          to={`${consoleBase}/staff/${data.id}/${step}`}
+          variant={step === 'roles' ? 'primary' : 'secondary'}
+        >
+          {tc(`console.change.${step === 'end-sessions' ? 'endSessions' : step}.title`)}
+        </ButtonLink>
+      ))}
+    </div>
+  );
   return (
-    <ConsolePage title={data.name}>
+    <ConsolePage title={data.name} actions={actions}>
       <p>
         <TextLink to={`${consoleBase}/staff`}>{tc('console.staff.back')}</TextLink>
       </p>
