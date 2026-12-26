@@ -169,7 +169,13 @@ Newest session first. Replace details that are out of date; keep a short history
 - `LOCK TABLE` is denied to the API login; serialise on an address with `pg_advisory_xact_lock(hashtextextended(...))` instead.
 - The tenant isolation review signed off at P03 (TENANT_ISOLATION_REVIEW) predates the P04 staff tables. The outside review (GAP-033) must cover migrations 0012 to 0014 as well.
 
-**Next step:** the owner confirms D-195 and merges the invitations pull request (migration 0014 runs in production). Then P04-M2 part 2b-2: role changes and restoring access as approval kinds (`staff.roles`, `staff.restore`), suspension, ending sessions, last-owner protection, and withdrawing the open invitations of anyone who loses `platform.staff.manage`. Then P04-X2 passkeys. Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- The owner confirmed D-195 and merged #52 (D-042). P04-M2 part 2b-2 on `feat/p04-m2-staff-changes`: migration 0015 (`staff_suspensions`; `acting_as_staff()` now also needs no suspension; policies for staff to change other staff members' roles, suspensions and sessions; the trigger `staff_keeps_an_owner`), `change.rs` in the `staff` crate, approval kinds `staff.roles` and `staff.restore`, four routes under `/api/v1/staff/members/{id}/`, a `staff.email` notice to the member, and console pages for each change (`member-change-page.tsx`). Details in D-196, for the owner to confirm.
+- Policies cannot ask `acting_as_staff()` about the table it reads (infinite recursion), so `staff_roles` and `staff_suspensions` are read by other staff through `staff_role_holders()`, which runs as the table owner. The owner login therefore needs `owner_read` on `staff_suspensions`.
+- The isolation guard now finds a policy on a person's tables that names the person but reaches others (`<> current_user_id()` or `staff_role_holders()`), unless listed word for word. Before, any mention of `current_user_id()` passed.
+- The last-owner trigger also binds test helpers that change roles as the database admin. The Rust tests give a second owner first; the browser helpers `setStaffRoles` and `endAllStaffRoles` turn that one trigger off inside their own transaction.
+- Tests: 5 new backend integration tests (146 in all pass), 9 console unit tests (293 in all pass), and the browser test "an owner changes a colleague's roles, suspends and restores them" at 320 and 1280px in light and dark (Chromium). After many files change, the first full unit run on this computer times out 3 or 4 first page loads; the next runs pass.
+
+**Next step:** the owner confirms D-196 and merges part 2b-2 (migration 0015 runs in production). Then, with approval, P04-X2 passkeys (`webauthn-rs`, MPL-2.0 added for that crate only in `backend/deny.toml`). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

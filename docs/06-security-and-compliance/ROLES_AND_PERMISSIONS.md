@@ -112,7 +112,7 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.approvals.review` | ✓ | ✓ | | ✓ | ✓ | | ✓ | | Built (M2) |
 | `platform.settings.manage` | ✓ | ✓ | | | | | | | Built (M2) |
 | `platform.staff.read` | ✓ | ✓ | | ✓ | | | | ✓ | Built (M2) |
-| `platform.staff.manage` (owner, super administrator and security administrator roles: second person, D-193) | ✓ | ✓ | | | | | | | Built (M2: invitations) |
+| `platform.staff.manage` (owner, super administrator and security administrator roles: second person, D-193) | ✓ | ✓ | | | | | | | Built (M2: invitations, role changes, suspension, ending sessions) |
 | `platform.tenants.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | M3 |
 | `platform.tenants.create` | ✓ | ✓ | | | | | | | M3 |
 | `platform.tenants.restrict` | ✓ | ✓ | | ✓ | | | | | M3 |

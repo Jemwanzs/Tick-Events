@@ -125,6 +125,10 @@ Any endpoint of a workspace, and creating one, can answer 403 `SECOND_STEP_REQUI
 | `GET /api/v1/staff/settings`, `PUT …/settings/{key}`, `GET …/settings/{key}/history` | Platform settings; a change that loosens a rule becomes a request | `platform.settings.manage` |
 | `GET /api/v1/staff/approvals`, `GET …/approvals/{id}` and `POST …/{id}/approve`, `/reject`, `/return`, `/cancel`, `/resubmit`, `/carry-out` | Requests that a second person approves (ADR 0008) | Any staff role; deciding needs `platform.approvals.review` and the right of the request |
 | `GET /api/v1/staff/members`, `GET …/members/{id}`, `GET …/members/{id}/history` | The staff register | `platform.staff.read` |
+| `POST /api/v1/staff/members/{id}/roles` | Gives another member exactly these roles, with a reason. 200 with `outcome` `done`, or `requested` and a `requestId` when a role of D-193 changes. 409 `LAST_OWNER`, `REQUEST_OPEN` | `platform.staff.manage`, confirmed identity |
+| `POST /api/v1/staff/members/{id}/suspend` | Suspends another member at once and ends their sessions, with a reason. 204; 409 `STALE_VERSION` if suspended already, `LAST_OWNER` | `platform.staff.manage`, confirmed identity |
+| `POST /api/v1/staff/members/{id}/restore` | Ends a suspension, with a reason. 200 with `outcome` `done`, or `requested` for someone with a role of D-193 | `platform.staff.manage`, confirmed identity |
+| `POST /api/v1/staff/members/{id}/end-sessions` | Signs another member out everywhere, with a reason. 204 | `platform.staff.manage`, confirmed identity |
 | `GET /api/v1/staff/invitations` | Invitations to the staff, newest first. `before` | `platform.staff.read` |
 | `POST /api/v1/staff/invitations` | Invites an address with roles and a reason. 201 with `outcome` `sent`, or `requested` and a `requestId` for a role that needs a second person | `platform.staff.manage`, confirmed identity |
 | `POST /api/v1/staff/invitations/{id}/resend`, `/withdraw` | Sends a waiting invitation again with a new link; withdraws it. 409 `STALE_VERSION` once it is no longer waiting | `platform.staff.manage` |
