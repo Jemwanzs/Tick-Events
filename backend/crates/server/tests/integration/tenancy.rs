@@ -254,15 +254,15 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                  OR (coalesce(qual, '') || coalesce(with_check, '')) LIKE '%staff_role_holders()%')
             AND (tablename, cmd, regexp_replace(coalesce(qual, ''), '[[:space:]]+', ' ', 'g'),
                  regexp_replace(coalesce(with_check, ''), '[[:space:]]+', ' ', 'g')) NOT IN (
-                ('staff_roles', 'SELECT', '(EXISTS ( SELECT 1 FROM staff_role_holders() h(user_id, role) WHERE (h.user_id = current_user_id())))', ''),
-                ('staff_roles', 'INSERT', '', '(acting_as_staff() AND (user_id <> current_user_id()))'),
-                ('staff_roles', 'DELETE', '(acting_as_staff() AND (user_id <> current_user_id()))', ''),
-                ('staff_suspensions', 'SELECT', '(EXISTS ( SELECT 1 FROM staff_role_holders() h(user_id, role) WHERE (h.user_id = current_user_id())))', ''),
+                ('staff_roles', 'SELECT', '(in_staff_transaction() AND (EXISTS ( SELECT 1 FROM staff_role_holders() h(user_id, role) WHERE (h.user_id = current_user_id()))))', ''),
+                ('staff_roles', 'INSERT', '', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()))'),
+                ('staff_roles', 'DELETE', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()))', ''),
+                ('staff_suspensions', 'SELECT', '(in_staff_transaction() AND (EXISTS ( SELECT 1 FROM staff_role_holders() h(user_id, role) WHERE (h.user_id = current_user_id()))))', ''),
                 ('staff_suspensions', 'INSERT', '',
-                 '(acting_as_staff() AND (suspended_by = current_user_id()) AND (user_id <> current_user_id()))'),
-                ('staff_suspensions', 'DELETE', '(acting_as_staff() AND (user_id <> current_user_id()))', ''),
-                ('sessions', 'SELECT', '(acting_as_staff() AND (user_id <> current_user_id()) AND (EXISTS ( SELECT 1 FROM users u WHERE ((u.id = sessions.user_id) AND u.is_staff))))', ''),
-                ('sessions', 'DELETE', '(acting_as_staff() AND (user_id <> current_user_id()) AND (EXISTS ( SELECT 1 FROM users u WHERE ((u.id = sessions.user_id) AND u.is_staff))))', ''))
+                 '(in_staff_transaction() AND acting_as_staff() AND (suspended_by = current_user_id()) AND (user_id <> current_user_id()))'),
+                ('staff_suspensions', 'DELETE', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()))', ''),
+                ('sessions', 'SELECT', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()) AND (EXISTS ( SELECT 1 FROM users u WHERE ((u.id = sessions.user_id) AND u.is_staff))))', ''),
+                ('sessions', 'DELETE', '(in_staff_transaction() AND acting_as_staff() AND (user_id <> current_user_id()) AND (EXISTS ( SELECT 1 FROM users u WHERE ((u.id = sessions.user_id) AND u.is_staff))))', ''))
          UNION ALL
          -- A key between two tenant-owned tables must pair their tenant columns.
          SELECT o.relname || ': foreign key ' || f.conname || ' leaves out the tenant'
