@@ -176,7 +176,15 @@ Newest session first. Replace details that are out of date; keep a short history
 - The last-owner trigger also binds test helpers that change roles as the database admin. The Rust tests give a second owner first; the browser helpers `setStaffRoles` and `endAllStaffRoles` turn that one trigger off inside their own transaction.
 - Tests: 5 new backend integration tests (146 in all pass), 9 console unit tests (293 in all pass), and the browser test "an owner changes a colleague's roles, suspends and restores them" at 320 and 1280px in light and dark (Chromium). After many files change, the first full unit run on this computer times out 3 or 4 first page loads; the next runs pass.
 
-**Next step:** the owner confirms D-196 and merges part 2b-2 (migration 0015 runs in production). Then, with approval, P04-X2 passkeys (`webauthn-rs`, MPL-2.0 added for that crate only in `backend/deny.toml`). Manual checks with a screen reader, real Safari and phones are still not done (GAP-032).
+- The owner confirmed D-196 and merged #53 (D-043). P04-X2 on `feat/p04-x2-passkeys`: `webauthn-rs` 0.6 (MPL-2.0 allowed for its five crates only in `deny.toml`), migration 0016 (`passkeys`, `passkey_challenges`), `passkey.rs` in the `accounts` crate, nine routes, the Passkeys page under Security, a passkey button on sign-in and on the identity question. Details in D-197, for the owner to confirm.
+- Browsers refuse passkeys on an IP address, so local development and the browser tests now use `localhost` (`WEB_ORIGIN`, Playwright's `baseURL`, `scripts/e2e.mjs`). A local `.env` that still says `127.0.0.1` must change to `http://localhost:5173` before passkeys work there.
+- `webauthn-rs` asks for discouraged resident keys; the options are edited to require them, and the forced conditional mediation is removed, so the button opens the browser's own chooser.
+- utoipa makes the operationId from the handler's name: two handlers called `list` in different files gave duplicate TypeScript names. Name handlers after what they do.
+- Python on Windows writes CRLF unless the file is opened with `newline=''`; a migration written that way changes its checksum.
+- Tests: 5 new backend integration tests with a software authenticator (151 in all pass), 11 unit tests, and the browser test "a passkey signs in on its own" with Chromium's virtual authenticator at 320 and 1280px in light and dark (it is skipped in Firefox and WebKit, which have no virtual authenticator). The full Chromium browser suite passed, 256 tests. The full unit run on this computer failed 6 to 16 first page loads in three runs (each test stopped on "Loading…", and every failing file passes alone), while other programs were busy; CI decides.
+- No real phone or computer has signed in with a passkey yet: that is a manual check in production (GAP-032).
+
+**Next step:** the owner confirms D-197 and merges P04-X2 (migration 0016 runs in production). Then, with approval, P04-M3. Manual checks with a screen reader, real Safari and phones, and now passkeys on real devices, are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

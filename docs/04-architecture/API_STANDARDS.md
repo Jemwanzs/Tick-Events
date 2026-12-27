@@ -82,6 +82,10 @@ Browser clients use a secure, HTTP-only session cookie plus cross-site request f
 | `GET /api/v1/account/activity?before=` | One's recent account events, 50 at a time |
 | `GET`, `POST`, `DELETE /api/v1/account/second-step`; `POST …/second-step/confirm` | Shows, prepares, turns off and turns on two-step sign-in |
 | `POST /api/v1/account/recovery-codes` | Replaces the recovery codes |
+| `POST /api/v1/passkey-sign-ins`, `/passkey-sign-ins/confirm` | Starts a passkey sign-in (options and a ceremony value) and finishes it. A refused key is 401 `PASSKEY_REFUSED` |
+| `GET`, `POST /api/v1/account/passkeys`; `POST …/passkeys/confirm` | Lists one's passkeys, starts adding one, and saves it (201). Adding needs a confirmed identity |
+| `PUT`, `DELETE /api/v1/account/passkeys/{id}` | Renames or removes one. Removing needs a confirmed identity |
+| `POST /api/v1/sessions/current/passkey`, `…/passkey/confirm` | Confirms identity with a passkey for 15 minutes |
 
 Workspaces (P03-M5). The last column is checked on every request; everyone outside the workspace gets 404.
 
