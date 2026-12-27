@@ -33,9 +33,9 @@ pub const STATES: [&str; 7] = [
     "closed",
 ];
 
-/// Full addresses one staff member may see. Enough for a day's support, too few to
-/// copy the register.
-const REVEAL: Quota = Quota {
+/// Full addresses one staff member may see, of owners and of people together. Enough
+/// for a day's support, too few to copy the register.
+pub(crate) const REVEAL: Quota = Quota {
     scope: "tenant.reveal",
     limit: 100,
     per: Duration::DAY,

@@ -256,5 +256,8 @@
   "account.passkeys.unsupportedHint": "Use an up-to-date browser on a phone or computer with a screen lock.",
   "account.activity.passkey.added": "Passkey added",
   "account.activity.passkey.removed": "Passkey removed",
-  "account.activity.passkey.refused": "Passkey refused"
+  "account.activity.passkey.refused": "Passkey refused",
+  "account.activity.account.restricted": "Account restricted by Tick'Events",
+  "account.activity.account.restored": "Account restored by Tick'Events",
+  "account.activity.session.ended_by_staff": "Signed out everywhere by Tick'Events"
 }

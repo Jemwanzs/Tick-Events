@@ -7,6 +7,7 @@ mod health;
 mod middleware;
 mod passkeys;
 mod people;
+mod platform_people;
 pub mod request_id;
 mod staff;
 mod status;
@@ -157,6 +158,13 @@ pub struct AppState {
         tenants::restore_tenant,
         tenants::create_tenant,
         tenants::invite_tenant_owner,
+        platform_people::people,
+        platform_people::person,
+        platform_people::person_history,
+        platform_people::reveal_person_email,
+        platform_people::restrict_person,
+        platform_people::restore_person,
+        platform_people::end_person_sessions,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -409,6 +417,28 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/tenants/{id}/owner-invitation",
             post(tenants::invite_tenant_owner),
+        )
+        .route("/api/v1/staff/people", get(platform_people::people))
+        .route("/api/v1/staff/people/{id}", get(platform_people::person))
+        .route(
+            "/api/v1/staff/people/{id}/history",
+            get(platform_people::person_history),
+        )
+        .route(
+            "/api/v1/staff/people/{id}/email",
+            post(platform_people::reveal_person_email),
+        )
+        .route(
+            "/api/v1/staff/people/{id}/restrict",
+            post(platform_people::restrict_person),
+        )
+        .route(
+            "/api/v1/staff/people/{id}/restore",
+            post(platform_people::restore_person),
+        )
+        .route(
+            "/api/v1/staff/people/{id}/sign-out",
+            post(platform_people::end_person_sessions),
         )
         .route(
             "/api/v1/staff/invitations",

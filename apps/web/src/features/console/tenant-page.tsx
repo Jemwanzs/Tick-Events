@@ -1,11 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
-import * as v from 'valibot';
 
 import { ApiError, apiAsk } from '../../shared/api/client';
-import { TextField } from '../../shared/forms/fields';
-import { Form, useSchemaForm } from '../../shared/forms/form';
 import { tc } from '../../shared/i18n/console';
 import { NotFoundPage } from '../../shared/not-found-page';
 import { Button } from '../../shared/ui/button';
@@ -14,7 +11,6 @@ import { Dialog } from '../../shared/ui/dialog';
 import { ButtonLink, TextLink } from '../../shared/ui/link';
 import { InlineAlert } from '../../shared/ui/status';
 import { Tabs } from '../../shared/ui/tabs';
-import { useAttempt } from '../account/problem';
 import { Moment } from '../account/security/moment';
 import { consoleBase } from './console-area';
 import { ConsolePage, NotAllowed } from './console-page';
@@ -26,17 +22,13 @@ import {
   type TenantProfile,
 } from './queries';
 import { RecordHistory } from './record-history';
-import { ConsoleRefusal, ConsoleUnread } from './refusal';
+import { ConsoleUnread } from './refusal';
+import { REVEAL_PERMISSION, RevealForm } from './reveal-form';
 import { tenantSteps } from './tenant-change-page';
 import { mayInviteOwner } from './tenant-create-page';
 import { TENANTS_PERMISSION, TenantState } from './tenants-page';
 import { useConsole } from './use-console';
 import { suspensionName } from './words';
-
-const REVEAL_PERMISSION = 'platform.users.reveal';
-
-/** The API's own limit for a reason. */
-const LONGEST_REASON = 1000;
 
 /** Organizer 360: one workspace, in the tabs that have a source so far (D-198). */
 export function TenantPage(): ReactNode {
@@ -234,7 +226,8 @@ function PeopleAndAccess({ profile }: { profile: TenantProfile }): ReactNode {
  * reason that is recorded; it is kept only while the page is open.
  */
 function OwnerItem({ tenant, owner }: { tenant: string; owner: TenantOwner }): ReactNode {
-  const { may } = useConsole();
+  const { may, person } = useConsole();
+  const client = useQueryClient();
   const [revealed, setRevealed] = useState<string>();
   const [isAsking, setAsking] = useState(false);
   return (
@@ -265,8 +258,21 @@ function OwnerItem({ tenant, owner }: { tenant: string; owner: TenantOwner }): R
       >
         {(close) => (
           <RevealForm
-            tenant={tenant}
-            owner={owner.id}
+            lead={tc('console.tenant.revealLead')}
+            hint={tc('console.tenant.reasonHint')}
+            reveal={async (reason) => {
+              const { email } = await apiAsk(
+                'post',
+                ['/api/v1/staff/tenants/{id}/owner-email', tenant],
+                (body) => typeof body.email === 'string',
+                { owner: owner.id, reason },
+              );
+              // The activity tab now has a record of it.
+              void client.invalidateQueries({
+                queryKey: [...consoleKey(person), 'tenants', tenant],
+              });
+              return email;
+            }}
             onRevealed={(email) => {
               setRevealed(email);
               close();
@@ -275,65 +281,5 @@ function OwnerItem({ tenant, owner }: { tenant: string; owner: TenantOwner }): R
         )}
       </Dialog>
     </li>
-  );
-}
-
-const reasonSchema = v.object({
-  reason: v.pipe(
-    v.string(),
-    v.trim(),
-    v.minLength(1, tc('console.tenant.problems.reason')),
-    v.maxLength(LONGEST_REASON, tc('console.tenant.problems.tooLong')),
-  ),
-});
-
-function RevealForm({
-  tenant,
-  owner,
-  onRevealed,
-}: {
-  tenant: string;
-  owner: string;
-  onRevealed: (email: string) => void;
-}): ReactNode {
-  const { person } = useConsole();
-  const client = useQueryClient();
-  const { error, attempt } = useAttempt();
-  const form = useSchemaForm(reasonSchema, { reason: '' });
-  return (
-    <Form
-      form={form}
-      onValid={({ reason }) =>
-        attempt(async () => {
-          const { email } = await apiAsk(
-            'post',
-            ['/api/v1/staff/tenants/{id}/owner-email', tenant],
-            (body) => typeof body.email === 'string',
-            { owner, reason },
-          );
-          // The activity tab now has a record of it.
-          void client.invalidateQueries({ queryKey: [...consoleKey(person), 'tenants', tenant] });
-          onRevealed(email);
-        })
-      }
-    >
-      <p>{tc('console.tenant.revealLead')}</p>
-      <TextField
-        name="reason"
-        label={tc('console.tenant.reason')}
-        description={tc('console.tenant.reasonHint')}
-        autoComplete="off"
-      />
-      {error !== undefined && <ConsoleRefusal error={error} />}
-      <div>
-        <Button
-          type="submit"
-          isPending={form.formState.isSubmitting}
-          pendingLabel={tc('console.tenant.revealing')}
-        >
-          {tc('console.tenant.revealSubmit')}
-        </Button>
-      </div>
-    </Form>
   );
 }

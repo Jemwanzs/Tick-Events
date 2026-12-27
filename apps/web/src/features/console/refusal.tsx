@@ -16,6 +16,7 @@ const refusals = {
   TARGET_CHANGED: 'targetChanged',
   REQUEST_OPEN: 'open',
   LAST_OWNER: 'lastOwner',
+  STAFF_ACCOUNT: 'staffAccount',
 } as const;
 
 function isRefusal(code: string): code is keyof typeof refusals {

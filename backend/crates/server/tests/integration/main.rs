@@ -16,6 +16,7 @@ mod limits;
 mod members;
 mod passkeys;
 mod people;
+mod people_register;
 mod second_step;
 mod staff;
 mod staff_changes;

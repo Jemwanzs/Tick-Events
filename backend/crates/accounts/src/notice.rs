@@ -51,6 +51,13 @@ pub enum Notice {
     BecameStaff,
     /// The account accepted an invitation to the staff (D-192).
     JoinedStaff,
+    /// Tick'Events restricted the account, which cannot sign in now. Queued by the
+    /// database function that restricts it (migration 0020, D-292).
+    AccountRestricted,
+    /// Tick'Events restored it.
+    AccountRestored,
+    /// Tick'Events ended every session of the account.
+    SignedOutByStaff,
 }
 
 /// Saves the notice with the caller's change, for the person it acts for.
