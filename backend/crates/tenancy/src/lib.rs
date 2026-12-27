@@ -98,6 +98,12 @@ impl LookupTx {
         &mut self.0
     }
 
+    /// Keeps what was changed: only rows that the named value opens, such as a
+    /// passkey ceremony created or used up under its own hash.
+    pub async fn commit(self) -> Result<(), sqlx::Error> {
+        self.0.commit().await
+    }
+
     /// Goes on as the person the row belongs to, in the same transaction.
     pub async fn into_user(mut self, user: UserId) -> Result<UserTx, sqlx::Error> {
         set_context(&mut self.0, Some(user), None).await?;

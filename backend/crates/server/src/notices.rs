@@ -175,6 +175,18 @@ impl Notices {
                      one.",
                 )
                 .text(NOT_YOU),
+            Notice::PasskeyAdded => Letter::new("A passkey was added to your account")
+                .text(
+                    "A passkey was just added to your Tick'Events account. It signs in on its \
+                     own, unlocked by the device's PIN, fingerprint or face.",
+                )
+                .text(NOT_YOU),
+            Notice::PasskeyRemoved => Letter::new("A passkey was removed from your account")
+                .text(
+                    "A passkey was just removed from your Tick'Events account. It no longer \
+                     signs in.",
+                )
+                .text(NOT_YOU),
             Notice::CodesGuessed => Letter::new("Several wrong codes were entered")
                 .text(
                     "Someone entered several wrong codes for the second step of your \
@@ -303,6 +315,8 @@ fn purpose(notice: Notice) -> Option<Purpose> {
         | Notice::SecondStepOff
         | Notice::RecoveryCodesReplaced
         | Notice::RecoveryCodeUsed
+        | Notice::PasskeyAdded
+        | Notice::PasskeyRemoved
         | Notice::CodesGuessed
         | Notice::NewDevice { .. }
         | Notice::AddressChanged { .. }

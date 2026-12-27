@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 23] = [
+const NOT_TENANT_OWNED: [(&str, &str); 25] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -37,6 +37,11 @@ const NOT_TENANT_OWNED: [(&str, &str); 23] = [
         "platform_events",
         "what was done to the platform; only staff read it",
     ),
+    (
+        "passkey_challenges",
+        "passkey ceremonies under way, each seen only through its own hash; policies use the person",
+    ),
+    ("passkeys", "a person's own passkeys, public halves only"),
     (
         "platform_settings",
         "rules for the whole platform; nothing personal or secret",
@@ -75,11 +80,13 @@ const NOT_TENANT_OWNED: [(&str, &str); 23] = [
 const WITHOUT_POLICIES: [&str; 3] = ["_sqlx_migrations", "rate_limits", "system_info"];
 
 /// Those whose policies check the person instead of the tenant.
-const PERSON_OWNED: [&str; 11] = [
+const PERSON_OWNED: [&str; 13] = [
     "account_events",
     "devices",
     "email_changes",
     "email_tokens",
+    "passkey_challenges",
+    "passkeys",
     "recovery_codes",
     "sessions",
     "staff_roles",
@@ -238,9 +245,13 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
             AND NOT (cmd = 'SELECT' AND (tablename, qual) IN (
                 ('users', '(lower(email) = lower(current_email()))'),
                 ('sessions', '(secret_hash = current_secret())'),
-                ('email_tokens', '(secret_hash = current_secret())')))
-            AND NOT (tablename IN ('sessions', 'email_tokens', 'devices', 'email_changes') AND cmd IN ('SELECT', 'DELETE')
-                     AND qual = 'is_worker()')
+                ('email_tokens', '(secret_hash = current_secret())'),
+                ('passkey_challenges', '(secret_hash = current_secret())')))
+            -- A passkey ceremony is used up by whoever holds its value (D-197).
+            AND NOT (tablename = 'passkey_challenges' AND cmd = 'DELETE'
+                     AND qual = '(secret_hash = current_secret())')
+            AND NOT (tablename IN ('sessions', 'email_tokens', 'devices', 'email_changes', 'passkey_challenges')
+                     AND cmd IN ('SELECT', 'DELETE') AND qual = 'is_worker()')
             AND (coalesce(qual, with_check) NOT LIKE '%current_user_id()%'
                  OR coalesce(with_check, qual) NOT LIKE '%current_user_id()%')
          UNION ALL

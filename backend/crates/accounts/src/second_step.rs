@@ -1,7 +1,7 @@
 //! Two-step sign-in, and confirming who someone is inside a session.
 //!
-//! A session cannot start, and an identity cannot be confirmed, without a
-//! [`Passed`]. Only [`Accounts::pass_second_step`] makes one, so no way in can
+//! A session cannot start without a [`Passed`]. Only [`Accounts::pass_second_step`]
+//! makes one, and [`Passed::by_passkey`] for a verified passkey, so no way in can
 //! forget the second step.
 
 use secrecy::SecretString;
@@ -21,6 +21,15 @@ const RECOVERY_CODES: usize = 10;
 
 /// The second step was passed, or the account has none.
 pub(crate) struct Passed(());
+
+impl Passed {
+    /// A passkey that its device unlocked with a PIN, fingerprint or face counts as
+    /// both steps (D-289). Only for an answer the passkey library accepted with the
+    /// person verified.
+    pub(crate) fn by_passkey() -> Self {
+        Self(())
+    }
+}
 
 /// Whether a person uses two-step sign-in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

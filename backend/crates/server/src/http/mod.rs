@@ -5,6 +5,7 @@ mod caller;
 mod governance;
 mod health;
 mod middleware;
+mod passkeys;
 mod people;
 pub mod request_id;
 mod staff;
@@ -82,6 +83,15 @@ pub struct AppState {
         accounts::enable_second_step,
         accounts::disable_second_step,
         accounts::renew_recovery_codes,
+        passkeys::begin_sign_in,
+        passkeys::finish_sign_in,
+        passkeys::list,
+        passkeys::begin_add,
+        passkeys::finish_add,
+        passkeys::rename,
+        passkeys::remove,
+        passkeys::begin_confirm,
+        passkeys::finish_confirm,
         workspaces::create,
         workspaces::list,
         workspaces::open,
@@ -181,6 +191,31 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/sessions/current/confirm",
             post(accounts::confirm_identity),
+        )
+        .route(
+            "/api/v1/sessions/current/passkey",
+            post(passkeys::begin_confirm),
+        )
+        .route(
+            "/api/v1/sessions/current/passkey/confirm",
+            post(passkeys::finish_confirm),
+        )
+        .route("/api/v1/passkey-sign-ins", post(passkeys::begin_sign_in))
+        .route(
+            "/api/v1/passkey-sign-ins/confirm",
+            post(passkeys::finish_sign_in),
+        )
+        .route(
+            "/api/v1/account/passkeys",
+            get(passkeys::list).post(passkeys::begin_add),
+        )
+        .route(
+            "/api/v1/account/passkeys/confirm",
+            post(passkeys::finish_add),
+        )
+        .route(
+            "/api/v1/account/passkeys/{id}",
+            put(passkeys::rename).delete(passkeys::remove),
         )
         .route(
             "/api/v1/account",

@@ -376,7 +376,8 @@ impl Accounts {
     }
 }
 
-/// Removes expired sessions, links and devices, and old changes of address. Returns how many. For the worker.
+/// Removes expired sessions, links, devices and passkey ceremonies, and old changes of
+/// address. Returns how many. For the worker.
 pub async fn purge_expired(pool: &PgPool, now: OffsetDateTime) -> Result<u64, sqlx::Error> {
     let mut tx: Transaction<'static, Postgres> = pool.begin().await?;
     sqlx::query!("SELECT set_config('app.worker', 'on', true) AS worker")
@@ -404,8 +405,11 @@ pub async fn purge_expired(pool: &PgPool, now: OffsetDateTime) -> Result<u64, sq
     )
     .execute(&mut *tx)
     .await?;
+    let ceremonies = sqlx::query!("DELETE FROM passkey_challenges WHERE expires_at <= $1", now)
+        .execute(&mut *tx)
+        .await?;
     tx.commit().await?;
-    Ok([sessions, links, devices, changes]
+    Ok([sessions, links, devices, changes, ceremonies]
         .iter()
         .map(|removed| removed.rows_affected())
         .sum())

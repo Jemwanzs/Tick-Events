@@ -21,6 +21,16 @@ allow = [
 ]
 unused-allowed-license = "allow"
 
+# MPL-2.0 is accepted for passkeys only (D-041): webauthn-rs and the crates of the
+# same project that it is made of, by the same maintainers. Nothing else may use it.
+exceptions = [
+  { crate = "webauthn-rs", allow = ["MPL-2.0"] },
+  { crate = "webauthn-rs-core", allow = ["MPL-2.0"] },
+  { crate = "webauthn-rs-proto", allow = ["MPL-2.0"] },
+  { crate = "webauthn-attestation-ca", allow = ["MPL-2.0"] },
+  { crate = "crypto-glue", allow = ["MPL-2.0"] },
+]
+
 [licenses.private]
 ignore = true
 
