@@ -13,6 +13,7 @@ mod change;
 mod invitation;
 mod member;
 pub mod notice;
+mod person;
 mod role;
 mod setting;
 mod tenant;
@@ -39,6 +40,9 @@ pub use invitation::{
     OpenInvitation, add_link,
 };
 pub use member::Member;
+pub use person::{
+    PERSON_STATES, PersonMembership, PersonPage, PersonProfile, PersonQuery, PersonRow, PersonSort,
+};
 pub use role::{Permission, Role};
 pub use setting::{Changed, Setting, SettingState, Unit};
 pub use tenant::{

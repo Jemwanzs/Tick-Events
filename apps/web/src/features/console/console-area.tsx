@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   ScrollText,
   Settings,
+  UserCog,
   Users,
 } from '../../shared/ui/icons';
 import { SignedIn } from '../account/account-area';
@@ -55,6 +56,13 @@ function menu(): NavGroup[] {
           label: tc('console.menu.tenants'),
           icon: Building2,
           permission: 'platform.tenants.read',
+        },
+        {
+          id: 'X05.people',
+          to: `${consoleBase}/people`,
+          label: tc('console.menu.people'),
+          icon: UserCog,
+          permission: 'platform.users.read',
         },
       ],
     },

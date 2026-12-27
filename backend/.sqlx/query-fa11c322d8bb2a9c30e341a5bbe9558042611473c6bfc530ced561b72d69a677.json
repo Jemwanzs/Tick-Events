@@ -1,0 +1,99 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id AS \"id!\", u.name AS \"name!\", u.email AS \"email!\",\n                      u.verified AS \"verified!\", u.status AS \"status!\", u.staff AS \"staff!\",\n                      u.second_step AS \"second_step!\", u.memberships AS \"memberships!\",\n                      u.created_at AS \"created_at!\", u.last_active_at,\n                      count(*) OVER () AS \"total!\"\n                 FROM console_users($1) u\n                WHERE ($2::text IS NULL OR u.status = $2)\n                  AND ($3::boolean IS NULL OR u.staff = $3)\n                  AND ($4::text IS NULL OR strpos(lower(u.name), lower($4)) > 0)\n                ORDER BY CASE WHEN $5 = 'name' THEN lower(u.name) END,\n                         CASE WHEN $5 = 'registered' THEN u.created_at END DESC,\n                         CASE WHEN $5 = 'last_active' THEN u.last_active_at END DESC NULLS LAST,\n                         u.id\n                LIMIT $6 OFFSET $7",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "email!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "verified!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "staff!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "second_step!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "memberships!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "last_active_at",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Bool",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "fa11c322d8bb2a9c30e341a5bbe9558042611473c6bfc530ced561b72d69a677"
+}

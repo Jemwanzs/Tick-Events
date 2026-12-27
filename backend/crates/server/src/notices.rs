@@ -252,6 +252,25 @@ impl Notices {
                     "If you did not accept an invitation, someone else can use your account. \
                      Contact Tick'Events at once.",
                 ),
+            Notice::AccountRestricted => Letter::new("Your Tick'Events account is restricted")
+                .text(
+                    "Tick'Events has restricted this account. It was signed out everywhere and \
+                     cannot sign in for now. The workspaces it belongs to are not changed.",
+                )
+                .text("If you think this is a mistake, reply to Tick'Events support."),
+            Notice::AccountRestored => Letter::new("Your Tick'Events account works again").text(
+                "Tick'Events has lifted the restriction on this account. You can sign in \
+                     again, and your workspaces are as they were.",
+            ),
+            Notice::SignedOutByStaff => Letter::new("Your Tick'Events account was signed out")
+                .text(
+                    "Tick'Events signed this account out on every device. Sign in again to go \
+                     on; nothing else changed.",
+                )
+                .text(
+                    "If you did not ask for this, change your password and check your \
+                     two-step sign-in.",
+                ),
         }
     }
 }
@@ -263,13 +282,20 @@ async fn recipient(
     user: UserId,
 ) -> Result<Option<String>, Failure> {
     let person = sqlx::query!(
-        r#"SELECT email, email_verified_at IS NOT NULL AS "verified!"
-             FROM users WHERE id = $1 AND status = 'active'"#,
+        r#"SELECT email, email_verified_at IS NOT NULL AS "verified!", status = 'active' AS "active!"
+             FROM users WHERE id = $1"#,
         user.0
     )
     .fetch_optional(tx.connection())
     .await?
     .ok_or(Failure::Permanent("no_recipient"))?;
+    // A restricted account hears only that it is restricted, and only while it is.
+    match (notice, person.active) {
+        (Notice::AccountRestricted, false) => return Ok(Some(person.email)),
+        (Notice::AccountRestricted, true) => return Ok(None),
+        (_, false) => return Err(Failure::Permanent("no_recipient")),
+        (_, true) => {}
+    }
     match notice {
         // Confirmed in the meantime, or asked for without need.
         Notice::VerifyEmail if person.verified => Ok(None),
@@ -321,7 +347,10 @@ fn purpose(notice: Notice) -> Option<Purpose> {
         | Notice::NewDevice { .. }
         | Notice::AddressChanged { .. }
         | Notice::BecameStaff
-        | Notice::JoinedStaff => None,
+        | Notice::JoinedStaff
+        | Notice::AccountRestricted
+        | Notice::AccountRestored
+        | Notice::SignedOutByStaff => None,
     }
 }
 

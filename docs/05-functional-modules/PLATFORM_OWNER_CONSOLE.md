@@ -84,6 +84,23 @@ P005 §10 asks for controlled creation by staff; public self-service onboarding 
 
 While nobody has accepted, Organizer 360 shows "Waiting for its owner" with the masked address and when the invitation ends, and offers "Invite the owner again", to the same or a corrected address; the invitation before stops working. The workspace's history says that Tick'Events created it and invited its owner. Its list of invitations names Tick'Events as the sender. Organizer type, country and an initial configuration wait for markets (P04-M4), organizer profiles (P05) and plans (P04-M5). A draft nobody accepts stays a draft; staff close one when closing workspaces is built (a second person, D-147).
 
+## Register of people
+
+P005 §12 asks for a register of everyone on Tick'Events, kept apart from workspace membership.
+
+**As built (P04-M3 part 4, D-292).** "Platform users" (`X05.people`) appears under Business management for `platform.users.read`.
+
+| Rule | How it holds |
+|---|---|
+| Masked by default (P04-A6) | Addresses show as `a•••@example.com`; a full address needs `platform.users.reveal` and a reason, is recorded, and counts against 100 a day |
+| No guessing addresses | A search containing `@` matches a whole address exactly |
+| Identity apart from membership | The account's state (active or restricted) is shown and changed on its own; each workspace membership keeps its own state and role, and nothing here changes it |
+| Restriction applies at once | Every session ends; sign-in answers as for a wrong password; the person is emailed and sees it in their own activity |
+| Staff are changed under Staff | Restricting, restoring and signing out refuse a staff account (409 `STAFF_ACCOUNT`) |
+| No impersonation, no secrets | Nothing shows a password, two-step secret or recovery code, and no function acts as the person |
+
+Restricting needs `platform.users.restrict` (platform owner, super administrator, security administrator), a confirmed identity and a reason. Its review afterwards is GAP-061, as for security suspensions. Exports wait for D-293. Country is added with markets (P04-M4).
+
 ## First administrator
 
 Created by a one-time command run by an authorized operator, never by a default password or an open sign-up page.

@@ -162,7 +162,7 @@ export interface TenantFilter {
   page: number;
 }
 
-function isTenantPage(body: { items?: unknown; total?: unknown; size?: unknown }): boolean {
+function isRegisterPage(body: { items?: unknown; total?: unknown; size?: unknown }): boolean {
   return (
     Array.isArray(body.items) && typeof body.total === 'number' && typeof body.size === 'number'
   );
@@ -174,7 +174,7 @@ export function tenantsQuery(person: string, filter: TenantFilter) {
     queryKey: [...consoleKey(person), 'tenants', filter],
     queryFn: ({ signal }) =>
       // Empty parts are left out of the address.
-      apiGet('/api/v1/staff/tenants', isTenantPage, signal, {
+      apiGet('/api/v1/staff/tenants', isRegisterPage, signal, {
         search: filter.search,
         state: filter.state,
         sort: filter.sort,
@@ -200,5 +200,56 @@ export function tenantQuery(person: string, id: string) {
 export function tenantHistoryQuery(person: string, id: string): RecordsQuery {
   return recordPages([...consoleKey(person), 'tenants', id, 'history'], (signal, before) =>
     apiGet(['/api/v1/staff/tenants/{id}/history', id], hasItems, signal, { before }),
+  );
+}
+
+export type PersonSummary = ApiBody<'/api/v1/staff/people'>['items'][number];
+export type PersonProfile = ApiBody<'/api/v1/staff/people/{id}'>;
+export type PersonWorkspace = PersonProfile['workspaces'][number];
+
+export interface PersonFilter {
+  search: string;
+  /** Empty for every state. */
+  state: string;
+  /** Empty for everyone, `true` for staff only, `false` for everyone else. */
+  staff: '' | 'true' | 'false';
+  sort: 'name' | 'registered' | 'lastActive';
+  /** Counted from 1. */
+  page: number;
+}
+
+/** One page of the register of people. The page before stays on screen while the next comes. */
+export function peopleQuery(person: string, filter: PersonFilter) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'people', filter],
+    queryFn: ({ signal }) =>
+      // Empty parts are left out of the address.
+      apiGet('/api/v1/staff/people', isRegisterPage, signal, {
+        search: filter.search,
+        state: filter.state,
+        staff: filter.staff,
+        sort: filter.sort,
+        page: String(filter.page),
+      }),
+    placeholderData: keepPreviousData,
+    retry,
+  });
+}
+
+function isPersonProfile(body: Partial<PersonProfile>): boolean {
+  return typeof body.person === 'object' && Array.isArray(body.workspaces);
+}
+
+export function personQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'people', id],
+    queryFn: ({ signal }) => apiGet(['/api/v1/staff/people/{id}', id], isPersonProfile, signal),
+    retry,
+  });
+}
+
+export function personHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'people', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/people/{id}/history', id], hasItems, signal, { before }),
   );
 }

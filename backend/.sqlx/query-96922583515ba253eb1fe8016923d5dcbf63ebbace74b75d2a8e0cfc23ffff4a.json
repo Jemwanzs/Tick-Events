@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT email, email_verified_at IS NOT NULL AS \"verified!\"\n             FROM users WHERE id = $1 AND status = 'active'",
+  "query": "SELECT email, email_verified_at IS NOT NULL AS \"verified!\", status = 'active' AS \"active!\"\n             FROM users WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -19,6 +19,12 @@
         "name": "verified!",
         "type_info": "Bool",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "active!",
+        "type_info": "Bool",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -28,8 +34,9 @@
     },
     "nullable": [
       false,
+      null,
       null
     ]
   },
-  "hash": "b4ba7537a0e41a44a0b9bb9f21196210940efdf7c1b619ae8b30f008b243440e"
+  "hash": "96922583515ba253eb1fe8016923d5dcbf63ebbace74b75d2a8e0cfc23ffff4a"
 }

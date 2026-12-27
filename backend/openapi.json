@@ -3290,6 +3290,629 @@
         }
       }
     },
+    "/api/v1/staff/people": {
+      "get": {
+        "tags": [
+          "platform_people"
+        ],
+        "summary": "Every account, 50 at a time, with addresses masked. Needs `platform.users.read`.",
+        "operationId": "people",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a name, or a whole email address, which is matched exactly.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "`active` or `restricted`: the account's own state.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "active"
+          },
+          {
+            "name": "staff",
+            "in": "query",
+            "description": "Only staff accounts, or only the others.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "`name` (the default), `registered` (newest first) or `lastActive`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "name"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Counted from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/People"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/people/{id}": {
+      "get": {
+        "tags": [
+          "platform_people"
+        ],
+        "summary": "One account: who it is, how it signs in, counted, and its workspaces. Needs\n`platform.users.read`.",
+        "operationId": "person",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonProfileBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/people/{id}/email": {
+      "post": {
+        "tags": [
+          "platform_people"
+        ],
+        "summary": "The account's full address, for a reason that is kept in the platform history.\nNeeds `platform.users.reveal`; at most 100 a day, owners' addresses included.",
+        "operationId": "reveal_person_email",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonEmail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/people/{id}/history": {
+      "get": {
+        "tags": [
+          "platform_people"
+        ],
+        "summary": "What staff did to one account, newest first, 50 at a time. Needs\n`platform.users.read`.",
+        "operationId": "person_history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last record already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/people/{id}/restore": {
+      "post": {
+        "tags": [
+          "platform_people"
+        ],
+        "summary": "Restores a restricted account at once, with a reason; the person is told by email.\nNeeds `platform.users.restrict` and a confirmed identity.",
+        "operationId": "restore_person",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/people/{id}/restrict": {
+      "post": {
+        "tags": [
+          "platform_people"
+        ],
+        "summary": "Restricts an active account at once, with a reason: it cannot sign in, every\nsession ends, and the person is told by email. Its workspaces are not changed.\n409 `STAFF_ACCOUNT` for staff, who are suspended under Staff, and `STALE_VERSION`\nwhen it is restricted already. Needs `platform.users.restrict` and a confirmed\nidentity.",
+        "operationId": "restrict_person",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndedSessions"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/people/{id}/sign-out": {
+      "post": {
+        "tags": [
+          "platform_people"
+        ],
+        "summary": "Ends every session of an account that is not staff, with a reason. It stays\nusable; the person is told by email. Needs `platform.users.restrict` and a\nconfirmed identity.",
+        "operationId": "end_person_sessions",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonReason"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndedSessions"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/settings": {
       "get": {
         "tags": [
@@ -7068,6 +7691,19 @@
         },
         "additionalProperties": false
       },
+      "EndedSessions": {
+        "type": "object",
+        "required": [
+          "sessions"
+        ],
+        "properties": {
+          "sessions": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many sessions ended."
+          }
+        }
+      },
       "FieldProblem": {
         "type": "object",
         "required": [
@@ -7778,6 +8414,33 @@
         },
         "additionalProperties": false
       },
+      "People": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonSummary"
+            }
+          },
+          "size": {
+            "type": "integer",
+            "description": "Accounts in one page.",
+            "example": 50,
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Accounts that match, on every page."
+          }
+        }
+      },
       "PermissionGrant": {
         "type": "object",
         "required": [
@@ -7798,6 +8461,173 @@
           }
         },
         "additionalProperties": false
+      },
+      "PersonEmail": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "amara@example.com"
+          }
+        }
+      },
+      "PersonProfileBody": {
+        "type": "object",
+        "required": [
+          "person",
+          "sessions",
+          "passkeys",
+          "workspaces"
+        ],
+        "properties": {
+          "passkeys": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "person": {
+            "$ref": "#/components/schemas/PersonSummary"
+          },
+          "restrictedSince": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "While restricted: since when."
+          },
+          "sessions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Open sessions."
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonWorkspace"
+            }
+          }
+        }
+      },
+      "PersonReason": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in the platform history. The person is not shown it.",
+            "example": "The owner reported the account taken over"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PersonSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "verified",
+          "state",
+          "staff",
+          "secondStep",
+          "memberships",
+          "registeredAt"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Masked.",
+            "example": "a•••@example.com"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lastActiveAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "memberships": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Workspaces it belongs to, suspended there or not."
+          },
+          "name": {
+            "type": "string",
+            "example": "Amara Okafor"
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "secondStep": {
+            "type": "boolean",
+            "description": "Whether it signs in with two steps."
+          },
+          "staff": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "description": "`active` or `restricted`: the account's own state, apart from any workspace.",
+            "example": "active"
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "Whether the address is confirmed."
+          }
+        }
+      },
+      "PersonWorkspace": {
+        "type": "object",
+        "description": "A workspace the person belongs or belonged to.",
+        "required": [
+          "id",
+          "name",
+          "state",
+          "membership",
+          "owner",
+          "administrator",
+          "joinedAt"
+        ],
+        "properties": {
+          "administrator": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "membership": {
+            "type": "string",
+            "description": "The membership's state, `active`, `suspended` or `ended`, which says nothing of\nthe account's.",
+            "example": "active"
+          },
+          "name": {
+            "type": "string",
+            "example": "Harbour Events"
+          },
+          "owner": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "description": "The workspace's state.",
+            "example": "active"
+          }
+        }
       },
       "PlatformRecord": {
         "type": "object",

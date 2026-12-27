@@ -51,7 +51,7 @@ export function TenantState({ state }: { state: string }): ReactNode {
 const everything: TenantFilter = { search: '', state: '', sort: 'name', page: 1 };
 
 /** Waits until typing pauses, so that not every letter is a request. */
-function useSettled(value: string): string {
+export function useSettled(value: string): string {
   const [settled, setSettled] = useState(value);
   useEffect(() => {
     const timer = setTimeout(() => {

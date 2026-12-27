@@ -55,6 +55,10 @@ Migration 0018 adds `console_set_tenant_state(tenant, from, to, kind, reason, ap
 
 Migration 0019 adds `console_create_tenant`, `console_invite_tenant_owner` and `console_tenant_owner_invitation`, and an internal `invite_tenant_owner` that only they call and the application cannot. The schema's owner gets `owner_create` policies on `tenants`, `invitations` and `invitation_roles`, `owner_change` on `invitations`, `owner_read` and `owner_remove` on `invitation_links`, and `owner_read` on `platform_events` so that a retry finds the first workspace. `tenant_creation.rs` checks that the functions do nothing outside a staff transaction or from a customer's workspace, that the application cannot write an invitation without a sender, and that a creation failing part-way leaves no workspace or invitation; `tenancy.rs` lists the three by name (D-291).
 
+## As built (P04-M3 part 4)
+
+Migration 0020 adds `console_users`, `console_user_memberships`, `console_user_security`, `console_reveal_user_email`, `console_set_user_status` and `console_end_user_sessions`, the first functions that read or change accounts for staff. The schema's owner gets `owner_change` on `users`, `owner_read` and `owner_remove` on `sessions`, `owner_read` on `passkeys`, `owner_record` on `account_events`, and `owner_account_notice` on `jobs` for account emails only. The status function makes two moves only, and never on a staff account. `people_register.rs` checks that each function answers nothing outside a staff transaction or from a customer's workspace, never changes a staff account, and leaves workspace memberships and the workspace's own history alone; `tenancy.rs` lists the six by name (D-292).
+
 ## Revisit when
 
 The number of console functions makes review slower than the risk they guard against, or a reporting need cannot be met by named summaries (P14).

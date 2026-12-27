@@ -205,7 +205,15 @@ Newest session first. Replace details that are out of date; keep a short history
 - Owner invitations are emails. In production there is no worker and no email yet (DEP-003, DEP-009), so a workspace set up there waits until both exist.
 - Tests: 4 new backend integration tests (`tenant_creation.rs`); 10 unit tests (`tenant-creation.test.tsx`); the browser test "staff set up a workspace and its invited owner takes it" at 320px light and 1280px dark.
 
-**Next step:** the owner confirms D-291 and merges part 3 (migration 0019 runs in production). Then part 4, the register of people: `platform.users.read`, reveal, restrict and end sessions, with a proposal for exports. Manual checks with a screen reader, real Safari and phones, and passkeys on real devices, are still not done (GAP-032).
+- The owner confirmed D-291 and merged #57 (D-047), and asked for part 4.
+- Part 4 on `feat/p04-m3-people`: migration 0020 with `console_users`, `console_user_memberships`, `console_user_security`, `console_reveal_user_email`, `console_set_user_status` and `console_end_user_sessions`; `person.rs` in the `staff` crate; `platform.users.read` and `platform.users.restrict`; seven routes under `/api/v1/staff/people`; the notices `account_restricted`, `account_restored` and `signed_out_by_staff` with their letters. Console pages "Platform users" (`X05.people`, `people-page.tsx`), the person page (`person-page.tsx`) and "Restrict account", "Restore account" and "Sign out everywhere" (`person-change-page.tsx`). The reveal form is shared with Organizer 360 (`reveal-form.tsx`).
+- The details are D-292; exports are asked in D-293 (Open).
+- The account email sender now looks up an inactive account too: the restriction notice goes only while the account is restricted, and any other notice to an inactive account fails without sending.
+- Platform history cannot name an ordinary account (row security on `users`), so its records say "an account", as workspace records say "a workspace".
+- A test that keeps a workspace transaction open until `site.close()` holds the database and hangs the run: drop it first. A stopped run can leave the next one short of connections (`PoolTimedOut`); check `pg_stat_activity` and run again.
+- Tests: 6 new backend integration tests (`people_register.rs`), 170 in all pass; 13 unit tests (`people.test.tsx`), 344 in all pass; the browser test "staff find an account by its address, restrict it and restore it" at 320px light and 1280px dark in Chromium, Firefox and WebKit; the tenant and console browser tests pass again.
+
+**Next step:** the owner confirms D-292, decides D-293 and merges part 4 (migration 0020 runs in production). P04-M3 is then complete; P04-M4, markets, is the next milestone. Manual checks with a screen reader, real Safari and phones, and passkeys on real devices, are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

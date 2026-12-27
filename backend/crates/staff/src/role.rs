@@ -85,6 +85,18 @@ impl Role {
             Permission::TenantsCreate | Permission::TenantsSuspend | Permission::TenantsRestore => {
                 matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
             }
+            Permission::UsersRead => matches!(
+                self,
+                Self::PlatformOwner
+                    | Self::SuperAdministrator
+                    | Self::SecurityAdministrator
+                    | Self::SupportAdministrator
+                    | Self::PlatformAuditor
+            ),
+            Permission::UsersRestrict => matches!(
+                self,
+                Self::PlatformOwner | Self::SuperAdministrator | Self::SecurityAdministrator
+            ),
             Permission::UsersReveal => matches!(
                 self,
                 Self::PlatformOwner | Self::SecurityAdministrator | Self::SupportAdministrator
@@ -116,12 +128,16 @@ pub enum Permission {
     TenantsSuspend,
     /// Lifting a suspension.
     TenantsRestore,
+    /// The register of people, masked (D-292).
+    UsersRead,
+    /// Restricting and restoring an account, and ending its sessions (D-292).
+    UsersRestrict,
     /// A full address, with a reason that is recorded (P04-A6).
     UsersReveal,
 }
 
 impl Permission {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 12] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -131,6 +147,8 @@ impl Permission {
         Self::TenantsCreate,
         Self::TenantsSuspend,
         Self::TenantsRestore,
+        Self::UsersRead,
+        Self::UsersRestrict,
         Self::UsersReveal,
     ];
 
@@ -145,6 +163,8 @@ impl Permission {
             Self::TenantsCreate => "platform.tenants.create",
             Self::TenantsSuspend => "platform.tenants.suspend",
             Self::TenantsRestore => "platform.tenants.restore",
+            Self::UsersRead => "platform.users.read",
+            Self::UsersRestrict => "platform.users.restrict",
             Self::UsersReveal => "platform.users.reveal",
         }
     }
@@ -181,6 +201,8 @@ mod tests {
             holders(Permission::TenantsRestore),
             [o, o, x, x, x, x, x, x]
         );
+        assert_eq!(holders(Permission::UsersRead), [o, o, x, o, x, o, x, o]);
+        assert_eq!(holders(Permission::UsersRestrict), [o, o, x, o, x, x, x, x]);
         assert_eq!(holders(Permission::UsersReveal), [o, x, x, o, x, o, x, x]);
     }
 
