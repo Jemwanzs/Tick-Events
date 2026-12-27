@@ -118,6 +118,8 @@ The command refuses an account that is unknown, disabled, unconfirmed, without a
 | Accepting needs the invited address, confirmed, as one's own, two-step sign-in, and an account that never belonged to a workspace | `Staff::accept_invitation`, and the foreign key of D-140 |
 | Accepting ends the account's other sessions and is recorded in its own history and the platform's | The same transaction |
 
+**The tenant register and Organizer 360 (P04-M3, D-198).** Staff reach workspace data through the console functions of migration 0017 (ADR 0010), never through a policy on a tenant table. Each one runs as the schema's owner with a fixed search path, answers only inside a staff transaction, and masks addresses (`a•••@example.com`). The isolation test lists each function by name and fails for any other definer function, or one whose check is widened. A full owner address needs `platform.users.reveal` and a typed reason; the function that returns it writes the record in the same transaction, so no address leaves without one. Each staff member may see 100 full addresses a day.
+
 **Changing staff access (P04-M2, D-193, D-194, D-196).** `change.rs` in the `staff` crate holds the rules; migration 0015 the ones the database keeps whatever the API does.
 
 | Rule | Where it holds |

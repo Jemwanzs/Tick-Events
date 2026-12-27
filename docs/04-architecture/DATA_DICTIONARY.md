@@ -35,6 +35,8 @@
 | `rate_limits` | Attempts counted per rule and keyed hash, with any delay. Not personal data on its own | The application |
 | `jobs` | Work to do: its kind, the person and workspace it is for, references, attempts, and a short code for the last failure. No secrets, addresses or message text | Anyone may add one for themselves; only the queue reads them |
 
+Staff read workspace data only through named functions (ADR 0010, migration 0017): `console_tenants()`, `console_tenant_people(tenant)` and `console_tenant_owners(tenant)` return masked summaries, and `console_reveal_owner_email(tenant, owner, reason, …)` returns one owner's full address and writes its record in `platform_events` in the same transaction. Each answers only inside a staff transaction, and the isolation test names each one.
+
 Before anyone is signed in, a transaction can look up one row in `users`, `sessions`, `email_tokens` or `invitation_links` by the exact address or hash it was given.
 
 A disabled person, a suspended or ended membership, and a suspended or closed workspace each stop access at the next request. An archived workspace opens, and the database refuses every change in it. What members of a suspended workspace may still see is decided in P04.

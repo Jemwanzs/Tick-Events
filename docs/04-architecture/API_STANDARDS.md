@@ -133,6 +133,9 @@ Any endpoint of a workspace, and creating one, can answer 403 `SECOND_STEP_REQUI
 | `POST /api/v1/staff/members/{id}/suspend` | Suspends another member at once and ends their sessions, with a reason. 204; 409 `STALE_VERSION` if suspended already, `LAST_OWNER` | `platform.staff.manage`, confirmed identity |
 | `POST /api/v1/staff/members/{id}/restore` | Ends a suspension, with a reason. 200 with `outcome` `done`, or `requested` for someone with a role of D-193 | `platform.staff.manage`, confirmed identity |
 | `POST /api/v1/staff/members/{id}/end-sessions` | Signs another member out everywhere, with a reason. 204 | `platform.staff.manage`, confirmed identity |
+| `GET /api/v1/staff/tenants` | The tenant register, 50 a page, owner addresses masked. `search`, `state`, `sort` (`name`, `created`, `lastActive`) and `page` | `platform.tenants.read` |
+| `GET /api/v1/staff/tenants/{id}`, `GET …/tenants/{id}/history` | Organizer 360: the workspace, counts of who belongs, its owners masked; what staff did to it | `platform.tenants.read` |
+| `POST /api/v1/staff/tenants/{id}/owner-email` | The full address of one active owner, with a reason that is recorded. 404 for anyone who is not an active owner there; 429 after 100 a day | `platform.users.reveal` |
 | `GET /api/v1/staff/invitations` | Invitations to the staff, newest first. `before` | `platform.staff.read` |
 | `POST /api/v1/staff/invitations` | Invites an address with roles and a reason. 201 with `outcome` `sent`, or `requested` and a `requestId` for a role that needs a second person | `platform.staff.manage`, confirmed identity |
 | `POST /api/v1/staff/invitations/{id}/resend`, `/withdraw` | Sends a waiting invitation again with a new link; withdraws it. 409 `STALE_VERSION` once it is no longer waiting | `platform.staff.manage` |

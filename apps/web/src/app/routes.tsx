@@ -200,6 +200,20 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'tenants',
+            lazy: async () => {
+              const page = await import('../features/console/tenants-page');
+              return { Component: page.TenantsPage };
+            },
+          },
+          {
+            path: 'tenants/:id',
+            lazy: async () => {
+              const page = await import('../features/console/tenant-page');
+              return { Component: page.TenantPage };
+            },
+          },
+          {
             path: 'staff',
             lazy: async () => {
               const page = await import('../features/console/staff-page');
