@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 
 import { ApiError, apiGet, type ApiBody } from '../../shared/api/client';
 
@@ -147,4 +147,58 @@ export function approvalQuery(person: string, id: string) {
     queryFn: ({ signal }) => apiGet(['/api/v1/staff/approvals/{id}', id], isRequest, signal),
     retry,
   });
+}
+
+export type TenantSummary = ApiBody<'/api/v1/staff/tenants'>['items'][number];
+export type TenantProfile = ApiBody<'/api/v1/staff/tenants/{id}'>;
+export type TenantOwner = TenantProfile['owners'][number];
+
+export interface TenantFilter {
+  search: string;
+  /** Empty for every state. */
+  state: string;
+  sort: 'name' | 'created' | 'lastActive';
+  /** Counted from 1. */
+  page: number;
+}
+
+function isTenantPage(body: { items?: unknown; total?: unknown; size?: unknown }): boolean {
+  return (
+    Array.isArray(body.items) && typeof body.total === 'number' && typeof body.size === 'number'
+  );
+}
+
+/** One page of the register. The page before stays on screen while the next comes. */
+export function tenantsQuery(person: string, filter: TenantFilter) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'tenants', filter],
+    queryFn: ({ signal }) =>
+      // Empty parts are left out of the address.
+      apiGet('/api/v1/staff/tenants', isTenantPage, signal, {
+        search: filter.search,
+        state: filter.state,
+        sort: filter.sort,
+        page: String(filter.page),
+      }),
+    placeholderData: keepPreviousData,
+    retry,
+  });
+}
+
+function isTenantProfile(body: Partial<TenantProfile>): boolean {
+  return typeof body.tenant === 'object' && Array.isArray(body.owners);
+}
+
+export function tenantQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'tenants', id],
+    queryFn: ({ signal }) => apiGet(['/api/v1/staff/tenants/{id}', id], isTenantProfile, signal),
+    retry,
+  });
+}
+
+export function tenantHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'tenants', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/tenants/{id}/history', id], hasItems, signal, { before }),
+  );
 }

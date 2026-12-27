@@ -10,6 +10,7 @@ import type { NavGroup } from '../../shared/layout/nav';
 import { NotFoundPage } from '../../shared/not-found-page';
 import { Page } from '../../shared/page';
 import {
+  Building2,
   CircleUser,
   ClipboardList,
   LayoutDashboard,
@@ -41,6 +42,19 @@ function menu(): NavGroup[] {
           label: tc('console.menu.home'),
           icon: LayoutDashboard,
           end: true,
+        },
+      ],
+    },
+    {
+      id: 'business',
+      label: tc('console.menu.business'),
+      items: [
+        {
+          id: 'X05.tenants',
+          to: `${consoleBase}/tenants`,
+          label: tc('console.menu.tenants'),
+          icon: Building2,
+          permission: 'platform.tenants.read',
         },
       ],
     },
