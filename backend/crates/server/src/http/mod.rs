@@ -155,6 +155,8 @@ pub struct AppState {
         tenants::reveal_owner_email,
         tenants::suspend_tenant,
         tenants::restore_tenant,
+        tenants::create_tenant,
+        tenants::invite_tenant_owner,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -383,7 +385,10 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
             "/api/v1/staff/members/{id}/end-sessions",
             post(staff::end_staff_sessions),
         )
-        .route("/api/v1/staff/tenants", get(tenants::tenants))
+        .route(
+            "/api/v1/staff/tenants",
+            get(tenants::tenants).post(tenants::create_tenant),
+        )
         .route("/api/v1/staff/tenants/{id}", get(tenants::tenant))
         .route(
             "/api/v1/staff/tenants/{id}/history",
@@ -400,6 +405,10 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/tenants/{id}/restore",
             post(tenants::restore_tenant),
+        )
+        .route(
+            "/api/v1/staff/tenants/{id}/owner-invitation",
+            post(tenants::invite_tenant_owner),
         )
         .route(
             "/api/v1/staff/invitations",

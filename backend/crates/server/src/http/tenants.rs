@@ -1,5 +1,5 @@
 //! The tenant register and Organizer 360 in the console (P04-M3, D-198), and the states
-//! staff set (D-199). Masked, and only for staff: everyone else gets the answer of an
+//! staff set (D-199), and creating a workspace for its owner to accept (D-291). Masked, and only for staff: everyone else gets the answer of an
 //! address that does not exist.
 
 use axum::{
@@ -12,7 +12,8 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use tickevents_staff::{
-    Owner, OwnerSummary, People, Suspension, TenantProfile, TenantQuery, TenantRow, TenantSort,
+    NewTenant, Owner, OwnerInvitation, OwnerSummary, People, Suspension, TenantProfile,
+    TenantQuery, TenantRow, TenantSort,
 };
 use time::OffsetDateTime;
 use utoipa::{IntoParams, ToSchema};
@@ -166,6 +167,32 @@ impl From<Suspension> for TenantSuspension {
     }
 }
 
+/// The invitation Tick'Events sent to the future owner of a workspace it set up.
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct TenantOwnerInvitation {
+    /// Masked.
+    #[schema(example = "a•••@example.com")]
+    email: String,
+    #[serde(with = "time::serde::rfc3339")]
+    sent_at: OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    expires_at: OffsetDateTime,
+    /// It can no longer be accepted; staff can send another.
+    expired: bool,
+}
+
+impl From<OwnerInvitation> for TenantOwnerInvitation {
+    fn from(invitation: OwnerInvitation) -> Self {
+        Self {
+            email: invitation.email,
+            sent_at: invitation.sent_at,
+            expires_at: invitation.expires_at,
+            expired: invitation.expired,
+        }
+    }
+}
+
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct TenantProfileBody {
@@ -178,6 +205,9 @@ pub(super) struct TenantProfileBody {
     /// An open request about the workspace, such as to suspend it.
     #[serde(skip_serializing_if = "Option::is_none")]
     request_id: Option<Uuid>,
+    /// While a workspace staff set up waits for its owner.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    owner_invitation: Option<TenantOwnerInvitation>,
 }
 
 impl From<TenantProfile> for TenantProfileBody {
@@ -188,6 +218,7 @@ impl From<TenantProfile> for TenantProfileBody {
             owners: profile.owners.into_iter().map(TenantOwner::from).collect(),
             suspension: profile.suspension.map(TenantSuspension::from),
             request_id: profile.request,
+            owner_invitation: profile.owner_invitation.map(TenantOwnerInvitation::from),
         }
     }
 }
@@ -210,6 +241,39 @@ pub(super) struct TenantSuspend {
 pub(super) struct TenantRestore {
     /// Kept in the platform history. The workspace is not shown it.
     #[schema(example = "The owner secured their account")]
+    reason: Option<String>,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct TenantCreate {
+    #[schema(example = "Lakeside Concerts")]
+    name: Option<String>,
+    /// Who is invited to own the workspace. They accept with an account that has this
+    /// address, confirmed, and two-step sign-in.
+    #[schema(example = "amara@example.com")]
+    email: Option<String>,
+    /// Kept in the platform history. The workspace is not shown it.
+    #[schema(example = "Signed up by phone; agreement on file")]
+    reason: Option<String>,
+    /// Made once by the form. Sending it again returns the workspace the first request
+    /// made, instead of a second one.
+    key: Uuid,
+}
+
+#[derive(Serialize, ToSchema)]
+pub(super) struct CreatedTenant {
+    id: Uuid,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct TenantOwnerInvite {
+    /// The same address as before, or a corrected one.
+    #[schema(example = "amara@example.com")]
+    email: Option<String>,
+    /// Kept in the platform history.
+    #[schema(example = "The first invitation expired")]
     reason: Option<String>,
 }
 
@@ -428,6 +492,79 @@ pub(super) async fn restore_tenant(
     state
         .staff
         .restore_tenant(actor(person), id, body.reason.as_deref())
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Sets up a draft workspace for an organizer and invites its owner by email (D-291).
+/// Nobody belongs to it until the invited person accepts with a confirmed account and
+/// two-step sign-in. A second request with the same key returns the same workspace.
+/// Needs `platform.tenants.create` and a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/tenants",
+    request_body = TenantCreate,
+    responses(
+        (status = 201, body = CreatedTenant),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+        (status = 429, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn create_tenant(
+    State(state): State<AppState>,
+    Person(person): Person,
+    body: Result<Input<TenantCreate>, ApiError>,
+) -> Result<(StatusCode, Json<CreatedTenant>), ApiError> {
+    let Input(body) = readable(&state, person, body).await?;
+    let new = NewTenant {
+        name: body.name.as_deref(),
+        email: body.email.as_deref(),
+        reason: body.reason.as_deref(),
+        key: body.key,
+    };
+    let id = state.staff.create_tenant(actor(person), new).await?;
+    Ok((StatusCode::CREATED, Json(CreatedTenant { id })))
+}
+
+/// Invites the owner of a workspace staff set up again, to the same address or a
+/// corrected one, while nobody has accepted. The invitation before stops working.
+/// Needs `platform.tenants.create` and a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/tenants/{id}/owner-invitation",
+    params(("id" = Uuid, Path)),
+    request_body = TenantOwnerInvite,
+    responses(
+        (status = 204),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+        (status = 429, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn invite_tenant_owner(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<TenantOwnerInvite>, ApiError>,
+) -> Result<StatusCode, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    state
+        .staff
+        .invite_tenant_owner(
+            actor(person),
+            id,
+            body.email.as_deref(),
+            body.reason.as_deref(),
+        )
         .await?;
     Ok(StatusCode::NO_CONTENT)
 }

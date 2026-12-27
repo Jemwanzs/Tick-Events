@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT console_create_tenant($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "console_create_tenant",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Timestamptz",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "60ab6c3e3c9eea2b1c471a26e6ebe27d474ccdd275b26d0ff6aab171c8861f29"
+}

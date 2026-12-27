@@ -130,6 +130,7 @@
   "workspace.invitations.any": "Any status",
   "workspace.invitations.roles": "Roles",
   "workspace.invitations.by": "Invited by",
+  "workspace.invitations.fromPlatform": "Tick'Events",
   "workspace.invitations.sent": "Sent",
   "workspace.invitations.expires": "Valid until",
   "workspace.invitations.none": "No invitations",

@@ -3614,6 +3614,88 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "Sets up a draft workspace for an organizer and invites its owner by email (D-291).\nNobody belongs to it until the invited person accepts with a confirmed account and\ntwo-step sign-in. A second request with the same key returns the same workspace.\nNeeds `platform.tenants.create` and a confirmed identity.",
+        "operationId": "create_tenant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedTenant"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/staff/tenants/{id}": {
@@ -3817,6 +3899,102 @@
             }
           },
           "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/tenants/{id}/owner-invitation": {
+      "post": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "Invites the owner of a workspace staff set up again, to the same address or a\ncorrected one, while nobody has accepted. The invitation before stops working.\nNeeds `platform.tenants.create` and a confirmed identity.",
+        "operationId": "invite_tenant_owner",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantOwnerInvite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6674,6 +6852,18 @@
           }
         }
       },
+      "CreatedTenant": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "Credentials": {
         "type": "object",
         "required": [
@@ -6936,6 +7126,7 @@
           "status",
           "roles",
           "invitedBy",
+          "fromPlatform",
           "sentAt",
           "expiresAt"
         ],
@@ -6946,6 +7137,10 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "fromPlatform": {
+            "type": "boolean",
+            "description": "Tick'Events sent it, as it set up the workspace for its owner (D-291). Then\n`invitedBy` is empty."
           },
           "id": {
             "type": "string",
@@ -8493,6 +8688,43 @@
           }
         }
       },
+      "TenantCreate": {
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who is invited to own the workspace. They accept with an account that has this\naddress, confirmed, and two-step sign-in.",
+            "example": "amara@example.com"
+          },
+          "key": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Made once by the form. Sending it again returns the workspace the first request\nmade, instead of a second one."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Lakeside Concerts"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in the platform history. The workspace is not shown it.",
+            "example": "Signed up by phone; agreement on file"
+          }
+        },
+        "additionalProperties": false
+      },
       "TenantOwner": {
         "type": "object",
         "required": [
@@ -8520,6 +8752,57 @@
             "format": "date-time"
           }
         }
+      },
+      "TenantOwnerInvitation": {
+        "type": "object",
+        "description": "The invitation Tick'Events sent to the future owner of a workspace it set up.",
+        "required": [
+          "email",
+          "sentAt",
+          "expiresAt",
+          "expired"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Masked.",
+            "example": "a•••@example.com"
+          },
+          "expired": {
+            "type": "boolean",
+            "description": "It can no longer be accepted; staff can send another."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TenantOwnerInvite": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The same address as before, or a corrected one.",
+            "example": "amara@example.com"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in the platform history.",
+            "example": "The first invitation expired"
+          }
+        },
+        "additionalProperties": false
       },
       "TenantOwnerSummary": {
         "type": "object",
@@ -8580,6 +8863,17 @@
           "owners"
         ],
         "properties": {
+          "ownerInvitation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TenantOwnerInvitation",
+                "description": "While a workspace staff set up waits for its owner."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "owners": {
             "type": "array",
             "items": {

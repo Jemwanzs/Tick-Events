@@ -198,7 +198,14 @@ Newest session first. Replace details that are out of date; keep a short history
 - PostgreSQL 17 has no UUID version 7; rows a function adds get time-ordered ids from `new_id()`, because history pages and the queue go by id.
 - Tests: 5 new backend integration tests (`tenant_states.rs`), 160 in all pass; 9 unit tests (`tenant-states.test.tsx`); the browser test "staff suspend a workspace for security and lift the suspension" at 320px light and 1280px dark in Chromium, Firefox and WebKit. The full unit run on this computer stopped 5 first page loads on "Loading…"; the five files pass alone.
 
-**Next step:** the owner confirms D-199, answers D-290 and merges part 2 (migration 0018 runs in production). Then part 3, controlled creation (`platform.tenants.create`). Manual checks with a screen reader, real Safari and phones, and passkeys on real devices, are still not done (GAP-032).
+- The owner confirmed D-199 and D-290 and merged #56 (D-046), and asked for part 3. Restriction is built with P05 and P12.
+- Part 3 on `feat/p04-m3-tenant-create`: migration 0019 with `console_create_tenant`, `console_invite_tenant_owner`, `console_tenant_owner_invitation` and the internal `invite_tenant_owner`; `invitations.invited_by` may be empty, meaning Tick'Events sent it, and a trigger refuses that from the application's login. `create_tenant` and `invite_tenant_owner` in `tenant.rs`, `platform.tenants.create`, two routes, the notice `workspace_offered` with its letter, acceptance without a sender check for those invitations, and `fromPlatform` on a workspace's invitations. Console pages "Set up a workspace" and "Invite the owner again" (`tenant-create-page.tsx`); Organizer 360 shows "Waiting for its owner".
+- The details are D-291 (D-101 to D-199 are used up; it is a product rule, so it takes the next number of that range).
+- A definer function that reads `platform_events` needs its own `owner_read` policy there; without it the retry check saw nothing and refused the retry as a duplicate.
+- Owner invitations are emails. In production there is no worker and no email yet (DEP-003, DEP-009), so a workspace set up there waits until both exist.
+- Tests: 4 new backend integration tests (`tenant_creation.rs`); 10 unit tests (`tenant-creation.test.tsx`); the browser test "staff set up a workspace and its invited owner takes it" at 320px light and 1280px dark.
+
+**Next step:** the owner confirms D-291 and merges part 3 (migration 0019 runs in production). Then part 4, the register of people: `platform.users.read`, reveal, restrict and end sessions, with a proposal for exports. Manual checks with a screen reader, real Safari and phones, and passkeys on real devices, are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

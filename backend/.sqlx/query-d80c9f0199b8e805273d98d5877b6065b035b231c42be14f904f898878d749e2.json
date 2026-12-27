@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT i.id, i.email, i.status AS \"status!\", i.sent_at, i.expires_at,\n                      member_name(m.status, m.former_name, u.display_name, u.first_name, u.last_name) AS sender\n                 FROM (SELECT id, email, invited_by, sent_at, expires_at,\n                              CASE WHEN status = 'pending' AND expires_at <= $1 THEN 'expired'\n                                   ELSE status END AS status\n                         FROM invitations) i\n                 JOIN memberships m ON m.id = i.invited_by\n                 LEFT JOIN users u ON u.id = m.user_id\n                WHERE ($2::text IS NULL OR i.status = $2) AND ($3::uuid IS NULL OR i.id < $3)\n                ORDER BY i.id DESC LIMIT $4",
+  "query": "SELECT i.id, i.email, i.status AS \"status!\", i.sent_at, i.expires_at,\n                      i.invited_by IS NULL AS \"from_platform!\",\n                      member_name(m.status, m.former_name, u.display_name, u.first_name, u.last_name) AS sender\n                 FROM (SELECT id, email, invited_by, sent_at, expires_at,\n                              CASE WHEN status = 'pending' AND expires_at <= $1 THEN 'expired'\n                                   ELSE status END AS status\n                         FROM invitations) i\n                 LEFT JOIN memberships m ON m.id = i.invited_by\n                 LEFT JOIN users u ON u.id = m.user_id\n                WHERE ($2::text IS NULL OR i.status = $2) AND ($3::uuid IS NULL OR i.id < $3)\n                ORDER BY i.id DESC LIMIT $4",
   "describe": {
     "columns": [
       {
@@ -55,6 +55,12 @@
       },
       {
         "ordinal": 5,
+        "name": "from_platform!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
         "name": "sender",
         "type_info": "Text",
         "origin": "Expression"
@@ -74,8 +80,9 @@
       null,
       false,
       false,
+      null,
       null
     ]
   },
-  "hash": "4ee3a456bf93d98de61c699f3f4b1db83171387eba07d6ade1d6260e6c50bd8d"
+  "hash": "d80c9f0199b8e805273d98d5877b6065b035b231c42be14f904f898878d749e2"
 }

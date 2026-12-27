@@ -19,6 +19,7 @@ impl Notices {
         let mut tx = job.begin(&self.pool).await?;
         let prepared = match notice {
             Notice::Invitation { invitation } => self.invitation(&mut tx, invitation).await?,
+            Notice::WorkspaceOffered { invitation } => self.offer(&mut tx, invitation).await?,
             Notice::AdministratorChanged { membership }
             | Notice::MemberSuspended { membership }
             | Notice::MemberRestored { membership }
@@ -75,6 +76,51 @@ impl Notices {
             )
             .footer("You received this message because someone entered this email address.");
         Ok(to.map(|to| (to, letter)))
+    }
+
+    /// The invitation to own a workspace that Tick'Events set up. Staff chose its
+    /// name, so unlike other invitations this one may say it.
+    async fn offer(
+        &self,
+        tx: &mut JobTx,
+        invitation: Uuid,
+    ) -> Result<Option<(String, Letter)>, Failure> {
+        let secret = Secret::generate().map_err(|_| Failure::Retry("no_link"))?;
+        let (id, now) = (Uuid::now_v7(), self.clock.now());
+        let Some(to) = add_link(tx.connection(), invitation, &secret.hash(), id, now).await? else {
+            return Ok(None);
+        };
+        let found = sqlx::query!(
+            "SELECT t.name, i.sent_at, i.expires_at
+               FROM invitations i JOIN tenants t ON t.id = i.tenant_id
+              WHERE i.id = $1",
+            invitation,
+        )
+        .fetch_one(tx.connection())
+        .await?;
+        let days = (found.expires_at - found.sent_at).whole_days();
+        let link = format!(
+            "{}/invitation#{}",
+            self.web_origin.as_str(),
+            secret.expose()
+        );
+        let letter = Letter::new("Your Tick'Events workspace is ready")
+            .text(format!(
+                "Tick'Events has set up the workspace \"{}\" for you. Accept the invitation to \
+                 become its owner.",
+                found.name,
+            ))
+            .button("Open invitation", link)
+            .text(format!(
+                "You need a Tick'Events account with this email address and two-step sign-in. \
+                 You can create one when you open the invitation. It works once, for {days} days.",
+            ))
+            .text(
+                "If you did not expect this, ignore this message. Nothing happens without you, \
+                 and no account was created.",
+            )
+            .footer("You received this message because Tick'Events set up a workspace for you.");
+        Ok(Some((to, letter)))
     }
 }
 

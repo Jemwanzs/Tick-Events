@@ -2,7 +2,8 @@
 //!
 //! The link in the email is not enough to get in: whoever opens it must be signed
 //! in with the invited address, which their account has proved. And the sender must
-//! still be allowed to give what they offered.
+//! still be allowed to give what they offered. An invitation without a sender comes
+//! from Tick'Events, which set up the workspace for its owner (migration 0019, D-291).
 
 use std::collections::BTreeSet;
 
@@ -77,8 +78,10 @@ pub struct Invitation {
     /// `pending`, `expired`, `accepted` or `revoked`.
     pub status: String,
     pub roles: Vec<OwnRole>,
-    /// Who sent it last.
+    /// Who sent it last; empty when they have no name.
     pub invited_by: String,
+    /// Tick'Events sent it, as it set up the workspace for its owner.
+    pub from_platform: bool,
     pub sent_at: OffsetDateTime,
     pub expires_at: OffsetDateTime,
 }
@@ -226,12 +229,13 @@ impl Workspaces {
         let (mut tx, _) = self.open(actor, tenant, need).await?;
         let rows = sqlx::query!(
             r#"SELECT i.id, i.email, i.status AS "status!", i.sent_at, i.expires_at,
+                      i.invited_by IS NULL AS "from_platform!",
                       member_name(m.status, m.former_name, u.display_name, u.first_name, u.last_name) AS sender
                  FROM (SELECT id, email, invited_by, sent_at, expires_at,
                               CASE WHEN status = 'pending' AND expires_at <= $1 THEN 'expired'
                                    ELSE status END AS status
                          FROM invitations) i
-                 JOIN memberships m ON m.id = i.invited_by
+                 LEFT JOIN memberships m ON m.id = i.invited_by
                  LEFT JOIN users u ON u.id = m.user_id
                 WHERE ($2::text IS NULL OR i.status = $2) AND ($3::uuid IS NULL OR i.id < $3)
                 ORDER BY i.id DESC LIMIT $4"#,
@@ -250,6 +254,7 @@ impl Workspaces {
                 status: row.status,
                 roles: Vec::new(),
                 invited_by: row.sender.unwrap_or_default(),
+                from_platform: row.from_platform,
                 sent_at: row.sent_at,
                 expires_at: row.expires_at,
             })
@@ -438,12 +443,23 @@ impl Workspaces {
         .await?
         .ok_or(WorkspaceError::LinkNotValid)?;
 
+        let grants = offered(connection, invitation).await?;
+        let valid = Valid {
+            email: found.email,
+            expires_at: found.expires_at,
+            grants,
+        };
+        // Tick'Events set up the workspace for this owner. Staff replace the invitation
+        // with the workspace held, so it is the one in force.
+        let Some(invited_by) = found.invited_by else {
+            return Ok((tx, valid));
+        };
         // The sender may have left, been suspended or lost a right since. Locked, so
         // that this cannot happen while someone joins on their word.
         let sender = sqlx::query_scalar!(
             "SELECT m.id FROM memberships m JOIN users u ON u.id = m.user_id
               WHERE m.id = $1 AND m.status = 'active' AND u.status = 'active' FOR SHARE OF m",
-            found.invited_by,
+            invited_by,
         )
         .fetch_optional(&mut *connection)
         .await?
@@ -452,19 +468,13 @@ impl Workspaces {
         if !sender.allows(Permission::MembersInvite) {
             return Err(WorkspaceError::LinkNotValid);
         }
-        let grants = offered(connection, invitation).await?;
         sender
-            .check_giving(connection, &grants)
+            .check_giving(connection, &valid.grants)
             .await
             .map_err(|error| match error {
                 WorkspaceError::Database(error) => error.into(),
                 _ => WorkspaceError::LinkNotValid,
             })?;
-        let valid = Valid {
-            email: found.email,
-            expires_at: found.expires_at,
-            grants,
-        };
         Ok((tx, valid))
     }
 }

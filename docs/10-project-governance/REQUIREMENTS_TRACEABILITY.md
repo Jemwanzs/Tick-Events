@@ -1,6 +1,6 @@
 # Requirements traceability
 
-**Status:** Current on 2026-12-21. 132 requirements are tracked: 4 Verified, 1 Implemented, 4 Under testing, 15 In progress and 108 Planned.
+**Status:** Current on 2026-12-27. 157 requirements are tracked: 12 Verified, 3 Implemented, 3 Under testing, 8 In progress and 131 Planned.
 
 Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md). This matrix links each one to its specification, acceptance criteria and evidence.
 
@@ -120,7 +120,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-ADM-001 | MVP | P04 | [Owner console](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md) | – | Planned | – |
 | FR-ADM-002 | MVP | P04 | [Owner console](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md) | – | Planned | – |
 | FR-ADM-003 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A2 | Planned | – |
-| FR-ADM-004 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A4, A5 | Planned | – |
+| FR-ADM-004 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A4, A5 | Implemented | Creation ([tests](../../backend/crates/server/tests/integration/tenant_creation.rs), D-291) and suspension ([tests](../../backend/crates/server/tests/integration/tenant_states.rs), D-199) pass; manual device checks outstanding (GAP-032) |
 | FR-ADM-005 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A10 | Planned | – |
 | FR-ADM-006 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A8 | Planned | – |
 | FR-ADM-007 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A12 | Planned | – |

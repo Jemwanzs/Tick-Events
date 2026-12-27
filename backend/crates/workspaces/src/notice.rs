@@ -17,6 +17,11 @@ pub enum Notice {
     Invitation {
         invitation: Uuid,
     },
+    /// The link to take ownership of a workspace Tick'Events set up, for the invited
+    /// address. Queued by the database function that creates it (migration 0019).
+    WorkspaceOffered {
+        invitation: Uuid,
+    },
     /// Someone made this member an administrator, or no longer one.
     AdministratorChanged {
         membership: Uuid,
