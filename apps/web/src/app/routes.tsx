@@ -139,6 +139,13 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'security/passkeys',
+            lazy: async () => {
+              const page = await import('../features/account/security/passkeys-page');
+              return { Component: page.PasskeysPage };
+            },
+          },
+          {
             path: 'activity',
             lazy: async () => {
               const page = await import('../features/account/security/activity-page');

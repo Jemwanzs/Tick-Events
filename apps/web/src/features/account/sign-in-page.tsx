@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import * as v from 'valibot';
 
-import { ApiError, apiSend } from '../../shared/api/client';
+import { ApiError, apiAsk, apiSend } from '../../shared/api/client';
 import { CheckboxField, PasswordField, TextField } from '../../shared/forms/fields';
 import { Form, useSchemaForm } from '../../shared/forms/form';
 import { ta } from '../../shared/i18n/account';
@@ -13,6 +13,8 @@ import { InlineAlert } from '../../shared/ui/status';
 import { accountQuery } from './account';
 import { CodeField } from './code-field';
 import { EntryPage } from './entry-page';
+import { canUsePasskeys, signWithPasskey } from './passkey';
+import { passkeyAlert } from './passkey-problem';
 import { Problem, useAttempt } from './problem';
 import { anyCode, emailAddress, existingPassword } from './rules';
 
@@ -60,6 +62,23 @@ export function SignInPage(): ReactNode {
       await client.query({ ...accountQuery, staleTime: 0 });
     });
 
+  /** No address and no code: the device's PIN, fingerprint or face is both steps. */
+  const signInWithPasskey = (staySignedIn: boolean) =>
+    attempt(async () => {
+      const { ceremony, options } = await apiAsk(
+        'post',
+        '/api/v1/passkey-sign-ins',
+        (body) => typeof body.ceremony === 'string' && typeof body.options === 'object',
+      );
+      const credential = await signWithPasskey(options);
+      await apiSend('post', '/api/v1/passkey-sign-ins/confirm', {
+        ceremony,
+        credential,
+        staySignedIn,
+      });
+      await client.query({ ...accountQuery, staleTime: 0 });
+    });
+
   const problem = error !== undefined && <SignInProblem error={error} />;
   if (proven) {
     return (
@@ -76,7 +95,7 @@ export function SignInPage(): ReactNode {
   }
   return (
     <EntryPage title={ta('account.signIn.title')} lead={ta('account.signIn.lead')}>
-      <PasswordForm problem={problem} onCredentials={signIn} />
+      <PasswordForm problem={problem} onCredentials={signIn} onPasskey={signInWithPasskey} />
       <p>
         {ta('account.signIn.newHere')}{' '}
         <TextLink to="/create-account">{ta('account.createInstead')}</TextLink>
@@ -86,6 +105,8 @@ export function SignInPage(): ReactNode {
 }
 
 function SignInProblem({ error }: { error: unknown }): ReactNode {
+  const passkey = passkeyAlert(error);
+  if (passkey) return passkey;
   const code = error instanceof ApiError ? error.code : undefined;
   if (code === 'WRONG_CODE') {
     return <InlineAlert tone="error" title={ta('account.problems.wrongCode')} announce />;
@@ -109,10 +130,13 @@ function SignInProblem({ error }: { error: unknown }): ReactNode {
 function PasswordForm({
   problem,
   onCredentials,
+  onPasskey,
 }: {
   problem: ReactNode;
   onCredentials: (credentials: Credentials) => Promise<void>;
+  onPasskey: (staySignedIn: boolean) => Promise<void>;
 }): ReactNode {
+  const [usingPasskey, setUsingPasskey] = useState(false);
   const form = useSchemaForm(
     v.object({
       email: emailAddress(),
@@ -147,6 +171,22 @@ function PasswordForm({
       >
         {ta('account.signIn.submit')}
       </Button>
+      {/* Offered only where the browser can use one. */}
+      {canUsePasskeys() && (
+        <Button
+          variant="secondary"
+          isPending={usingPasskey}
+          pendingLabel={ta('account.passkey.signingIn')}
+          onClick={() => {
+            setUsingPasskey(true);
+            void onPasskey(form.getValues('staySignedIn')).finally(() => {
+              setUsingPasskey(false);
+            });
+          }}
+        >
+          {ta('account.passkey.signIn')}
+        </Button>
+      )}
     </Form>
   );
 }
