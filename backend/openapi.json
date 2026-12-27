@@ -3846,6 +3846,188 @@
         }
       }
     },
+    "/api/v1/staff/tenants/{id}/restore": {
+      "post": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "Lifts a workspace's suspension at once, with a reason: it is active again, and its\nowners are told by email. Needs `platform.tenants.restore` and a confirmed identity.",
+        "operationId": "restore_tenant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantRestore"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/tenants/{id}/suspend": {
+      "post": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "Suspends an active or restricted workspace, with a kind and a reason: its members\nlose access at their next request, and its owners are told by email. A `security`\nsuspension applies at once, to contain an attack (D-147); an `administrative` one\nbecomes a request for a second person (D-199). Needs `platform.tenants.suspend` and a\nconfirmed identity.",
+        "operationId": "suspend_tenant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantSuspend"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffChangeOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/status": {
       "get": {
         "tags": [
@@ -8407,10 +8589,43 @@
           "people": {
             "$ref": "#/components/schemas/TenantPeople"
           },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "An open request about the workspace, such as to suspend it."
+          },
+          "suspension": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TenantSuspension",
+                "description": "While the workspace is suspended: why and since when."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "tenant": {
             "$ref": "#/components/schemas/TenantSummary"
           }
         }
+      },
+      "TenantRestore": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in the platform history. The workspace is not shown it.",
+            "example": "The owner secured their account"
+          }
+        },
+        "additionalProperties": false
       },
       "TenantSummary": {
         "type": "object",
@@ -8461,6 +8676,46 @@
           "state": {
             "type": "string",
             "example": "active"
+          }
+        }
+      },
+      "TenantSuspend": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`security`, which applies at once to contain an attack, or `administrative`,\nwhich waits for a second person.",
+            "example": "administrative"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in the platform history, and shown to whoever decides on a request. The\nworkspace is not shown it.",
+            "example": "Repeated reports of events that do not take place"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TenantSuspension": {
+        "type": "object",
+        "required": [
+          "kind",
+          "since"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "`security` or `administrative`.",
+            "example": "security"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

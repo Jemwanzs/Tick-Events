@@ -153,6 +153,8 @@ pub struct AppState {
         tenants::tenant,
         tenants::tenant_history,
         tenants::reveal_owner_email,
+        tenants::suspend_tenant,
+        tenants::restore_tenant,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -390,6 +392,14 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/tenants/{id}/owner-email",
             post(tenants::reveal_owner_email),
+        )
+        .route(
+            "/api/v1/staff/tenants/{id}/suspend",
+            post(tenants::suspend_tenant),
+        )
+        .route(
+            "/api/v1/staff/tenants/{id}/restore",
+            post(tenants::restore_tenant),
         )
         .route(
             "/api/v1/staff/invitations",

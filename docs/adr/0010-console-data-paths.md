@@ -47,6 +47,10 @@ From P04-M3, the isolation suite runs against each console function: refused out
 
 Migration 0017 adds the first four functions: `console_tenants()`, `console_tenant_people(tenant)`, `console_tenant_owners(tenant)` and `console_reveal_owner_email(tenant, owner, reason, event, request)`. They run as the schema's owner, which row-level security binds too, so that login gets `owner_read` policies on `tenants`, `memberships`, `membership_roles`, `invitations` and `users`; the isolation test ignores policies for that login. An aggregate always answers with one row, so `console_tenant_people` checks the staff transaction in `HAVING`. `tenant_register.rs` checks each function outside a staff transaction, from a customer's own and workspace transactions, masked by default and recorded on a reveal; `tenancy.rs` lists the four by name (D-198).
 
+## As built (P04-M3 part 2)
+
+Migration 0018 adds `console_set_tenant_state(tenant, from, to, kind, reason, approval, event, request)`, the first function that changes workspace data. It makes two moves only: active or restricted to suspended, with the kind `security` or `administrative`, and suspended to active, without a kind. The schema's owner gets an `owner_change` policy on `tenants`, `owner_record` on `audit_events` for rows with no actor, and `owner_notice` on `jobs` for workspace emails only. `tenant_states.rs` checks that it changes nothing outside a staff transaction or from a customer's workspace transaction, refuses every other move, and changes nothing when the workspace is not in the state given; `tenancy.rs` lists it by name with the other four (D-199).
+
 ## Revisit when
 
 The number of console functions makes review slower than the risk they guard against, or a reporting need cannot be met by named summaries (P14).

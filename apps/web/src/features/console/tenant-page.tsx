@@ -11,7 +11,8 @@ import { NotFoundPage } from '../../shared/not-found-page';
 import { Button } from '../../shared/ui/button';
 import { DescriptionList } from '../../shared/ui/description-list';
 import { Dialog } from '../../shared/ui/dialog';
-import { TextLink } from '../../shared/ui/link';
+import { ButtonLink, TextLink } from '../../shared/ui/link';
+import { InlineAlert } from '../../shared/ui/status';
 import { Tabs } from '../../shared/ui/tabs';
 import { useAttempt } from '../account/problem';
 import { Moment } from '../account/security/moment';
@@ -26,8 +27,10 @@ import {
 } from './queries';
 import { RecordHistory } from './record-history';
 import { ConsoleRefusal, ConsoleUnread } from './refusal';
+import { tenantSteps } from './tenant-change-page';
 import { TENANTS_PERMISSION, TenantState } from './tenants-page';
 import { useConsole } from './use-console';
+import { suspensionName } from './words';
 
 const REVEAL_PERMISSION = 'platform.users.reveal';
 
@@ -61,11 +64,32 @@ export function TenantPage(): ReactNode {
     );
   }
   const { tenant } = data;
+  const steps = tenantSteps(tenant, may);
+  const actions = steps.length > 0 && (
+    <div className="cluster">
+      {steps.map((step) => (
+        <ButtonLink
+          key={step}
+          to={`${consoleBase}/tenants/${tenant.id}/${step}`}
+          variant="secondary"
+        >
+          {tc(`console.tenantChange.${step}.title`)}
+        </ButtonLink>
+      ))}
+    </div>
+  );
   return (
-    <ConsolePage title={tenant.name}>
+    <ConsolePage title={tenant.name} actions={actions}>
       <p>
         <TextLink to={`${consoleBase}/tenants`}>{tc('console.tenants.back')}</TextLink>
       </p>
+      {data.requestId && (
+        <InlineAlert tone="info" title={tc('console.tenant.requestOpen')}>
+          <TextLink to={`${consoleBase}/approvals/${data.requestId}`}>
+            {tc('console.tenant.requestOpenLink')}
+          </TextLink>
+        </InlineAlert>
+      )}
       <Tabs
         label={tc('console.tenant.sections')}
         items={[
@@ -96,12 +120,24 @@ export function TenantPage(): ReactNode {
   );
 }
 
-function Overview({ profile: { tenant } }: { profile: TenantProfile }): ReactNode {
+function Overview({ profile: { tenant, suspension } }: { profile: TenantProfile }): ReactNode {
   return (
     <DescriptionList
       items={[
         { label: tc('console.tenant.reference'), value: <code>{tenant.id}</code> },
         { label: tc('console.tenants.state'), value: <TenantState state={tenant.state} /> },
+        ...(suspension
+          ? [
+              {
+                label: tc('console.tenant.suspension'),
+                value: suspensionName(suspension.kind),
+              },
+              {
+                label: tc('console.tenant.suspendedSince'),
+                value: <Moment at={suspension.since} />,
+              },
+            ]
+          : []),
         {
           label: tc('console.tenants.owner'),
           value: tenant.owner?.name ?? tc('console.tenants.noOwner'),

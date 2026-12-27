@@ -1,15 +1,21 @@
-//! The tenant register and Organizer 360 (P04-M3, D-198). Everything here comes through
-//! the console functions of migration 0017 (ADR 0010): masked, and answered only in a
-//! staff transaction. A full owner address comes from one function, which records the
-//! reveal in the same transaction.
+//! The tenant register and Organizer 360 (P04-M3, D-198), and the states staff set
+//! (D-199). Everything here comes through the console functions of migrations 0017 and
+//! 0018 (ADR 0010): masked, and answered only in a staff transaction. A full owner
+//! address comes from one function, which records the reveal in the same transaction;
+//! a change of state from another, which records it too.
 
+use serde_json::{Value, json};
 use sqlx::PgConnection;
 use tickevents_core::id::UserId;
 use tickevents_limits::Quota;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
-use crate::{Actor, PAGE, Permission, Record, Staff, StaffError, records, typed};
+use crate::{
+    Actor, Outcome, PAGE, Permission, Record, Staff, StaffError,
+    approval::{Kind, NewRequest},
+    records, typed,
+};
 
 /// What history calls a workspace.
 pub(crate) const TARGET: &str = "tenant";
@@ -32,6 +38,32 @@ const REVEAL: Quota = Quota {
     limit: 100,
     per: Duration::DAY,
 };
+
+/// Why a workspace is suspended (P005 §9, D-199). A security suspension contains an
+/// attack and applies at once; an administrative one waits for a second person.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SuspensionKind {
+    Security,
+    Administrative,
+}
+
+impl SuspensionKind {
+    pub const ALL: [Self; 2] = [Self::Security, Self::Administrative];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Security => "security",
+            Self::Administrative => "administrative",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|kind| kind.key() == key)
+    }
+}
+
+/// The states a workspace is suspended from.
+const SUSPENDABLE: [&str; 2] = ["active", "restricted"];
 
 /// How the register is ordered.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -90,6 +122,17 @@ pub struct TenantProfile {
     pub tenant: TenantRow,
     pub people: People,
     pub owners: Vec<Owner>,
+    /// While it is suspended: why and since when.
+    pub suspension: Option<Suspension>,
+    /// An open request about the workspace, such as to suspend it.
+    pub request: Option<Uuid>,
+}
+
+#[derive(Debug)]
+pub struct Suspension {
+    /// A key of [`SuspensionKind`].
+    pub kind: String,
+    pub since: OffsetDateTime,
 }
 
 #[derive(Debug)]
@@ -207,7 +250,37 @@ impl Staff {
             since: row.since,
         })
         .collect();
+        let suspension = if tenant.state == "suspended" {
+            sqlx::query!(
+                r#"SELECT changes->>'kind' AS "kind!", occurred_at FROM platform_events
+                    WHERE target_kind = $1 AND target_id = $2 AND action = 'tenant.suspended'
+                      AND changes ? 'kind'
+                    ORDER BY occurred_at DESC, id DESC LIMIT 1"#,
+                TARGET,
+                id,
+            )
+            .fetch_optional(tx.connection())
+            .await?
+            .map(|row| Suspension {
+                kind: row.kind,
+                since: row.occurred_at,
+            })
+        } else {
+            None
+        };
+        let request = sqlx::query_scalar!(
+            "SELECT id FROM approval_requests
+              WHERE target_kind = $1 AND target_id = $2
+                AND status IN ('pending', 'returned', 'approved') AND expires_at > $3",
+            TARGET,
+            id,
+            self.clock.now(),
+        )
+        .fetch_optional(tx.connection())
+        .await?;
         Ok(TenantProfile {
+            suspension,
+            request,
             tenant,
             people: People {
                 active: people.active,
@@ -230,6 +303,159 @@ impl Staff {
         let (mut tx, _) = self.open(user, Some(Permission::TenantsRead)).await?;
         one(tx.connection(), id).await?;
         Ok(records(tx.connection(), Some((TARGET, id)), before).await?)
+    }
+
+    /// Suspends an active or restricted workspace, with a kind and a reason (D-199). Its
+    /// members lose access at their next request. A security suspension applies at
+    /// once, as containing an attack does (D-147); an administrative one becomes a
+    /// request for a second person.
+    pub async fn suspend_tenant(
+        &self,
+        actor: Actor,
+        id: Uuid,
+        kind: Option<&str>,
+        reason: Option<&str>,
+    ) -> Result<Outcome, StaffError> {
+        let (mut tx, _) = self
+            .open(actor.user, Some(Permission::TenantsSuspend))
+            .await?;
+        actor.must_be_confirmed()?;
+        let kind = match kind.map(str::trim).filter(|kind| !kind.is_empty()) {
+            None => Err(("kind", "REQUIRED")),
+            Some(key) => SuspensionKind::from_key(key).ok_or(("kind", "NOT_VALID")),
+        };
+        let reason = typed("reason", reason, true);
+        let (kind, reason) = match (kind, reason) {
+            (Ok(kind), Ok(reason)) => (kind, reason.unwrap_or_default()),
+            (kind, reason) => {
+                let mut problems: Vec<_> = kind.err().into_iter().collect();
+                match reason {
+                    Err(StaffError::Invalid(mut more)) => problems.append(&mut more),
+                    Err(error) => return Err(error),
+                    Ok(_) => {}
+                }
+                return Err(StaffError::Invalid(problems));
+            }
+        };
+        let tenant = one(tx.connection(), id).await?;
+        if !SUSPENDABLE.contains(&tenant.state.as_str()) {
+            return Err(StaffError::Stale);
+        }
+        let outcome = match kind {
+            SuspensionKind::Security => {
+                let change = Change {
+                    from: &tenant.state,
+                    to: "suspended",
+                    kind: Some(kind),
+                };
+                self.set_state(tx.connection(), actor, id, change, reason, None)
+                    .await?
+                    .ok_or(StaffError::Stale)?;
+                Outcome::Done
+            }
+            SuspensionKind::Administrative => {
+                let request = NewRequest {
+                    kind: Kind::TenantSuspend,
+                    target_kind: TARGET,
+                    target_id: id,
+                    // The name, so that whoever decides sees which workspace it is.
+                    change: json!({
+                        "state": { "from": tenant.state, "to": "suspended" },
+                        "kind": kind.key(),
+                        "name": tenant.name,
+                    }),
+                    reason,
+                };
+                Outcome::Requested(self.ask(&mut tx, actor, request).await?)
+            }
+        };
+        tx.commit().await?;
+        Ok(outcome)
+    }
+
+    /// Lifts a suspension at once, with a reason: the workspace is active again.
+    pub async fn restore_tenant(
+        &self,
+        actor: Actor,
+        id: Uuid,
+        reason: Option<&str>,
+    ) -> Result<(), StaffError> {
+        let (mut tx, _) = self
+            .open(actor.user, Some(Permission::TenantsRestore))
+            .await?;
+        actor.must_be_confirmed()?;
+        let reason = typed("reason", reason, true)?.unwrap_or_default();
+        let tenant = one(tx.connection(), id).await?;
+        if tenant.state != "suspended" {
+            return Err(StaffError::Stale);
+        }
+        let change = Change {
+            from: "suspended",
+            to: "active",
+            kind: None,
+        };
+        self.set_state(tx.connection(), actor, id, change, reason, None)
+            .await?
+            .ok_or(StaffError::Stale)?;
+        tx.commit().await?;
+        Ok(())
+    }
+
+    /// Carries out an approved suspension. False when the workspace is no longer in
+    /// the state it was asked for.
+    pub(crate) async fn carry_out_suspension(
+        &self,
+        connection: &mut PgConnection,
+        actor: Actor,
+        approval: Uuid,
+        id: Uuid,
+        change: &Value,
+        reason: &str,
+    ) -> Result<bool, StaffError> {
+        let from = change["state"]["from"].as_str();
+        let kind = change["kind"].as_str().and_then(SuspensionKind::from_key);
+        let (Some(from), Some(kind)) = (from, kind) else {
+            return Ok(false);
+        };
+        if !SUSPENDABLE.contains(&from) {
+            return Ok(false);
+        }
+        let change = Change {
+            from,
+            to: "suspended",
+            kind: Some(kind),
+        };
+        let told = self
+            .set_state(connection, actor, id, change, reason, Some(approval))
+            .await?;
+        Ok(told.is_some())
+    }
+
+    /// Makes the move through the database, which records it, writes it into the
+    /// workspace's history and queues the owners' emails. None when the workspace is
+    /// not in `from` any more.
+    async fn set_state(
+        &self,
+        connection: &mut PgConnection,
+        actor: Actor,
+        id: Uuid,
+        change: Change<'_>,
+        reason: &str,
+        approval: Option<Uuid>,
+    ) -> Result<Option<i32>, sqlx::Error> {
+        sqlx::query_scalar!(
+            "SELECT console_set_tenant_state($1, $2, $3, $4, $5, $6, $7, $8)",
+            id,
+            change.from,
+            change.to,
+            change.kind.map(SuspensionKind::key),
+            reason,
+            approval,
+            self.ids.next_id(),
+            actor.request_id,
+        )
+        .fetch_one(connection)
+        .await
     }
 
     /// The full address of one of a workspace's active owners, for a reason that is
@@ -283,6 +509,13 @@ async fn one(connection: &mut PgConnection, id: Uuid) -> Result<TenantRow, Staff
         members: row.members,
         owner: owner(row.owner_name, row.owner_email),
     })
+}
+
+/// A move staff make, as the database function takes it.
+struct Change<'a> {
+    from: &'a str,
+    to: &'static str,
+    kind: Option<SuspensionKind>,
 }
 
 fn owner(name: Option<String>, email: Option<String>) -> Option<OwnerSummary> {

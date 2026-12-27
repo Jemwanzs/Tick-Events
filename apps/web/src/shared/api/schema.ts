@@ -1136,6 +1136,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/tenants/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lifts a workspace's suspension at once, with a reason: it is active again, and its
+         *     owners are told by email. Needs `platform.tenants.restore` and a confirmed identity.
+         */
+        post: operations["restore_tenant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/tenants/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suspends an active or restricted workspace, with a kind and a reason: its members
+         *     lose access at their next request, and its owners are told by email. A `security`
+         *     suspension applies at once, to contain an attack (D-147); an `administrative` one
+         *     becomes a request for a second person (D-199). Needs `platform.tenants.suspend` and a
+         *     confirmed identity.
+         */
+        post: operations["suspend_tenant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/status": {
         parameters: {
             query?: never;
@@ -2572,7 +2615,20 @@ export interface components {
         TenantProfileBody: {
             owners: components["schemas"]["TenantOwner"][];
             people: components["schemas"]["TenantPeople"];
+            /**
+             * Format: uuid
+             * @description An open request about the workspace, such as to suspend it.
+             */
+            requestId?: string | null;
+            suspension?: components["schemas"]["TenantSuspension"] | null;
             tenant: components["schemas"]["TenantSummary"];
+        };
+        TenantRestore: {
+            /**
+             * @description Kept in the platform history. The workspace is not shown it.
+             * @example The owner secured their account
+             */
+            reason?: string | null;
         };
         TenantSummary: {
             /** Format: date-time */
@@ -2594,6 +2650,29 @@ export interface components {
             owner?: components["schemas"]["TenantOwnerSummary"] | null;
             /** @example active */
             state: string;
+        };
+        TenantSuspend: {
+            /**
+             * @description `security`, which applies at once to contain an attack, or `administrative`,
+             *     which waits for a second person.
+             * @example administrative
+             */
+            kind?: string | null;
+            /**
+             * @description Kept in the platform history, and shown to whoever decides on a request. The
+             *     workspace is not shown it.
+             * @example Repeated reports of events that do not take place
+             */
+            reason?: string | null;
+        };
+        TenantSuspension: {
+            /**
+             * @description `security` or `administrative`.
+             * @example security
+             */
+            kind: string;
+            /** Format: date-time */
+            since: string;
         };
         Tenants: {
             items: components["schemas"]["TenantSummary"][];
@@ -5860,6 +5939,150 @@ export interface operations {
                 };
             };
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    restore_tenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantRestore"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    suspend_tenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantSuspend"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChangeOutcome"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

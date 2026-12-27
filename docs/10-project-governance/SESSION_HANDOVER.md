@@ -191,7 +191,14 @@ Newest session first. Replace details that are out of date; keep a short history
 - `tenancy.rs` lists each console function by name. A new one needs its name there, a fixed search path and a check of `acting_as_staff()` that nothing widens.
 - Tests: 4 new backend integration tests (`tenant_register.rs`) and the isolation guard with a tampered console function; 8 console unit tests; the browser test "staff find a workspace, masked, and see an owner's address only for a reason" at 320 and 1280px in light and dark, in Chromium, and in light mode in Firefox and WebKit.
 
-**Next step:** the owner confirms D-198 and merges part 1 (migration 0017 runs in production). Then part 2, states set by staff with notes; suspension needs a second person (D-287) and its effect on events and tickets follows D-227. Manual checks with a screen reader, real Safari and phones, and passkeys on real devices, are still not done (GAP-032).
+- The owner confirmed D-198 and merged #55 (D-045), and asked for part 2.
+- Part 2 on `feat/p04-m3-tenant-states`: migration 0018 with `console_set_tenant_state` and `new_id()`, `suspend_tenant`, `restore_tenant` and `carry_out_suspension` in `tenant.rs`, the request kind `tenant.suspend`, `platform.tenants.suspend` and `platform.tenants.restore`, two routes, the notices `workspace_suspended` and `workspace_restored` with their letters, and the console pages "Suspend workspace" and "Lift suspension" (`tenant-change-page.tsx`). Organizer 360 shows why and since when a workspace is suspended, and links to an open request; the approval page links to the workspace.
+- Restriction is not built: nothing defines what it stops (D-290, asked). A security suspension applies at once, as D-147 says for containing an attack; the review afterwards is not built for it or for staff suspensions (GAP-061).
+- In plpgsql, `IF NOT (a OR b)` does nothing when a value is NULL, because the test is unknown rather than false: wrap such a check in `coalesce(…, false)`. The database test found a suspension without a kind getting through.
+- PostgreSQL 17 has no UUID version 7; rows a function adds get time-ordered ids from `new_id()`, because history pages and the queue go by id.
+- Tests: 5 new backend integration tests (`tenant_states.rs`), 160 in all pass; 9 unit tests (`tenant-states.test.tsx`); the browser test "staff suspend a workspace for security and lift the suspension" at 320px light and 1280px dark in Chromium, Firefox and WebKit. The full unit run on this computer stopped 5 first page loads on "Loading…"; the five files pass alone.
+
+**Next step:** the owner confirms D-199, answers D-290 and merges part 2 (migration 0018 runs in production). Then part 3, controlled creation (`platform.tenants.create`). Manual checks with a screen reader, real Safari and phones, and passkeys on real devices, are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

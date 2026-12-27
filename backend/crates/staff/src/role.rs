@@ -82,6 +82,9 @@ impl Role {
             ),
             // Every role: the register is masked (D-198).
             Permission::TenantsRead => true,
+            Permission::TenantsSuspend | Permission::TenantsRestore => {
+                matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
+            }
             Permission::UsersReveal => matches!(
                 self,
                 Self::PlatformOwner | Self::SecurityAdministrator | Self::SupportAdministrator
@@ -105,18 +108,25 @@ pub enum Permission {
     StaffManage,
     /// The tenant register and Organizer 360, masked.
     TenantsRead,
+    /// Suspending a workspace: for security at once, otherwise with a second person
+    /// (D-199).
+    TenantsSuspend,
+    /// Lifting a suspension.
+    TenantsRestore,
     /// A full address, with a reason that is recorded (P04-A6).
     UsersReveal,
 }
 
 impl Permission {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 9] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
         Self::StaffRead,
         Self::StaffManage,
         Self::TenantsRead,
+        Self::TenantsSuspend,
+        Self::TenantsRestore,
         Self::UsersReveal,
     ];
 
@@ -128,6 +138,8 @@ impl Permission {
             Self::StaffRead => "platform.staff.read",
             Self::StaffManage => "platform.staff.manage",
             Self::TenantsRead => "platform.tenants.read",
+            Self::TenantsSuspend => "platform.tenants.suspend",
+            Self::TenantsRestore => "platform.tenants.restore",
             Self::UsersReveal => "platform.users.reveal",
         }
     }
@@ -155,6 +167,14 @@ mod tests {
         assert_eq!(holders(Permission::StaffRead), [o, o, x, o, x, x, x, o]);
         assert_eq!(holders(Permission::StaffManage), [o, o, x, x, x, x, x, x]);
         assert_eq!(holders(Permission::TenantsRead), [o, o, o, o, o, o, o, o]);
+        assert_eq!(
+            holders(Permission::TenantsSuspend),
+            [o, o, x, x, x, x, x, x]
+        );
+        assert_eq!(
+            holders(Permission::TenantsRestore),
+            [o, o, x, x, x, x, x, x]
+        );
         assert_eq!(holders(Permission::UsersReveal), [o, x, x, o, x, o, x, x]);
     }
 

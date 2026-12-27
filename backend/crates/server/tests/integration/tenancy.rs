@@ -303,10 +303,11 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                      AND pg_get_functiondef(oid) LIKE
                          '%RETURNS TABLE(user_id uuid, role text)%FROM staff_roles r%WHERE acting_as_staff()%'
                      AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) NOT LIKE '% OR %')
-            -- The console's paths to workspace data (ADR 0010, D-188, D-198), each named
-            -- here, with a fixed search path, and asking for a staff transaction.
+            -- The console's paths to workspace data (ADR 0010, D-188, D-198, D-199), each
+            -- named here, with a fixed search path, and asking for a staff transaction.
             AND NOT (proname IN ('console_tenants', 'console_tenant_people',
-                                 'console_tenant_owners', 'console_reveal_owner_email')
+                                 'console_tenant_owners', 'console_reveal_owner_email',
+                                 'console_set_tenant_state')
                      AND proconfig = ARRAY['search_path=pg_catalog, public']
                      AND pg_get_functiondef(oid) LIKE '%acting_as_staff()%'
                      AND pg_get_functiondef(oid) NOT LIKE '%OR acting_as_staff()%'

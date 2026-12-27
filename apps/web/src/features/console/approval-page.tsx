@@ -81,6 +81,13 @@ function Request({ request }: { request: ApprovalRequest }): ReactNode {
       <p>
         <TextLink to={`${consoleBase}/approvals`}>{tc('console.approvals.back')}</TextLink>
       </p>
+      {request.targetKind === 'tenant' && (
+        <p>
+          <TextLink to={`${consoleBase}/tenants/${request.targetId}`}>
+            {tc('console.approval.openTenant')}
+          </TextLink>
+        </p>
+      )}
       <div>
         <StatusBadge tone={statusTone(request.status)}>{statusName(request.status)}</StatusBadge>
       </div>
