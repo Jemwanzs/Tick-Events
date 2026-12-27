@@ -7,15 +7,15 @@
 | Current phase | P04 Platform owner console, global administration and SaaS governance |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: complete and approved (D-035), with GAP-032 and GAP-033 open ([report](../07-development/PHASE_03_REPORT.md)). P04: started 2026-12-24 |
 | Last completed milestone | P03-M11, the workspace screens: workspaces, people and invitations (#37), roles, member access and ownership (#40), and security, history and settings (#41), merged by 2026-12-23. Like the account screens, left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P04-X2, passkeys (D-289, D-197, migration 0016), implemented and tested on `feat/p04-x2-passkeys`, waiting for review: signing in with a passkey alone, adding, renaming and removing them, and confirming identity with one. Every part of P04-M2 is merged (#45 to #47, #52, #53), and so is P04-X1 (#50). Next: P04-M3, with approval |
+| Current milestone | P04-M3 part 1, the tenant register and Organizer 360 (D-198, migration 0017), implemented and tested on `feat/p04-m3-tenants`, waiting for review. Parts 2 to 4 follow: states set by staff, controlled creation, the register of people. P04-X2 passkeys merged (#54); every part of P04-M2 and P04-X1 merged |
 | Approved scope | [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md) (D-032); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The whole application runs in `production` for testing (D-039, #49): web, API, migrations and PostgreSQL 17 in Amsterdam with daily, weekly and monthly backups, at a Railway-generated address kept out of the repository. No worker yet, so no email (DEP-009, DEP-003). `staging` is unused. `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Confirm D-197 (details of passkeys) and review the pull request for P04-X2; merging deploys it and runs migration 0016 in production. Passkeys then belong to the production web address. Try one on your phone and computer there (GAP-032). Then approve the next milestone: P04-M3. Still awaited: a domain and a Resend account, for email** |
+| **Next action** | **Confirm D-198 (details of the tenant register and Organizer 360) and review the pull request for P04-M3 part 1; merging deploys it and runs migration 0017 in production. Try a passkey on your phone and computer in production (GAP-032). Still awaited: a domain and a Resend account, for email** |
 
 ## Decisions needed now
 
-1. Confirm D-197, the details of passkeys, built as recommended. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
+1. Confirm D-198, the details of the tenant register and Organizer 360, built as recommended. D-155 (who may appoint to finance and supervisor roles) can wait until P09.
 2. Before real customer data in `production`, an outside specialist reviews tenant isolation (GAP-033). The Phase 03 report is approved (D-035).
 3. Before real email is sent: a domain (DEP-009), verified in your Resend account. Never send the Resend key in chat or commit it.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.

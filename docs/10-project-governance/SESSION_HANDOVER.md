@@ -185,7 +185,13 @@ Newest session first. Replace details that are out of date; keep a short history
 - Tests: 5 new backend integration tests with a software authenticator (151 in all pass), 11 unit tests, and the browser test "a passkey signs in on its own" with Chromium's virtual authenticator at 320 and 1280px in light and dark (it is skipped in Firefox and WebKit, which have no virtual authenticator). The full Chromium browser suite passed, 256 tests. The full unit run on this computer failed 6 to 16 first page loads in three runs (each test stopped on "Loading…", and every failing file passes alone), while other programs were busy; CI decides.
 - No real phone or computer has signed in with a passkey yet: that is a manual check in production (GAP-032).
 
-**Next step:** the owner confirms D-197 and merges P04-X2 (migration 0016 runs in production). Then, with approval, P04-M3. Manual checks with a screen reader, real Safari and phones, and now passkeys on real devices, are still not done (GAP-032).
+- The owner confirmed D-197 and merged #54 (D-044), and asked to continue with P04-M3. It is built in four parts (D-198): the register and Organizer 360, states set by staff, controlled creation, the register of people.
+- Part 1 on `feat/p04-m3-tenants`: migration 0017 with the first console functions of ADR 0010 (`console_tenants`, `console_tenant_people`, `console_tenant_owners`, `console_reveal_owner_email`), `tenant.rs` in the `staff` crate, `platform.tenants.read` and `platform.users.reveal`, four routes in `http/tenants.rs`, and the console pages "Organizers and workspaces" and Organizer 360 (Overview, People and access, Activity).
+- Definer functions run as the schema's owner, which forced row-level security binds as well: each table they read needs an `owner_read` policy for that login. An aggregate without `GROUP BY` answers with one row even when its `WHERE` is false, so check the staff transaction in `HAVING`.
+- `tenancy.rs` lists each console function by name. A new one needs its name there, a fixed search path and a check of `acting_as_staff()` that nothing widens.
+- Tests: 4 new backend integration tests (`tenant_register.rs`) and the isolation guard with a tampered console function; 8 console unit tests; the browser test "staff find a workspace, masked, and see an owner's address only for a reason" at 320 and 1280px in light and dark, in Chromium, and in light mode in Firefox and WebKit.
+
+**Next step:** the owner confirms D-198 and merges part 1 (migration 0017 runs in production). Then part 2, states set by staff with notes; suspension needs a second person (D-287) and its effect on events and tickets follows D-227. Manual checks with a screen reader, real Safari and phones, and passkeys on real devices, are still not done (GAP-032).
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

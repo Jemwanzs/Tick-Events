@@ -100,7 +100,7 @@ Platform roles and tenant roles never mix in one account; the database refuses i
 
 ### Platform permissions (D-287)
 
-The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Approved 2026-12-24 (D-036). Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Built so far: `platform.audit.read`, `platform.approvals.review`, `platform.settings.manage`, `platform.staff.read` and `platform.staff.manage` (P04-M2; inviting so far, role changes and suspension in part 2b-2). Deciding on a request needs `platform.approvals.review` and also the permission of what the request would do. "Second person" means the action is a request (ADR 0008).
+The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Approved 2026-12-24 (D-036). Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Built so far: `platform.audit.read`, `platform.approvals.review`, `platform.settings.manage`, `platform.staff.read` and `platform.staff.manage` (P04-M2), `platform.tenants.read` and `platform.users.reveal` (P04-M3 part 1, D-198). Deciding on a request needs `platform.approvals.review` and also the permission of what the request would do. "Second person" means the action is a request (ADR 0008).
 
 Columns: O owner, Su super administrator, Op operations, Se security, F finance, Sp support, C compliance, A auditor.
 
@@ -113,13 +113,13 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.settings.manage` | ✓ | ✓ | | | | | | | Built (M2) |
 | `platform.staff.read` | ✓ | ✓ | | ✓ | | | | ✓ | Built (M2) |
 | `platform.staff.manage` (owner, super administrator and security administrator roles: second person, D-193) | ✓ | ✓ | | | | | | | Built (M2: invitations, role changes, suspension, ending sessions) |
-| `platform.tenants.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | M3 |
+| `platform.tenants.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Built (M3 part 1) |
 | `platform.tenants.create` | ✓ | ✓ | | | | | | | M3 |
 | `platform.tenants.restrict` | ✓ | ✓ | | ✓ | | | | | M3 |
 | `platform.tenants.suspend` (second person) | ✓ | ✓ | | | | | | | M3 |
 | `platform.tenants.restore` | ✓ | ✓ | | | | | | | M3 |
 | `platform.users.read` (masked) | ✓ | ✓ | | ✓ | | ✓ | | ✓ | M3 |
-| `platform.users.reveal` (with a reason) | ✓ | | | ✓ | | ✓ | | | M3 |
+| `platform.users.reveal` (with a reason) | ✓ | | | ✓ | | ✓ | | | Built (M3 part 1: workspace owners) |
 | `platform.users.restrict` | ✓ | ✓ | | ✓ | | | | | M3 |
 | `platform.markets.manage` | ✓ | ✓ | | | | | | | M4 |
 | `platform.markets.activate` (second person) | ✓ | ✓ | | | | | | | M4 |
