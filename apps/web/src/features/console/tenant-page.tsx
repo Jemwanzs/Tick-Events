@@ -28,6 +28,7 @@ import {
 import { RecordHistory } from './record-history';
 import { ConsoleRefusal, ConsoleUnread } from './refusal';
 import { tenantSteps } from './tenant-change-page';
+import { mayInviteOwner } from './tenant-create-page';
 import { TENANTS_PERMISSION, TenantState } from './tenants-page';
 import { useConsole } from './use-console';
 import { suspensionName } from './words';
@@ -83,6 +84,7 @@ export function TenantPage(): ReactNode {
       <p>
         <TextLink to={`${consoleBase}/tenants`}>{tc('console.tenants.back')}</TextLink>
       </p>
+      {data.ownerInvitation && <AwaitingOwner profile={data} />}
       {data.requestId && (
         <InlineAlert tone="info" title={tc('console.tenant.requestOpen')}>
           <TextLink to={`${consoleBase}/approvals/${data.requestId}`}>
@@ -117,6 +119,47 @@ export function TenantPage(): ReactNode {
         ]}
       />
     </ConsolePage>
+  );
+}
+
+/**
+ * A workspace staff set up, waiting for the invited person to accept and become its
+ * owner (D-291). The address is masked; inviting again can correct it.
+ */
+function AwaitingOwner({ profile }: { profile: TenantProfile }): ReactNode {
+  const { may } = useConsole();
+  const invitation = profile.ownerInvitation;
+  if (!invitation) return null;
+  const { expired } = invitation;
+  const mayInvite = mayInviteOwner(profile, may);
+  return (
+    <InlineAlert
+      tone={expired ? 'warning' : 'info'}
+      title={tc(expired ? 'console.tenant.ownerInvitationExpired' : 'console.tenant.awaitingOwner')}
+    >
+      <div className="stack">
+        <DescriptionList
+          items={[
+            { label: tc('console.tenant.invitedAddress'), value: invitation.email },
+            { label: tc('console.tenant.invitedAt'), value: <Moment at={invitation.sentAt} /> },
+            {
+              label: tc('console.tenant.invitationExpires'),
+              value: <Moment at={invitation.expiresAt} />,
+            },
+          ]}
+        />
+        {mayInvite && (
+          <div>
+            <ButtonLink
+              to={`${consoleBase}/tenants/${profile.tenant.id}/owner-invitation`}
+              variant="secondary"
+            >
+              {tc('console.tenantCreate.invite.title')}
+            </ButtonLink>
+          </div>
+        )}
+      </div>
+    </InlineAlert>
   );
 }
 

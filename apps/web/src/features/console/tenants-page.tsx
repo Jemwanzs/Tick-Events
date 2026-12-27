@@ -7,7 +7,7 @@ import { FilterBar } from '../../shared/register/filter-bar';
 import { Pagination } from '../../shared/register/pagination';
 import { Button } from '../../shared/ui/button';
 import { Building2 } from '../../shared/ui/icons';
-import { TextLink } from '../../shared/ui/link';
+import { ButtonLink, TextLink } from '../../shared/ui/link';
 import { StatusBadge, type StatusTone } from '../../shared/ui/status-badge';
 import { EmptyState } from '../../shared/ui/status';
 import { Moment } from '../account/security/moment';
@@ -18,6 +18,8 @@ import { ConsoleUnread } from './refusal';
 import { useConsole } from './use-console';
 
 export const TENANTS_PERMISSION = 'platform.tenants.read';
+/** Setting up a workspace for an organizer (D-291). */
+export const CREATE_PERMISSION = 'platform.tenants.create';
 
 /** The states of D-142, in their order of life. */
 const STATES = [
@@ -113,7 +115,18 @@ const columns: readonly Column<TenantSummary>[] = [
 export function TenantsPage(): ReactNode {
   const { may } = useConsole();
   return (
-    <ConsolePage title={tc('console.menu.tenants')} lead={tc('console.tenants.lead')}>
+    <ConsolePage
+      title={tc('console.menu.tenants')}
+      lead={tc('console.tenants.lead')}
+      actions={
+        may(TENANTS_PERMISSION) &&
+        may(CREATE_PERMISSION) && (
+          <ButtonLink to={`${consoleBase}/tenants/new`}>
+            {tc('console.tenantCreate.title')}
+          </ButtonLink>
+        )
+      }
+    >
       {may(TENANTS_PERMISSION) ? <Register /> : <NotAllowed />}
     </ConsolePage>
   );

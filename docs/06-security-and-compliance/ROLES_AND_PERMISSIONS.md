@@ -100,7 +100,7 @@ Platform roles and tenant roles never mix in one account; the database refuses i
 
 ### Platform permissions (D-287)
 
-The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Approved 2026-12-24 (D-036). Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Built so far: `platform.audit.read`, `platform.approvals.review`, `platform.settings.manage`, `platform.staff.read` and `platform.staff.manage` (P04-M2), `platform.tenants.read` and `platform.users.reveal` (P04-M3 part 1, D-198), `platform.tenants.suspend` and `platform.tenants.restore` (part 2, D-199). A security suspension applies at once, to contain an attack (D-147); an administrative one needs a second person. `platform.tenants.restrict` waits for D-290. Deciding on a request needs `platform.approvals.review` and also the permission of what the request would do. "Second person" means the action is a request (ADR 0008).
+The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Approved 2026-12-24 (D-036). Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Built so far: `platform.audit.read`, `platform.approvals.review`, `platform.settings.manage`, `platform.staff.read` and `platform.staff.manage` (P04-M2), `platform.tenants.read` and `platform.users.reveal` (P04-M3 part 1, D-198), `platform.tenants.suspend` and `platform.tenants.restore` (part 2, D-199), `platform.tenants.create` (part 3, D-291). A security suspension applies at once, to contain an attack (D-147); an administrative one needs a second person. `platform.tenants.restrict` comes with P05 and P12 (D-290). Deciding on a request needs `platform.approvals.review` and also the permission of what the request would do. "Second person" means the action is a request (ADR 0008).
 
 Columns: O owner, Su super administrator, Op operations, Se security, F finance, Sp support, C compliance, A auditor.
 
@@ -114,7 +114,7 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.staff.read` | ✓ | ✓ | | ✓ | | | | ✓ | Built (M2) |
 | `platform.staff.manage` (owner, super administrator and security administrator roles: second person, D-193) | ✓ | ✓ | | | | | | | Built (M2: invitations, role changes, suspension, ending sessions) |
 | `platform.tenants.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | Built (M3 part 1) |
-| `platform.tenants.create` | ✓ | ✓ | | | | | | | M3 |
+| `platform.tenants.create` | ✓ | ✓ | | | | | | | Built (M3) |
 | `platform.tenants.restrict` | ✓ | ✓ | | ✓ | | | | | M3 |
 | `platform.tenants.suspend` (second person; security at once) | ✓ | ✓ | | | | | | | Built (M3) |
 | `platform.tenants.restore` | ✓ | ✓ | | | | | | | Built (M3) |

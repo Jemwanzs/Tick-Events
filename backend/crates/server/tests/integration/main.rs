@@ -21,6 +21,7 @@ mod staff;
 mod staff_changes;
 mod staff_invitations;
 mod tenancy;
+mod tenant_creation;
 mod tenant_register;
 mod tenant_states;
 mod workspaces;

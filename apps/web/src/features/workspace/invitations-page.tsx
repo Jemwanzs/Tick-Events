@@ -42,7 +42,8 @@ const columns: readonly Column<Invitation>[] = [
     id: 'by',
     header: tw('workspace.invitations.by'),
     priority: true,
-    cell: ({ invitedBy }) => invitedBy,
+    cell: ({ invitedBy, fromPlatform }) =>
+      fromPlatform ? tw('workspace.invitations.fromPlatform') : invitedBy,
   },
   {
     id: 'sent',

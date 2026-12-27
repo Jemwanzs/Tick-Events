@@ -51,6 +51,10 @@ Migration 0017 adds the first four functions: `console_tenants()`, `console_tena
 
 Migration 0018 adds `console_set_tenant_state(tenant, from, to, kind, reason, approval, event, request)`, the first function that changes workspace data. It makes two moves only: active or restricted to suspended, with the kind `security` or `administrative`, and suspended to active, without a kind. The schema's owner gets an `owner_change` policy on `tenants`, `owner_record` on `audit_events` for rows with no actor, and `owner_notice` on `jobs` for workspace emails only. `tenant_states.rs` checks that it changes nothing outside a staff transaction or from a customer's workspace transaction, refuses every other move, and changes nothing when the workspace is not in the state given; `tenancy.rs` lists it by name with the other four (D-199).
 
+## As built (P04-M3 part 3)
+
+Migration 0019 adds `console_create_tenant`, `console_invite_tenant_owner` and `console_tenant_owner_invitation`, and an internal `invite_tenant_owner` that only they call and the application cannot. The schema's owner gets `owner_create` policies on `tenants`, `invitations` and `invitation_roles`, `owner_change` on `invitations`, `owner_read` and `owner_remove` on `invitation_links`, and `owner_read` on `platform_events` so that a retry finds the first workspace. `tenant_creation.rs` checks that the functions do nothing outside a staff transaction or from a customer's workspace, that the application cannot write an invitation without a sender, and that a creation failing part-way leaves no workspace or invitation; `tenancy.rs` lists the three by name (D-291).
+
 ## Revisit when
 
 The number of console functions makes review slower than the risk they guard against, or a reporting need cannot be met by named summaries (P14).

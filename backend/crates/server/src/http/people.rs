@@ -128,6 +128,9 @@ pub(super) struct Invitation {
     roles: Vec<OwnRole>,
     /// The name of whoever sent it last.
     invited_by: String,
+    /// Tick'Events sent it, as it set up the workspace for its owner (D-291). Then
+    /// `invitedBy` is empty.
+    from_platform: bool,
     #[serde(with = "time::serde::rfc3339")]
     sent_at: OffsetDateTime,
     #[serde(with = "time::serde::rfc3339")]
@@ -389,6 +392,7 @@ pub(super) async fn invitations(
                 status: invitation.status,
                 roles: invitation.roles.into_iter().map(OwnRole::from).collect(),
                 invited_by: invitation.invited_by,
+                from_platform: invitation.from_platform,
                 sent_at: invitation.sent_at,
                 expires_at: invitation.expires_at,
             })

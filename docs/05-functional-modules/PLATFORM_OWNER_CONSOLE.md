@@ -67,7 +67,22 @@ Members lose access at their next request. Each active owner is emailed; the wor
 | Pending settlements | Held for review with the provider (D-227) | P09, P12 |
 | Customer messages | Transactional messages about existing tickets still go out | P11 |
 
-Restriction (commercial or verification) is not offered until D-290 decides what it limits.
+Restriction is built with the module whose limit it carries (D-290, approved): a commercial restriction with subscriptions (P12), a verification restriction with organizer verification (P05). Until then the console does not offer it.
+
+## Setting up a workspace
+
+P005 §10 asks for controlled creation by staff; public self-service onboarding comes in Phase 05.
+
+**As built (P04-M3 part 3, D-291).** The tenant register offers "Set up a workspace" to staff with `platform.tenants.create`. It asks for the workspace's name, the future owner's address and a reason, and a confirmed identity.
+
+| Rule | How it holds |
+|---|---|
+| No partial workspace (P04-A4) | One database function makes the workspace, the owner invitation, its email, the workspace's history and the record for staff together, or nothing |
+| No shared password, no account picked by staff | The owner arrives only by invitation, and accepts with an account that has the address, confirmed, and two-step sign-in |
+| No duplicate | A retry with the form's key returns the same workspace; the same name for an address that has not accepted yet is refused |
+| Starting state | Always a draft; activation comes with verification (P05, D-243) |
+
+While nobody has accepted, Organizer 360 shows "Waiting for its owner" with the masked address and when the invitation ends, and offers "Invite the owner again", to the same or a corrected address; the invitation before stops working. The workspace's history says that Tick'Events created it and invited its owner. Its list of invitations names Tick'Events as the sender. Organizer type, country and an initial configuration wait for markets (P04-M4), organizer profiles (P05) and plans (P04-M5). A draft nobody accepts stays a draft; staff close one when closing workspaces is built (a second person, D-147).
 
 ## First administrator
 

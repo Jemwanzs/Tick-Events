@@ -1069,7 +1069,13 @@ export interface paths {
         /** Every workspace, 50 at a time, with addresses masked. Needs `platform.tenants.read`. */
         get: operations["tenants"];
         put?: never;
-        post?: never;
+        /**
+         * Sets up a draft workspace for an organizer and invites its owner by email (D-291).
+         *     Nobody belongs to it until the invited person accepts with a confirmed account and
+         *     two-step sign-in. A second request with the same key returns the same workspace.
+         *     Needs `platform.tenants.create` and a confirmed identity.
+         */
+        post: operations["create_tenant"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1130,6 +1136,27 @@ export interface paths {
          *     kept in the platform history. Needs `platform.users.reveal`; at most 100 a day.
          */
         post: operations["reveal_owner_email"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/tenants/{id}/owner-invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Invites the owner of a workspace staff set up again, to the same address or a
+         *     corrected one, while nobody has accepted. The invitation before stops working.
+         *     Needs `platform.tenants.create` and a confirmed identity.
+         */
+        post: operations["invite_tenant_owner"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1837,6 +1864,10 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        CreatedTenant: {
+            /** Format: uuid */
+            id: string;
+        };
         Credentials: {
             /**
              * @description From the authenticator app, or a recovery code. Asked for with
@@ -1946,6 +1977,11 @@ export interface components {
             email: string;
             /** Format: date-time */
             expiresAt: string;
+            /**
+             * @description Tick'Events sent it, as it set up the workspace for its owner (D-291). Then
+             *     `invitedBy` is empty.
+             */
+            fromPlatform: boolean;
             /** Format: uuid */
             id: string;
             /** @description The name of whoever sent it last. */
@@ -2575,6 +2611,27 @@ export interface components {
             /** Format: int64 */
             schemaVersion: number;
         };
+        TenantCreate: {
+            /**
+             * @description Who is invited to own the workspace. They accept with an account that has this
+             *     address, confirmed, and two-step sign-in.
+             * @example amara@example.com
+             */
+            email?: string | null;
+            /**
+             * Format: uuid
+             * @description Made once by the form. Sending it again returns the workspace the first request
+             *     made, instead of a second one.
+             */
+            key: string;
+            /** @example Lakeside Concerts */
+            name?: string | null;
+            /**
+             * @description Kept in the platform history. The workspace is not shown it.
+             * @example Signed up by phone; agreement on file
+             */
+            reason?: string | null;
+        };
         TenantOwner: {
             /**
              * @description Masked.
@@ -2587,6 +2644,32 @@ export interface components {
             name: string;
             /** Format: date-time */
             since: string;
+        };
+        /** @description The invitation Tick'Events sent to the future owner of a workspace it set up. */
+        TenantOwnerInvitation: {
+            /**
+             * @description Masked.
+             * @example a•••@example.com
+             */
+            email: string;
+            /** @description It can no longer be accepted; staff can send another. */
+            expired: boolean;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        TenantOwnerInvite: {
+            /**
+             * @description The same address as before, or a corrected one.
+             * @example amara@example.com
+             */
+            email?: string | null;
+            /**
+             * @description Kept in the platform history.
+             * @example The first invitation expired
+             */
+            reason?: string | null;
         };
         TenantOwnerSummary: {
             /**
@@ -2613,6 +2696,7 @@ export interface components {
             suspended: number;
         };
         TenantProfileBody: {
+            ownerInvitation?: components["schemas"]["TenantOwnerInvitation"] | null;
             owners: components["schemas"]["TenantOwner"][];
             people: components["schemas"]["TenantPeople"];
             /**
@@ -5774,6 +5858,77 @@ export interface operations {
             };
         };
     };
+    create_tenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantCreate"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedTenant"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     tenant: {
         parameters: {
             query?: never;
@@ -5923,6 +6078,85 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    invite_tenant_owner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantOwnerInvite"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

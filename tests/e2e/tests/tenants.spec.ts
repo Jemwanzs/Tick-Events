@@ -186,6 +186,77 @@ for (const [width, height, colorScheme] of [
   });
 }
 
+for (const [width, height, colorScheme] of [
+  [320, 568, 'light'],
+  [1280, 800, 'dark'],
+] as const) {
+  test(`staff set up a workspace and its invited owner takes it at ${String(width)}px in ${colorScheme} mode`, async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(150_000);
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width, height });
+    const staff = await platformOwner(page);
+    const owner = newAddress();
+    const name = `Lakeside ${randomUUID().slice(0, 8)}`;
+    await main(page).getByRole('link', { name: 'Set up a workspace' }).click();
+    await expect(heading(page, 'Set up a workspace')).toBeVisible();
+    await button(page, 'Set up workspace').click();
+    await expect(main(page).getByText('Enter a name.').first()).toBeVisible();
+    await expectSound(page);
+    await field(page, 'Workspace name').fill(name);
+    await field(page, "Owner's email address").fill(owner);
+    await field(page, 'Reason').fill('Signed up by phone; agreement on file');
+    await button(page, 'Set up workspace').click();
+    await expect(toast(page, `${name} is set up, and its owner is invited.`)).toBeVisible();
+    await expect(heading(page, name)).toBeVisible();
+    await expect(
+      main(page).getByText('Waiting for its owner to accept the invitation'),
+    ).toBeVisible();
+    await expectSound(page);
+    const id = new URL(page.url()).pathname.split('/').at(-1) ?? '';
+
+    // The owner proves the address with their own account and two-step sign-in.
+    const context = await browser.newContext({ colorScheme, viewport: { width, height } });
+    const organizer = await context.newPage();
+    const link = await mailbox.link(owner, 'invitation');
+    await registerForWorkspaces(organizer, mailbox, owner);
+    await organizer.goto(link);
+    await expect(heading(organizer, `Join ${name}`)).toBeVisible();
+    await expectSound(organizer);
+    await button(organizer, 'Join workspace').click();
+    await expect(heading(organizer, 'Overview')).toBeVisible();
+    await expect(organizer).toHaveURL(new RegExp(`/workspaces/${id}$`));
+    await organizer.goto(`/workspaces/${id}/invitations`);
+    // The status filter holds the same words, hidden.
+    const shown = (text: string) => main(organizer).getByText(text).filter({ visible: true });
+    await expect(shown('Accepted').first()).toBeVisible();
+    // A phone shows fewer columns; a wide screen names who sent it.
+    if (width >= 640) await expect(shown("Tick'Events").first()).toBeVisible();
+    await expectSound(organizer);
+    await organizer.goto(`/workspaces/${id}/history`);
+    await expect(
+      main(organizer)
+        .getByRole('listitem')
+        .filter({ hasText: "Tick'Events created the workspace" }),
+    ).toBeVisible();
+    await context.close();
+
+    await page.reload();
+    await expect(heading(page, name)).toBeVisible();
+    await expect(
+      main(page).getByText('Waiting for its owner to accept the invitation'),
+    ).toHaveCount(0);
+    await section(page, width, 'Activity');
+    await expect(main(page).getByRole('listitem').first()).toContainText(
+      'Amara set up a workspace',
+    );
+    await expectSound(page);
+    await setStaffRoles(staff, []);
+  });
+}
+
 const toast = (page: Page, text: string) =>
   page.getByRole('region', { name: 'Notifications' }).getByText(text);
 
