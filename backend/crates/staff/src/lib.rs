@@ -15,6 +15,7 @@ mod member;
 pub mod notice;
 mod role;
 mod setting;
+mod tenant;
 
 use std::sync::Arc;
 
@@ -40,6 +41,10 @@ pub use invitation::{
 pub use member::Member;
 pub use role::{Permission, Role};
 pub use setting::{Changed, Setting, SettingState, Unit};
+pub use tenant::{
+    Owner, OwnerSummary, People, STATES, TenantPage, TenantProfile, TenantQuery, TenantRow,
+    TenantSort,
+};
 
 /// Entries in one page.
 pub const PAGE: usize = 50;

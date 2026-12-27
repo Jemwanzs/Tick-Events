@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.id AS \"id!\", t.name AS \"name!\", t.status AS \"status!\",\n                      t.created_at AS \"created_at!\", t.last_active_at, t.members AS \"members!\",\n                      t.owner_name, t.owner_email, count(*) OVER () AS \"total!\"\n                 FROM console_tenants() t\n                WHERE ($1::text IS NULL OR t.status = $1)\n                  AND ($2::text IS NULL\n                       OR strpos(lower(t.name), lower($2)) > 0\n                       OR strpos(lower(coalesce(t.owner_name, '')), lower($2)) > 0)\n                ORDER BY CASE WHEN $3 = 'name' THEN lower(t.name) END,\n                         CASE WHEN $3 = 'created' THEN t.created_at END DESC,\n                         CASE WHEN $3 = 'last_active' THEN t.last_active_at END DESC NULLS LAST,\n                         t.id\n                LIMIT $4 OFFSET $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "last_active_at",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "members!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "owner_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "owner_email",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "e33ff382f289549b26dbebd2974fd6fc9f8860a327b77ad1457e6fdfa9d7da7a"
+}

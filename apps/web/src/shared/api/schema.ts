@@ -1059,6 +1059,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/tenants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every workspace, 50 at a time, with addresses masked. Needs `platform.tenants.read`. */
+        get: operations["tenants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/tenants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One workspace for Organizer 360: the summary, who belongs, and its owners with
+         *     addresses masked. Needs `platform.tenants.read`.
+         */
+        get: operations["tenant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/tenants/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What staff did to one workspace, newest first, 50 at a time. Needs
+         *     `platform.tenants.read`.
+         */
+        get: operations["tenant_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/tenants/{id}/owner-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The full address of one of the workspace's active owners, for a reason that is
+         *     kept in the platform history. Needs `platform.users.reveal`; at most 100 a day.
+         */
+        post: operations["reveal_owner_email"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/status": {
         parameters: {
             query?: never;
@@ -1991,6 +2068,18 @@ export interface components {
             /** @description Only for the workspace's own roles. */
             name?: string | null;
         };
+        OwnerReveal: {
+            /**
+             * Format: uuid
+             * @description One of the workspace's active owners.
+             */
+            owner: string;
+            /**
+             * @description Why the full address is needed. Kept in the platform history.
+             * @example The owner asked for help by phone
+             */
+            reason?: string | null;
+        };
         Ownership: {
             offer?: components["schemas"]["Offer"] | null;
         };
@@ -2166,6 +2255,10 @@ export interface components {
         RecoveryCodes: {
             /** @description Each works once. Shown only now. */
             codes: string[];
+        };
+        RevealedEmail: {
+            /** @example amara@example.com */
+            email: string;
         };
         Role: {
             custom?: components["schemas"]["CustomRole"] | null;
@@ -2438,6 +2531,82 @@ export interface components {
             product: string;
             /** Format: int64 */
             schemaVersion: number;
+        };
+        TenantOwner: {
+            /**
+             * @description Masked.
+             * @example a•••@example.com
+             */
+            email: string;
+            /** Format: uuid */
+            id: string;
+            /** @example Amara Okafor */
+            name: string;
+            /** Format: date-time */
+            since: string;
+        };
+        TenantOwnerSummary: {
+            /**
+             * @description Masked.
+             * @example a•••@example.com
+             */
+            email: string;
+            /** @example Amara Okafor */
+            name: string;
+        };
+        TenantPeople: {
+            /** Format: int64 */
+            active: number;
+            /** Format: int64 */
+            administrators: number;
+            /**
+             * Format: int64
+             * @description Sent and neither used, withdrawn nor expired.
+             */
+            invitations: number;
+            /** Format: int64 */
+            owners: number;
+            /** Format: int64 */
+            suspended: number;
+        };
+        TenantProfileBody: {
+            owners: components["schemas"]["TenantOwner"][];
+            people: components["schemas"]["TenantPeople"];
+            tenant: components["schemas"]["TenantSummary"];
+        };
+        TenantSummary: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: date-time
+             * @description When any member last used it.
+             */
+            lastActiveAt?: string | null;
+            /**
+             * Format: int64
+             * @description Active members.
+             */
+            members: number;
+            /** @example Harbour Events */
+            name: string;
+            owner?: components["schemas"]["TenantOwnerSummary"] | null;
+            /** @example active */
+            state: string;
+        };
+        Tenants: {
+            items: components["schemas"]["TenantSummary"][];
+            /**
+             * @description Workspaces in one page.
+             * @example 50
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @description Workspaces that match, on every page.
+             */
+            total: number;
         };
         /** @description The version that was read. An older one is refused. */
         Version: {
@@ -5442,6 +5611,255 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    tenants: {
+        parameters: {
+            query?: {
+                /** @description Part of a workspace's name or its owner's. */
+                search?: string;
+                /**
+                 * @description `draft`, `pending_verification`, `active`, `restricted`, `suspended`, `archived`
+                 *     or `closed`.
+                 * @example active
+                 */
+                state?: string;
+                /**
+                 * @description `name` (the default), `created` (newest first) or `lastActive`.
+                 * @example name
+                 */
+                sort?: string;
+                /** @description Counted from 1. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Tenants"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    tenant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenantProfileBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    tenant_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reveal_owner_email: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnerReveal"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevealedEmail"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

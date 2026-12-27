@@ -41,7 +41,7 @@ pub(super) struct StaffAccess {
 #[into_params(parameter_in = Query)]
 pub(super) struct PlatformAuditQuery {
     /// The last record already seen.
-    before: Option<Uuid>,
+    pub(super) before: Option<Uuid>,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -124,7 +124,7 @@ pub(super) async fn platform_audit(
     Ok(Json(page_of(records)))
 }
 
-fn page_of(records: Vec<Record>) -> PlatformRecords {
+pub(super) fn page_of(records: Vec<Record>) -> PlatformRecords {
     PlatformRecords {
         more: records.len() == PAGE,
         items: records
@@ -144,7 +144,7 @@ fn page_of(records: Vec<Record>) -> PlatformRecords {
     }
 }
 
-fn actor(person: SignedIn) -> Actor {
+pub(super) fn actor(person: SignedIn) -> Actor {
     Actor {
         user: person.user,
         confirmed: person.confirmed,
@@ -154,7 +154,7 @@ fn actor(person: SignedIn) -> Actor {
 
 /// Something in the address that cannot be read still says nothing to someone who is
 /// not staff.
-async fn readable<T>(
+pub(super) async fn readable<T>(
     state: &AppState,
     person: SignedIn,
     part: Result<T, ApiError>,
@@ -528,7 +528,7 @@ pub(super) async fn approvals(
     }))
 }
 
-async fn id_in(
+pub(super) async fn id_in(
     state: &AppState,
     person: SignedIn,
     path: Result<Path<Uuid>, PathRejection>,

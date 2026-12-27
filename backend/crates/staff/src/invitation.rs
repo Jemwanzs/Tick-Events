@@ -520,7 +520,7 @@ impl Staff {
         self.use_quota(SEND_TO_ONE, &format!("{person} {to}")).await
     }
 
-    async fn use_quota(&self, quota: Quota, subject: &str) -> Result<(), StaffError> {
+    pub(crate) async fn use_quota(&self, quota: Quota, subject: &str) -> Result<(), StaffError> {
         match self.limiter.take(quota, subject, self.clock.now()).await? {
             Decision::Allowed => Ok(()),
             Decision::Refused { retry_after } => Err(StaffError::TooMany(retry_after)),

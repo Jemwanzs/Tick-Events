@@ -3509,6 +3509,343 @@
         }
       }
     },
+    "/api/v1/staff/tenants": {
+      "get": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "Every workspace, 50 at a time, with addresses masked. Needs `platform.tenants.read`.",
+        "operationId": "tenants",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Part of a workspace's name or its owner's.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "`draft`, `pending_verification`, `active`, `restricted`, `suspended`, `archived`\nor `closed`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "active"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "`name` (the default), `created` (newest first) or `lastActive`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "name"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Counted from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tenants"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/tenants/{id}": {
+      "get": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "One workspace for Organizer 360: the summary, who belongs, and its owners with\naddresses masked. Needs `platform.tenants.read`.",
+        "operationId": "tenant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfileBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/tenants/{id}/history": {
+      "get": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "What staff did to one workspace, newest first, 50 at a time. Needs\n`platform.tenants.read`.",
+        "operationId": "tenant_history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last record already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/tenants/{id}/owner-email": {
+      "post": {
+        "tags": [
+          "tenants"
+        ],
+        "summary": "The full address of one of the workspace's active owners, for a reason that is\nkept in the platform history. Needs `platform.users.reveal`; at most 100 a day.",
+        "operationId": "reveal_owner_email",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerReveal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevealedEmail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/status": {
       "get": {
         "tags": [
@@ -6868,6 +7205,28 @@
           }
         }
       },
+      "OwnerReveal": {
+        "type": "object",
+        "required": [
+          "owner"
+        ],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "format": "uuid",
+            "description": "One of the workspace's active owners."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why the full address is needed. Kept in the platform history.",
+            "example": "The owner asked for help by phone"
+          }
+        },
+        "additionalProperties": false
+      },
       "Ownership": {
         "type": "object",
         "properties": {
@@ -7290,6 +7649,18 @@
               "type": "string"
             },
             "description": "Each works once. Shown only now."
+          }
+        }
+      },
+      "RevealedEmail": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "amara@example.com"
           }
         }
       },
@@ -7937,6 +8308,186 @@
           "schemaVersion": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "TenantOwner": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "since"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Masked.",
+            "example": "a•••@example.com"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Amara Okafor"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TenantOwnerSummary": {
+        "type": "object",
+        "required": [
+          "name",
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Masked.",
+            "example": "a•••@example.com"
+          },
+          "name": {
+            "type": "string",
+            "example": "Amara Okafor"
+          }
+        }
+      },
+      "TenantPeople": {
+        "type": "object",
+        "required": [
+          "active",
+          "suspended",
+          "owners",
+          "administrators",
+          "invitations"
+        ],
+        "properties": {
+          "active": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "administrators": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "invitations": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sent and neither used, withdrawn nor expired."
+          },
+          "owners": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "suspended": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "TenantProfileBody": {
+        "type": "object",
+        "required": [
+          "tenant",
+          "people",
+          "owners"
+        ],
+        "properties": {
+          "owners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantOwner"
+            }
+          },
+          "people": {
+            "$ref": "#/components/schemas/TenantPeople"
+          },
+          "tenant": {
+            "$ref": "#/components/schemas/TenantSummary"
+          }
+        }
+      },
+      "TenantSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "state",
+          "createdAt",
+          "members"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lastActiveAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When any member last used it."
+          },
+          "members": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Active members."
+          },
+          "name": {
+            "type": "string",
+            "example": "Harbour Events"
+          },
+          "owner": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TenantOwnerSummary",
+                "description": "The first active owner. Absent when none is left."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "example": "active"
+          }
+        }
+      },
+      "Tenants": {
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "size"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantSummary"
+            }
+          },
+          "size": {
+            "type": "integer",
+            "description": "Workspaces in one page.",
+            "example": 50,
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Workspaces that match, on every page."
           }
         }
       },

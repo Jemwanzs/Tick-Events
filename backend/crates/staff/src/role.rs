@@ -80,6 +80,12 @@ impl Role {
                     | Self::SecurityAdministrator
                     | Self::PlatformAuditor
             ),
+            // Every role: the register is masked (D-198).
+            Permission::TenantsRead => true,
+            Permission::UsersReveal => matches!(
+                self,
+                Self::PlatformOwner | Self::SecurityAdministrator | Self::SupportAdministrator
+            ),
         }
     }
 }
@@ -97,15 +103,21 @@ pub enum Permission {
     /// Inviting staff, and later changing their roles and suspending them (D-192 to
     /// D-194).
     StaffManage,
+    /// The tenant register and Organizer 360, masked.
+    TenantsRead,
+    /// A full address, with a reason that is recorded (P04-A6).
+    UsersReveal,
 }
 
 impl Permission {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 7] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
         Self::StaffRead,
         Self::StaffManage,
+        Self::TenantsRead,
+        Self::UsersReveal,
     ];
 
     pub fn name(self) -> &'static str {
@@ -115,6 +127,8 @@ impl Permission {
             Self::SettingsManage => "platform.settings.manage",
             Self::StaffRead => "platform.staff.read",
             Self::StaffManage => "platform.staff.manage",
+            Self::TenantsRead => "platform.tenants.read",
+            Self::UsersReveal => "platform.users.reveal",
         }
     }
 }
@@ -140,6 +154,8 @@ mod tests {
         );
         assert_eq!(holders(Permission::StaffRead), [o, o, x, o, x, x, x, o]);
         assert_eq!(holders(Permission::StaffManage), [o, o, x, x, x, x, x, x]);
+        assert_eq!(holders(Permission::TenantsRead), [o, o, o, o, o, o, o, o]);
+        assert_eq!(holders(Permission::UsersReveal), [o, x, x, o, x, o, x, x]);
     }
 
     /// D-193: the roles that can change staff, settings or security.

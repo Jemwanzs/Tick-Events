@@ -11,6 +11,7 @@ pub mod request_id;
 mod staff;
 mod status;
 mod system;
+mod tenants;
 mod workspaces;
 
 use std::sync::Arc;
@@ -148,6 +149,10 @@ pub struct AppState {
         staff::withdraw_staff_invitation,
         staff::open_staff_invitation,
         staff::accept_staff_invitation,
+        tenants::tenants,
+        tenants::tenant,
+        tenants::tenant_history,
+        tenants::reveal_owner_email,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -375,6 +380,16 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/members/{id}/end-sessions",
             post(staff::end_staff_sessions),
+        )
+        .route("/api/v1/staff/tenants", get(tenants::tenants))
+        .route("/api/v1/staff/tenants/{id}", get(tenants::tenant))
+        .route(
+            "/api/v1/staff/tenants/{id}/history",
+            get(tenants::tenant_history),
+        )
+        .route(
+            "/api/v1/staff/tenants/{id}/owner-email",
+            post(tenants::reveal_owner_email),
         )
         .route(
             "/api/v1/staff/invitations",

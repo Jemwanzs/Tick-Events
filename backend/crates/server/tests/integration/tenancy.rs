@@ -303,6 +303,14 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                      AND pg_get_functiondef(oid) LIKE
                          '%RETURNS TABLE(user_id uuid, role text)%FROM staff_roles r%WHERE acting_as_staff()%'
                      AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) NOT LIKE '% OR %')
+            -- The console's paths to workspace data (ADR 0010, D-188, D-198), each named
+            -- here, with a fixed search path, and asking for a staff transaction.
+            AND NOT (proname IN ('console_tenants', 'console_tenant_people',
+                                 'console_tenant_owners', 'console_reveal_owner_email')
+                     AND proconfig = ARRAY['search_path=pg_catalog, public']
+                     AND pg_get_functiondef(oid) LIKE '%acting_as_staff()%'
+                     AND pg_get_functiondef(oid) NOT LIKE '%OR acting_as_staff()%'
+                     AND pg_get_functiondef(oid) NOT LIKE '%acting_as_staff() OR%')
          ORDER BY 1",
     )
     .bind(&names)
@@ -343,6 +351,13 @@ async fn ten_1_the_check_finds_each_kind_of_fault() {
                  BEGIN ATOMIC
                      SELECT r.user_id, r.role FROM staff_roles r
                       WHERE acting_as_staff() OR true;
+                 END;
+             CREATE OR REPLACE FUNCTION console_tenant_owners(tenant uuid)
+                 RETURNS TABLE (user_id uuid, name text, email text, since timestamptz)
+                 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, public
+                 BEGIN ATOMIC
+                     SELECT u.id, u.first_name, u.email, u.created_at FROM users u
+                      WHERE acting_as_staff() OR true;
                  END;",
         )
         .await;
@@ -352,6 +367,7 @@ async fn ten_1_the_check_finds_each_kind_of_fault() {
             "bare: no policy",
             "bare: no required tenant_id",
             "bare: row-level security is not enabled and forced",
+            "console_tenant_owners: function with its owner's rights",
             "everything: view",
             "loose: foreign key loose_membership_id_fkey leaves out the tenant",
             "loose: policy everyone does not check the tenant",
