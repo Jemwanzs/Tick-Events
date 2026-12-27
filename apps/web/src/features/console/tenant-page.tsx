@@ -160,11 +160,13 @@ function OwnerItem({ tenant, owner }: { tenant: string; owner: TenantOwner }): R
   const [isAsking, setAsking] = useState(false);
   return (
     <li className="grid gap-1">
-      <span>{owner.name}</span>
-      <span className={revealed ? undefined : 'muted'}>{revealed ?? owner.email}</span>
-      <span className="muted">
-        {tc('console.tenant.ownerSince', { since: new Date(owner.since) })}
-      </span>
+      <strong>{owner.name}</strong>
+      <DescriptionList
+        items={[
+          { label: tc('console.tenant.address'), value: revealed ?? owner.email },
+          { label: tc('console.tenant.ownerSince'), value: <Moment at={owner.since} /> },
+        ]}
+      />
       {may(REVEAL_PERMISSION) && !revealed && (
         <div>
           <Button

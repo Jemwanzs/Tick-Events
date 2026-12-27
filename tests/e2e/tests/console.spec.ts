@@ -104,7 +104,7 @@ for (const [width, height] of [
       await page.goto('/console');
       await expect(main(page).getByText('Support administrator')).toBeVisible();
       await expect(
-        main(page).getByText(/Nothing in the console needs your roles yet/),
+        main(page).getByRole('link', { name: 'Organizers and workspaces' }),
       ).toBeVisible();
       const narrower = await consoleMenu(page, width);
       await expect(narrower.getByRole('link', { name: 'Home' })).toBeVisible();
@@ -162,6 +162,12 @@ for (const [width, height] of [
       await menu.getByRole('link', { name: 'Approvals' }).click();
       await expect(heading(page, 'Approvals')).toBeVisible();
       await expectSound(page);
+      // On a phone the notices cover the list, and pause while the pointer rests on them,
+      // as it does after the menu closes. A finger does not rest.
+      await page.mouse.move(0, 0);
+      await expect(
+        page.getByRole('region', { name: 'Notifications' }).getByRole('listitem'),
+      ).toHaveCount(0, { timeout: 20_000 });
       await main(page)
         .getByRole('link', { name: 'Change Sign-out after no use from 25 minutes to 40 minutes' })
         .click();
