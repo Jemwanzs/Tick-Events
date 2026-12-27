@@ -46,7 +46,28 @@ An item appears only when its function is built and the person may use it. Since
 
 ## Suspending a tenant
 
-Suspension can harm ticket holders of events already sold. The effect on existing tickets, scanning, refunds and payouts must be decided before P04 is completed (D-227). Proposed default: stop new sales and publishing, keep passes and admission working, and review payouts with the provider.
+Suspension can harm ticket holders of events already sold. Its effect is approved (D-227): stop new sales and publishing, keep passes and admission working, and review payouts with the provider. Legal advice is still needed before a real organizer is suspended (D-032).
+
+**As built (P04-M3 part 2, D-199).** Organizer 360 offers "Suspend workspace" on an active or restricted workspace, to staff with `platform.tenants.suspend`, and "Lift suspension" on a suspended one, to staff with `platform.tenants.restore`. Each asks for a reason and a confirmed identity. Suspending also asks why:
+
+| Kind | When | Applies |
+|---|---|---|
+| Security | To contain an attack, such as a workspace taken over | At once (D-147); the review afterwards is GAP-061 |
+| Administrative | Any other reason | Once a second person approves the request |
+
+Members lose access at their next request. Each active owner is emailed; the workspace's history says that Tick'Events suspended it or lifted the suspension, without the staff member's name or reason. Organizer 360 shows the kind and since when, and links to an open request. Nothing else changes: memberships, invitations and records stay as they were.
+
+**What waits for other modules (P005 §9).** Today a workspace holds no events, tickets, refunds or settlements, so suspending it touches none. Each module that brings them must say, before it ships, what a suspended workspace keeps:
+
+| Obligation | Rule to keep | Module |
+|---|---|---|
+| Upcoming events | Unpublished from discovery and sales; not cancelled by the suspension | P06 events, P07 discovery |
+| Issued tickets and passes | Stay valid and scannable (D-227) | P08 tickets, P10 admission |
+| Outstanding refunds | Still processed | P09 payments |
+| Pending settlements | Held for review with the provider (D-227) | P09, P12 |
+| Customer messages | Transactional messages about existing tickets still go out | P11 |
+
+Restriction (commercial or verification) is not offered until D-290 decides what it limits.
 
 ## First administrator
 

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 
 import { ApiProcess } from '../api-process.ts';
-import { setStaffRoles } from '../database.ts';
+import { activateWorkspace, setStaffRoles } from '../database.ts';
 import { Mailbox } from '../mailbox.ts';
 import {
   button,
@@ -115,6 +115,79 @@ for (const [width, height] of [
     });
   }
 }
+
+for (const [width, height, colorScheme] of [
+  [320, 568, 'light'],
+  [1280, 800, 'dark'],
+] as const) {
+  test(`staff suspend a workspace for security and lift the suspension at ${String(width)}px in ${colorScheme} mode`, async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(150_000);
+    const context = await browser.newContext({ colorScheme, viewport: { width, height } });
+    const organizer = await context.newPage();
+    await registerForWorkspaces(organizer, mailbox, newAddress());
+    const name = `Summit ${randomUUID().slice(0, 8)}`;
+    await organizer.goto('/workspaces/new');
+    await field(organizer, 'Workspace name').fill(name);
+    await button(organizer, 'Create workspace').click();
+    await expect(heading(organizer, 'Overview')).toBeVisible();
+    const workspace = new URL(organizer.url()).pathname;
+    const id = workspace.split('/').at(-1) ?? '';
+    await activateWorkspace(id);
+
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width, height });
+    const staff = await platformOwner(page);
+    await page.goto(`/console/tenants/${id}`);
+    await expect(heading(page, name)).toBeVisible();
+    await main(page).getByRole('link', { name: 'Suspend workspace' }).click();
+    await expect(heading(page, 'Suspend workspace')).toBeVisible();
+    await button(page, 'Suspend workspace').click();
+    await expect(main(page).getByText('Choose why.').first()).toBeVisible();
+    await expectSound(page);
+    await main(page)
+      .getByRole('radio', { name: /Security/ })
+      .check();
+    await field(page, 'Reason').fill('The owner reported their account taken over');
+    await button(page, 'Suspend workspace').click();
+    await expect(toast(page, `${name} is suspended.`)).toBeVisible();
+    await expect(heading(page, name)).toBeVisible();
+    await expect(main(page).getByText('Suspended for')).toBeVisible();
+    await expectSound(page);
+
+    // The organizer's next request finds the workspace closed to them.
+    await organizer.goto('/workspaces');
+    await expect(
+      main(organizer).getByText('This workspace is suspended, so nobody can open it for now.'),
+    ).toBeVisible();
+
+    await main(page).getByRole('link', { name: 'Lift suspension' }).click();
+    await expect(heading(page, 'Lift suspension')).toBeVisible();
+    await field(page, 'Reason').fill('The owner secured their account');
+    await button(page, 'Lift suspension').click();
+    await expect(toast(page, `${name} is active again.`)).toBeVisible();
+    await section(page, width, 'Activity');
+    const records = main(page).getByRole('listitem');
+    await expect(records.first()).toContainText('Amara lifted the suspension of a workspace');
+    await expect(records.nth(1)).toContainText('Amara suspended a workspace');
+    await expectSound(page);
+
+    // The workspace opens again, and its history says what Tick'Events did.
+    await organizer.goto(`${workspace}/history`);
+    const history = main(organizer).getByRole('listitem');
+    await expect(history.filter({ hasText: "Tick'Events suspended the workspace" })).toBeVisible();
+    await expect(
+      history.filter({ hasText: "Tick'Events lifted the suspension of the workspace" }),
+    ).toBeVisible();
+    await context.close();
+    await setStaffRoles(staff, []);
+  });
+}
+
+const toast = (page: Page, text: string) =>
+  page.getByRole('region', { name: 'Notifications' }).getByText(text);
 
 /** On a phone the filters wait behind a button. */
 async function openFilters(page: Page) {

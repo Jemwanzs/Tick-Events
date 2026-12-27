@@ -48,6 +48,15 @@ pub enum Notice {
     WorkspaceClosed {
         membership: Uuid,
     },
+    /// Tick'Events suspended the workspace, for each active owner. Queued by the
+    /// database function that suspends it (migration 0018, D-199).
+    WorkspaceSuspended {
+        membership: Uuid,
+    },
+    /// Tick'Events lifted the suspension, for each active owner.
+    WorkspaceRestored {
+        membership: Uuid,
+    },
 }
 
 /// Saves the notice with the caller's change.

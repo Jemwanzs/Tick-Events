@@ -151,7 +151,7 @@ async fn only_a_protected_account_outside_any_workspace_becomes_the_owner() {
             "permissions": [
                 "platform.audit.read", "platform.approvals.review", "platform.settings.manage",
                 "platform.staff.read", "platform.staff.manage", "platform.tenants.read",
-                "platform.users.reveal"
+                "platform.tenants.suspend", "platform.tenants.restore", "platform.users.reveal"
             ]
         })
     );

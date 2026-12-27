@@ -35,14 +35,17 @@ pub enum Kind {
     StaffRoles,
     /// Ending the suspension of someone who holds a role of D-193.
     StaffRestore,
+    /// Suspending a workspace for administrative reasons (D-199).
+    TenantSuspend,
 }
 
 impl Kind {
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::SettingChange,
         Self::StaffInvite,
         Self::StaffRoles,
         Self::StaffRestore,
+        Self::TenantSuspend,
     ];
 
     pub fn key(self) -> &'static str {
@@ -51,6 +54,7 @@ impl Kind {
             Self::StaffInvite => "staff.invite",
             Self::StaffRoles => "staff.roles",
             Self::StaffRestore => "staff.restore",
+            Self::TenantSuspend => "tenant.suspend",
         }
     }
 
@@ -63,6 +67,7 @@ impl Kind {
         match self {
             Self::SettingChange => Permission::SettingsManage,
             Self::StaffInvite | Self::StaffRoles | Self::StaffRestore => Permission::StaffManage,
+            Self::TenantSuspend => Permission::TenantsSuspend,
         }
     }
 
@@ -682,7 +687,7 @@ impl Staff {
                 }
                 json!({ "key": setting.key(), "from": current.value, "to": value })
             }
-            Kind::StaffInvite | Kind::StaffRoles | Kind::StaffRestore => {
+            Kind::StaffInvite | Kind::StaffRoles | Kind::StaffRestore | Kind::TenantSuspend => {
                 return Err(StaffError::RequestState);
             }
         };
@@ -764,6 +769,17 @@ impl Staff {
             Kind::StaffRestore => {
                 self.carry_out_restore(&mut tx, actor, held.target_id, &held.reason)
                     .await?
+            }
+            Kind::TenantSuspend => {
+                self.carry_out_suspension(
+                    tx.connection(),
+                    actor,
+                    id,
+                    held.target_id,
+                    &held.change,
+                    &held.reason,
+                )
+                .await?
             }
         };
         let (status, action) = if done {

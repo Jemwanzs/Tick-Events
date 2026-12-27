@@ -27,7 +27,11 @@ impl Notices {
             | Notice::OwnershipOffered { membership }
             | Notice::OwnershipTaken { membership }
             | Notice::OwnerAdded { membership }
-            | Notice::WorkspaceClosed { membership } => about(&mut tx, notice, membership).await?,
+            | Notice::WorkspaceClosed { membership }
+            | Notice::WorkspaceSuspended { membership }
+            | Notice::WorkspaceRestored { membership } => {
+                about(&mut tx, notice, membership).await?
+            }
         };
         // Not held open while the provider answers.
         tx.commit().await?;
@@ -183,6 +187,23 @@ async fn about(
                      records are kept for as long as they have to be."
                 ))
                 .text(NOT_EXPECTED)
+        }
+        (Notice::WorkspaceSuspended { .. }, "active") if found.workspace == "suspended" => {
+            Letter::new("A workspace is suspended")
+                .text(format!(
+                    "Tick'Events has suspended the workspace \"{name}\". Nobody can open it \
+                     while it is suspended. Its records are kept, and your account and your \
+                     other workspaces are not affected."
+                ))
+                .text("You are told because you are an owner of this workspace.")
+        }
+        (Notice::WorkspaceRestored { .. }, "active") if found.workspace == "active" => {
+            Letter::new("A workspace is open again")
+                .text(format!(
+                    "Tick'Events has lifted the suspension of the workspace \"{name}\". Its \
+                     members can open it again, with the roles they had."
+                ))
+                .text("You are told because you are an owner of this workspace.")
         }
         // Something newer happened meanwhile, with its own message.
         _ => return Ok(None),

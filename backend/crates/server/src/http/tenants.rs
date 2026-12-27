@@ -1,5 +1,6 @@
-//! The tenant register and Organizer 360 in the console (P04-M3, D-198). Masked, and
-//! only for staff: everyone else gets the answer of an address that does not exist.
+//! The tenant register and Organizer 360 in the console (P04-M3, D-198), and the states
+//! staff set (D-199). Masked, and only for staff: everyone else gets the answer of an
+//! address that does not exist.
 
 use axum::{
     Json,
@@ -7,10 +8,11 @@ use axum::{
         Path, Query, State,
         rejection::{PathRejection, QueryRejection},
     },
+    http::StatusCode,
 };
 use serde::{Deserialize, Serialize};
 use tickevents_staff::{
-    Owner, OwnerSummary, People, TenantProfile, TenantQuery, TenantRow, TenantSort,
+    Owner, OwnerSummary, People, Suspension, TenantProfile, TenantQuery, TenantRow, TenantSort,
 };
 use time::OffsetDateTime;
 use utoipa::{IntoParams, ToSchema};
@@ -19,7 +21,9 @@ use uuid::Uuid;
 use super::{
     AppState,
     caller::{Input, Person},
-    staff::{PlatformAuditQuery, PlatformRecords, actor, id_in, page_of, readable},
+    staff::{
+        PlatformAuditQuery, PlatformRecords, StaffChangeOutcome, actor, id_in, page_of, readable,
+    },
 };
 use crate::error::{ApiError, Problem};
 
@@ -145,10 +149,35 @@ impl From<Owner> for TenantOwner {
 }
 
 #[derive(Serialize, ToSchema)]
+pub(super) struct TenantSuspension {
+    /// `security` or `administrative`.
+    #[schema(example = "security")]
+    kind: String,
+    #[serde(with = "time::serde::rfc3339")]
+    since: OffsetDateTime,
+}
+
+impl From<Suspension> for TenantSuspension {
+    fn from(suspension: Suspension) -> Self {
+        Self {
+            kind: suspension.kind,
+            since: suspension.since,
+        }
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub(super) struct TenantProfileBody {
     tenant: TenantSummary,
     people: TenantPeople,
     owners: Vec<TenantOwner>,
+    /// While the workspace is suspended: why and since when.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    suspension: Option<TenantSuspension>,
+    /// An open request about the workspace, such as to suspend it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    request_id: Option<Uuid>,
 }
 
 impl From<TenantProfile> for TenantProfileBody {
@@ -157,8 +186,31 @@ impl From<TenantProfile> for TenantProfileBody {
             tenant: profile.tenant.into(),
             people: profile.people.into(),
             owners: profile.owners.into_iter().map(TenantOwner::from).collect(),
+            suspension: profile.suspension.map(TenantSuspension::from),
+            request_id: profile.request,
         }
     }
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct TenantSuspend {
+    /// `security`, which applies at once to contain an attack, or `administrative`,
+    /// which waits for a second person.
+    #[schema(example = "administrative")]
+    kind: Option<String>,
+    /// Kept in the platform history, and shown to whoever decides on a request. The
+    /// workspace is not shown it.
+    #[schema(example = "Repeated reports of events that do not take place")]
+    reason: Option<String>,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub(super) struct TenantRestore {
+    /// Kept in the platform history. The workspace is not shown it.
+    #[schema(example = "The owner secured their account")]
+    reason: Option<String>,
 }
 
 #[derive(Deserialize, ToSchema)]
@@ -306,4 +358,76 @@ pub(super) async fn reveal_owner_email(
         .reveal_owner_email(actor(person), id, body.owner, body.reason.as_deref())
         .await?;
     Ok(Json(RevealedEmail { email }))
+}
+
+/// Suspends an active or restricted workspace, with a kind and a reason: its members
+/// lose access at their next request, and its owners are told by email. A `security`
+/// suspension applies at once, to contain an attack (D-147); an `administrative` one
+/// becomes a request for a second person (D-199). Needs `platform.tenants.suspend` and a
+/// confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/tenants/{id}/suspend",
+    params(("id" = Uuid, Path)),
+    request_body = TenantSuspend,
+    responses(
+        (status = 200, body = StaffChangeOutcome),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn suspend_tenant(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<TenantSuspend>, ApiError>,
+) -> Result<Json<StaffChangeOutcome>, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    let outcome = state
+        .staff
+        .suspend_tenant(
+            actor(person),
+            id,
+            body.kind.as_deref(),
+            body.reason.as_deref(),
+        )
+        .await?;
+    Ok(Json(outcome.into()))
+}
+
+/// Lifts a workspace's suspension at once, with a reason: it is active again, and its
+/// owners are told by email. Needs `platform.tenants.restore` and a confirmed identity.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/tenants/{id}/restore",
+    params(("id" = Uuid, Path)),
+    request_body = TenantRestore,
+    responses(
+        (status = 204),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 409, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn restore_tenant(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<Uuid>, PathRejection>,
+    body: Result<Input<TenantRestore>, ApiError>,
+) -> Result<StatusCode, ApiError> {
+    let id = id_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    state
+        .staff
+        .restore_tenant(actor(person), id, body.reason.as_deref())
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
 }

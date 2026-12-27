@@ -42,8 +42,8 @@ pub use member::Member;
 pub use role::{Permission, Role};
 pub use setting::{Changed, Setting, SettingState, Unit};
 pub use tenant::{
-    Owner, OwnerSummary, People, STATES, TenantPage, TenantProfile, TenantQuery, TenantRow,
-    TenantSort,
+    Owner, OwnerSummary, People, STATES, Suspension, SuspensionKind, TenantPage, TenantProfile,
+    TenantQuery, TenantRow, TenantSort,
 };
 
 /// Entries in one page.

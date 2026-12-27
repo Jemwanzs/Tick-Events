@@ -93,7 +93,18 @@ export function requestText({ kind, change }: Pick<ApprovalRequest, 'kind' | 'ch
   if (kind === 'staff.restore' && named !== undefined) {
     return tc('console.approval.kind.staff.restore', { roles: named });
   }
+  const { name, kind: why } = change as Record<string, unknown>;
+  if (kind === 'tenant.suspend' && typeof name === 'string' && typeof why === 'string') {
+    return tc('console.approval.kind.tenant.suspend', { name, kind: suspensionName(why) });
+  }
   return tc('console.approval.kind.other');
+}
+
+/** Why a workspace is suspended, in words (D-199). */
+export function suspensionName(kind: string): string {
+  return (
+    knownText(`console.tenant.suspensionKind.${kind}`) ?? tc('console.tenant.suspensionKind.other')
+  );
 }
 
 export function statusName(status: string): string {
