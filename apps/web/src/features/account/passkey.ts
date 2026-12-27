@@ -7,13 +7,16 @@
 
 type Json = Record<string, unknown>;
 
-/** Whether this browser can use passkeys at all. */
+/**
+ * Whether this browser can use passkeys at all. Some browsers have
+ * `PublicKeyCredential` without `navigator.credentials`, so neither is assumed.
+ */
 export function canUsePasskeys(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    typeof window.PublicKeyCredential === 'function' &&
-    typeof navigator.credentials.get === 'function'
-  );
+  if (typeof window === 'undefined' || typeof window.PublicKeyCredential !== 'function') {
+    return false;
+  }
+  const { credentials } = navigator as Partial<Navigator>;
+  return typeof credentials?.get === 'function' && typeof credentials.create === 'function';
 }
 
 /** What went wrong at the device, in a way pages can explain. */

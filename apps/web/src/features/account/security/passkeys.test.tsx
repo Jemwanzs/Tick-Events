@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import {
   answerJson,
+  canUsePasskeys,
   creationOptions,
   fromBase64url,
   requestOptions,
@@ -49,6 +50,13 @@ const passkey = {
 };
 
 describe('the browser side of a ceremony', () => {
+  test('a browser with PublicKeyCredential but no navigator.credentials cannot use passkeys', () => {
+    withPasskeys();
+    expect(canUsePasskeys()).toBe(true);
+    Reflect.deleteProperty(navigator, 'credentials');
+    expect(canUsePasskeys()).toBe(false);
+  });
+
   test('base64url survives the trip, without padding', () => {
     const bytes = new Uint8Array([0, 250, 251, 252, 253, 254, 255]);
     const text = toBase64url(bytes);
