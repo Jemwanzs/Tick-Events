@@ -5,7 +5,7 @@ use std::{env, str::FromStr, sync::Arc, time::Duration};
 use axum::Router;
 use secrecy::{SecretBox, SecretString};
 use sqlx::{Connection, PgConnection, PgPool, postgres::PgConnectOptions};
-use tickevents_accounts::{Accounts, Keys};
+use tickevents_accounts::{Accounts, Keys, PasskeySite};
 use tickevents_core::{
     clock::{Clock, SystemClock},
     id::TimeOrderedIds,
@@ -154,7 +154,16 @@ impl TestDatabase {
             ids.clone(),
             limiter.clone(),
         );
-        let accounts = Accounts::new(self.pool.clone(), clock, ids.clone(), limiter, keys).unwrap();
+        let passkeys = PasskeySite::new(WEB_ORIGIN).unwrap();
+        let accounts = Accounts::new(
+            self.pool.clone(),
+            clock,
+            ids.clone(),
+            limiter,
+            keys,
+            passkeys,
+        )
+        .unwrap();
         let state = AppState {
             pool: self.pool.clone(),
             environment,

@@ -14,6 +14,7 @@ mod http;
 mod jobs;
 mod limits;
 mod members;
+mod passkeys;
 mod people;
 mod second_step;
 mod staff;

@@ -67,6 +67,18 @@ pub const CODE: Backoff = Backoff {
     forget: Duration::DAY,
 };
 
+/// Answers from passkeys sent from one address. A passkey cannot be guessed, so
+/// this limits the work caused; the device itself limits tries at its PIN,
+/// fingerprint or face. Not counted per account, so that a stranger cannot keep
+/// its owner out.
+pub const PASSKEY_BY_ADDRESS: Backoff = Backoff {
+    scope: "passkey.address",
+    free: 10,
+    first: Duration::seconds(30),
+    longest: Duration::minutes(15),
+    forget: HOUR,
+};
+
 /// The password asked for again inside a session.
 pub const CONFIRM: Backoff = Backoff {
     scope: "confirm.password",

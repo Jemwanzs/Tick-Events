@@ -371,6 +371,249 @@
         }
       }
     },
+    "/api/v1/account/passkeys": {
+      "get": {
+        "tags": [
+          "passkeys"
+        ],
+        "summary": "The person's own passkeys, newest first.",
+        "operationId": "passkeys",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Passkeys"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "passkeys"
+        ],
+        "summary": "Begin adding a passkey. Needs a confirmed identity. At most ten; with ten, the\nanswer is 422 with `TOO_MANY` for `passkeys`.",
+        "operationId": "begin_passkey",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyCeremony"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/passkeys/confirm": {
+      "post": {
+        "tags": [
+          "passkeys"
+        ],
+        "summary": "Add the passkey the device made, in the session that began the ceremony. Needs a\nconfirmed identity. The owner is told by email.",
+        "operationId": "add_passkey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPasskey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/passkeys/{id}": {
+      "put": {
+        "tags": [
+          "passkeys"
+        ],
+        "summary": "Rename one of the person's passkeys.",
+        "operationId": "rename_passkey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyName"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "passkeys"
+        ],
+        "summary": "Remove one of the person's passkeys. Needs a confirmed identity. The owner is told\nby email. Sessions stay; end them separately.",
+        "operationId": "remove_passkey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/account/password": {
       "put": {
         "tags": [
@@ -873,6 +1116,77 @@
         }
       }
     },
+    "/api/v1/passkey-sign-ins": {
+      "post": {
+        "tags": [
+          "passkeys"
+        ],
+        "summary": "Begin signing in with a passkey. No address is asked for: the device says which\naccount its passkey belongs to.",
+        "operationId": "begin_passkey_sign_in",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyCeremony"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/passkey-sign-ins/confirm": {
+      "post": {
+        "tags": [
+          "passkeys"
+        ],
+        "summary": "Sign in with what the device answered. A passkey counts as both steps of two-step\nsign-in. One answer covers every refusal: an unknown passkey, one made for\nanother site, a wrong answer, or a ceremony that is used or too old.",
+        "operationId": "finish_passkey_sign_in",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeySignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Signed in. The session is in a cookie"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/password-resets": {
       "post": {
         "tags": [
@@ -1134,6 +1448,86 @@
             }
           },
           "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/current/passkey": {
+      "post": {
+        "tags": [
+          "passkeys"
+        ],
+        "summary": "Begin confirming who is using this session with one of their passkeys, in place of\nthe password and code. 404 when they have none.",
+        "operationId": "begin_passkey_confirmation",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyCeremony"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/current/passkey/confirm": {
+      "post": {
+        "tags": [
+          "passkeys"
+        ],
+        "summary": "Confirm who is using this session with what the device answered. Counts for 15\nminutes, as the password does. The session gets a new cookie.",
+        "operationId": "confirm_with_passkey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyAnswer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Confirmed. The session is in a new cookie"
+          },
+          "401": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6330,6 +6724,33 @@
         },
         "additionalProperties": false
       },
+      "NewPasskey": {
+        "type": "object",
+        "required": [
+          "ceremony",
+          "credential",
+          "name"
+        ],
+        "properties": {
+          "ceremony": {
+            "type": "string"
+          },
+          "credential": {
+            "type": "object",
+            "description": "What `navigator.credentials.create` gave, as `PublicKeyCredential.toJSON()`\nwrites it.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string",
+            "description": "So that the person can tell their passkeys apart.",
+            "maxLength": 60
+          }
+        },
+        "additionalProperties": false
+      },
       "NewWorkspace": {
         "type": "object",
         "required": [
@@ -6460,6 +6881,135 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "PasskeyAnswer": {
+        "type": "object",
+        "required": [
+          "ceremony",
+          "credential"
+        ],
+        "properties": {
+          "ceremony": {
+            "type": "string"
+          },
+          "credential": {
+            "type": "object",
+            "description": "What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes\nit.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasskeyCeremony": {
+        "type": "object",
+        "description": "A ceremony that has begun.",
+        "required": [
+          "ceremony",
+          "options"
+        ],
+        "properties": {
+          "ceremony": {
+            "type": "string",
+            "description": "Send it back with the answer. Works once, for five minutes."
+          },
+          "options": {
+            "type": "object",
+            "description": "The `publicKey` options for `navigator.credentials.create` or `.get`, with\nbinary values in base64url without padding.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PasskeyItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "createdAt",
+          "synced"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Absent until it is first used to sign in or confirm."
+          },
+          "name": {
+            "type": "string"
+          },
+          "synced": {
+            "type": "boolean",
+            "description": "The device keeps a copy elsewhere, such as in the person's cloud account, so\ntheir other devices may have it too."
+          }
+        }
+      },
+      "PasskeyName": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasskeySignIn": {
+        "type": "object",
+        "required": [
+          "ceremony",
+          "credential"
+        ],
+        "properties": {
+          "ceremony": {
+            "type": "string"
+          },
+          "credential": {
+            "type": "object",
+            "description": "What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes\nit.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "staySignedIn": {
+            "type": "boolean",
+            "description": "As when signing in with a password."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Passkeys": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PasskeyItem"
+            }
           }
         }
       },

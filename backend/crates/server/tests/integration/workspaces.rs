@@ -37,7 +37,7 @@ use Access::{Member, Needs, Offered, Owner, PlatformStaff, Public, SignedIn};
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 86] = [
+const ENDPOINTS: [(&str, &str, Access); 95] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -49,6 +49,9 @@ const ENDPOINTS: [(&str, &str, Access); 86] = [
     ("post", "/api/v1/password-resets", Public),
     ("post", "/api/v1/password-resets/confirm", Public),
     ("post", "/api/v1/sessions", Public),
+    // A passkey says whose it is; nobody is signed in yet.
+    ("post", "/api/v1/passkey-sign-ins", Public),
+    ("post", "/api/v1/passkey-sign-ins/confirm", Public),
     // Signing out works without a session too.
     ("delete", "/api/v1/sessions/current", Public),
     ("get", "/api/v1/sessions", SignedIn),
@@ -56,6 +59,8 @@ const ENDPOINTS: [(&str, &str, Access); 86] = [
     ("delete", "/api/v1/sessions/others", SignedIn),
     ("delete", "/api/v1/sessions/{id}", SignedIn),
     ("post", "/api/v1/sessions/current/confirm", SignedIn),
+    ("post", "/api/v1/sessions/current/passkey", SignedIn),
+    ("post", "/api/v1/sessions/current/passkey/confirm", SignedIn),
     ("get", "/api/v1/account", SignedIn),
     ("put", "/api/v1/account", SignedIn),
     ("post", "/api/v1/account/email", SignedIn),
@@ -70,6 +75,11 @@ const ENDPOINTS: [(&str, &str, Access); 86] = [
     ("delete", "/api/v1/account/second-step", SignedIn),
     ("post", "/api/v1/account/second-step/confirm", SignedIn),
     ("post", "/api/v1/account/recovery-codes", SignedIn),
+    ("get", "/api/v1/account/passkeys", SignedIn),
+    ("post", "/api/v1/account/passkeys", SignedIn),
+    ("post", "/api/v1/account/passkeys/confirm", SignedIn),
+    ("put", "/api/v1/account/passkeys/{id}", SignedIn),
+    ("delete", "/api/v1/account/passkeys/{id}", SignedIn),
     ("get", "/api/v1/workspaces", SignedIn),
     ("post", "/api/v1/workspaces", SignedIn),
     ("get", "/api/v1/workspaces/{workspaceId}", Member),

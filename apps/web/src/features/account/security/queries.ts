@@ -4,6 +4,7 @@ import { apiGet, type ApiBody } from '../../../shared/api/client';
 
 export type Device = ApiBody<'/api/v1/account/devices'>['items'][number];
 export type Session = ApiBody<'/api/v1/sessions'>['items'][number];
+export type Passkey = ApiBody<'/api/v1/account/passkeys'>['items'][number];
 
 /**
  * What is kept about a person's security carries their id, so that nobody who signs in
@@ -26,6 +27,13 @@ export function secondStepQuery(person: string) {
         (body) => typeof body.enabled === 'boolean' && typeof body.recoveryCodesLeft === 'number',
         signal,
       ),
+  });
+}
+
+export function passkeysQuery(person: string) {
+  return queryOptions({
+    queryKey: [...securityKey(person), 'passkeys'],
+    queryFn: ({ signal }) => apiGet('/api/v1/account/passkeys', hasItems, signal),
   });
 }
 

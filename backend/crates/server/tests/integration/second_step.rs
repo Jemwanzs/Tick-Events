@@ -8,7 +8,7 @@ use axum::http::{Method, StatusCode};
 use ring::hmac;
 use secrecy::SecretBox;
 use serde_json::{Value, json};
-use tickevents_accounts::{Accounts, Caller, Device, Keys};
+use tickevents_accounts::{Accounts, Caller, Device, Keys, PasskeySite};
 use tickevents_core::{
     clock::{Clock, SystemClock},
     id::TimeOrderedIds,
@@ -553,6 +553,7 @@ async fn old_settings_and_keys_are_replaced_by_use() {
             Arc::new(TimeOrderedIds::new(SystemClock)),
             Limiter::new(pool, &[7; 32]),
             Keys::new(&keys).unwrap(),
+            PasskeySite::new(crate::common::WEB_ORIGIN).unwrap(),
         )
         .unwrap()
     };

@@ -33,7 +33,7 @@ npm run dev:api         # leave running
 npm run dev:web         # in a second terminal
 ```
 
-Open <http://127.0.0.1:5173>. The "Development foundation" panel should show Frontend, Backend and Database as connected. It checks the real services every ten seconds. The first build takes several minutes, because rustup installs the pinned Rust version and all dependencies compile.
+Open <http://localhost:5173> (passkeys need a name, not an address). The "Development foundation" panel should show Frontend, Backend and Database as connected. It checks the real services every ten seconds. The first build takes several minutes, because rustup installs the pinned Rust version and all dependencies compile.
 
 Before the first browser test, run `npx playwright install chromium` in `tests/e2e`.
 

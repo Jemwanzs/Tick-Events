@@ -1,4 +1,5 @@
-//! People's accounts: registration, sign-in, recovery and sessions.
+//! People's accounts: registration, sign-in with a password or a passkey, recovery
+//! and sessions.
 //!
 //! Three rules hold everywhere:
 //! - No answer shows whether an address has an account. Only its owner learns
@@ -14,6 +15,7 @@ mod figures;
 mod known_device;
 pub mod link;
 pub mod notice;
+mod passkey;
 mod password;
 mod profile;
 mod sealed;
@@ -41,6 +43,7 @@ pub use device::Device;
 pub use known_device::{KnownDevice, REMEMBERED};
 use link::Purpose;
 use notice::Notice;
+pub use passkey::{Ceremony, PasskeyItem, PasskeySite};
 use password::Passwords;
 pub use profile::Profile;
 pub use sealed::Keys;
@@ -73,6 +76,10 @@ pub enum AccountError {
     /// Staff always use two-step sign-in (D-140).
     #[error("This is a staff account")]
     Staff,
+    /// A passkey was not accepted: unknown, made for another site, answered wrongly,
+    /// or its ceremony was unknown, used already or too old. Says nothing more.
+    #[error("Passkey refused")]
+    PasskeyRefused,
     /// Unknown, used already or too old.
     #[error("The link does not work")]
     LinkNotValid,
@@ -129,6 +136,7 @@ pub struct Accounts {
     limiter: Limiter,
     passwords: Passwords,
     keys: Keys,
+    site: PasskeySite,
 }
 
 impl Accounts {
@@ -138,6 +146,7 @@ impl Accounts {
         ids: Arc<dyn IdSource>,
         limiter: Limiter,
         keys: Keys,
+        site: PasskeySite,
     ) -> Result<Self, AccountError> {
         Ok(Self {
             pool,
@@ -146,6 +155,7 @@ impl Accounts {
             limiter,
             passwords: Passwords::new()?,
             keys,
+            site,
         })
     }
 

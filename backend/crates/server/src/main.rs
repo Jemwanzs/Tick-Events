@@ -9,7 +9,7 @@ use std::{
 };
 
 use secrecy::ExposeSecret;
-use tickevents_accounts::{Accounts, Keys};
+use tickevents_accounts::{Accounts, Keys, PasskeySite};
 use tickevents_core::{
     clock::SystemClock,
     id::{IdSource, TimeOrderedIds},
@@ -95,6 +95,7 @@ async fn api() -> Result<(), Box<dyn Error>> {
         ids.clone(),
         limiter.clone(),
         Keys::new(&config.encryption_keys)?,
+        PasskeySite::new(config.web_origin.as_str())?,
     )?;
     let workspaces = Workspaces::new(
         pool.clone(),

@@ -45,7 +45,7 @@ const env = {
   DATABASE_URL: inTestDatabase('DATABASE_URL'),
   MIGRATION_DATABASE_URL: inTestDatabase('MIGRATION_DATABASE_URL'),
   // The page under test, so that its requests are accepted and links lead to it.
-  WEB_ORIGIN: 'http://127.0.0.1:4173',
+  WEB_ORIGIN: 'http://localhost:4173',
   // Whatever .env says, tests send no email.
   EMAIL_TRANSPORT: 'folder',
   EMAIL_FOLDER: mail,

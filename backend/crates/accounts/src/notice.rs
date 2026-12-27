@@ -30,6 +30,9 @@ pub enum Notice {
     RecoveryCodesReplaced,
     /// Someone signed in, or confirmed who they are, with a recovery code.
     RecoveryCodeUsed,
+    /// A passkey was added, or removed (D-197).
+    PasskeyAdded,
+    PasskeyRemoved,
     /// Someone has the password and is guessing codes.
     CodesGuessed,
     /// A sign-in from a browser not seen before.

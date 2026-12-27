@@ -7,7 +7,7 @@
 | Control | Choice | Phase |
 |---|---|---|
 | Passwords | Argon2id, tuned on the host. Minimum 8 characters, because every account also has two-step sign-in before it uses a workspace (D-288); checked against known breached passwords; no forced periodic change | P03, P04 |
-| Multi-factor | Authenticator app first, passkeys next. Mandatory for platform staff; strongly encouraged for owners and finance roles. SMS is not the only factor for privileged users | P03 |
+| Multi-factor | Authenticator app (P03) and passkeys (P04-X2). Required before anyone uses a workspace (D-288) and for platform staff. SMS is never the only factor for privileged users | P03, P04 |
 | Sessions | Random identifier in a `Secure`, `HttpOnly`, `SameSite` cookie; only a hash is stored; idle and absolute limits; new identifier after sign-in or privilege change (D-111) | P03 |
 | Recovery | Single-use, short-lived links; all sessions ended after reset; same response whether or not the account exists | P03 |
 | Re-confirmation | Required for payout details, roles, exports and multi-factor changes | P03 onwards |
@@ -70,6 +70,22 @@ To replace the key: put the new one first, keep the old one after a comma, and r
 **Members who are suspended or removed** are stopped at their next request, because membership is read again each time. Their own account and other workspaces are not affected.
 
 **Someone who has lost both phone and recovery codes** cannot get in. Staff help them in P04, with a check of who they are.
+
+### Passkeys (P04-X2)
+
+A passkey is a key pair that the person's phone, computer or password manager keeps; the server holds only the public half. `passkey.rs` in the `accounts` crate holds the rules, and verification is done by `webauthn-rs` (MPL-2.0, D-041), never by our own cryptography.
+
+| Rule | Reason |
+|---|---|
+| A passkey belongs to one site: the host name of `WEB_ORIGIN`. A passkey from another site, or a key the account never registered, is refused with `PASSKEY_REFUSED` | A look-alike site cannot use what was made for ours |
+| The device must check that it is its owner (fingerprint, face or PIN) every time | A passkey then counts as both steps of sign-in, like password and code together (D-289, D-197) |
+| Each sign-in, addition or confirmation starts with a random challenge that works once, for 5 minutes, for the purpose it was made for, and for the same session. Only its hash is stored, and it is deleted when it is used, even when the answer fails | A copied answer cannot be replayed |
+| A counter that goes backwards refuses the key and records it | It suggests a cloned key |
+| Adding or removing a passkey needs a confirmed identity, records it, and sends the owner one email. At most 10 per account | Someone at an open computer cannot add their own key |
+| A passkey can also confirm identity, in place of the password and code | The person can step up without typing secrets |
+| Starting a sign-in counts like a sign-in from that address; wrong answers wait as in the limits table below | Attempts are limited without telling a stranger which accounts exist |
+
+A passkey does not replace the authenticator app: workspaces still need two-step sign-in (D-288). Passkeys need a domain name: browsers do not allow them on an IP address, so local development uses `localhost`. Changing the production domain leaves existing passkeys behind; people then sign in with password and code and add new ones.
 
 ### Platform staff (P03-M10)
 
@@ -185,6 +201,9 @@ An attempt counts before its outcome is known, so parallel requests cannot pass 
 | The password asked for with a link | One account | As the first row |
 | A code for the second step | One account, wherever it is asked for | As the first row, forgotten after a day |
 | The password asked for again in a session | One account | As the first row |
+| Starting a passkey sign-in | One address | As the third row |
+| A passkey answer | One address | 10 free, then waits from 30 seconds to 15 minutes, forgotten after an hour |
+| A passkey confirming identity | One account | As the first row |
 | Creating a workspace | One person | 10 a day |
 | Sending invitations | One person | 100 a day, of which 5 to the same address, and 5 repeats of one invitation (D-167) |
 | Offering ownership | One person | 10 a day (D-169) |

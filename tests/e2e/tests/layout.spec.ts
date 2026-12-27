@@ -65,7 +65,7 @@ test('text at twice the size still fits a narrow screen', async ({ page }) => {
 test('loads Outfit from this site', async ({ page }) => {
   const elsewhere: string[] = [];
   page.on('request', (request) => {
-    if (!request.url().startsWith('http://127.0.0.1:4173/')) elsewhere.push(request.url());
+    if (!request.url().startsWith('http://localhost:4173/')) elsewhere.push(request.url());
   });
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
