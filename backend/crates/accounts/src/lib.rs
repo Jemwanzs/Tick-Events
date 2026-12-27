@@ -43,7 +43,7 @@ pub use device::Device;
 pub use known_device::{KnownDevice, REMEMBERED};
 use link::Purpose;
 use notice::Notice;
-pub use passkey::{CEREMONY, Ceremony, MOST as MOST_PASSKEYS, PasskeyItem, PasskeySite};
+pub use passkey::{Ceremony, PasskeyItem, PasskeySite};
 use password::Passwords;
 pub use profile::Profile;
 pub use sealed::Keys;

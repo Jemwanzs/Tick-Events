@@ -33,7 +33,7 @@ pub(super) struct PasskeyCeremony {
     ceremony: String,
     /// The `publicKey` options for `navigator.credentials.create` or `.get`, with
     /// binary values in base64url without padding.
-    #[schema(value_type = Object)]
+    #[schema(value_type = std::collections::HashMap<String, serde_json::Value>)]
     options: Value,
 }
 
@@ -53,7 +53,7 @@ pub(super) struct PasskeySignIn {
     ceremony: SecretString,
     /// What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes
     /// it.
-    #[schema(value_type = Object)]
+    #[schema(value_type = std::collections::HashMap<String, serde_json::Value>)]
     credential: Value,
     /// As when signing in with a password.
     #[serde(default)]
@@ -67,7 +67,7 @@ pub(super) struct PasskeyAnswer {
     ceremony: SecretString,
     /// What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes
     /// it.
-    #[schema(value_type = Object)]
+    #[schema(value_type = std::collections::HashMap<String, serde_json::Value>)]
     credential: Value,
 }
 
@@ -78,7 +78,7 @@ pub(super) struct NewPasskey {
     ceremony: SecretString,
     /// What `navigator.credentials.create` gave, as `PublicKeyCredential.toJSON()`
     /// writes it.
-    #[schema(value_type = Object)]
+    #[schema(value_type = std::collections::HashMap<String, serde_json::Value>)]
     credential: Value,
     /// So that the person can tell their passkeys apart.
     #[schema(max_length = 60)]
@@ -123,7 +123,7 @@ pub(super) struct Passkeys {
         (status = 429, body = Problem, content_type = "application/problem+json"),
     )
 )]
-pub(super) async fn begin_sign_in(
+pub(super) async fn begin_passkey_sign_in(
     State(state): State<AppState>,
     Anyone(caller): Anyone,
 ) -> Result<Json<PasskeyCeremony>, ApiError> {
@@ -144,7 +144,7 @@ pub(super) async fn begin_sign_in(
         (status = 429, body = Problem, content_type = "application/problem+json"),
     )
 )]
-pub(super) async fn finish_sign_in(
+pub(super) async fn finish_passkey_sign_in(
     State(state): State<AppState>,
     Anyone(caller): Anyone,
     Input(input): Input<PasskeySignIn>,
@@ -173,7 +173,7 @@ pub(super) async fn finish_sign_in(
         (status = 401, body = Problem, content_type = "application/problem+json"),
     )
 )]
-pub(super) async fn list(
+pub(super) async fn passkeys(
     State(state): State<AppState>,
     Person(person): Person,
 ) -> Result<Json<Passkeys>, ApiError> {
@@ -205,7 +205,7 @@ pub(super) async fn list(
         (status = 422, body = Problem, content_type = "application/problem+json"),
     )
 )]
-pub(super) async fn begin_add(
+pub(super) async fn begin_passkey(
     State(state): State<AppState>,
     Person(person): Person,
 ) -> Result<Json<PasskeyCeremony>, ApiError> {
@@ -226,7 +226,7 @@ pub(super) async fn begin_add(
         (status = 422, body = Problem, content_type = "application/problem+json"),
     )
 )]
-pub(super) async fn finish_add(
+pub(super) async fn add_passkey(
     State(state): State<AppState>,
     Anyone(caller): Anyone,
     Person(person): Person,
@@ -258,7 +258,7 @@ pub(super) async fn finish_add(
         (status = 422, body = Problem, content_type = "application/problem+json"),
     )
 )]
-pub(super) async fn rename(
+pub(super) async fn rename_passkey(
     State(state): State<AppState>,
     Person(person): Person,
     Path(id): Path<String>,
@@ -285,7 +285,7 @@ pub(super) async fn rename(
         (status = 404, body = Problem, content_type = "application/problem+json"),
     )
 )]
-pub(super) async fn remove(
+pub(super) async fn remove_passkey(
     State(state): State<AppState>,
     Anyone(caller): Anyone,
     Person(person): Person,
@@ -307,7 +307,7 @@ pub(super) async fn remove(
         (status = 404, body = Problem, content_type = "application/problem+json"),
     )
 )]
-pub(super) async fn begin_confirm(
+pub(super) async fn begin_passkey_confirmation(
     State(state): State<AppState>,
     Person(person): Person,
 ) -> Result<Json<PasskeyCeremony>, ApiError> {
@@ -327,7 +327,7 @@ pub(super) async fn begin_confirm(
         (status = 429, body = Problem, content_type = "application/problem+json"),
     )
 )]
-pub(super) async fn finish_confirm(
+pub(super) async fn confirm_with_passkey(
     State(state): State<AppState>,
     Anyone(caller): Anyone,
     Person(person): Person,

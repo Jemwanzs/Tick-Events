@@ -126,13 +126,13 @@ export interface paths {
             cookie?: never;
         };
         /** The person's own passkeys, newest first. */
-        get: operations["list"];
+        get: operations["passkeys"];
         put?: never;
         /**
          * Begin adding a passkey. Needs a confirmed identity. At most ten; with ten, the
          *     answer is 422 with `TOO_MANY` for `passkeys`.
          */
-        post: operations["begin_add"];
+        post: operations["begin_passkey"];
         delete?: never;
         options?: never;
         head?: never;
@@ -152,7 +152,7 @@ export interface paths {
          * Add the passkey the device made, in the session that began the ceremony. Needs a
          *     confirmed identity. The owner is told by email.
          */
-        post: operations["finish_add"];
+        post: operations["add_passkey"];
         delete?: never;
         options?: never;
         head?: never;
@@ -168,13 +168,13 @@ export interface paths {
         };
         get?: never;
         /** Rename one of the person's passkeys. */
-        put: operations["rename"];
+        put: operations["rename_passkey"];
         post?: never;
         /**
          * Remove one of the person's passkeys. Needs a confirmed identity. The owner is told
          *     by email. Sessions stay; end them separately.
          */
-        delete: operations["remove"];
+        delete: operations["remove_passkey"];
         options?: never;
         head?: never;
         patch?: never;
@@ -346,7 +346,7 @@ export interface paths {
          * Begin signing in with a passkey. No address is asked for: the device says which
          *     account its passkey belongs to.
          */
-        post: operations["begin_sign_in"];
+        post: operations["begin_passkey_sign_in"];
         delete?: never;
         options?: never;
         head?: never;
@@ -367,7 +367,7 @@ export interface paths {
          *     sign-in. One answer covers every refusal: an unknown passkey, one made for
          *     another site, a wrong answer, or a ceremony that is used or too old.
          */
-        post: operations["finish_sign_in"];
+        post: operations["finish_passkey_sign_in"];
         delete?: never;
         options?: never;
         head?: never;
@@ -507,7 +507,7 @@ export interface paths {
          * Begin confirming who is using this session with one of their passkeys, in place of
          *     the password and code. 404 when they have none.
          */
-        post: operations["begin_confirm"];
+        post: operations["begin_passkey_confirmation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -527,7 +527,7 @@ export interface paths {
          * Confirm who is using this session with what the device answered. Counts for 15
          *     minutes, as the password does. The session gets a new cookie.
          */
-        post: operations["finish_confirm"];
+        post: operations["confirm_with_passkey"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1941,7 +1941,9 @@ export interface components {
              * @description What `navigator.credentials.create` gave, as `PublicKeyCredential.toJSON()`
              *     writes it.
              */
-            credential: Record<string, never>;
+            credential: {
+                [key: string]: unknown;
+            };
             /** @description So that the person can tell their passkeys apart. */
             name: string;
         };
@@ -1998,7 +2000,9 @@ export interface components {
              * @description What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes
              *     it.
              */
-            credential: Record<string, never>;
+            credential: {
+                [key: string]: unknown;
+            };
         };
         /** @description A ceremony that has begun. */
         PasskeyCeremony: {
@@ -2008,7 +2012,9 @@ export interface components {
              * @description The `publicKey` options for `navigator.credentials.create` or `.get`, with
              *     binary values in base64url without padding.
              */
-            options: Record<string, never>;
+            options: {
+                [key: string]: unknown;
+            };
         };
         PasskeyItem: {
             /** Format: date-time */
@@ -2036,7 +2042,9 @@ export interface components {
              * @description What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes
              *     it.
              */
-            credential: Record<string, never>;
+            credential: {
+                [key: string]: unknown;
+            };
             /** @description As when signing in with a password. */
             staySignedIn?: boolean;
         };
@@ -2799,7 +2807,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    passkeys: {
         parameters: {
             query?: never;
             header?: never;
@@ -2826,7 +2834,7 @@ export interface operations {
             };
         };
     };
-    begin_add: {
+    begin_passkey: {
         parameters: {
             query?: never;
             header?: never;
@@ -2869,7 +2877,7 @@ export interface operations {
             };
         };
     };
-    finish_add: {
+    add_passkey: {
         parameters: {
             query?: never;
             header?: never;
@@ -2916,7 +2924,7 @@ export interface operations {
             };
         };
     };
-    rename: {
+    rename_passkey: {
         parameters: {
             query?: never;
             header?: never;
@@ -2964,7 +2972,7 @@ export interface operations {
             };
         };
     };
-    remove: {
+    remove_passkey: {
         parameters: {
             query?: never;
             header?: never;
@@ -3458,7 +3466,7 @@ export interface operations {
             };
         };
     };
-    begin_sign_in: {
+    begin_passkey_sign_in: {
         parameters: {
             query?: never;
             header?: never;
@@ -3485,7 +3493,7 @@ export interface operations {
             };
         };
     };
-    finish_sign_in: {
+    finish_passkey_sign_in: {
         parameters: {
             query?: never;
             header?: never;
@@ -3792,7 +3800,7 @@ export interface operations {
             };
         };
     };
-    begin_confirm: {
+    begin_passkey_confirmation: {
         parameters: {
             query?: never;
             header?: never;
@@ -3827,7 +3835,7 @@ export interface operations {
             };
         };
     };
-    finish_confirm: {
+    confirm_with_passkey: {
         parameters: {
             query?: never;
             header?: never;

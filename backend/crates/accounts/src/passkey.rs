@@ -26,10 +26,10 @@ use crate::{
 };
 
 /// How long the device may take, and the challenge lasts.
-pub const CEREMONY: Duration = Duration::minutes(5);
+const CEREMONY: Duration = Duration::minutes(5);
 
 /// The most passkeys one account may have.
-pub const MOST: i64 = 10;
+const MOST: i64 = 10;
 
 /// What each ceremony is for. The database knows the same names.
 #[derive(Debug, Clone, Copy)]

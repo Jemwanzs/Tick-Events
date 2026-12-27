@@ -377,7 +377,7 @@
           "passkeys"
         ],
         "summary": "The person's own passkeys, newest first.",
-        "operationId": "list",
+        "operationId": "passkeys",
         "responses": {
           "200": {
             "content": {
@@ -404,7 +404,7 @@
           "passkeys"
         ],
         "summary": "Begin adding a passkey. Needs a confirmed identity. At most ten; with ten, the\nanswer is 422 with `TOO_MANY` for `passkeys`.",
-        "operationId": "begin_add",
+        "operationId": "begin_passkey",
         "responses": {
           "200": {
             "content": {
@@ -451,7 +451,7 @@
           "passkeys"
         ],
         "summary": "Add the passkey the device made, in the session that began the ceremony. Needs a\nconfirmed identity. The owner is told by email.",
-        "operationId": "finish_add",
+        "operationId": "add_passkey",
         "requestBody": {
           "content": {
             "application/json": {
@@ -508,7 +508,7 @@
           "passkeys"
         ],
         "summary": "Rename one of the person's passkeys.",
-        "operationId": "rename",
+        "operationId": "rename_passkey",
         "parameters": [
           {
             "name": "id",
@@ -568,7 +568,7 @@
           "passkeys"
         ],
         "summary": "Remove one of the person's passkeys. Needs a confirmed identity. The owner is told\nby email. Sessions stay; end them separately.",
-        "operationId": "remove",
+        "operationId": "remove_passkey",
         "parameters": [
           {
             "name": "id",
@@ -1122,7 +1122,7 @@
           "passkeys"
         ],
         "summary": "Begin signing in with a passkey. No address is asked for: the device says which\naccount its passkey belongs to.",
-        "operationId": "begin_sign_in",
+        "operationId": "begin_passkey_sign_in",
         "responses": {
           "200": {
             "content": {
@@ -1151,7 +1151,7 @@
           "passkeys"
         ],
         "summary": "Sign in with what the device answered. A passkey counts as both steps of two-step\nsign-in. One answer covers every refusal: an unknown passkey, one made for\nanother site, a wrong answer, or a ceremony that is used or too old.",
-        "operationId": "finish_sign_in",
+        "operationId": "finish_passkey_sign_in",
         "requestBody": {
           "content": {
             "application/json": {
@@ -1474,7 +1474,7 @@
           "passkeys"
         ],
         "summary": "Begin confirming who is using this session with one of their passkeys, in place of\nthe password and code. 404 when they have none.",
-        "operationId": "begin_confirm",
+        "operationId": "begin_passkey_confirmation",
         "responses": {
           "200": {
             "content": {
@@ -1512,7 +1512,7 @@
           "passkeys"
         ],
         "summary": "Confirm who is using this session with what the device answered. Counts for 15\nminutes, as the password does. The session gets a new cookie.",
-        "operationId": "finish_confirm",
+        "operationId": "confirm_with_passkey",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6737,7 +6737,11 @@
           },
           "credential": {
             "type": "object",
-            "description": "What `navigator.credentials.create` gave, as `PublicKeyCredential.toJSON()`\nwrites it."
+            "description": "What `navigator.credentials.create` gave, as `PublicKeyCredential.toJSON()`\nwrites it.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           },
           "name": {
             "type": "string",
@@ -6892,7 +6896,11 @@
           },
           "credential": {
             "type": "object",
-            "description": "What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes\nit."
+            "description": "What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes\nit.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -6911,7 +6919,11 @@
           },
           "options": {
             "type": "object",
-            "description": "The `publicKey` options for `navigator.credentials.create` or `.get`, with\nbinary values in base64url without padding."
+            "description": "The `publicKey` options for `navigator.credentials.create` or `.get`, with\nbinary values in base64url without padding.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           }
         }
       },
@@ -6974,7 +6986,11 @@
           },
           "credential": {
             "type": "object",
-            "description": "What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes\nit."
+            "description": "What `navigator.credentials.get` gave, as `PublicKeyCredential.toJSON()` writes\nit.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
           },
           "staySignedIn": {
             "type": "boolean",
