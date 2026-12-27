@@ -22,7 +22,8 @@ export default defineConfig({
   timeout: 60_000,
   reporter: inCi ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    // localhost, not an address: passkeys belong to a domain name (D-197).
+    baseURL: 'http://localhost:4173',
     trace: 'retain-on-failure',
     // A control that never comes fails its own step, not the whole test much later.
     actionTimeout: 15_000,

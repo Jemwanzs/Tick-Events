@@ -15,6 +15,7 @@ import {
   registerAndConfirm,
   SECOND,
   signIn,
+  turnOnTwoStep,
 } from '../people.ts';
 
 const api = new ApiProcess();
@@ -240,6 +241,67 @@ for (const [width, height] of [
         .getByRole('button', { name: 'Turn off two-step sign-in' })
         .click();
       await expect(button(page, 'Set up')).toBeVisible();
+    });
+
+    test(`a passkey signs in on its own ${look}`, async ({ page, browserName }) => {
+      // Only Chromium can stand in for a device; real phones are checked by hand (GAP-032).
+      test.skip(browserName !== 'chromium', 'needs a virtual authenticator');
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width, height });
+      const device = await page.context().newCDPSession(page);
+      await device.send('WebAuthn.enable');
+      await device.send('WebAuthn.addVirtualAuthenticator', {
+        options: {
+          protocol: 'ctap2',
+          transport: 'internal',
+          hasResidentKey: true,
+          hasUserVerification: true,
+          isUserVerified: true,
+          automaticPresenceSimulation: true,
+        },
+      });
+      const email = newAddress();
+      await registerAndConfirm(page, mailbox, email);
+      await turnOnTwoStep(page);
+
+      await page.goto('/account/security/passkeys');
+      await expect(main(page).getByText('You have no passkeys yet.')).toBeVisible();
+      await expectSound(page);
+      await button(page, 'Add a passkey').click();
+      await expect(field(page, 'Name')).toHaveAccessibleDescription(/Give the passkey a name/);
+      await field(page, 'Name').fill('This computer');
+      await button(page, 'Add a passkey').click();
+      await expect(
+        toast(page, 'This computer is added. You can sign in with it now.'),
+      ).toBeVisible();
+      await expect(
+        main(page).getByRole('heading', { level: 3, name: 'This computer' }),
+      ).toBeVisible();
+      await expectSound(page);
+
+      // Signed out, the passkey alone signs in: no address, password or code.
+      await page.goto('/account/security');
+      await expect(main(page).getByText('1 passkey')).toBeVisible();
+      await button(page, 'Sign out').click();
+      await expect(heading(page, 'Welcome back.')).toBeVisible();
+      await expectSound(page);
+      await button(page, 'Sign in with a passkey').click();
+      await expect(heading(page, 'Your profile')).toBeVisible();
+
+      // Signing in with it confirmed who it is, so removing it asks nothing more.
+      await page.goto('/account/security/passkeys');
+      await button(page, 'Remove This computer').click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click();
+      await expect(main(page).getByText('You have no passkeys yet.')).toBeVisible();
+      await expectOnRecord(page, ['Passkey added', 'Passkey removed']);
+
+      // The device still has it, but the account no longer takes it.
+      await page.goto('/account/security');
+      await button(page, 'Sign out').click();
+      await button(page, 'Sign in with a passkey').click();
+      await expect(page.getByRole('alert')).toContainText('That passkey was not accepted');
+      await expectSound(page);
     });
   }
 }
