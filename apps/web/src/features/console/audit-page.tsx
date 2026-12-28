@@ -116,6 +116,15 @@ export function changeLines(record: PlatformRecord): { label: string; value: str
   if (changes.noSecondPerson?.to === true) {
     lines.push({ label: tc('console.audit.field.noSecondPerson'), value: tc('console.audit.yes') });
   }
+  // Credentials are named by their fields: no record holds a value (D-296).
+  const fields = (record.changes as { fields?: unknown }).fields;
+  if (
+    record.targetKind === 'integration' &&
+    Array.isArray(fields) &&
+    fields.every((field) => typeof field === 'string')
+  ) {
+    lines.push({ label: tc('console.audit.field.fields'), value: fields.join(', ') });
+  }
   return lines;
 }
 

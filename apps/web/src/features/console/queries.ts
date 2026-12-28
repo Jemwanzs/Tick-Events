@@ -325,3 +325,37 @@ export function marketHistoryQuery(person: string, id: string): RecordsQuery {
     apiGet(['/api/v1/staff/markets/{id}/history', id], hasItems, signal, { before }),
   );
 }
+
+export type Integrations = ApiBody<'/api/v1/staff/integrations'>;
+export type IntegrationEntry = Integrations['items'][number];
+export type IntegrationSettings = IntegrationEntry['settings'];
+export type IntegrationProfile = ApiBody<'/api/v1/staff/integrations/{id}'>;
+
+/** The integration register (D-296), with the categories and environments an entry may have. */
+export function integrationsQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'integrations'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/integrations', hasItems, signal),
+    retry,
+  });
+}
+
+function isIntegrationProfile(body: Partial<IntegrationProfile>): boolean {
+  return typeof body.integration === 'object';
+}
+
+/** One entry. Its credentials are named by their fields: no answer holds a value. */
+export function integrationQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'integrations', id],
+    queryFn: ({ signal }) =>
+      apiGet(['/api/v1/staff/integrations/{id}', id], isIntegrationProfile, signal),
+    retry,
+  });
+}
+
+export function integrationHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'integrations', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/integrations/{id}/history', id], hasItems, signal, { before }),
+  );
+}

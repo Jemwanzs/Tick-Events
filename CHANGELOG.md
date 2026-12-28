@@ -46,6 +46,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Passkeys: a person adds passkeys under Security, names, renames and removes them, and signs in with one without typing an address. The device checks its owner, so a passkey counts as both steps; it can also confirm identity. A passkey from another site, or one the account never registered, is refused, attempts are limited, and each addition or removal is emailed to the owner (D-289, D-197).
 - The whole application runs in production on Railway, for testing, at an address Railway made.
 - Countries and markets, currencies and languages in the platform console: registers that start empty, markets that open only step by step with a second person's approval, and a launch checklist. Nothing reads them yet.
+- An integration registry in the platform console: providers for each environment, with credentials sealed as soon as they are typed, never shown again, put in use only after a second person approves, and revoked at once. Nothing is connected to any provider yet.
 
 ### Changed
 
@@ -57,5 +58,6 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - `npm run db:start` no longer hangs when its output is piped on Windows.
 - People and invitations list roles in the order they were given.
 - The list of browsers on the security page uses the full width, as the cards above it do.
+- The console no longer says a currency or language was added or changed when the change was refused.
 
 No product features exist yet.

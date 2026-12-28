@@ -223,6 +223,16 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner confirms D-294 and merges part 1 (migration 0021 runs in production). Then part 2 of P04-M4: the integration registry with encrypted secrets (P005 §24, §25), reusing the sealing in `accounts`.
 
+- The owner confirmed D-294 and merged #59 (D-049), and asked for part 2. They also said #60 (Prompt 010 recorded) was merged; GitHub still showed it open when this part started.
+- P04-M4 part 2 on `feat/p04-m4-integrations`: migration 0022 (`integrations`, `integration_credentials`, and a trigger that erases a waiting value when its request ends without being carried out); `staff/src/integration.rs`; the request kind `integration.credentials`; `platform_integrations.rs` with 8 routes; `platform.integrations.configure` built; console pages for the register and one entry (overview, credentials, activity) under Global configuration.
+- The details are D-296 (Implemented as recommended; for the owner to confirm).
+- `accounts/src/sealed.rs` now seals against any context bytes and is public, so staff seal credentials with the same keys (`ENCRYPTION_KEYS`) as two-step secrets. `Staff::new` takes `Keys`.
+- The application login has no SELECT on `integration_credentials.sealed` or `key_id`: nothing reads a credential back yet. The first adapter (P09) must add that grant deliberately.
+- Fixed BUG-005: `useChange` announced success after a refused field in the currency and language forms. A request that answers `false` now says nothing.
+- Tests: 5 new backend integration tests (`integrations.rs`), which search every answer, every table and the sealed bytes for the typed secret; 181 in all pass. 7 unit tests (`integrations.test.tsx`); the browser test "staff add a provider and its credentials wait for approval, unseen" at 320px light and 1280px dark in Chromium, Firefox and WebKit (with the markets test). The full frontend run still shows BUG-004.
+
+**Next step:** the owner confirms D-296 and merges part 2 (migration 0022 runs in production), completing P04-M4. Then P04-M5.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

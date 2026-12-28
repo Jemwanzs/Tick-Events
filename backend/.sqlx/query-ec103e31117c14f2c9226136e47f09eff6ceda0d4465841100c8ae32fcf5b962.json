@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integrations\n                SET disabled = $2, version = version + 1, updated_by = $3, updated_at = $4\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ec103e31117c14f2c9226136e47f09eff6ceda0d4465841100c8ae32fcf5b962"
+}

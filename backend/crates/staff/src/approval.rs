@@ -39,16 +39,20 @@ pub enum Kind {
     TenantSuspend,
     /// Opening a market further (D-294).
     MarketOpen,
+    /// Taking new credentials for an integration into use (D-296). The request names
+    /// the waiting credentials, never their values.
+    IntegrationCredentials,
 }
 
 impl Kind {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::SettingChange,
         Self::StaffInvite,
         Self::StaffRoles,
         Self::StaffRestore,
         Self::TenantSuspend,
         Self::MarketOpen,
+        Self::IntegrationCredentials,
     ];
 
     pub fn key(self) -> &'static str {
@@ -59,6 +63,7 @@ impl Kind {
             Self::StaffRestore => "staff.restore",
             Self::TenantSuspend => "tenant.suspend",
             Self::MarketOpen => "market.open",
+            Self::IntegrationCredentials => "integration.credentials",
         }
     }
 
@@ -73,6 +78,7 @@ impl Kind {
             Self::StaffInvite | Self::StaffRoles | Self::StaffRestore => Permission::StaffManage,
             Self::TenantSuspend => Permission::TenantsSuspend,
             Self::MarketOpen => Permission::MarketsActivate,
+            Self::IntegrationCredentials => Permission::IntegrationsConfigure,
         }
     }
 
@@ -696,7 +702,8 @@ impl Staff {
             | Kind::StaffRoles
             | Kind::StaffRestore
             | Kind::TenantSuspend
-            | Kind::MarketOpen => {
+            | Kind::MarketOpen
+            | Kind::IntegrationCredentials => {
                 return Err(StaffError::RequestState);
             }
         };
@@ -792,6 +799,17 @@ impl Staff {
             }
             Kind::MarketOpen => {
                 self.carry_out_market_open(
+                    tx.connection(),
+                    actor,
+                    id,
+                    held.target_id,
+                    &held.change,
+                    &held.reason,
+                )
+                .await?
+            }
+            Kind::IntegrationCredentials => {
+                self.carry_out_credentials(
                     tx.connection(),
                     actor,
                     id,

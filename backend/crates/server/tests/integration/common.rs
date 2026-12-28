@@ -20,6 +20,9 @@ use tickevents_staff::Staff;
 use tickevents_workspaces::Workspaces;
 use uuid::Uuid;
 
+/// The encryption key of every test application.
+pub const TEST_KEY: [u8; 32] = [9; 32];
+
 /// Where the web app would be. Changes must come from here.
 pub const WEB_ORIGIN: &str = "https://app.example.test";
 
@@ -147,12 +150,13 @@ impl TestDatabase {
             ids.clone(),
             limiter.clone(),
         );
-        let keys = Keys::new(&[SecretBox::new(Box::new([9; 32]))]).unwrap();
+        let keys = Keys::new(&[SecretBox::new(Box::new(TEST_KEY))]).unwrap();
         let staff = Staff::new(
             self.pool.clone(),
             clock.clone(),
             ids.clone(),
             limiter.clone(),
+            Keys::new(&[SecretBox::new(Box::new(TEST_KEY))]).unwrap(),
         );
         let passkeys = PasskeySite::new(WEB_ORIGIN).unwrap();
         let accounts = Accounts::new(

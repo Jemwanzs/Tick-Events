@@ -7,6 +7,7 @@ mod health;
 mod middleware;
 mod passkeys;
 mod people;
+mod platform_integrations;
 mod platform_markets;
 mod platform_people;
 pub mod request_id;
@@ -181,6 +182,14 @@ pub struct AppState {
         platform_markets::set_market_state,
         platform_markets::set_market_prerequisite,
         platform_markets::market_history,
+        platform_integrations::integrations,
+        platform_integrations::register_integration,
+        platform_integrations::integration,
+        platform_integrations::change_integration,
+        platform_integrations::set_integration_state,
+        platform_integrations::propose_credentials,
+        platform_integrations::revoke_credentials,
+        platform_integrations::integration_history,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -499,6 +508,31 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/markets/{id}/history",
             get(platform_markets::market_history),
+        )
+        .route(
+            "/api/v1/staff/integrations",
+            get(platform_integrations::integrations)
+                .post(platform_integrations::register_integration),
+        )
+        .route(
+            "/api/v1/staff/integrations/{id}",
+            get(platform_integrations::integration).put(platform_integrations::change_integration),
+        )
+        .route(
+            "/api/v1/staff/integrations/{id}/state",
+            post(platform_integrations::set_integration_state),
+        )
+        .route(
+            "/api/v1/staff/integrations/{id}/credentials",
+            post(platform_integrations::propose_credentials),
+        )
+        .route(
+            "/api/v1/staff/integrations/{id}/credentials/revoke",
+            post(platform_integrations::revoke_credentials),
+        )
+        .route(
+            "/api/v1/staff/integrations/{id}/history",
+            get(platform_integrations::integration_history),
         )
         .route(
             "/api/v1/staff/invitations",

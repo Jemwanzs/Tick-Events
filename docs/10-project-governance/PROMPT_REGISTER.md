@@ -159,8 +159,8 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 21 | Markets | P04-M4 part 1 | Implemented (D-294): planned by default, opening needs a second person, checklist kept. Nothing reads markets until P05 |
 | 22 | Currencies | P04-M4 part 1 | Implemented: ISO 4217 register with decimal places from `money.rs`; no exchange rates |
 | 23 | Languages | P04-M4 part 1 | Implemented: BCP 47 register with direction and translation state. The interface ships English only; right-to-left not checked |
-| 24 | Integration registry | P04-M4 | No provider connections; they come with P09 and P11 |
-| 25 | Integration secrets | P04-M4 | Encrypted, never returned |
+| 24 | Integration registry | P04-M4 part 2 | Implemented (D-296): one entry per provider, category and environment, with markets, currencies, notes and a version. Status is available, configured or disabled; verified, tested, operational and degraded wait for adapters and health checks (P09, P11). No provider connections |
+| 25 | Integration secrets | P04-M4 part 2 | Implemented (D-296): sealed on arrival, never returned or logged, not even readable by the application login; replaced with a second person, revoked at once, erased when no longer usable. Organizers' own credentials arrive in P09 with `tenant_id` |
 | 26 | Events overview | P06 | Described only; no event tables |
 | 27 | Support centre | P04-M7 | Attachments with file storage in P05 |
 | 28 | Support access | D-217 | Deferred: no access to customer workspaces in P04 |

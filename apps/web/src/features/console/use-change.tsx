@@ -12,8 +12,9 @@ import { useConsole } from './use-console';
 /**
  * Makes a change in the console and says so once the API has. Asks the person to show
  * who they are when the API wants that first. Afterwards, and after a refusal, what the
- * console shows is read again, because it may be why. Put `problem` and `identity` on
- * the page. One change runs at a time.
+ * console shows is read again, because it may be why. A request that answers `false`
+ * made no change, such as one whose fields were refused, so nothing is said. Put
+ * `problem` and `identity` on the page. One change runs at a time.
  */
 export function useChange(): {
   run: <T>(request: () => Promise<T>, done: (answer: T) => string) => Promise<T | undefined>;
@@ -41,7 +42,7 @@ export function useChange(): {
           throw refused;
         }
         await refresh();
-        showToast(done(answer), 'success');
+        if (answer !== false) showToast(done(answer), 'success');
       });
       setBusy(false);
       return answer;

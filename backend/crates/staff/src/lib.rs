@@ -10,6 +10,7 @@
 mod appoint;
 mod approval;
 mod change;
+mod integration;
 mod invitation;
 mod market;
 mod member;
@@ -24,6 +25,7 @@ use std::sync::Arc;
 use serde_json::Value;
 use sqlx::{PgConnection, PgPool};
 use thiserror::Error;
+use tickevents_accounts::Keys;
 use tickevents_core::{
     clock::Clock,
     id::{IdSource, UserId},
@@ -36,6 +38,10 @@ use uuid::Uuid;
 pub use appoint::{AppointError, appoint_first_owner};
 pub use approval::{Allowed, Kind, Listing, Request, Status, Step};
 pub use change::Outcome;
+pub use integration::{
+    CATEGORIES, CredentialField, CredentialSummary, ENVIRONMENTS, IntegrationDetails,
+    IntegrationProfile, IntegrationRow, WaitingCredential,
+};
 pub use invitation::{
     Accepting, INVITED, Invitation, InvitationStatus, InvitationStep, Invited, NewInvitation,
     OpenInvitation, add_link,
@@ -113,6 +119,9 @@ pub enum StaffError {
     /// A market uses it, so it stays enabled.
     #[error("A market uses this")]
     InUse,
+    /// Something that should not fail did, such as encryption. The code is logged.
+    #[error("Internal error: {0}")]
+    Internal(&'static str),
     /// Try again after this long.
     #[error("Too many attempts")]
     TooMany(Duration),
@@ -169,6 +178,8 @@ pub struct Staff {
     clock: Arc<dyn Clock>,
     ids: Arc<dyn IdSource>,
     limiter: Limiter,
+    /// Seal integration credentials (D-296).
+    keys: Keys,
 }
 
 impl Staff {
@@ -177,12 +188,14 @@ impl Staff {
         clock: Arc<dyn Clock>,
         ids: Arc<dyn IdSource>,
         limiter: Limiter,
+        keys: Keys,
     ) -> Self {
         Self {
             pool,
             clock,
             ids,
             limiter,
+            keys,
         }
     }
 
@@ -244,7 +257,7 @@ pub(crate) async fn records(
                   e.changes::text AS "changes!",
                   person_name(a.display_name, a.first_name, a.last_name) AS by_name,
                   coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key, i.email,
-                           mk.country, cu.code, la.tag)
+                           mk.country, cu.code, la.tag, ig.provider)
                       AS target_name
              FROM platform_events e
              LEFT JOIN users a ON a.id = e.actor_user_id
@@ -255,6 +268,7 @@ pub(crate) async fn records(
              LEFT JOIN markets mk ON e.target_kind = 'market' AND mk.id = e.target_id
              LEFT JOIN currencies cu ON e.target_kind = 'currency' AND cu.id = e.target_id
              LEFT JOIN languages la ON e.target_kind = 'language' AND la.id = e.target_id
+             LEFT JOIN integrations ig ON e.target_kind = 'integration' AND ig.id = e.target_id
             WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))
               AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <
                    (SELECT occurred_at, id FROM platform_events WHERE id = $3))

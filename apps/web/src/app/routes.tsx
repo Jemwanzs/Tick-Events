@@ -375,6 +375,20 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'integrations',
+            lazy: async () => {
+              const page = await import('../features/console/integrations-page');
+              return { Component: page.IntegrationsPage };
+            },
+          },
+          {
+            path: 'integrations/:id',
+            lazy: async () => {
+              const page = await import('../features/console/integration-page');
+              return { Component: page.IntegrationPage };
+            },
+          },
+          {
             path: 'currencies',
             lazy: async () => {
               const page = await import('../features/console/currencies-page');

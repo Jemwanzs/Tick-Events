@@ -859,6 +859,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/integrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The integration register, with the categories and environments an entry may have.
+         *     Needs `platform.integrations.configure`.
+         */
+        get: operations["integrations"];
+        put?: never;
+        /**
+         * Adds a provider, without credentials, with a reason. It connects nothing. 422
+         *     `ALREADY_EXISTS` on `provider` for the same provider, category and environment.
+         *     Needs `platform.integrations.configure` and a confirmed identity.
+         */
+        post: operations["register_integration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/integrations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One entry, its credentials named without values, and any request about it that
+         *     waits. Needs `platform.integrations.configure`.
+         */
+        get: operations["integration"];
+        /**
+         * Changes where and in what a provider works, and the note, at once, with a reason.
+         *     Needs `platform.integrations.configure` and a confirmed identity.
+         */
+        put: operations["change_integration"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/integrations/{id}/credentials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Seals new credentials at once and asks a second person to take them into use:
+         *     answers `requested` with a `requestId`. 409 `REQUEST_OPEN` while another request
+         *     about the entry is open. No answer ever repeats a value. Needs
+         *     `platform.integrations.configure` and a confirmed identity.
+         */
+        post: operations["propose_credentials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/integrations/{id}/credentials/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Erases the credentials in use, at once, with a reason. 422 `NONE` on `credentials`
+         *     when there are none. Needs `platform.integrations.configure` and a confirmed
+         *     identity.
+         */
+        post: operations["revoke_credentials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/integrations/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What was done to an entry, newest first, naming credentials by their fields only.
+         *     Needs `platform.integrations.configure`.
+         */
+        get: operations["integration_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/integrations/{id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turns an entry off, or on again, at once, with a reason. Needs
+         *     `platform.integrations.configure` and a confirmed identity.
+         */
+        post: operations["set_integration_state"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/invitations": {
         parameters: {
             query?: never;
@@ -2236,6 +2368,40 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        /** @description Credentials in use, without their values, which no answer contains. */
+        CredentialBody: {
+            /** Format: date-time */
+            activatedAt: string;
+            /**
+             * @description The names of the values it holds.
+             * @example [
+             *       "publicKey",
+             *       "secretKey"
+             *     ]
+             */
+            fields: string[];
+            /** Format: uuid */
+            id: string;
+            setBy?: string | null;
+        };
+        /** @description One value of new credentials. */
+        CredentialFieldInput: {
+            /**
+             * @description A letter, then letters, digits or underscores, up to 40.
+             * @example secretKey
+             */
+            name: string;
+            /**
+             * @description Sealed on arrival. No answer, log or record contains it.
+             * @example a value from the provider
+             */
+            value: string;
+        };
+        CredentialRevocation: {
+            reason?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
         Credentials: {
             /**
              * @description From the authenticator app, or a recovery code. Asked for with
@@ -2403,6 +2569,103 @@ export interface components {
             code?: string | null;
             /** Format: password */
             password: string;
+        };
+        IntegrationCategory: {
+            /**
+             * @description `payments`, `communication` or `infrastructure` (P005 §24).
+             * @example communication
+             */
+            group: string;
+            /** @example sms */
+            key: string;
+        };
+        IntegrationChange: {
+            reason?: string | null;
+            settings: components["schemas"]["IntegrationSettings"];
+            /** Format: int32 */
+            version: number;
+        };
+        IntegrationEntry: {
+            /**
+             * @description One of `categories` in the register.
+             * @example payments
+             */
+            category: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * @description `sandbox` or `production`, each with its own credentials.
+             * @example sandbox
+             */
+            environment: string;
+            /** Format: uuid */
+            id: string;
+            /** @example Paystack */
+            provider: string;
+            settings: components["schemas"]["IntegrationSettings"];
+            /**
+             * @description `available` for configuration, `configured` with credentials in place, or
+             *     `disabled`. Nothing is checked with the provider yet: no adapter exists before
+             *     P09 and P11, so no entry is reported working.
+             * @example available
+             */
+            status: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /**
+             * Format: int32
+             * @description The configuration version, raised by every change. Another change since gives
+             *     409 `STALE_VERSION`.
+             */
+            version: number;
+        };
+        IntegrationProfileBody: {
+            credential?: components["schemas"]["CredentialBody"] | null;
+            integration: components["schemas"]["IntegrationEntry"];
+            /**
+             * Format: uuid
+             * @description A request about the entry that waits.
+             */
+            requestId?: string | null;
+            waiting?: components["schemas"]["WaitingCredentialBody"] | null;
+        };
+        /** @description Where and in what a provider works, by its own account, and a note. */
+        IntegrationSettings: {
+            /**
+             * @description ISO 4217 codes.
+             * @example [
+             *       "GHS",
+             *       "NGN"
+             *     ]
+             */
+            currencies: string[];
+            /**
+             * @description ISO 3166-1 alpha-2 codes.
+             * @example [
+             *       "GH",
+             *       "NG"
+             *     ]
+             */
+            markets: string[];
+            /** @example Sandbox account for payment tests */
+            note?: string | null;
+        };
+        IntegrationStateChange: {
+            disabled: boolean;
+            reason?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
+        Integrations: {
+            categories: components["schemas"]["IntegrationCategory"][];
+            /**
+             * @example [
+             *       "sandbox",
+             *       "production"
+             *     ]
+             */
+            environments: string[];
+            items: components["schemas"]["IntegrationEntry"][];
         };
         Invitation: {
             email: string;
@@ -2650,6 +2913,13 @@ export interface components {
              */
             password: string;
         };
+        NewCredentials: {
+            /** @description One to ten values. */
+            fields: components["schemas"]["CredentialFieldInput"][];
+            reason?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
         NewCurrency: {
             /** @example UGX */
             code?: string | null;
@@ -2658,6 +2928,17 @@ export interface components {
              * @example Preparing Uganda
              */
             reason?: string | null;
+        };
+        NewIntegration: {
+            /** @example payments */
+            category?: string | null;
+            /** @example sandbox */
+            environment?: string | null;
+            /** @example Paystack */
+            provider?: string | null;
+            /** @description Kept in the platform history. */
+            reason?: string | null;
+            settings: components["schemas"]["IntegrationSettings"];
         };
         NewInvitation: {
             email: string;
@@ -3477,6 +3758,19 @@ export interface components {
         Version: {
             /** Format: int32 */
             version: number;
+        };
+        /** @description Credentials that wait for a second person, without their values. */
+        WaitingCredentialBody: {
+            /**
+             * @example [
+             *       "publicKey",
+             *       "secretKey"
+             *     ]
+             */
+            fields: string[];
+            /** Format: date-time */
+            requestedAt: string;
+            requestedBy?: string | null;
         };
         Workspace: {
             /** Format: uuid */
@@ -5818,6 +6112,499 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CurrencyStatus"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    integrations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Integrations"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    register_integration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewIntegration"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    integration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationProfileBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_integration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationChange"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    propose_credentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCredentials"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChangeOutcome"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    revoke_credentials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CredentialRevocation"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    integration_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_integration_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationStateChange"];
             };
         };
         responses: {

@@ -2751,6 +2751,615 @@
         }
       }
     },
+    "/api/v1/staff/integrations": {
+      "get": {
+        "tags": [
+          "platform_integrations"
+        ],
+        "summary": "The integration register, with the categories and environments an entry may have.\nNeeds `platform.integrations.configure`.",
+        "operationId": "integrations",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Integrations"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "platform_integrations"
+        ],
+        "summary": "Adds a provider, without credentials, with a reason. It connects nothing. 422\n`ALREADY_EXISTS` on `provider` for the same provider, category and environment.\nNeeds `platform.integrations.configure` and a confirmed identity.",
+        "operationId": "register_integration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewIntegration"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadeEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/integrations/{id}": {
+      "get": {
+        "tags": [
+          "platform_integrations"
+        ],
+        "summary": "One entry, its credentials named without values, and any request about it that\nwaits. Needs `platform.integrations.configure`.",
+        "operationId": "integration",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationProfileBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "platform_integrations"
+        ],
+        "summary": "Changes where and in what a provider works, and the note, at once, with a reason.\nNeeds `platform.integrations.configure` and a confirmed identity.",
+        "operationId": "change_integration",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/integrations/{id}/credentials": {
+      "post": {
+        "tags": [
+          "platform_integrations"
+        ],
+        "summary": "Seals new credentials at once and asks a second person to take them into use:\nanswers `requested` with a `requestId`. 409 `REQUEST_OPEN` while another request\nabout the entry is open. No answer ever repeats a value. Needs\n`platform.integrations.configure` and a confirmed identity.",
+        "operationId": "propose_credentials",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCredentials"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffChangeOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/integrations/{id}/credentials/revoke": {
+      "post": {
+        "tags": [
+          "platform_integrations"
+        ],
+        "summary": "Erases the credentials in use, at once, with a reason. 422 `NONE` on `credentials`\nwhen there are none. Needs `platform.integrations.configure` and a confirmed\nidentity.",
+        "operationId": "revoke_credentials",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialRevocation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/integrations/{id}/history": {
+      "get": {
+        "tags": [
+          "platform_integrations"
+        ],
+        "summary": "What was done to an entry, newest first, naming credentials by their fields only.\nNeeds `platform.integrations.configure`.",
+        "operationId": "integration_history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last record already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/integrations/{id}/state": {
+      "post": {
+        "tags": [
+          "platform_integrations"
+        ],
+        "summary": "Turns an entry off, or on again, at once, with a reason. Needs\n`platform.integrations.configure` and a confirmed identity.",
+        "operationId": "set_integration_state",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationStateChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/invitations": {
       "get": {
         "tags": [
@@ -8576,6 +9185,82 @@
           }
         }
       },
+      "CredentialBody": {
+        "type": "object",
+        "description": "Credentials in use, without their values, which no answer contains.",
+        "required": [
+          "id",
+          "fields",
+          "activatedAt"
+        ],
+        "properties": {
+          "activatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the values it holds.",
+            "example": [
+              "publicKey",
+              "secretKey"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "setBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CredentialFieldInput": {
+        "type": "object",
+        "description": "One value of new credentials.",
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "A letter, then letters, digits or underscores, up to 40.",
+            "example": "secretKey"
+          },
+          "value": {
+            "type": "string",
+            "description": "Sealed on arrival. No answer, log or record contains it.",
+            "example": "a value from the provider"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CredentialRevocation": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "Credentials": {
         "type": "object",
         "required": [
@@ -8947,6 +9632,236 @@
           }
         },
         "additionalProperties": false
+      },
+      "IntegrationCategory": {
+        "type": "object",
+        "required": [
+          "key",
+          "group"
+        ],
+        "properties": {
+          "group": {
+            "type": "string",
+            "description": "`payments`, `communication` or `infrastructure` (P005 §24).",
+            "example": "communication"
+          },
+          "key": {
+            "type": "string",
+            "example": "sms"
+          }
+        }
+      },
+      "IntegrationChange": {
+        "type": "object",
+        "required": [
+          "settings",
+          "version"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/IntegrationSettings"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntegrationEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "provider",
+          "category",
+          "environment",
+          "status",
+          "settings",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "One of `categories` in the register.",
+            "example": "payments"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "environment": {
+            "type": "string",
+            "description": "`sandbox` or `production`, each with its own credentials.",
+            "example": "sandbox"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "example": "Paystack"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/IntegrationSettings"
+          },
+          "status": {
+            "type": "string",
+            "description": "`available` for configuration, `configured` with credentials in place, or\n`disabled`. Nothing is checked with the provider yet: no adapter exists before\nP09 and P11, so no entry is reported working.",
+            "example": "available"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The configuration version, raised by every change. Another change since gives\n409 `STALE_VERSION`."
+          }
+        }
+      },
+      "IntegrationProfileBody": {
+        "type": "object",
+        "required": [
+          "integration"
+        ],
+        "properties": {
+          "credential": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CredentialBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "integration": {
+            "$ref": "#/components/schemas/IntegrationEntry"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A request about the entry that waits."
+          },
+          "waiting": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WaitingCredentialBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "IntegrationSettings": {
+        "type": "object",
+        "description": "Where and in what a provider works, by its own account, and a note.",
+        "required": [
+          "markets",
+          "currencies"
+        ],
+        "properties": {
+          "currencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ISO 4217 codes.",
+            "example": [
+              "GHS",
+              "NGN"
+            ]
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ISO 3166-1 alpha-2 codes.",
+            "example": [
+              "GH",
+              "NG"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Sandbox account for payment tests"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntegrationStateChange": {
+        "type": "object",
+        "required": [
+          "disabled",
+          "version"
+        ],
+        "properties": {
+          "disabled": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Integrations": {
+        "type": "object",
+        "required": [
+          "items",
+          "categories",
+          "environments"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationCategory"
+            }
+          },
+          "environments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "sandbox",
+              "production"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationEntry"
+            }
+          }
+        }
       },
       "Invitation": {
         "type": "object",
@@ -9603,6 +10518,33 @@
         },
         "additionalProperties": false
       },
+      "NewCredentials": {
+        "type": "object",
+        "required": [
+          "fields",
+          "version"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CredentialFieldInput"
+            },
+            "description": "One to ten values."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "NewCurrency": {
         "type": "object",
         "properties": {
@@ -9620,6 +10562,46 @@
             ],
             "description": "Kept in the platform history.",
             "example": "Preparing Uganda"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewIntegration": {
+        "type": "object",
+        "required": [
+          "settings"
+        ],
+        "properties": {
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "payments"
+          },
+          "environment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "sandbox"
+          },
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Paystack"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in the platform history."
+          },
+          "settings": {
+            "$ref": "#/components/schemas/IntegrationSettings"
           }
         },
         "additionalProperties": false
@@ -11553,6 +12535,36 @@
           }
         },
         "additionalProperties": false
+      },
+      "WaitingCredentialBody": {
+        "type": "object",
+        "description": "Credentials that wait for a second person, without their values.",
+        "required": [
+          "fields",
+          "requestedAt"
+        ],
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "publicKey",
+              "secretKey"
+            ]
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       },
       "Workspace": {
         "type": "object",

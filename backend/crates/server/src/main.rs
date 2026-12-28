@@ -103,7 +103,13 @@ async fn api() -> Result<(), Box<dyn Error>> {
         ids.clone(),
         limiter.clone(),
     );
-    let staff = Staff::new(pool.clone(), Arc::new(SystemClock), ids.clone(), limiter);
+    let staff = Staff::new(
+        pool.clone(),
+        Arc::new(SystemClock),
+        ids.clone(),
+        limiter,
+        Keys::new(&config.encryption_keys)?,
+    );
     let state = AppState {
         pool: pool.clone(),
         environment: config.environment,

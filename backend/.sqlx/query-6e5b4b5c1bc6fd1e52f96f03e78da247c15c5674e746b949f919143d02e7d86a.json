@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integrations\n                SET markets = $2, currencies = $3, note = $4, version = version + 1,\n                    updated_by = $5, updated_at = $6\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6e5b4b5c1bc6fd1e52f96f03e78da247c15c5674e746b949f919143d02e7d86a"
+}
