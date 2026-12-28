@@ -10,6 +10,7 @@ mod people;
 mod platform_integrations;
 mod platform_markets;
 mod platform_people;
+mod platform_plans;
 pub mod request_id;
 mod staff;
 mod status;
@@ -190,6 +191,16 @@ pub struct AppState {
         platform_integrations::propose_credentials,
         platform_integrations::revoke_credentials,
         platform_integrations::integration_history,
+        platform_plans::plans,
+        platform_plans::create_plan,
+        platform_plans::plan,
+        platform_plans::start_draft,
+        platform_plans::plan_version,
+        platform_plans::change_draft,
+        platform_plans::publish_version,
+        platform_plans::retire_version,
+        platform_plans::archive_version,
+        platform_plans::plan_history,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -533,6 +544,35 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/integrations/{id}/history",
             get(platform_integrations::integration_history),
+        )
+        .route(
+            "/api/v1/staff/plans",
+            get(platform_plans::plans).post(platform_plans::create_plan),
+        )
+        .route("/api/v1/staff/plans/{id}", get(platform_plans::plan))
+        .route(
+            "/api/v1/staff/plans/{id}/versions",
+            post(platform_plans::start_draft),
+        )
+        .route(
+            "/api/v1/staff/plans/{id}/versions/{version}",
+            get(platform_plans::plan_version).put(platform_plans::change_draft),
+        )
+        .route(
+            "/api/v1/staff/plans/{id}/versions/{version}/publish",
+            post(platform_plans::publish_version),
+        )
+        .route(
+            "/api/v1/staff/plans/{id}/versions/{version}/retire",
+            post(platform_plans::retire_version),
+        )
+        .route(
+            "/api/v1/staff/plans/{id}/versions/{version}/archive",
+            post(platform_plans::archive_version),
+        )
+        .route(
+            "/api/v1/staff/plans/{id}/history",
+            get(platform_plans::plan_history),
         )
         .route(
             "/api/v1/staff/invitations",

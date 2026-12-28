@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE plan_versions\n                SET state = 'retired', retired_by = $2, retired_at = $3, updated_by = $2,\n                    updated_at = $3\n              WHERE plan_id = $1 AND state = 'published'\n          RETURNING number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2b7daa6d1b09fcfe50ed1a2f2c2d4100a1b7bfe3bd80197b12863bf5b95cd3c2"
+}

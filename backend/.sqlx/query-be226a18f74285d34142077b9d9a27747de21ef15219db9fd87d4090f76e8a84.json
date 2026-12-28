@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE plan_versions\n                    SET state = 'retired', retired_by = $2, retired_at = $3, updated_by = $2,\n                        updated_at = $3\n                  WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "be226a18f74285d34142077b9d9a27747de21ef15219db9fd87d4090f76e8a84"
+}

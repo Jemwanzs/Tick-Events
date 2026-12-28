@@ -389,6 +389,34 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'plans',
+            lazy: async () => {
+              const page = await import('../features/console/plans-page');
+              return { Component: page.PlansPage };
+            },
+          },
+          {
+            path: 'plans/:id',
+            lazy: async () => {
+              const page = await import('../features/console/plan-page');
+              return { Component: page.PlanPage };
+            },
+          },
+          {
+            path: 'plans/:id/versions/:version',
+            lazy: async () => {
+              const page = await import('../features/console/plan-version-page');
+              return { Component: page.PlanVersionPage };
+            },
+          },
+          {
+            path: 'plans/:id/versions/:version/edit',
+            lazy: async () => {
+              const page = await import('../features/console/plan-draft-page');
+              return { Component: page.PlanDraftPage };
+            },
+          },
+          {
             path: 'currencies',
             lazy: async () => {
               const page = await import('../features/console/currencies-page');

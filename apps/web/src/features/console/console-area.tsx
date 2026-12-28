@@ -18,6 +18,7 @@ import {
   Languages,
   LayoutDashboard,
   Plug,
+  Receipt,
   ScrollText,
   Settings,
   UserCog,
@@ -67,6 +68,19 @@ function menu(): NavGroup[] {
           label: tc('console.menu.people'),
           icon: UserCog,
           permission: 'platform.users.read',
+        },
+      ],
+    },
+    {
+      id: 'commercial',
+      label: tc('console.menu.commercial'),
+      items: [
+        {
+          id: 'X05.plans',
+          to: `${consoleBase}/plans`,
+          label: tc('console.menu.plans'),
+          icon: Receipt,
+          permission: 'platform.plans.read',
         },
       ],
     },

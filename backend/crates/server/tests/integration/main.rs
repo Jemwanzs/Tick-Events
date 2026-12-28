@@ -19,6 +19,7 @@ mod members;
 mod passkeys;
 mod people;
 mod people_register;
+mod plans;
 mod second_step;
 mod staff;
 mod staff_changes;

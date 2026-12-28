@@ -1,0 +1,249 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id, v.plan_id, p.reference, v.number, v.state, v.name, v.description,\n                v.billing, v.trial_days, v.grace_days, v.markets, v.note, v.revision,\n                v.effective_from, v.retired_at, v.archived_at, v.updated_at,\n                person_name(pb.display_name, pb.first_name, pb.last_name) AS published_by,\n                person_name(rb.display_name, rb.first_name, rb.last_name) AS retired_by,\n                person_name(ab.display_name, ab.first_name, ab.last_name) AS archived_by,\n                person_name(ub.display_name, ub.first_name, ub.last_name) AS updated_by\n           FROM plan_versions v\n           JOIN plans p ON p.id = v.plan_id\n           LEFT JOIN users pb ON pb.id = v.published_by\n           LEFT JOIN users rb ON rb.id = v.retired_by\n           LEFT JOIN users ab ON ab.id = v.archived_by\n           LEFT JOIN users ub ON ub.id = v.updated_by\n          WHERE v.id = $1 AND v.plan_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "plan_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "plan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plans",
+            "name": "reference"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "billing",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "billing"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "trial_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "trial_days"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "grace_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "grace_days"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "markets",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "markets"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "note"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "revision"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "effective_from",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "effective_from"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "retired_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "retired_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "archived_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "archived_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "published_by",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "retired_by",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 19,
+        "name": "archived_by",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 20,
+        "name": "updated_by",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "73e453a7ce743db89ecbf598388a642a6d8f5281bd3d019dd952f8a2ec98391e"
+}

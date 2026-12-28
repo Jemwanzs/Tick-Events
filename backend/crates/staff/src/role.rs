@@ -106,6 +106,17 @@ impl Role {
             | Permission::IntegrationsConfigure => {
                 matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
             }
+            Permission::PlansRead => matches!(
+                self,
+                Self::PlatformOwner
+                    | Self::SuperAdministrator
+                    | Self::FinanceAdministrator
+                    | Self::SupportAdministrator
+                    | Self::PlatformAuditor
+            ),
+            Permission::PlansCreate | Permission::PlansPublish => {
+                matches!(self, Self::PlatformOwner | Self::FinanceAdministrator)
+            }
         }
     }
 }
@@ -146,10 +157,17 @@ pub enum Permission {
     MarketsActivate,
     /// The integration registry. New credentials wait for a second person (D-296).
     IntegrationsConfigure,
+    /// Plans and every version of their terms (D-304).
+    PlansRead,
+    /// Adding plans and editing their drafts.
+    PlansCreate,
+    /// Publishing a draft, which waits for a second person, and retiring and archiving
+    /// versions, at once (D-304).
+    PlansPublish,
 }
 
 impl Permission {
-    pub const ALL: [Self; 15] = [
+    pub const ALL: [Self; 18] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -165,6 +183,9 @@ impl Permission {
         Self::MarketsManage,
         Self::MarketsActivate,
         Self::IntegrationsConfigure,
+        Self::PlansRead,
+        Self::PlansCreate,
+        Self::PlansPublish,
     ];
 
     pub fn name(self) -> &'static str {
@@ -184,6 +205,9 @@ impl Permission {
             Self::MarketsManage => "platform.markets.manage",
             Self::MarketsActivate => "platform.markets.activate",
             Self::IntegrationsConfigure => "platform.integrations.configure",
+            Self::PlansRead => "platform.plans.read",
+            Self::PlansCreate => "platform.plans.create",
+            Self::PlansPublish => "platform.plans.publish",
         }
     }
 }
@@ -231,6 +255,9 @@ mod tests {
             holders(Permission::IntegrationsConfigure),
             [o, o, x, x, x, x, x, x]
         );
+        assert_eq!(holders(Permission::PlansRead), [o, o, x, x, o, o, x, o]);
+        assert_eq!(holders(Permission::PlansCreate), [o, x, x, x, o, x, x, x]);
+        assert_eq!(holders(Permission::PlansPublish), [o, x, x, x, o, x, x, x]);
     }
 
     /// D-193: the roles that can change staff, settings or security.
