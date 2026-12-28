@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE languages SET direction = $2, translation = $3, status = $4,\n                    version = version + 1, updated_by = $5, updated_at = $6\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2cb0613495156790ea5751b6c7bacda548e6c8c68f06bd5d1d116f276eddf01b"
+}

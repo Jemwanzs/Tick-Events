@@ -11,6 +11,7 @@ mod appoint;
 mod approval;
 mod change;
 mod invitation;
+mod market;
 mod member;
 pub mod notice;
 mod person;
@@ -38,6 +39,10 @@ pub use change::Outcome;
 pub use invitation::{
     Accepting, INVITED, Invitation, InvitationStatus, InvitationStep, Invited, NewInvitation,
     OpenInvitation, add_link,
+};
+pub use market::{
+    CurrencyRow, DIRECTIONS, LanguageRow, MARKET_STATES, MarketDetails, MarketProfile, MarketRow,
+    MarketState, PREREQUISITES, Prerequisite, TRANSLATIONS, is_language_tag, moves,
 };
 pub use member::Member;
 pub use person::{
@@ -105,6 +110,9 @@ pub enum StaffError {
     /// The last active platform owner keeps the role and is not suspended (D-193).
     #[error("The last platform owner stays one")]
     LastOwner,
+    /// A market uses it, so it stays enabled.
+    #[error("A market uses this")]
+    InUse,
     /// Try again after this long.
     #[error("Too many attempts")]
     TooMany(Duration),
@@ -235,7 +243,8 @@ pub(crate) async fn records(
                   e.target_id AS "target_id!", e.reason, e.occurred_at AS "occurred_at!",
                   e.changes::text AS "changes!",
                   person_name(a.display_name, a.first_name, a.last_name) AS by_name,
-                  coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key, i.email)
+                  coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key, i.email,
+                           mk.country, cu.code, la.tag)
                       AS target_name
              FROM platform_events e
              LEFT JOIN users a ON a.id = e.actor_user_id
@@ -243,6 +252,9 @@ pub(crate) async fn records(
              LEFT JOIN platform_settings s ON e.target_kind = 'setting' AND s.id = e.target_id
              LEFT JOIN staff_invitations i
                     ON e.target_kind = 'staff_invitation' AND i.id = e.target_id
+             LEFT JOIN markets mk ON e.target_kind = 'market' AND mk.id = e.target_id
+             LEFT JOIN currencies cu ON e.target_kind = 'currency' AND cu.id = e.target_id
+             LEFT JOIN languages la ON e.target_kind = 'language' AND la.id = e.target_id
             WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))
               AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <
                    (SELECT occurred_at, id FROM platform_events WHERE id = $3))

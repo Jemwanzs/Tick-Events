@@ -797,6 +797,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/currencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The currency register, and the ISO 4217 codes that may be added. Needs
+         *     `platform.markets.manage`.
+         */
+        get: operations["currencies"];
+        put?: never;
+        /**
+         * Adds a currency of the ISO 4217 table, enabled, with a reason. 422 `UNKNOWN` or
+         *     `ALREADY_EXISTS` on `code`. Needs `platform.markets.manage` and a confirmed identity.
+         */
+        post: operations["add_currency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/currencies/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was done to a currency, newest first. Needs `platform.markets.manage`. */
+        get: operations["currency_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/currencies/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enables or disables a currency, with a reason. 409 `IN_USE` when a market offers it,
+         *     `STALE_VERSION` after another change. Needs `platform.markets.manage` and a confirmed
+         *     identity.
+         */
+        post: operations["change_currency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/invitations": {
         parameters: {
             query?: never;
@@ -855,6 +917,171 @@ export interface paths {
          *     `platform.staff.manage`.
          */
         post: operations["withdraw_staff_invitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/languages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The language register. Needs `platform.markets.manage`. */
+        get: operations["languages"];
+        put?: never;
+        /**
+         * Adds a language, enabled, with a reason. 422 `NOT_VALID` or `ALREADY_EXISTS` on
+         *     `tag`. Needs `platform.markets.manage` and a confirmed identity.
+         */
+        post: operations["add_language"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/languages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Changes a language's direction, translation status or status, with a reason. 409
+         *     `IN_USE` when disabling one a market offers. Needs `platform.markets.manage` and a
+         *     confirmed identity.
+         */
+        put: operations["change_language"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/languages/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was done to a language, newest first. Needs `platform.markets.manage`. */
+        get: operations["language_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/markets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every market, by country code. Needs `platform.markets.manage`. */
+        get: operations["markets"];
+        put?: never;
+        /**
+         * Adds a market for a country, `planned` with every switch off, with a reason. 422
+         *     on a field that cannot be accepted, such as `ALREADY_EXISTS` on `country`. Needs
+         *     `platform.markets.manage` and a confirmed identity.
+         */
+        post: operations["create_market"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/markets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One market, its launch checklist and any request about it that waits. Needs
+         *     `platform.markets.manage`.
+         */
+        get: operations["market"];
+        /**
+         * Changes a market's details at once, in any state, with a reason. 409
+         *     `STALE_VERSION` after another change. Needs `platform.markets.manage` and a confirmed
+         *     identity.
+         */
+        put: operations["change_market"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/markets/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was done to a market, newest first. Needs `platform.markets.manage`. */
+        get: operations["market_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/markets/{id}/prerequisites/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Marks one item of the launch checklist as met or not, with a note. 404 for an item
+         *     that is not on the list. Needs `platform.markets.manage`.
+         */
+        put: operations["set_market_prerequisite"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/markets/{id}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Moves a market and sets its switches, with a reason. A change that opens more
+         *     answers `requested` with a `requestId`, and needs `platform.markets.activate` too;
+         *     one that closes is `done` at once. 422 `NOT_ALLOWED_MOVE` on `status` for a move the
+         *     rules do not allow. Needs `platform.markets.manage` and a confirmed identity.
+         */
+        post: operations["set_market_state"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2026,6 +2253,62 @@ export interface components {
              */
             staySignedIn?: boolean;
         };
+        Currencies: {
+            items: components["schemas"]["CurrencyEntry"][];
+            /**
+             * @description Every ISO 4217 code that may be added, with what is in the register already.
+             * @example [
+             *       "AED",
+             *       "EUR",
+             *       "GBP",
+             *       "UGX",
+             *       "USD"
+             *     ]
+             */
+            known: string[];
+        };
+        CurrencyEntry: {
+            /**
+             * @description ISO 4217.
+             * @example UGX
+             */
+            code: string;
+            /**
+             * Format: int32
+             * @description Decimal places, from the ISO 4217 table: 0 for UGX, 3 for KWD.
+             * @example 0
+             */
+            decimals: number;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description Markets that offer it. One that a market offers stays enabled.
+             */
+            markets: number;
+            /**
+             * @description `enabled` or `disabled`.
+             * @example enabled
+             */
+            status: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        CurrencyStatus: {
+            reason?: string | null;
+            /**
+             * @description `enabled` or `disabled`.
+             * @example disabled
+             */
+            status?: string | null;
+            /**
+             * Format: int32
+             * @description As read; another change since gives 409 `STALE_VERSION`.
+             */
+            version: number;
+        };
         CustomRole: {
             /** @description Grants nothing while archived. */
             archived: boolean;
@@ -2153,6 +2436,45 @@ export interface components {
             /** Format: uuid */
             workspaceId: string;
         };
+        LanguageChange: {
+            direction?: string | null;
+            reason?: string | null;
+            status?: string | null;
+            translation?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
+        LanguageEntry: {
+            /**
+             * @description `ltr` or `rtl`.
+             * @example ltr
+             */
+            direction: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            markets: number;
+            /** @example enabled */
+            status: string;
+            /**
+             * @description BCP 47.
+             * @example sw
+             */
+            tag: string;
+            /**
+             * @description Recorded by staff: `planned`, `translating` or `reviewed`. The interface offers
+             *     only the languages it ships text for.
+             * @example planned
+             */
+            translation: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        Languages: {
+            items: components["schemas"]["LanguageEntry"][];
+        };
         LinkAndPassword: {
             /** Format: password */
             password: string;
@@ -2162,6 +2484,114 @@ export interface components {
         LinkOnly: {
             /** @description The part of the link after `#`. */
             token: string;
+        };
+        /** @description The id of something this module made, once made. */
+        MadeEntry: {
+            /** Format: uuid */
+            id: string;
+        };
+        MarketChange: {
+            reason?: string | null;
+            settings: components["schemas"]["MarketSettings"];
+            /** Format: int32 */
+            version: number;
+        };
+        MarketEntry: {
+            /**
+             * @description ISO 3166-1 alpha-2.
+             * @example GB
+             */
+            country: string;
+            /** Format: date-time */
+            createdAt: string;
+            eventPublishing: boolean;
+            /** Format: uuid */
+            id: string;
+            organizerRegistration: boolean;
+            paidEvents: boolean;
+            settings: components["schemas"]["MarketSettings"];
+            /**
+             * @description `planned`, `internal_testing`, `pilot`, `active`, `restricted` or `suspended`.
+             * @example planned
+             */
+            status: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        /** @description One item of the country launch checklist. */
+        MarketPrerequisite: {
+            /** @example payment_providers */
+            item: string;
+            met: boolean;
+            note?: string | null;
+            /** Format: date-time */
+            updatedAt?: string | null;
+        };
+        MarketProfileBody: {
+            market: components["schemas"]["MarketEntry"];
+            /**
+             * @description The states it may move to from its own (D-294).
+             * @example [
+             *       "planned",
+             *       "pilot"
+             *     ]
+             */
+            moves: string[];
+            prerequisites: components["schemas"]["MarketPrerequisite"][];
+            /**
+             * Format: uuid
+             * @description A request about the market that waits.
+             */
+            requestId?: string | null;
+        };
+        /** @description A market's settings that are not its state. */
+        MarketSettings: {
+            /**
+             * @description The telephone country code.
+             * @example +44
+             */
+            callingCode: string;
+            /**
+             * @example [
+             *       "UGX",
+             *       "USD"
+             *     ]
+             */
+            currencies: string[];
+            /** @example UGX */
+            defaultCurrency: string;
+            /** @example en */
+            defaultLanguage: string;
+            /**
+             * @description An IANA name.
+             * @example Europe/London
+             */
+            defaultTimezone: string;
+            /**
+             * @example [
+             *       "en",
+             *       "sw"
+             *     ]
+             */
+            languages: string[];
+            note?: string | null;
+            timezones: string[];
+        };
+        MarketStateChange: {
+            eventPublishing: boolean;
+            organizerRegistration: boolean;
+            /** @description Needs `eventPublishing`. */
+            paidEvents: boolean;
+            reason?: string | null;
+            /** @example pilot */
+            status: string;
+            /** Format: int32 */
+            version: number;
+        };
+        Markets: {
+            items: components["schemas"]["MarketEntry"][];
         };
         Member: {
             email: string;
@@ -2220,6 +2650,15 @@ export interface components {
              */
             password: string;
         };
+        NewCurrency: {
+            /** @example UGX */
+            code?: string | null;
+            /**
+             * @description Kept in the platform history.
+             * @example Preparing Uganda
+             */
+            reason?: string | null;
+        };
         NewInvitation: {
             email: string;
             /**
@@ -2229,6 +2668,24 @@ export interface components {
              *     ]
              */
             roles: string[];
+        };
+        NewLanguage: {
+            /** @example ltr */
+            direction?: string | null;
+            reason?: string | null;
+            /** @example sw */
+            tag?: string | null;
+            /** @example planned */
+            translation?: string | null;
+        };
+        NewMarket: {
+            /**
+             * @description ISO 3166-1 alpha-2. One market per country.
+             * @example GB
+             */
+            country?: string | null;
+            reason?: string | null;
+            settings: components["schemas"]["MarketSettings"];
         };
         NewOffer: {
             /** Format: uuid */
@@ -2553,6 +3010,11 @@ export interface components {
         };
         PlatformSettings: {
             items: components["schemas"]["PlatformSetting"][];
+        };
+        PrerequisiteChange: {
+            met: boolean;
+            /** @description What shows it, or what is missing. Kept in the platform history. */
+            note?: string | null;
         };
         /** @description The body of every error response. */
         Problem: {
@@ -5182,6 +5644,239 @@ export interface operations {
             };
         };
     };
+    currencies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Currencies"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_currency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewCurrency"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    currency_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_currency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CurrencyStatus"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     staff_invitations: {
         parameters: {
             query?: {
@@ -5416,6 +6111,654 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    languages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Languages"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_language: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewLanguage"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_language: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LanguageChange"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    language_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    markets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Markets"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_market: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewMarket"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    market: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketProfileBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_market: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketChange"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    market_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_market_prerequisite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                item: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrerequisiteChange"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    set_market_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketStateChange"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChangeOutcome"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

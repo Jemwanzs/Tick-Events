@@ -79,6 +79,13 @@ impl Currency {
             .ok_or(MoneyError::UnknownCurrency)
     }
 
+    /// Every currency this table knows, in the order of their codes.
+    pub fn all() -> impl Iterator<Item = Self> {
+        CURRENCIES
+            .iter()
+            .map(|&(code, decimals)| Self { code, decimals })
+    }
+
     pub fn code(self) -> &'static str {
         self.code
     }

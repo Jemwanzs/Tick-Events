@@ -58,6 +58,9 @@ pub enum ApiError {
     /// The workspace would have nobody left who runs it.
     #[error("The last owner cannot leave. Close the workspace, or hand it over first")]
     LastOwner,
+    /// A market uses it, so it stays enabled (D-294).
+    #[error("A market uses this, so it stays enabled")]
+    InUse,
     /// The client offers to sign in with the invited address.
     #[error("This invitation is for another email address")]
     OtherAddress,
@@ -149,6 +152,7 @@ impl ApiError {
             Self::SecondStepRequired => (StatusCode::FORBIDDEN, "SECOND_STEP_REQUIRED"),
             Self::WrongState => (StatusCode::CONFLICT, "WRONG_STATE"),
             Self::LastOwner => (StatusCode::CONFLICT, "LAST_OWNER"),
+            Self::InUse => (StatusCode::CONFLICT, "IN_USE"),
             Self::OtherAddress => (StatusCode::FORBIDDEN, "OTHER_ADDRESS"),
             Self::AlreadyMember => (StatusCode::CONFLICT, "ALREADY_MEMBER"),
             Self::Stale => (StatusCode::CONFLICT, "STALE_VERSION"),

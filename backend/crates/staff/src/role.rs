@@ -101,6 +101,9 @@ impl Role {
                 self,
                 Self::PlatformOwner | Self::SecurityAdministrator | Self::SupportAdministrator
             ),
+            Permission::MarketsManage | Permission::MarketsActivate => {
+                matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
+            }
         }
     }
 }
@@ -134,10 +137,15 @@ pub enum Permission {
     UsersRestrict,
     /// A full address, with a reason that is recorded (P04-A6).
     UsersReveal,
+    /// Reading and changing the registers of markets, currencies and languages, and
+    /// closing a market at once (D-294).
+    MarketsManage,
+    /// Opening a market further, which waits for a second person (D-294).
+    MarketsActivate,
 }
 
 impl Permission {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 14] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -150,6 +158,8 @@ impl Permission {
         Self::UsersRead,
         Self::UsersRestrict,
         Self::UsersReveal,
+        Self::MarketsManage,
+        Self::MarketsActivate,
     ];
 
     pub fn name(self) -> &'static str {
@@ -166,6 +176,8 @@ impl Permission {
             Self::UsersRead => "platform.users.read",
             Self::UsersRestrict => "platform.users.restrict",
             Self::UsersReveal => "platform.users.reveal",
+            Self::MarketsManage => "platform.markets.manage",
+            Self::MarketsActivate => "platform.markets.activate",
         }
     }
 }
@@ -204,6 +216,11 @@ mod tests {
         assert_eq!(holders(Permission::UsersRead), [o, o, x, o, x, o, x, o]);
         assert_eq!(holders(Permission::UsersRestrict), [o, o, x, o, x, x, x, x]);
         assert_eq!(holders(Permission::UsersReveal), [o, x, x, o, x, o, x, x]);
+        assert_eq!(holders(Permission::MarketsManage), [o, o, x, x, x, x, x, x]);
+        assert_eq!(
+            holders(Permission::MarketsActivate),
+            [o, o, x, x, x, x, x, x]
+        );
     }
 
     /// D-193: the roles that can change staff, settings or security.

@@ -405,8 +405,9 @@ describe('the profile', () => {
 });
 
 test('the countries are the ones the API accepts', () => {
-  const rust = readFileSync('../../backend/crates/accounts/src/profile.rs', 'utf8');
-  const accepted = /const COUNTRIES: &str = "([^"]*)"/.exec(rust)?.[1]?.match(/[A-Z]{2}/g) ?? [];
+  const rust = readFileSync('../../backend/crates/core/src/country.rs', 'utf8');
+  const list = /const COUNTRIES: \[&str; \d+\] = \[([^\]]*)\]/.exec(rust)?.[1] ?? '';
+  const accepted = list.match(/[A-Z]{2}/g) ?? [];
   const offered = countries('en').map(({ code }) => code);
   expect(accepted.length).toBeGreaterThan(200);
   expect(offered.sort()).toEqual(accepted.sort());

@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO market_prerequisites (market_id, item, met, note, updated_by, updated_at)\n             VALUES ($1, $2, $3, $4, $5, $6)\n             ON CONFLICT (market_id, item)\n             DO UPDATE SET met = $3, note = $4, updated_by = $5, updated_at = $6",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9a5947fa3de0d344a755b8672e1f23baabe07dd744c31d8216dcc3fb6b4fa12e"
+}

@@ -7,6 +7,7 @@ mod health;
 mod middleware;
 mod passkeys;
 mod people;
+mod platform_markets;
 mod platform_people;
 pub mod request_id;
 mod staff;
@@ -165,6 +166,21 @@ pub struct AppState {
         platform_people::restrict_person,
         platform_people::restore_person,
         platform_people::end_person_sessions,
+        platform_markets::currencies,
+        platform_markets::add_currency,
+        platform_markets::change_currency,
+        platform_markets::currency_history,
+        platform_markets::languages,
+        platform_markets::add_language,
+        platform_markets::change_language,
+        platform_markets::language_history,
+        platform_markets::markets,
+        platform_markets::create_market,
+        platform_markets::market,
+        platform_markets::change_market,
+        platform_markets::set_market_state,
+        platform_markets::set_market_prerequisite,
+        platform_markets::market_history,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -439,6 +455,50 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/people/{id}/sign-out",
             post(platform_people::end_person_sessions),
+        )
+        .route(
+            "/api/v1/staff/currencies",
+            get(platform_markets::currencies).post(platform_markets::add_currency),
+        )
+        .route(
+            "/api/v1/staff/currencies/{id}/status",
+            post(platform_markets::change_currency),
+        )
+        .route(
+            "/api/v1/staff/currencies/{id}/history",
+            get(platform_markets::currency_history),
+        )
+        .route(
+            "/api/v1/staff/languages",
+            get(platform_markets::languages).post(platform_markets::add_language),
+        )
+        .route(
+            "/api/v1/staff/languages/{id}",
+            put(platform_markets::change_language),
+        )
+        .route(
+            "/api/v1/staff/languages/{id}/history",
+            get(platform_markets::language_history),
+        )
+        .route(
+            "/api/v1/staff/markets",
+            get(platform_markets::markets).post(platform_markets::create_market),
+        )
+        .route(
+            "/api/v1/staff/markets/{id}",
+            get(platform_markets::market).put(platform_markets::change_market),
+        )
+        .route(
+            "/api/v1/staff/markets/{id}/state",
+            post(platform_markets::set_market_state),
+        )
+        .route(
+            "/api/v1/staff/markets/{id}/prerequisites/{item}",
+            put(platform_markets::set_market_prerequisite),
+        )
+        .route(
+            "/api/v1/staff/markets/{id}/history",
+            get(platform_markets::market_history),
         )
         .route(
             "/api/v1/staff/invitations",

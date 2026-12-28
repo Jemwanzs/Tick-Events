@@ -17,6 +17,7 @@ const refusals = {
   REQUEST_OPEN: 'open',
   LAST_OWNER: 'lastOwner',
   STAFF_ACCOUNT: 'staffAccount',
+  IN_USE: 'inUse',
 } as const;
 
 function isRefusal(code: string): code is keyof typeof refusals {
