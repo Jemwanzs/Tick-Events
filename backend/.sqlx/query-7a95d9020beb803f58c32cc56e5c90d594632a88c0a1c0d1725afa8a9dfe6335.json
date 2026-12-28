@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO feature_flags\n                 (id, key, description, created_by, created_at, updated_by, updated_at)\n             VALUES ($1, $2, $3, $4, $5, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7a95d9020beb803f58c32cc56e5c90d594632a88c0a1c0d1725afa8a9dfe6335"
+}

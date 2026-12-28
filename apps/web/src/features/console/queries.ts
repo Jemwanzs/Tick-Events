@@ -443,3 +443,35 @@ export function workspacePlanQuery(person: string, tenant: string) {
     retry,
   });
 }
+
+export type FeatureEntry = ApiBody<'/api/v1/staff/features'>['items'][number];
+export type FeatureProfile = ApiBody<'/api/v1/staff/features/{id}'>;
+export type FeatureRule = FeatureProfile['rules'][number];
+
+/** Every feature flag (D-150, D-321). */
+export function featuresQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'features'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/features', hasItems, signal),
+    retry,
+  });
+}
+
+function isFeatureProfile(body: Partial<FeatureProfile>): boolean {
+  return typeof body.feature === 'object' && Array.isArray(body.rules);
+}
+
+/** One flag and its rules, in the order they decide. */
+export function featureQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'features', id],
+    queryFn: ({ signal }) => apiGet(['/api/v1/staff/features/{id}', id], isFeatureProfile, signal),
+    retry,
+  });
+}
+
+export function featureHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'features', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/features/{id}/history', id], hasItems, signal, { before }),
+  );
+}

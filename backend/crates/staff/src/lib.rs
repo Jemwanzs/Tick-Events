@@ -10,6 +10,7 @@
 mod appoint;
 mod approval;
 mod change;
+mod feature;
 mod integration;
 mod invitation;
 mod market;
@@ -40,6 +41,10 @@ use uuid::Uuid;
 pub use appoint::{AppointError, appoint_first_owner};
 pub use approval::{Allowed, Kind, Listing, Request, Status, Step};
 pub use change::Outcome;
+pub use feature::{
+    FEATURE_RULE_TARGETS, FEATURE_STATUSES, FeatureChange, FeatureProfile, FeatureRow, FeatureRule,
+    NewFeatureRule, READ_BY_THE_APPLICATION, feature_moves, is_feature_key,
+};
 pub use integration::{
     CATEGORIES, CredentialField, CredentialSummary, ENVIRONMENTS, IntegrationDetails,
     IntegrationProfile, IntegrationRow, WaitingCredential,
@@ -267,7 +272,7 @@ pub(crate) async fn records(
                   e.changes::text AS "changes!",
                   person_name(a.display_name, a.first_name, a.last_name) AS by_name,
                   coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key, i.email,
-                           mk.country, cu.code, la.tag, ig.provider, pl.reference)
+                           mk.country, cu.code, la.tag, ig.provider, pl.reference, ff.key)
                       AS target_name
              FROM platform_events e
              LEFT JOIN users a ON a.id = e.actor_user_id
@@ -280,6 +285,7 @@ pub(crate) async fn records(
              LEFT JOIN languages la ON e.target_kind = 'language' AND la.id = e.target_id
              LEFT JOIN integrations ig ON e.target_kind = 'integration' AND ig.id = e.target_id
              LEFT JOIN plans pl ON e.target_kind = 'plan' AND pl.id = e.target_id
+             LEFT JOIN feature_flags ff ON e.target_kind = 'feature' AND ff.id = e.target_id
             WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))
               AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <
                    (SELECT occurred_at, id FROM platform_events WHERE id = $3))

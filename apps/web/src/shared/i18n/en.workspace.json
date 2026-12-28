@@ -345,5 +345,7 @@
   "workspace.history.removed": "took away {list}",
   "workspace.history.yes": "Yes",
   "workspace.history.no": "No",
-  "workspace.history.empty": "nothing"
+  "workspace.history.empty": "nothing",
+  "workspace.history.action.feature.workspace_rule_added": "Tick'Events set a feature for the workspace",
+  "workspace.history.action.feature.workspace_rule_removed": "Tick'Events removed a feature setting for the workspace"
 }

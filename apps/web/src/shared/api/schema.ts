@@ -859,6 +859,115 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every flag, by key. Needs `platform.features.manage`. */
+        get: operations["features"];
+        put?: never;
+        /**
+         * Adds a flag, active and off for everyone, with a reason. 422 `NOT_VALID` or
+         *     `ALREADY_EXISTS` on `key`. Needs `platform.features.manage` and a confirmed
+         *     identity.
+         */
+        post: operations["create_feature"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/features/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One flag and its rules. Needs `platform.features.manage`. */
+        get: operations["feature"];
+        /**
+         * Changes a flag's description, general setting or status, at once, with a reason.
+         *     A stopped flag is off for everyone until resumed; a retired one is off for good and
+         *     changes no more. 422 `UNCHANGED` on `change`, `NOT_ALLOWED` or `RETIRED` on
+         *     `status`; 409 `STALE_VERSION` after another change. Needs
+         *     `platform.features.manage` and a confirmed identity.
+         */
+        put: operations["change_feature"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/features/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What was done to a flag and its rules, newest first. Needs
+         *     `platform.features.manage`.
+         */
+        get: operations["feature_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/features/{id}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adds a rule for one workspace, a plan or a country, on or off from now or a later
+         *     moment, with a reason. One rule for each target: 422 `EXISTS` on `target`.
+         *     `NOT_FOUND` on `tenantId`, `planReference` or `country` for something unknown,
+         *     `CLOSED` on `tenantId` for a closed workspace, `RETIRED` on `status`. Needs
+         *     `platform.features.manage` and a confirmed identity.
+         */
+        post: operations["add_feature_rule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/features/{id}/rules/{rule}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Removes a rule, with a reason; what it decided falls to the next level. Needs
+         *     `platform.features.manage` and a confirmed identity.
+         */
+        post: operations["remove_feature_rule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/integrations": {
         parameters: {
             query?: never;
@@ -2893,6 +3002,84 @@ export interface components {
             /** @description A trial past its end that nobody has decided on. It stays in force. */
             trialEnded: boolean;
         };
+        FeatureBody: {
+            feature: components["schemas"]["FeatureEntry"];
+            /** @description Workspaces first, then plans, then countries: the order in which they decide. */
+            rules: components["schemas"]["FeatureRuleBody"][];
+        };
+        FeatureChangeBody: {
+            description?: string | null;
+            /** @description The general setting. */
+            enabled?: boolean | null;
+            reason?: string | null;
+            /**
+             * @description `active` (resume), `stopped` or `retired`.
+             * @example stopped
+             */
+            status?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
+        FeatureEntry: {
+            /** @example Selling tickets at a desk on the day */
+            description: string;
+            /** @description The general setting: what every workspace gets that no rule names. */
+            enabled: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @example checkout.walk_in */
+            key: string;
+            /**
+             * @description Whether some part of the application asks for this flag. When not, switching it
+             *     changes nothing anyone can see.
+             */
+            read: boolean;
+            /**
+             * Format: int64
+             * @description Rules for one workspace, a plan or a country.
+             * @example 2
+             */
+            rules: number;
+            /**
+             * @description `active`, `stopped` (off for everyone) or `retired` (off for good).
+             * @example active
+             */
+            status: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        FeatureRuleBody: {
+            /** @example UG */
+            country?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            effectiveFrom: string;
+            enabled: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @example growth */
+            planReference?: string | null;
+            /**
+             * @description `workspace`, `plan` or `country`; they decide in that order.
+             * @example plan
+             */
+            target: string;
+            /** Format: uuid */
+            tenantId?: string | null;
+            /** @example Sample Events */
+            tenantName?: string | null;
+            /** @example active */
+            tenantState?: string | null;
+        };
+        FeatureRuleRemoval: {
+            reason?: string | null;
+        };
+        Features: {
+            items: components["schemas"]["FeatureEntry"][];
+        };
         FieldProblem: {
             /** @example TOO_SHORT */
             code: string;
@@ -3306,6 +3493,48 @@ export interface components {
         };
         NewDraft: {
             reason?: string | null;
+        };
+        NewFeature: {
+            /**
+             * @description Up to 500 characters. Readable by the application in any workspace, so nothing
+             *     confidential.
+             */
+            description?: string | null;
+            /**
+             * @description Lowercase words joined by underscores, in dotted parts. Kept for good.
+             * @example checkout.walk_in
+             */
+            key?: string | null;
+            reason?: string | null;
+        };
+        NewFeatureRuleBody: {
+            /**
+             * @description For `country`: a country in the market register.
+             * @example UG
+             */
+            country?: string | null;
+            /**
+             * Format: date-time
+             * @description Absent: now. At most a year ahead.
+             */
+            effectiveFrom?: string | null;
+            enabled?: boolean | null;
+            /**
+             * @description For `plan`: a plan's reference.
+             * @example growth
+             */
+            planReference?: string | null;
+            reason?: string | null;
+            /**
+             * @description `workspace`, `plan` or `country`.
+             * @example workspace
+             */
+            target?: string | null;
+            /**
+             * Format: uuid
+             * @description For `workspace`.
+             */
+            tenantId?: string | null;
         };
         NewIntegration: {
             /** @example payments */
@@ -6878,6 +7107,413 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    features: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Features"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_feature: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFeature"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    feature: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeatureBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_feature: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeatureChangeBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    feature_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_feature_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewFeatureRuleBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    remove_feature_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                rule: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeatureRuleRemoval"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

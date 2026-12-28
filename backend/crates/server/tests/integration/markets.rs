@@ -49,7 +49,7 @@ fn settings() -> Value {
 }
 
 /// The registers a market needs, and a market for the United Kingdom.
-async fn prepared(site: &Site, session: &str) -> String {
+pub(crate) async fn prepared(site: &Site, session: &str) -> String {
     for code in ["GBP", "EUR"] {
         let reply = add_currency(site, session, code).await;
         assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);

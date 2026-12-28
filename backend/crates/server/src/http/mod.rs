@@ -7,6 +7,7 @@ mod health;
 mod middleware;
 mod passkeys;
 mod people;
+mod platform_features;
 mod platform_integrations;
 mod platform_markets;
 mod platform_people;
@@ -208,6 +209,13 @@ pub struct AppState {
         platform_subscriptions::extend_trial,
         platform_subscriptions::end_trial,
         platform_subscriptions::cancel_subscription,
+        platform_features::features,
+        platform_features::create_feature,
+        platform_features::feature,
+        platform_features::change_feature,
+        platform_features::add_feature_rule,
+        platform_features::remove_feature_rule,
+        platform_features::feature_history,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -600,6 +608,26 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/subscriptions/{tenant}/{id}/cancel",
             post(platform_subscriptions::cancel_subscription),
+        )
+        .route(
+            "/api/v1/staff/features",
+            get(platform_features::features).post(platform_features::create_feature),
+        )
+        .route(
+            "/api/v1/staff/features/{id}",
+            get(platform_features::feature).put(platform_features::change_feature),
+        )
+        .route(
+            "/api/v1/staff/features/{id}/rules",
+            post(platform_features::add_feature_rule),
+        )
+        .route(
+            "/api/v1/staff/features/{id}/rules/{rule}/remove",
+            post(platform_features::remove_feature_rule),
+        )
+        .route(
+            "/api/v1/staff/features/{id}/history",
+            get(platform_features::feature_history),
         )
         .route(
             "/api/v1/staff/invitations",

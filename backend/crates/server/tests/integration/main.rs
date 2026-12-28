@@ -9,6 +9,7 @@ mod audit;
 mod common;
 mod database;
 mod devices;
+mod features;
 mod governance;
 mod http;
 mod integrations;

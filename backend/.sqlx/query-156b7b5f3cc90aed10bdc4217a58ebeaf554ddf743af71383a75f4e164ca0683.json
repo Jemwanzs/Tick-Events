@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE feature_flags\n                SET description = $2, enabled = $3, status = $4, version = version + 1,\n                    updated_by = $5, updated_at = $6\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "156b7b5f3cc90aed10bdc4217a58ebeaf554ddf743af71383a75f4e164ca0683"
+}

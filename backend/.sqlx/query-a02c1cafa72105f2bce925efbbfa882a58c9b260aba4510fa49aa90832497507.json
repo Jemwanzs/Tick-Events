@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT console_add_workspace_feature_rule($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "console_add_workspace_feature_rule",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "Timestamptz",
+        "Timestamptz",
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a02c1cafa72105f2bce925efbbfa882a58c9b260aba4510fa49aa90832497507"
+}

@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM feature_flag_rules WHERE id = $1 AND flag_id = $2\n             RETURNING target, plan_reference, country, enabled, effective_from",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "target",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feature_flag_rules",
+            "name": "target"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "plan_reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feature_flag_rules",
+            "name": "plan_reference"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "country",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "feature_flag_rules",
+            "name": "country"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "feature_flag_rules",
+            "name": "enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "effective_from",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "feature_flag_rules",
+            "name": "effective_from"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "cffbbac7550ed4d8c3c66a2eb3138f36453fa0da9cc32c01664d49ac4d0c0224"
+}
