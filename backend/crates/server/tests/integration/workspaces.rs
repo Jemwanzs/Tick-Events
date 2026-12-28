@@ -37,7 +37,7 @@ use Access::{Member, Needs, Offered, Owner, PlatformStaff, Public, SignedIn};
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 125] = [
+const ENDPOINTS: [(&str, &str, Access); 133] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -274,6 +274,30 @@ const ENDPOINTS: [(&str, &str, Access); 125] = [
         PlatformStaff,
     ),
     ("get", "/api/v1/staff/markets/{id}/history", PlatformStaff),
+    ("get", "/api/v1/staff/integrations", PlatformStaff),
+    ("post", "/api/v1/staff/integrations", PlatformStaff),
+    ("get", "/api/v1/staff/integrations/{id}", PlatformStaff),
+    ("put", "/api/v1/staff/integrations/{id}", PlatformStaff),
+    (
+        "post",
+        "/api/v1/staff/integrations/{id}/state",
+        PlatformStaff,
+    ),
+    (
+        "post",
+        "/api/v1/staff/integrations/{id}/credentials",
+        PlatformStaff,
+    ),
+    (
+        "post",
+        "/api/v1/staff/integrations/{id}/credentials/revoke",
+        PlatformStaff,
+    ),
+    (
+        "get",
+        "/api/v1/staff/integrations/{id}/history",
+        PlatformStaff,
+    ),
     ("get", "/api/v1/staff/invitations", PlatformStaff),
     ("post", "/api/v1/staff/invitations", PlatformStaff),
     (

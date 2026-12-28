@@ -35,6 +35,12 @@ pub(super) struct MadeEntry {
     id: Uuid,
 }
 
+impl MadeEntry {
+    pub(super) fn new(id: Uuid) -> Self {
+        Self { id }
+    }
+}
+
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct CurrencyEntry {

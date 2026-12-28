@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE integration_credentials\n                SET state = 'replaced', sealed = NULL, key_id = NULL, ended_by = $2, ended_at = $3\n              WHERE integration_id = $1 AND state = 'active'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7c3f7d181a12d95a677e653d1ff96f0bc4ffe46df4763a23645faa7c65984090"
+}

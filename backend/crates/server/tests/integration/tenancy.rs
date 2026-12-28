@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 32] = [
+const NOT_TENANT_OWNED: [(&str, &str); 34] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -36,6 +36,14 @@ const NOT_TENANT_OWNED: [(&str, &str); 32] = [
     (
         "languages",
         "the platform's register of languages; only staff read it",
+    ),
+    (
+        "integration_credentials",
+        "the platform's own integration credentials, sealed; only staff reach them",
+    ),
+    (
+        "integrations",
+        "the platform's integration registry; only staff read it",
     ),
     (
         "market_currencies",
@@ -268,7 +276,19 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                 ('market_prerequisites', 'INSERT', '',
                  '(acting_as_staff() AND (updated_by = current_user_id()))'),
                 ('market_prerequisites', 'UPDATE', 'acting_as_staff()',
-                 '(acting_as_staff() AND (updated_by = current_user_id()))'))
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                -- The integration registry (D-296): staff only. Credentials are added
+                -- waiting, by whoever adds them; the columns that hold a value are not
+                -- granted to read at all.
+                ('integrations', 'SELECT', 'acting_as_staff()', ''),
+                ('integrations', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
+                ('integrations', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('integration_credentials', 'SELECT', 'acting_as_staff()', ''),
+                ('integration_credentials', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (state = ''pending''::text))'),
+                ('integration_credentials', 'UPDATE', 'acting_as_staff()', 'acting_as_staff()'))
             -- Staff add roles only to an invitation they made themselves.
             AND NOT (tablename = 'staff_invitation_roles' AND cmd = 'INSERT'
                      AND regexp_replace(with_check, '[[:space:]]+', ' ', 'g') =

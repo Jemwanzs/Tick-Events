@@ -114,6 +114,19 @@ P005 §21 to §23. **As built (P04-M4 part 1, D-294).** A Global configuration g
 | No claim of translation | The languages page says listing a language does not translate the interface |
 | Honest about effect | Every market page says markets limit nothing until onboarding and events read them |
 
+## Integration registry
+
+P005 §24 and §25. **As built (P04-M4 part 2, D-296).** "Integrations" (`X05.integrations`) joins the Global configuration group, for `platform.integrations.configure`.
+
+| Rule | How it holds |
+|---|---|
+| Not connected merely because it is listed | Every page says nothing is connected or checked; the operational status reads "Not checked"; no status is shown in green |
+| Sandbox apart from production | Each environment is its own entry, with its own credentials, labelled in its title |
+| Secrets never displayed | Values are typed into password fields and sent once; the page shows the names of the fields, "Sealed. Never shown.", who entered them and since when |
+| Changing credentials needs a second person | Entering credentials opens a request; the page shows that they wait, and links to it |
+| Revocation | Applies at once with a reason, and erases the value |
+| Audit history | Every change, with its reason, in the entry's activity and the audit log, naming fields only |
+
 ## First administrator
 
 Created by a one-time command run by an authorized operator, never by a default password or an open sign-up page.

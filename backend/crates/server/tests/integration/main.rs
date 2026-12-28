@@ -11,6 +11,7 @@ mod database;
 mod devices;
 mod governance;
 mod http;
+mod integrations;
 mod jobs;
 mod limits;
 mod markets;

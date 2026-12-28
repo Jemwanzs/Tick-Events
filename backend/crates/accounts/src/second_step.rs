@@ -65,7 +65,7 @@ impl Accounts {
     ) -> Result<SecretString, AccountError> {
         person.must_be_confirmed()?;
         let secret = code::new_app_secret().map_err(|_| AccountError::Internal("random"))?;
-        let sealed = self.keys.seal(person.user, &secret)?;
+        let sealed = self.keys.seal(person.user.0.as_bytes(), &secret)?;
         let mut tx = UserTx::begin(&self.pool, person.user).await?;
         self.lock(&mut tx).await?;
         let beside = sqlx::query!(
@@ -381,10 +381,10 @@ impl Accounts {
             key_id: factor.key_id,
             bytes: factor.secret,
         };
-        let secret = self.keys.open(user, &sealed)?;
+        let secret = self.keys.open(user.0.as_bytes(), &sealed)?;
         let step = code::matching_step(&secret, code, factor.last_step, self.clock.now())
             .ok_or(AccountError::WrongCode)?;
-        let sealed = self.keys.seal(user, &secret)?;
+        let sealed = self.keys.seal(user.0.as_bytes(), &secret)?;
         sqlx::query!(
             "UPDATE user_factors SET last_step = $2, secret = $3, key_id = $4 WHERE user_id = $1",
             user.0,

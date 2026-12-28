@@ -57,6 +57,14 @@ Callbacks arrive late, twice, out of order, or never. A scheduled query covers m
 
 Organizer provider credentials are encrypted before storage, with a key kept outside the database. They can be replaced but never displayed again, are excluded from logs, and their use is audited. Sandbox and live credentials are separate and visibly labelled.
 
+## As built (P04-M4 part 2, D-296)
+
+The platform's own integration registry is in the console. An entry names a provider, its category, its environment, and the markets and currencies it works in by its own account. It connects nothing: there is no adapter yet, so no entry is checked, and its status is only `available`, `configured` or `disabled`.
+
+Credentials are sealed on arrival with AES-256-GCM under `ENCRYPTION_KEYS` (the first key seals; older keys still open what they sealed), bound to their own row, and stored in `integration_credentials`, which no list reads. The application login may write and erase a sealed value but has no grant to read one: the first adapter (P09) adds that read deliberately, for that adapter. New credentials are an `integration.credentials` request for a second person; replacing and revoking erase the old value, and a value whose request ends without being carried out is erased by a trigger. Answers, history, requests, logs and email name fields only.
+
+Still to come with the adapters: verifying credentials, sandbox tests, production approval, health checks, operational and degraded states, and organizers' own credentials with `tenant_id` (P09).
+
 ## Adding a provider
 
 Requires a commercial agreement, security and licence review, sandbox tests, the shared adapter test suite, reconciliation support, an outage plan, and a decision log entry.

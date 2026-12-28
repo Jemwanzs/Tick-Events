@@ -101,7 +101,9 @@ impl Role {
                 self,
                 Self::PlatformOwner | Self::SecurityAdministrator | Self::SupportAdministrator
             ),
-            Permission::MarketsManage | Permission::MarketsActivate => {
+            Permission::MarketsManage
+            | Permission::MarketsActivate
+            | Permission::IntegrationsConfigure => {
                 matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
             }
         }
@@ -142,10 +144,12 @@ pub enum Permission {
     MarketsManage,
     /// Opening a market further, which waits for a second person (D-294).
     MarketsActivate,
+    /// The integration registry. New credentials wait for a second person (D-296).
+    IntegrationsConfigure,
 }
 
 impl Permission {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 15] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -160,6 +164,7 @@ impl Permission {
         Self::UsersReveal,
         Self::MarketsManage,
         Self::MarketsActivate,
+        Self::IntegrationsConfigure,
     ];
 
     pub fn name(self) -> &'static str {
@@ -178,6 +183,7 @@ impl Permission {
             Self::UsersReveal => "platform.users.reveal",
             Self::MarketsManage => "platform.markets.manage",
             Self::MarketsActivate => "platform.markets.activate",
+            Self::IntegrationsConfigure => "platform.integrations.configure",
         }
     }
 }
@@ -219,6 +225,10 @@ mod tests {
         assert_eq!(holders(Permission::MarketsManage), [o, o, x, x, x, x, x, x]);
         assert_eq!(
             holders(Permission::MarketsActivate),
+            [o, o, x, x, x, x, x, x]
+        );
+        assert_eq!(
+            holders(Permission::IntegrationsConfigure),
             [o, o, x, x, x, x, x, x]
         );
     }

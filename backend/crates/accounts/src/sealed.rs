@@ -1,13 +1,11 @@
 //! Encrypts what the application must be able to read back, such as the secret
-//! of an authenticator app. The keys live outside the database, so a copy of the
-//! database alone gives nothing away.
+//! of an authenticator app or an integration's credentials. The keys live outside the
+//! database, so a copy of the database alone gives nothing away.
 
+use crate::AccountError;
 use ring::aead::{AES_256_GCM, Aad, LessSafeKey, NONCE_LEN, Nonce, UnboundKey};
 use secrecy::{ExposeSecret, SecretBox};
 use sha2::{Digest, Sha256};
-use tickevents_core::id::UserId;
-
-use crate::AccountError;
 
 /// The first key encrypts. The others only read what was encrypted before they
 /// were replaced.
@@ -19,7 +17,7 @@ struct Key {
 }
 
 /// An encrypted value and the name of its key.
-pub(crate) struct Sealed {
+pub struct Sealed {
     pub key_id: String,
     pub bytes: Vec<u8>,
 }
@@ -46,9 +44,9 @@ impl Keys {
         Ok(Self(keys?))
     }
 
-    /// The result opens only for the same person, so that a value copied to
-    /// someone else's row is worthless.
-    pub(crate) fn seal(&self, owner: UserId, value: &[u8]) -> Result<Sealed, AccountError> {
+    /// The result opens only with the same `context`, such as the id of the person or
+    /// row it belongs to, so that a value copied to another row is worthless.
+    pub fn seal(&self, context: &[u8], value: &[u8]) -> Result<Sealed, AccountError> {
         let failed = || AccountError::Internal("encryption");
         let key = self.0.first().ok_or_else(failed)?;
         let mut nonce = [0; NONCE_LEN];
@@ -57,7 +55,7 @@ impl Keys {
         key.key
             .seal_in_place_append_tag(
                 Nonce::assume_unique_for_key(nonce),
-                Aad::from(owner.0.as_bytes()),
+                Aad::from(context),
                 &mut text,
             )
             .map_err(|_| failed())?;
@@ -69,7 +67,7 @@ impl Keys {
         })
     }
 
-    pub(crate) fn open(&self, owner: UserId, sealed: &Sealed) -> Result<Vec<u8>, AccountError> {
+    pub fn open(&self, context: &[u8], sealed: &Sealed) -> Result<Vec<u8>, AccountError> {
         let failed = || AccountError::Internal("decryption");
         let key = self.0.iter().find(|key| key.id == sealed.key_id);
         let key = key.ok_or(AccountError::Internal("encryption_key_missing"))?;
@@ -81,7 +79,7 @@ impl Keys {
         let mut text = text.to_vec();
         let value = key
             .key
-            .open_in_place(nonce, Aad::from(owner.0.as_bytes()), &mut text)
+            .open_in_place(nonce, Aad::from(context), &mut text)
             .map_err(|_| failed())?;
         Ok(value.to_vec())
     }
@@ -89,8 +87,6 @@ impl Keys {
 
 #[cfg(test)]
 mod tests {
-    use uuid::Uuid;
-
     use super::*;
 
     fn keys(bytes: &[u8]) -> Keys {
@@ -103,7 +99,7 @@ mod tests {
 
     #[test]
     fn opens_only_whole_for_its_owner_and_with_its_key() {
-        let (ana, ben) = (UserId(Uuid::from_u128(1)), UserId(Uuid::from_u128(2)));
+        let (ana, ben): (&[u8], &[u8]) = (b"ana", b"ben");
         let mut sealed = keys(&[1]).seal(ana, b"twenty bytes exactly").unwrap();
         assert_eq!(sealed.bytes.len(), 48);
         assert!(!sealed.bytes.windows(6).any(|part| part == b"twenty"));
@@ -124,7 +120,7 @@ mod tests {
 
     #[test]
     fn the_same_value_never_looks_the_same() {
-        let (keys, ana) = (keys(&[1]), UserId(Uuid::from_u128(1)));
+        let (keys, ana) = (keys(&[1]), b"ana");
         let [a, b] = [(); 2].map(|()| keys.seal(ana, b"value").unwrap().bytes);
         assert_ne!(a, b);
     }

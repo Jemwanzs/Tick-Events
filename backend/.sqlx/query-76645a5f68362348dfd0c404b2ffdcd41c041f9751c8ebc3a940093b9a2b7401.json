@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT fields FROM integration_credentials\n              WHERE id = $1 AND integration_id = $2 AND state = 'pending'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "fields",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "integration_credentials",
+            "name": "fields"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "76645a5f68362348dfd0c404b2ffdcd41c041f9751c8ebc3a940093b9a2b7401"
+}

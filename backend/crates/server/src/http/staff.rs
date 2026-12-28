@@ -1150,6 +1150,10 @@ impl From<StaffError> for ApiError {
             StaffError::StaffAccount => Self::StaffAccount,
             StaffError::LastOwner => Self::LastOwner,
             StaffError::InUse => Self::InUse,
+            StaffError::Internal(code) => {
+                tracing::error!(code, "staff error");
+                Self::Internal
+            }
             StaffError::TooMany(wait) => Self::too_many(wait),
             StaffError::Database(error) => error.into(),
         }

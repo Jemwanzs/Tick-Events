@@ -46,7 +46,7 @@ use notice::Notice;
 pub use passkey::{Ceremony, PasskeyItem, PasskeySite};
 use password::Passwords;
 pub use profile::Profile;
-pub use sealed::Keys;
+pub use sealed::{Keys, Sealed};
 pub use second_step::SecondStep;
 pub use secret::Secret;
 use session::Start;

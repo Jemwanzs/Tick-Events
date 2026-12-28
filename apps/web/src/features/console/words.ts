@@ -106,6 +106,21 @@ export function requestText({ kind, change }: Pick<ApprovalRequest, 'kind' | 'ch
       switches: marketSwitches(next),
     });
   }
+  const { provider, environment, fields } = change as Record<string, unknown>;
+  if (
+    kind === 'integration.credentials' &&
+    typeof provider === 'string' &&
+    typeof environment === 'string' &&
+    Array.isArray(fields)
+  ) {
+    return tc('console.approval.kind.integration.credentials', {
+      provider,
+      environment:
+        knownText(`console.integration.environment.${environment}`) ??
+        tc('console.integration.environment.other'),
+      fields: fields.filter((field) => typeof field === 'string').join(', '),
+    });
+  }
   return tc('console.approval.kind.other');
 }
 
