@@ -1,6 +1,6 @@
 # Development prompt register
 
-**Status:** Current on 2026-12-24.
+**Status:** Current on 2026-12-28.
 
 Each main development prompt from the product owner gets the next sequential reference. Its sections are cited as P00n §n throughout the documents. Requirements taken from a prompt are in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md) and traced in [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md). Conflicts between prompts are settled in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).
 
@@ -16,6 +16,8 @@ Each main development prompt from the product owner gets the next sequential ref
 | P007 | Event Book, Event Studio, event lifecycle management and publishing engine | 2026-12-21 | P06 | Planned in the proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md), awaiting approval. Starts after Phase 05. [Full text](prompts/P007.md) |
 | P008 | Event Design Studio, automated branding, promotional assets and template management | 2026-12-24 | P07 | Planned in the proposed [Phase 07 plan](../07-development/PHASE_07_PLAN.md), awaiting approval. Starts after Phase 06. [Full text](prompts/P008.md) |
 | P009 | Dynamic registration forms, Attendee Book, ticket categories, ticket inventory, orders and digital ticketing engine | 2026-12-24 | P08 | Planned in the proposed [Phase 08 plan](../07-development/PHASE_08_PLAN.md), awaiting approval. Starts after Phase 07. [Full text](prompts/P009.md) |
+| P010 | Global payment gateway architecture, M-Pesa STK Push, card and bank payments, financial transactions, reconciliation, refunds and organizer settlements | 2026-12-28 | P09 | Recorded; to be planned in a Phase 09 plan once Phase 08 is planned in full and D-201 is settled. Starts after Phase 08 and the owner's approval. Four concept images came with it. [Full text](prompts/P010.md) |
+| P011 | Access control, QR scanning, manual admission codes, scanner personnel, gate management and real-time attendance | 2026-12-28 | P10 | Recorded; to be planned in a Phase 10 plan once Phase 08 is planned in full. Starts after Phase 08 and the owner's approval, before or after Phase 09 (roadmap adjustment 7). Nine concept images came with it, one a preview of P012. [Full text](prompts/P011.md) |
 
 ## P003 section map
 
@@ -504,3 +506,106 @@ An audit, not new scope. Results are in the documents that already cover each su
 | 11 | Corrections and what needs approval | [Steps](../09-infrastructure/RAILWAY_DEPLOYMENT.md#first-hosted-copy), D-177, GAP-049 to GAP-051, BUG-002 |
 | 12 | Documentation | This change. DEPLOYMENT_ARCHITECTURE is [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md), ENVIRONMENT_CONFIGURATION is [ENVIRONMENT_STRATEGY](../09-infrastructure/ENVIRONMENT_STRATEGY.md); DATABASE_SCHEMA and API_SPECIFICATION as for [P004](#documents-named-in-p004) |
 | 13 | Completion report | Given in the conversation, from the documents above |
+
+## P010 section map
+
+P010 describes Phase 09. It arrived on 2026-12-28, while Phase 04 was being built, and asks for Phases 04 to 08 to be in place first (§2) and for M-Pesa STK Push in Kenya to come first while staying global (§103). Its last line, "Proceed with Phase 09", is read with that order and with the rule that each phase starts only with the owner's approval. Nothing in it is built. Every row without another state is Planned.
+
+| § | Subject | Where it is handled | Note on 2026-12-28 |
+|---|---|---|---|
+| 1, 97, 103 | Standing instructions | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged stack |
+| 2 | Review of earlier phases | [PROJECT_STATUS](PROJECT_STATUS.md) | P00 to P03 complete; P04 in progress; P05 to P08 planned, not built. The payment contract of P009 is a plan only |
+| 3 to 4 | Objective and modules | [PAYMENT_INTEGRATIONS](../05-functional-modules/PAYMENT_INTEGRATIONS.md), [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md) | One register per kind of record, as §4 asks |
+| 5 to 8, 74 | Provider adapters, registry, lifecycle, self-service integration, marketplace | PAYMENT_INTEGRATIONS; the integration registry of P04-M4 part 2 (P005 §24, §25) is its platform side | Capabilities declared per provider; sandbox never authorizes live collection |
+| 9, 52 to 57 | Collection models and settlements | PAYMENT_INTEGRATIONS; **D-201 is a hard gate** | Model A (organizer's own account) by default; B and C only with a licensed provider and legal advice (D-295) |
+| 10 | Country and currency payment configuration | Console Global configuration (markets, currencies, languages: P04-M4) | Payment methods, providers and limits per market are added in P09 |
+| 11 to 14 | Event payment settings, checkout, payment intents, lifecycle | PAYMENT_INTEGRATIONS; the order and hold rules of P009 (D-272) | Separate statuses for order, payment, ticket, reconciliation and settlement |
+| 15 to 21 | M-Pesa: STK Push, configuration, callbacks, PayBill and Till | PAYMENT_INTEGRATIONS | Needs a Daraja or partner agreement and sandbox credentials (DEP-004, DEP-005). Daraja callbacks are not signed: status queries confirm them |
+| 22 to 26 | Cards, banks, wallets | PAYMENT_INTEGRATIONS | Provider-hosted only; no card data on our servers; no PCI DSS claim |
+| 27, 28 | Cash and assisted collection | PAYMENT_INTEGRATIONS; P11 for walk-in | Recorded cash is never shown as an electronic payment |
+| 29 to 39 | Routing, attempts, verification, allocation, ticket issuance, partial, under, over, duplicate and late payments, exceptions | [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md); TICKETING_ENGINE | Partial payments off by default (§34) |
+| 40 to 45 | Reconciliation, imports, ledger, accounts, posting rules | FINANCIAL_INTEGRITY | Accounting treatment needs an accountant before production journals (D-295) |
+| 46 to 49 | Platform revenue, fee responsibility, fee engine, tax | [PRICING_STRATEGY](../02-business/PRICING_STRATEGY.md); P04-M5 plans and the calculator | No rates in code; tax needs advice (D-203) |
+| 50, 51, 88 | Financial overview, event finance, reports | P12 analytics and finance | Built on ledger records only |
+| 58 to 67 | Refunds, cancellations, reversals, disputes | FINANCIAL_INTEGRITY | Approval reuses ADR 0008 |
+| 68, 69 | Receipts, numbering | D-274 (random part) | Not a tax invoice |
+| 70 to 73 | Payment register, Payment 360, platform financial console, provider health | P04 console patterns | No figure without a source (P005) |
+| 75 to 81 | Entitlements, permissions, approvals, webhooks, jobs, notifications, audit | ROLES_AND_PERMISSIONS; the PostgreSQL job queue of P03 | Permission names follow our `area.object.action` form |
+| 82 to 85 | Data, invariants, API, security | DATA_DICTIONARY, API_STANDARDS, THREAT_MODEL when built | Logical names, adapted |
+| 86, 87 | Regulation and retention | COMPLIANCE_REGISTER, DATA_PRIVACY | No licensed-provider claim |
+| 89, 90 | Mobile experience, performance | RESPONSIVE_TEST_MATRIX, QA_STRATEGY | – |
+| 91 to 96, 101, 102 | Milestones, tests, acceptance, report | The Phase 09 plan, when written | – |
+| 98 | Documentation list | Existing documents are extended rather than duplicated, as §98 itself allows | `PROMPT_010.md` is kept as `prompts/P010.md`, the existing naming |
+| 99 | GitHub and Railway | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md) | The Railway address is left out of the public copy. No live payments, refunds or payouts without approval |
+| 100 | Out of scope | Unchanged | No custody, wallet, crypto or lending |
+
+### Concept images that came with P010
+
+Four images, kept in the conversation and not in the repository because they show third-party logos and a chat window. They are concepts, not designs to copy, and each says so.
+
+| Image | What it shows | How it is used |
+|---|---|---|
+| Intended payment ecosystem | Six channels (mobile money, cards, banking, digital wallets, cash, global gateways) feeding one payment orchestration engine (verification, routing, idempotency, reconciliation), which feeds ticket issuance, the financial ledger and settlements. Labelled "Proposed architecture" | The shape of PAYMENT_INTEGRATIONS |
+| Automated payment-to-ticket issuance | Order, payment intent, M-Pesa, card or bank, the payment verification engine, then a verified payment (to order and inventory confirmation, then ticket, receipt and ledger) or a payment exception (reconcile, retry or resolve) | The flow FINANCIAL_INTEGRITY and TICKETING_ENGINE follow |
+| Secure checkout concept | A phone checkout: event, amount payable, quantity, method choice (M-Pesa, card, bank transfer), a paying number that may differ from the registered one, fee responsibility, total. Labelled as a demonstration that sends nothing | Checkout content. Its KES prices and +254 are the Kenyan example only; the event's market decides (D-221 row in the conflicts) |
+| Organizer payment integrations | Integrations → Payment providers: search and provider cards (M-Pesa, Paystack, Flutterwave, Stripe, Pesapal, bank integrations) with Connect, Check eligibility or Request integration. Labelled illustrative | The marketplace of §74. No provider is shown as connected until it is; provider names and logos only with their permission |
+
+
+## P011 section map
+
+P011 describes Phase 10. It arrived on 2026-12-28, while Phase 04 was being built, and asks for Prompts 001 to 010 to be in place first (§2, §102). Its last line, "Proceed with Phase 10", is read with that order and with the rule that each phase starts only with the owner's approval. Phase 10 depends on tickets (P08), not on payments, so it may come before Phase 09 (roadmap adjustment 7); paid tickets are then refused until P09 verifies payment. Nothing in it is built except the scanner layout of P02-M10. Every row without another state is Planned.
+
+| § | Subject | Where it is handled | Note on 2026-12-28 |
+|---|---|---|---|
+| 1, 97, 102 | Standing instructions | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged stack |
+| 2 | Review of earlier phases | [PROJECT_STATUS](PROJECT_STATUS.md) | P00 to P03 complete; P04 in progress; P05 to P09 planned, not built. Credentials, the ticket service and event completion exist only as plans (P08, P06) |
+| 3, 4 | Objective and navigation | [ACCESS_CONTROL](../05-functional-modules/ACCESS_CONTROL.md) | Tabs are added to Event 360, Attendee 360 and Ticket 360 as P06 and P08 build them; one admission register, as §4 asks |
+| 5, 6 | Event settings and defaults | ACCESS_CONTROL | Defaults match ours: single entry, no re-entry, offline off. Financial checks, tenancy and audit cannot be switched off |
+| 7, 37, 38 | One validation engine; QR and manual flows | ACCESS_CONTROL ("One validation") | Already the design: every method calls one backend service |
+| 8, 9 | Credentials; registration QR against admission QR | D-114, D-273; [TICKETING_ENGINE](../05-functional-modules/TICKETING_ENGINE.md); P07 registration QR | A registration QR in the scanner gets the "not a ticket" result, never admission |
+| 10, 11 | Pass layout and formats | D-278, D-279; the Design Studio renderer (D-266) | Personal details off by default (D-279). Wallet passes only as a future contract, never shown as working |
+| 12 to 14 | Manual code: format, visibility, one entitlement with the QR | D-273, revised by **D-297** | Twelve digits if D-297 is approved; one use consumes both |
+| 15 to 18 | Phone, tablet and desktop scanner; camera; handheld scanners | ACCESS_CONTROL, [PWA_STRATEGY](../04-architecture/PWA_STRATEGY.md), [TECHNOLOGY_STACK](../04-architecture/TECHNOLOGY_STACK.md) | `BarcodeDetector` with a ZXing WebAssembly fallback, which needs dependency approval in the Phase 10 plan. Named handheld models only once tested (DEP-008) |
+| 19 to 24 | Scanner personnel, onboarding, temporary assignments, roles, register, Personnel 360 | ACCESS_CONTROL ("Devices and agents"); [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) (D-139 already has Admission Supervisor and Scanner Agent) | How scanner staff sign in is **D-301**. No separate login database (§19) |
+| 25, 26 | Devices and single-device rules | ACCESS_CONTROL | A browser-held device key, never called a hardware serial number |
+| 27 | Geofencing | **D-302** | Off by default; never the only control |
+| 28 to 30 | Gates, gate states, gate staff | ACCESS_CONTROL | Not a substitute for venue safety systems (§29) |
+| 31 to 34, 44, 45 | Zones, ticket category rules, sessions, multi-day, entitlements, re-entry, check-out | ACCESS_CONTROL; P06 agenda (D-249) | The roadmap put zones and sessions in P11; P011 brings them into P10 (**D-298**). Occupancy is an estimate, never a safety measurement |
+| 35, 36, 57 | Atomic single use, idempotency, outcome unknown | [DATABASE_ARCHITECTURE](../04-architecture/DATABASE_ARCHITECTURE.md#concurrency), ACC-1, ACC-2 | Already required; tested against real PostgreSQL |
+| 39 | Attendee lookup | ACCESS_CONTROL | Off for scanner agents; never admits on a mobile number alone (P006) |
+| 40 to 43 | Result codes and feedback | ACCESS_CONTROL ("Scan results") | Stable codes, words through i18n, never colour alone (ACC-7) |
+| 46 to 48 | Group, complimentary and seated tickets | TICKETING_ENGINE (D-282) | No seating inventory in access control |
+| 49, 50 | Payment eligibility and refund races | [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md), P09 | Eligibility read inside the admission transaction, with the ticket row locked |
+| 51, 52 | Revocation, regeneration, transfer | D-273, D-271 | Regeneration never restores a used entitlement |
+| 53 to 56 | Exceptions, corrections, supervisor help, approvals | D-230, revised by **D-299**; [ADR 0008](../adr/0008-approvals-by-a-second-person.md) | No force-admit button; a correction adds a compensating record and never deletes one |
+| 58 to 60 | Offline admission and the PWA | D-012, **D-300** | Stays off. Phase 10 writes the assessment only |
+| 61 to 67 | Dashboard, live feed, command centre, gate and personnel figures, analytics, capacity | ACCESS_CONTROL; **D-303** for live updates | Every figure from admission records; no queue length or waiting time without data that supports it |
+| 68, 69 | Security alerts, notifications | THREAT_MODEL, the P03 email worker | Admission messages to attendees off by default |
+| 70 to 73 | Admission register, Admission 360, Attendee and Ticket 360 | ACCESS_CONTROL | No raw credentials in any view or export |
+| 74 to 76 | Event completion and attendee cleanup | [PHASE_06_PLAN](../07-development/PHASE_06_PLAN.md), [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md) | Completion is the only trigger, for that event only (P006, P007) |
+| 77 | Permissions | ROLES_AND_PERMISSIONS | Mapped to our `area.object.action` form without underscores |
+| 78, 79 | Plan limits and the console | P04-M5 entitlements; [PLATFORM_OWNER_CONSOLE](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md) | A lapsed plan never stops admission at a live event (D-226). The console sees totals only (D-280) |
+| 80 to 84 | Data, invariants, API, security, audit | DATA_DICTIONARY, API_STANDARDS, [THREAT_MODEL](../06-security-and-compliance/THREAT_MODEL.md) when built | Logical names, adapted |
+| 85, 86 | Privacy, accessibility, languages | [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md), [RESPONSIVE_TEST_MATRIX](../08-quality-assurance/RESPONSIVE_TEST_MATRIX.md) | No biometrics. No compliance claim without evidence |
+| 87 | Performance | [QA_STRATEGY](../08-quality-assurance/QA_STRATEGY.md#performance-targets) | No stadium-scale claim without load test results |
+| 88 | Reports and exports | D-276 | CSV first; XLSX and PDF wait for approved libraries (GAP-057) |
+| 89 to 96, 100, 101 | Milestones, tests, acceptance, report | The Phase 10 plan, when written | – |
+| 97 | Documentation list | Existing documents are extended rather than duplicated, as §97 itself allows | `PROMPT_011.md` is kept as `prompts/P011.md`, the existing naming |
+| 98 | GitHub and Railway | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md) | The Railway address is left out of the public copy. Camera access needs HTTPS, which Railway gives |
+| 99 | Out of scope | ACCESS_CONTROL | No biometrics, turnstiles, door locks, crowd-safety certification, location tracking or unrestricted offline mode |
+
+### Concept images that came with P011
+
+Nine images, kept in the conversation and not in the repository. They are concepts, not designs to copy. The names in them are sample names, and their figures are synthetic, as the images say.
+
+| Image | What it shows | How it is used |
+|---|---|---|
+| 04 Mobile scanner | Phone screen: online state, active event, gate, scanner name ("Demo assignment"), admitted and rejected counts, QR and manual code tabs, camera frame. Labelled as a concept with no camera or service | The shape of the scanner screen in ACCESS_CONTROL |
+| 05 Digital attendee pass | CR80 card: QR on the left, attendee, event, date, masked mobile number and nationality, access on the right; a manual code hidden behind Reveal | Layout for D-278. Mobile number and nationality stay off by default (D-279); the +254 example is Kenyan only |
+| 06 Single-use admission | One ticket, two scanners (QR at gate A, manual code at gate B), one PostgreSQL transaction: one granted, one already admitted, +1 attendee | ACC-1 and the concurrency rule. Its sequential ticket number is an example; references stay random (D-274) |
+| 07 Event command centre | Eligible tickets, admitted, not yet admitted, rate, active scanners, rejected attempts, overall bar. Labelled live preview with synthetic data | Dashboard content (§61, §63) |
+| 07 continued | Gate activity with admissions, scanners and open state per gate; recent admissions with names, gate and result | Gate monitoring. Names on public screens stay off by default (§63) |
+| 09 Gates and zones | A venue with general, VIP and exhibitor zones, four gates, eligible tickets and scanners per gate. Labelled illustrative | Gates and zones in ACCESS_CONTROL (D-298) |
+| 10 Temporary attendee lifecycle | One verified number: event A completed (temporary account removed), event B active, event C open to register | Confirms P006 and ATTENDEE_IDENTITY. Its +254 is the Kenyan example only |
+| 11 Cross-module flow | Event Book, Attendee Book, Orders and Payments, Ticket Book, Access Control, Live Attendance, Event Completion, Finance and Settlement | The order of phases P06 to P10 and P12 |
+| 14 Next milestone (P012) | Phase 11: event workforce, tasks, programmes, incidents, walk-in registration, operational command centre, partners and vendors, event closure | A preview only; recorded against P11 in the roadmap and settled when P012 arrives |

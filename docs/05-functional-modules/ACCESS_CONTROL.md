@@ -2,6 +2,22 @@
 
 **Status:** Detailed draft. Secure online admission and scan results are Approved (P001 §10, IMG-11). Mechanisms are Proposed. Phase 10.
 
+## Shape asked in P011
+
+Development Prompt 011 keeps this design and widens it. Every method (camera, handheld scanner, manual code, attendee lookup, and later kiosks and outside systems) calls one admission engine, which checks the credential, ticket, order, payment, event, window, staff, device, gate, zone, session and entitlement, then uses the entitlement in one transaction. A ticket may carry several entitlements (the main admission, one per day, one per session, a zone), and each scan names the one it uses, so a zone check never uses up the main admission. Organizers manage scanner staff, devices, gates, zones and admission windows themselves; supervisors work exceptions and corrections; dashboards, the live feed and the event command centre read the same admission records.
+
+| P011 item | Here | Decision |
+|---|---|---|
+| Manual code of 12 digits | Replaces ten characters | D-297 |
+| Zones, sessions, multi-day, check-out | In Phase 10, no longer P11 | D-298 |
+| Corrections instead of overriding "already used" | Revises "Overrides" below | D-299 |
+| Restricted offline admission | An assessment only | D-300 |
+| How scanner staff sign in | Account with two-step sign-in, mobile code later | D-301 |
+| Geofencing | Off by default, never the only control | D-302 |
+| Live updates | Server-Sent Events, polling fallback | D-303 |
+
+Section map, open points and the concept images are in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p011-section-map).
+
 ## Scanning equipment
 
 | Option | Support |
@@ -67,7 +83,7 @@ The organizer chooses: no re-entry, a fixed number of entries, or exit and re-en
 
 ## Overrides
 
-A supervisor can override specific results: outside hours, wrong gate, and already used. A reason is required. The record shows both agent and supervisor. Overrides cannot admit a cancelled, refunded, unpaid or unknown ticket. The issuing process has to fix those. (D-230)
+A supervisor can override specific results: outside hours, wrong gate, and already used. Under P011, D-299 recommends keeping hours and gate, and handling "already used" only by an approved correction. A reason is required. The record shows both agent and supervisor. Overrides cannot admit a cancelled, refunded, unpaid or unknown ticket. The issuing process has to fix those. (D-230)
 
 ## Devices and agents
 
