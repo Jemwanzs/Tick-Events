@@ -1,3 +1,4 @@
+import { currentLocale } from '../../shared/i18n';
 import { knownText, tc } from '../../shared/i18n/console';
 import { staffRoleName } from './console-page';
 import type { StatusTone } from '../../shared/ui/status-badge';
@@ -97,7 +98,76 @@ export function requestText({ kind, change }: Pick<ApprovalRequest, 'kind' | 'ch
   if (kind === 'tenant.suspend' && typeof name === 'string' && typeof why === 'string') {
     return tc('console.approval.kind.tenant.suspend', { name, kind: suspensionName(why) });
   }
+  const { country, to: next } = change as Record<string, unknown>;
+  if (kind === 'market.open' && typeof country === 'string' && isMarketState(next)) {
+    return tc('console.approval.kind.market.open', {
+      country: regionName(country),
+      state: knownText(`console.market.state.${next.status}`) ?? tc('console.market.state.other'),
+      switches: marketSwitches(next),
+    });
+  }
   return tc('console.approval.kind.other');
+}
+
+interface MarketStateChange {
+  status: string;
+  organizerRegistration: boolean;
+  eventPublishing: boolean;
+  paidEvents: boolean;
+}
+
+function isMarketState(value: unknown): value is MarketStateChange {
+  if (typeof value !== 'object' || value === null) return false;
+  const { status, organizerRegistration, eventPublishing, paidEvents } = value as Record<
+    string,
+    unknown
+  >;
+  return (
+    typeof status === 'string' &&
+    typeof organizerRegistration === 'boolean' &&
+    typeof eventPublishing === 'boolean' &&
+    typeof paidEvents === 'boolean'
+  );
+}
+
+/** What a market state switches on, in words. */
+function marketSwitches(state: MarketStateChange): string {
+  const on = [
+    state.organizerRegistration && tc('console.market.organizerRegistration'),
+    state.eventPublishing && tc('console.market.eventPublishing'),
+    state.paidEvents && tc('console.market.paidEvents'),
+  ].filter((text): text is string => typeof text === 'string');
+  return on.length > 0 ? on.join(', ') : tc('console.market.nothingOn');
+}
+
+export function regionName(code: string): string {
+  const name = new Intl.DisplayNames(currentLocale(), { type: 'region' }).of(code);
+  return name && name !== code ? name : code;
+}
+
+/** A currency's name in the person's language, or its code where the browser has none. */
+export function currencyName(code: string): string {
+  try {
+    return new Intl.DisplayNames(currentLocale(), { type: 'currency' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** A language's name in the person's language, or its tag where the browser has none. */
+export function languageName(tag: string): string {
+  try {
+    return new Intl.DisplayNames(currentLocale(), { type: 'language' }).of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
+}
+
+/** An item of a market's launch checklist, in words. */
+export function prerequisiteName(item: string): string {
+  return (
+    knownText(`console.market.prerequisite.${item}`) ?? tc('console.market.prerequisite.other')
+  );
 }
 
 /** Why a workspace is suspended, in words (D-199). */

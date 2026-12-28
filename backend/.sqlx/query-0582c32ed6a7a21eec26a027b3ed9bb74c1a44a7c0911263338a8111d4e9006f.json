@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT zone AS \"zone!\" FROM unnest($1::text[]) AS zone WHERE is_time_zone(zone)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "zone!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0582c32ed6a7a21eec26a027b3ed9bb74c1a44a7c0911263338a8111d4e9006f"
+}

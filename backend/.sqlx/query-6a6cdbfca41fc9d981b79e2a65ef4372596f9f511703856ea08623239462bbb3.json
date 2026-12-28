@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE currencies SET status = $2, version = version + 1, updated_by = $3,\n                    updated_at = $4\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6a6cdbfca41fc9d981b79e2a65ef4372596f9f511703856ea08623239462bbb3"
+}

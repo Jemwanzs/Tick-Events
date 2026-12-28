@@ -8,6 +8,21 @@ Kenya is the initial default market. It is configuration, not an assumption in c
 
 A market record holds defaults and limits for a country: default currency, languages, timezone choices, address format, tax rules, payment providers, available features, and links to legal terms. Opening a market means adding and approving a profile, plus any provider adapter. A market is planned, in internal testing, in pilot, active, restricted or suspended, and none is active by default (P005 §21, built in P04-M4).
 
+### As built (P04-M4 part 1, D-294)
+
+The console keeps three registers, under Global configuration: countries and markets, currencies and languages (migration 0021). They are registers, not defaults: nothing is seeded, Kenya included, and a new market starts as planned with every switch off.
+
+| Part | What is kept |
+|---|---|
+| Currency | An ISO 4217 code from the list in `core/src/money.rs`, with its own decimal places; enabled or disabled. One that a market offers cannot be disabled |
+| Language | A BCP 47 tag, its writing direction and the state of its translation (planned, translating, reviewed); enabled or disabled. Listing a language translates nothing: the interface offers only the catalogues it ships, English today |
+| Market | One per ISO 3166-1 country (the list in `core/src/country.rs`, shared with profiles): currencies and a default, languages and a default, IANA time zones and a default, a telephone country code, a note, a state and three switches (organizer registration, event publishing, paid events, which needs publishing) |
+| Checklist | Seven prerequisites per market (legal entity and tax, payment providers, data protection, consumer law, messaging, language, support), each met or not with a note. It informs opening; it does not block it |
+
+Moving to pilot, restricted or active, or switching something on while the market is open, is a `market.open` request that needs `platform.markets.activate` and a second person (ADR 0008). Closing applies at once. Time zones are checked by the database function `is_time_zone`, which profiles use too. No exchange rates are kept. **Markets limit nothing yet:** onboarding (P05) and events (P06) will read them, and the console says so.
+
+Address formats, tax rules, payment providers and legal links are not in the market record yet; they come with the phases that use them.
+
 ## Rules
 
 | Topic | Rule |

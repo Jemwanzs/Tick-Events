@@ -253,3 +253,75 @@ export function personHistoryQuery(person: string, id: string): RecordsQuery {
     apiGet(['/api/v1/staff/people/{id}/history', id], hasItems, signal, { before }),
   );
 }
+
+export type CurrencyEntry = ApiBody<'/api/v1/staff/currencies'>['items'][number];
+export type Currencies = ApiBody<'/api/v1/staff/currencies'>;
+export type LanguageEntry = ApiBody<'/api/v1/staff/languages'>['items'][number];
+export type MarketEntry = ApiBody<'/api/v1/staff/markets'>['items'][number];
+export type MarketSettings = MarketEntry['settings'];
+export type MarketProfile = ApiBody<'/api/v1/staff/markets/{id}'>;
+export type MarketPrerequisite = MarketProfile['prerequisites'][number];
+
+/** The currencies that may be offered (D-294), and every ISO 4217 code that may be added. */
+export function currenciesQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'currencies'],
+    queryFn: ({ signal }) =>
+      apiGet(
+        '/api/v1/staff/currencies',
+        (body) => Array.isArray(body.items) && Array.isArray(body.known),
+        signal,
+      ),
+    retry,
+  });
+}
+
+export function currencyHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'currencies', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/currencies/{id}/history', id], hasItems, signal, { before }),
+  );
+}
+
+export function languagesQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'languages'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/languages', hasItems, signal),
+    retry,
+  });
+}
+
+export function languageHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'languages', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/languages/{id}/history', id], hasItems, signal, { before }),
+  );
+}
+
+export function marketsQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'markets'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/markets', hasItems, signal),
+    retry,
+  });
+}
+
+function isMarketProfile(body: Partial<MarketProfile>): boolean {
+  return (
+    typeof body.market === 'object' &&
+    Array.isArray(body.prerequisites) &&
+    Array.isArray(body.moves)
+  );
+}
+
+export function marketQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'markets', id],
+    queryFn: ({ signal }) => apiGet(['/api/v1/staff/markets/{id}', id], isMarketProfile, signal),
+    retry,
+  });
+}
+
+export function marketHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'markets', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/markets/{id}/history', id], hasItems, signal, { before }),
+  );
+}

@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 25] = [
+const NOT_TENANT_OWNED: [(&str, &str); 32] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -26,9 +26,37 @@ const NOT_TENANT_OWNED: [(&str, &str); 25] = [
         "approval_requests",
         "the platform's own requests; only staff read them",
     ),
+    (
+        "currencies",
+        "the platform's register of currencies; only staff read it",
+    ),
     ("devices", "browsers a person signed in with"),
     ("email_changes", "a person's own change of address"),
     ("email_tokens", "links sent to a person"),
+    (
+        "languages",
+        "the platform's register of languages; only staff read it",
+    ),
+    (
+        "market_currencies",
+        "currencies a market offers; only staff read them",
+    ),
+    (
+        "market_languages",
+        "languages a market offers; only staff read them",
+    ),
+    (
+        "market_prerequisites",
+        "a market's launch checklist; only staff read it",
+    ),
+    (
+        "market_timezones",
+        "time zones a market offers; only staff read them",
+    ),
+    (
+        "markets",
+        "the platform's countries and markets; only staff read them",
+    ),
     (
         "jobs",
         "some belong to a person alone; only the queue reads them",
@@ -209,7 +237,38 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                 ('staff_invitation_roles', 'SELECT', 'acting_as_staff()', ''),
                 ('staff_invitation_links', 'SELECT', 'acting_as_staff()', ''),
                 ('staff_invitation_links', 'INSERT', '', 'acting_as_staff()'),
-                ('staff_invitation_links', 'DELETE', 'acting_as_staff()', ''))
+                ('staff_invitation_links', 'DELETE', 'acting_as_staff()', ''),
+                -- Countries and markets, currencies and languages (D-294): staff only,
+                -- and each row names whoever wrote it. A market starts closed.
+                ('currencies', 'SELECT', 'acting_as_staff()', ''),
+                ('currencies', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
+                ('currencies', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('languages', 'SELECT', 'acting_as_staff()', ''),
+                ('languages', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
+                ('languages', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('markets', 'SELECT', 'acting_as_staff()', ''),
+                ('markets', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()) AND (status = ''planned''::text) AND (NOT organizer_registration) AND (NOT event_publishing) AND (NOT paid_events))'),
+                ('markets', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('market_currencies', 'SELECT', 'acting_as_staff()', ''),
+                ('market_currencies', 'INSERT', '', 'acting_as_staff()'),
+                ('market_currencies', 'DELETE', 'acting_as_staff()', ''),
+                ('market_languages', 'SELECT', 'acting_as_staff()', ''),
+                ('market_languages', 'INSERT', '', 'acting_as_staff()'),
+                ('market_languages', 'DELETE', 'acting_as_staff()', ''),
+                ('market_timezones', 'SELECT', 'acting_as_staff()', ''),
+                ('market_timezones', 'INSERT', '', 'acting_as_staff()'),
+                ('market_timezones', 'DELETE', 'acting_as_staff()', ''),
+                ('market_prerequisites', 'SELECT', 'acting_as_staff()', ''),
+                ('market_prerequisites', 'INSERT', '',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('market_prerequisites', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'))
             -- Staff add roles only to an invitation they made themselves.
             AND NOT (tablename = 'staff_invitation_roles' AND cmd = 'INSERT'
                      AND regexp_replace(with_check, '[[:space:]]+', ' ', 'g') =

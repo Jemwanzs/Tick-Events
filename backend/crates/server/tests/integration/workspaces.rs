@@ -37,7 +37,7 @@ use Access::{Member, Needs, Offered, Owner, PlatformStaff, Public, SignedIn};
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 110] = [
+const ENDPOINTS: [(&str, &str, Access); 125] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -247,6 +247,33 @@ const ENDPOINTS: [(&str, &str, Access); 110] = [
     ("post", "/api/v1/staff/people/{id}/restrict", PlatformStaff),
     ("post", "/api/v1/staff/people/{id}/restore", PlatformStaff),
     ("post", "/api/v1/staff/people/{id}/sign-out", PlatformStaff),
+    ("get", "/api/v1/staff/currencies", PlatformStaff),
+    ("post", "/api/v1/staff/currencies", PlatformStaff),
+    (
+        "post",
+        "/api/v1/staff/currencies/{id}/status",
+        PlatformStaff,
+    ),
+    (
+        "get",
+        "/api/v1/staff/currencies/{id}/history",
+        PlatformStaff,
+    ),
+    ("get", "/api/v1/staff/languages", PlatformStaff),
+    ("post", "/api/v1/staff/languages", PlatformStaff),
+    ("put", "/api/v1/staff/languages/{id}", PlatformStaff),
+    ("get", "/api/v1/staff/languages/{id}/history", PlatformStaff),
+    ("get", "/api/v1/staff/markets", PlatformStaff),
+    ("post", "/api/v1/staff/markets", PlatformStaff),
+    ("get", "/api/v1/staff/markets/{id}", PlatformStaff),
+    ("put", "/api/v1/staff/markets/{id}", PlatformStaff),
+    ("post", "/api/v1/staff/markets/{id}/state", PlatformStaff),
+    (
+        "put",
+        "/api/v1/staff/markets/{id}/prerequisites/{item}",
+        PlatformStaff,
+    ),
+    ("get", "/api/v1/staff/markets/{id}/history", PlatformStaff),
     ("get", "/api/v1/staff/invitations", PlatformStaff),
     ("post", "/api/v1/staff/invitations", PlatformStaff),
     (

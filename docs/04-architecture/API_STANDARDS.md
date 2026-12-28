@@ -146,6 +146,15 @@ Any endpoint of a workspace, and creating one, can answer 403 `SECOND_STEP_REQUI
 | `POST /api/v1/staff/people/{id}/restrict` | Restricts an active account at once and ends its sessions, with a reason. 200 with `sessions` ended; 409 `STALE_VERSION` when it is not active, `STAFF_ACCOUNT` for staff | `platform.users.restrict`, confirmed identity |
 | `POST /api/v1/staff/people/{id}/restore` | Restores a restricted account, with a reason. 204; 409 `STALE_VERSION` when it is not restricted, `STAFF_ACCOUNT` | `platform.users.restrict`, confirmed identity |
 | `POST /api/v1/staff/people/{id}/sign-out` | Signs an account out everywhere, with a reason; nothing else changes. 200 with `sessions` ended; 409 `STAFF_ACCOUNT` | `platform.users.restrict`, confirmed identity |
+| `GET /api/v1/staff/currencies` | The currency register, and `known`: every ISO 4217 code that may be added | `platform.markets.manage` |
+| `POST /api/v1/staff/currencies` | Adds a currency by `code`, with a reason. 201 with its `id`; 422 `ALREADY_EXISTS` or `UNKNOWN` | `platform.markets.manage` |
+| `POST /api/v1/staff/currencies/{id}/status` | Enables or disables it, with `version` and a reason. 204; 409 `IN_USE` when a market offers it | `platform.markets.manage` |
+| `GET /api/v1/staff/languages`, `POST /api/v1/staff/languages`, `PUT /api/v1/staff/languages/{id}` | The language register; adding one by BCP 47 `tag` with direction and translation state; changing those or its status. 409 `IN_USE` as for currencies | `platform.markets.manage` |
+| `GET /api/v1/staff/markets`, `POST /api/v1/staff/markets` | The markets; preparing a country with its `settings` and a reason. It starts planned, every switch off | `platform.markets.manage` |
+| `GET /api/v1/staff/markets/{id}`, `PUT /api/v1/staff/markets/{id}` | One market with its checklist, the `moves` allowed from its state and an open `requestId`; changing its settings with `version` | `platform.markets.manage` |
+| `POST /api/v1/staff/markets/{id}/state` | A state and the three switches, with `version` and a reason. 200 with `outcome` `done`, or `requested` and a `requestId` when it opens the market further, which also needs `platform.markets.activate` | `platform.markets.manage` |
+| `PUT /api/v1/staff/markets/{id}/prerequisites/{item}` | Marks a checklist item met or not, with a note. 204 | `platform.markets.manage` |
+| `GET …/currencies/{id}/history`, `…/languages/{id}/history`, `…/markets/{id}/history` | What was done to one entry, newest first | `platform.markets.manage` |
 | `GET /api/v1/staff/invitations` | Invitations to the staff, newest first. `before` | `platform.staff.read` |
 | `POST /api/v1/staff/invitations` | Invites an address with roles and a reason. 201 with `outcome` `sent`, or `requested` and a `requestId` for a role that needs a second person | `platform.staff.manage`, confirmed identity |
 | `POST /api/v1/staff/invitations/{id}/resend`, `/withdraw` | Sends a waiting invitation again with a new link; withdraws it. 409 `STALE_VERSION` once it is no longer waiting | `platform.staff.manage` |

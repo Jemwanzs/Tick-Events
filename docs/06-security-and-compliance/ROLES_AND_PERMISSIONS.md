@@ -121,8 +121,8 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.users.read` (masked) | ✓ | ✓ | | ✓ | | ✓ | | ✓ | Built (M3 part 4) |
 | `platform.users.reveal` (with a reason) | ✓ | | | ✓ | | ✓ | | | Built (M3 part 1: workspace owners; part 4: any account) |
 | `platform.users.restrict` | ✓ | ✓ | | ✓ | | | | | Built (M3 part 4: not staff accounts) |
-| `platform.markets.manage` | ✓ | ✓ | | | | | | | M4 |
-| `platform.markets.activate` (second person) | ✓ | ✓ | | | | | | | M4 |
+| `platform.markets.manage` | ✓ | ✓ | | | | | | | Built (M4 part 1: read and change markets, currencies and languages; close a market) |
+| `platform.markets.activate` (second person) | ✓ | ✓ | | | | | | | Built (M4 part 1: opening a market further, D-294) |
 | `platform.integrations.configure` (credentials: second person) | ✓ | ✓ | | | | | | | M4 |
 | `platform.plans.read` | ✓ | ✓ | | | ✓ | ✓ | | ✓ | M5 |
 | `platform.plans.create` | ✓ | | | | ✓ | | | | M5 |
