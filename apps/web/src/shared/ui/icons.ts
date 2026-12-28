@@ -22,6 +22,8 @@ export {
   Mail,
   Flag,
   Globe,
+  Languages,
+  Coins,
   LifeBuoy,
   Megaphone,
   NotebookPen,

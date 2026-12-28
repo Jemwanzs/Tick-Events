@@ -1149,6 +1149,7 @@ impl From<StaffError> for ApiError {
             StaffError::WorkspaceAccount => Self::WorkspaceAccount,
             StaffError::StaffAccount => Self::StaffAccount,
             StaffError::LastOwner => Self::LastOwner,
+            StaffError::InUse => Self::InUse,
             StaffError::TooMany(wait) => Self::too_many(wait),
             StaffError::Database(error) => error.into(),
         }

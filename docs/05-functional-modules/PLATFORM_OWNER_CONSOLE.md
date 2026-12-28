@@ -99,7 +99,20 @@ P005 §12 asks for a register of everyone on Tick'Events, kept apart from worksp
 | Staff are changed under Staff | Restricting, restoring and signing out refuse a staff account (409 `STAFF_ACCOUNT`) |
 | No impersonation, no secrets | Nothing shows a password, two-step secret or recovery code, and no function acts as the person |
 
-Restricting needs `platform.users.restrict` (platform owner, super administrator, security administrator), a confirmed identity and a reason. Its review afterwards is GAP-061, as for security suspensions. Exports wait for D-293. Country is added with markets (P04-M4).
+Restricting needs `platform.users.restrict` (platform owner, super administrator, security administrator), a confirmed identity and a reason. Its review afterwards is GAP-061, as for security suspensions. Exports wait for D-293. Country filtering of the register waits for markets to be used by onboarding (P05).
+
+## Countries and markets, currencies and languages
+
+P005 §21 to §23. **As built (P04-M4 part 1, D-294).** A Global configuration group holds "Countries and markets" (`X05.markets`), "Currencies" (`X05.currencies`) and "Languages" (`X05.languages`), for `platform.markets.manage`.
+
+| Rule | How it holds |
+|---|---|
+| No country open by default (P04-A10) | Nothing is seeded; a market is created planned with every switch off, which the database also requires |
+| Technical readiness apart from permission to operate | Settings change at once; the state and switches change only through allowed moves, and opening waits for a second person |
+| Decisions and prerequisites recorded | Every change needs a confirmed identity and a reason and appears in the market's history and the audit log; the seven-item checklist keeps who changed what |
+| Decimal places per currency | Taken from ISO 4217 in `money.rs`; UGX 0, KWD 3 |
+| No claim of translation | The languages page says listing a language does not translate the interface |
+| Honest about effect | Every market page says markets limit nothing until onboarding and events read them |
 
 ## First administrator
 

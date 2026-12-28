@@ -1,21 +1,21 @@
 # Project status
 
-**Updated:** 2026-12-27
+**Updated:** 2026-12-28
 
 | Item | State |
 |---|---|
 | Current phase | P04 Platform owner console, global administration and SaaS governance |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: complete and approved (D-035), with GAP-032 and GAP-033 open ([report](../07-development/PHASE_03_REPORT.md)). P04: started 2026-12-24 |
 | Last completed milestone | P03-M11, the workspace screens: workspaces, people and invitations (#37), roles, member access and ownership (#40), and security, history and settings (#41), merged by 2026-12-23. Like the account screens, left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P04-M3 part 4, the register of people: every account masked, with each reveal recorded, and restricting, restoring and signing out an account that is not staff, apart from its workspace memberships (D-292, migration 0020), implemented and tested on `feat/p04-m3-people`, waiting for review. With it P04-M3 is complete. Parts 1 to 3 merged (#55 to #57): the tenant register and Organizer 360, suspending a workspace, and setting one up for an organizer; workspace restriction comes with P05 and P12 (D-290). P04-X2 passkeys (#54), P04-M2 and P04-X1 merged |
+| Current milestone | P04-M4 part 1, countries and markets, currencies and languages: registers in the console that start empty, markets that open only through allowed steps with a second person's approval, and a launch checklist (D-294, migration 0021), implemented and tested on `feat/p04-m4-markets`, waiting for review. Nothing reads markets until P05 and P06. Part 2, the integration registry with encrypted secrets, follows |
 | Approved scope | [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md) (D-032); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The whole application runs in `production` for testing (D-039, #49): web, API, migrations and PostgreSQL 17 in Amsterdam with daily, weekly and monthly backups, at a Railway-generated address kept out of the repository. No worker yet, so no email (DEP-009, DEP-003). `staging` is unused. `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Confirm D-292 (details of the register of people) and decide D-293 (exports of personal data), then review the pull request for P04-M3 part 4; merging deploys it and runs migration 0020 in production. The emails it sends wait in production for the worker and a Resend account with a domain (DEP-009, DEP-003). Then P04-M4, markets, is the next milestone. Try a passkey on your phone and computer in production (GAP-032)** |
+| **Next action** | **Confirm D-294 (details of markets, currencies and languages), then review the pull request for P04-M4 part 1; merging deploys it and runs migration 0021 in production.** P04-M3 is complete (#58, D-048) |
 
 ## Decisions needed now
 
-1. Confirm D-292, the details of the register of people, built as recommended: masked, an address search that matches a whole address only, restriction at once with every session ended, staff accounts left to Staff, memberships untouched, the person told by email and in their activity, no impersonation. Decide D-293: recommended, no export of personal data until D-205 and a policy are settled. GAP-061: changes made at once to contain an attack, now also restrictions, have no review step yet. Take legal advice before suspending or restricting a real organizer (D-032). D-155 (who may appoint to finance and supervisor roles) can wait until P09.
+1. Confirm D-294, the details of markets, currencies and languages, built as recommended: registers with nothing seeded (Kenya included), a market created planned with every switch off, opening (pilot, restricted, active, or switching on while open) waiting for a second person while closing applies at once, a seven-item checklist that informs and does not block, a reason for every change, and no exchange rates.
 2. Before real customer data in `production`, an outside specialist reviews tenant isolation (GAP-033). The Phase 03 report is approved (D-035).
 3. Before real email is sent: a domain (DEP-009), verified in your Resend account. Never send the Resend key in chat or commit it.
 4. Confirm your GitHub email is private (GAP-023). New commits use your private GitHub address.

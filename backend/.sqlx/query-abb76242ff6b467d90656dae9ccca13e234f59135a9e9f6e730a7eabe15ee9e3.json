@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE markets\n                SET default_currency = $2, default_language = $3, default_timezone = $4,\n                    calling_code = $5, note = $6, version = version + 1, updated_by = $7,\n                    updated_at = $8\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "abb76242ff6b467d90656dae9ccca13e234f59135a9e9f6e730a7eabe15ee9e3"
+}

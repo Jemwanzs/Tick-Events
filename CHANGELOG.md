@@ -45,6 +45,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - A register of everyone on Tick'Events in the console, masked, searchable by name or by a whole address, with each account's own state kept apart from its workspace memberships. Staff may show a full address for a recorded reason, and restrict an account, restore it or sign it out everywhere, each with a reason. A restricted account is signed out at once and cannot sign in; its memberships and tickets do not change; the person is told by email and in their activity. Staff accounts are changed only under Staff.
 - Passkeys: a person adds passkeys under Security, names, renames and removes them, and signs in with one without typing an address. The device checks its owner, so a passkey counts as both steps; it can also confirm identity. A passkey from another site, or one the account never registered, is refused, attempts are limited, and each addition or removal is emailed to the owner (D-289, D-197).
 - The whole application runs in production on Railway, for testing, at an address Railway made.
+- Countries and markets, currencies and languages in the platform console: registers that start empty, markets that open only step by step with a second person's approval, and a launch checklist. Nothing reads them yet.
 
 ### Changed
 

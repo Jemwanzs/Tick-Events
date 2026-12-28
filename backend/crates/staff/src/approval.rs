@@ -37,15 +37,18 @@ pub enum Kind {
     StaffRestore,
     /// Suspending a workspace for administrative reasons (D-199).
     TenantSuspend,
+    /// Opening a market further (D-294).
+    MarketOpen,
 }
 
 impl Kind {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::SettingChange,
         Self::StaffInvite,
         Self::StaffRoles,
         Self::StaffRestore,
         Self::TenantSuspend,
+        Self::MarketOpen,
     ];
 
     pub fn key(self) -> &'static str {
@@ -55,6 +58,7 @@ impl Kind {
             Self::StaffRoles => "staff.roles",
             Self::StaffRestore => "staff.restore",
             Self::TenantSuspend => "tenant.suspend",
+            Self::MarketOpen => "market.open",
         }
     }
 
@@ -68,6 +72,7 @@ impl Kind {
             Self::SettingChange => Permission::SettingsManage,
             Self::StaffInvite | Self::StaffRoles | Self::StaffRestore => Permission::StaffManage,
             Self::TenantSuspend => Permission::TenantsSuspend,
+            Self::MarketOpen => Permission::MarketsActivate,
         }
     }
 
@@ -687,7 +692,11 @@ impl Staff {
                 }
                 json!({ "key": setting.key(), "from": current.value, "to": value })
             }
-            Kind::StaffInvite | Kind::StaffRoles | Kind::StaffRestore | Kind::TenantSuspend => {
+            Kind::StaffInvite
+            | Kind::StaffRoles
+            | Kind::StaffRestore
+            | Kind::TenantSuspend
+            | Kind::MarketOpen => {
                 return Err(StaffError::RequestState);
             }
         };
@@ -772,6 +781,17 @@ impl Staff {
             }
             Kind::TenantSuspend => {
                 self.carry_out_suspension(
+                    tx.connection(),
+                    actor,
+                    id,
+                    held.target_id,
+                    &held.change,
+                    &held.reason,
+                )
+                .await?
+            }
+            Kind::MarketOpen => {
+                self.carry_out_market_open(
                     tx.connection(),
                     actor,
                     id,

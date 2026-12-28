@@ -340,6 +340,55 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'markets',
+            lazy: async () => {
+              const page = await import('../features/console/markets-page');
+              return { Component: page.MarketsPage };
+            },
+          },
+          {
+            path: 'markets/new',
+            lazy: async () => {
+              const page = await import('../features/console/market-form-page');
+              return { Component: page.CreateMarketPage };
+            },
+          },
+          {
+            path: 'markets/:id',
+            lazy: async () => {
+              const page = await import('../features/console/market-page');
+              return { Component: page.MarketPage };
+            },
+          },
+          {
+            path: 'markets/:id/edit',
+            lazy: async () => {
+              const page = await import('../features/console/market-form-page');
+              return { Component: page.ChangeMarketPage };
+            },
+          },
+          {
+            path: 'markets/:id/state',
+            lazy: async () => {
+              const page = await import('../features/console/market-state-page');
+              return { Component: page.MarketStatePage };
+            },
+          },
+          {
+            path: 'currencies',
+            lazy: async () => {
+              const page = await import('../features/console/currencies-page');
+              return { Component: page.CurrenciesPage };
+            },
+          },
+          {
+            path: 'languages',
+            lazy: async () => {
+              const page = await import('../features/console/languages-page');
+              return { Component: page.LanguagesPage };
+            },
+          },
+          {
             path: 'settings',
             lazy: async () => {
               const page = await import('../features/console/settings-page');

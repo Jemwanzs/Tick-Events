@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE markets\n                SET status = $2, organizer_registration = $3, event_publishing = $4,\n                    paid_events = $5, version = version + 1, updated_by = $6, updated_at = $7\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool",
+        "Bool",
+        "Bool",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "76aba27a5fd4decf365b31ef72b573f4c5793a630c0953dc03ceff1db8220fb5"
+}

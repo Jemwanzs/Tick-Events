@@ -13,6 +13,7 @@ mod governance;
 mod http;
 mod jobs;
 mod limits;
+mod markets;
 mod members;
 mod passkeys;
 mod people;

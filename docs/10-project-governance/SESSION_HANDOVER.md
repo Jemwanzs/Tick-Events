@@ -213,7 +213,15 @@ Newest session first. Replace details that are out of date; keep a short history
 - A test that keeps a workspace transaction open until `site.close()` holds the database and hangs the run: drop it first. A stopped run can leave the next one short of connections (`PoolTimedOut`); check `pg_stat_activity` and run again.
 - Tests: 6 new backend integration tests (`people_register.rs`), 170 in all pass; 13 unit tests (`people.test.tsx`), 344 in all pass; the browser test "staff find an account by its address, restrict it and restore it" at 320px light and 1280px dark in Chromium, Firefox and WebKit; the tenant and console browser tests pass again.
 
-**Next step:** the owner confirms D-292, decides D-293 and merges part 4 (migration 0020 runs in production). P04-M3 is then complete; P04-M4, markets, is the next milestone. Manual checks with a screen reader, real Safari and phones, and passkeys on real devices, are still not done (GAP-032).
+- The owner confirmed D-292 and D-293 and merged #58 (D-048): P04-M3 is complete. They asked for P04-M4.
+- P04-M4 part 1 on `feat/p04-m4-markets`: migration 0021 (`currencies`, `languages`, `markets`, its three lists and `market_prerequisites`, all staff-only platform tables, and `is_time_zone`); `staff/src/market.rs` with the moves of D-294 and the request kind `market.open`; `platform_markets.rs` with 15 routes; `platform.markets.manage` and `.activate` built; console pages for markets (register, prepare, details, state, checklist, activity), currencies and languages under a new Global configuration group.
+- The details are D-294 (Implemented as recommended; for the owner to confirm).
+- The ISO country list now lives once, in `core/src/country.rs`; profiles use it, and the frontend test compares `shared/forms/countries.ts` with it. Profiles and markets share the database's time zone rule, `is_time_zone`.
+- Moving a market from planned to internal testing is not an opening and applies at once; pilot, restricted and active are openings and wait for a second person.
+- Tests: 6 new backend integration tests (`markets.rs`), 176 in all pass; 11 unit tests (`markets.test.tsx`); the browser test "staff prepare a country, and opening it waits for approval" at 320px light and 1280px dark passes in Chromium, Firefox and WebKit. Lint, type check, build, size (123.2 KB of 150), developer text and licences pass. The full unit run fails 5 to 8 unrelated tests on this machine under load, as the unchanged `main` does too (BUG-004).
+- The owner sent Development Prompt 010 (Phase 09, payments) with four concept images during this work. It is to be archived and added to the roadmap in a separate documentation change; Phase 09 itself waits for Phases 04 to 08 and the owner's approval.
+
+**Next step:** the owner confirms D-294 and merges part 1 (migration 0021 runs in production). Then part 2 of P04-M4: the integration registry with encrypted secrets (P005 §24, §25), reusing the sealing in `accounts`.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

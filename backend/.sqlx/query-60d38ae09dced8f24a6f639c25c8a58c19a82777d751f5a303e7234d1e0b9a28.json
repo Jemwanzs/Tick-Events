@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT met, note FROM market_prerequisites WHERE market_id = $1 AND item = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "met",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "market_prerequisites",
+            "name": "met"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "market_prerequisites",
+            "name": "note"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "60d38ae09dced8f24a6f639c25c8a58c19a82777d751f5a303e7234d1e0b9a28"
+}

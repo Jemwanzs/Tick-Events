@@ -158,9 +158,9 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 18 | Subscriptions | P04-M5 records; charging in P12 | – |
 | 19 | Discounts | P04-M5 | Promotion codes for tickets stay in P11 |
 | 20 | Billing and revenue | [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md) | Contracts only. Ticket money is not SyncScore revenue |
-| 21 | Markets | P04-M4 | – |
-| 22 | Currencies | P04-M4 | Decimal places already handled in `money.rs` |
-| 23 | Languages | P04-M4 | Catalogues since P02-M8. English only; right-to-left not checked |
+| 21 | Markets | P04-M4 part 1 | Implemented (D-294): planned by default, opening needs a second person, checklist kept. Nothing reads markets until P05 |
+| 22 | Currencies | P04-M4 part 1 | Implemented: ISO 4217 register with decimal places from `money.rs`; no exchange rates |
+| 23 | Languages | P04-M4 part 1 | Implemented: BCP 47 register with direction and translation state. The interface ships English only; right-to-left not checked |
 | 24 | Integration registry | P04-M4 | No provider connections; they come with P09 and P11 |
 | 25 | Integration secrets | P04-M4 | Encrypted, never returned |
 | 26 | Events overview | P06 | Described only; no event tables |

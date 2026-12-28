@@ -1,0 +1,205 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id, m.country, m.status, m.default_currency, m.default_language,\n                  m.default_timezone, m.calling_code, m.organizer_registration,\n                  m.event_publishing, m.paid_events, m.note, m.version, m.created_at,\n                  m.updated_at,\n                  ARRAY(SELECT currency FROM market_currencies c WHERE c.market_id = m.id\n                         ORDER BY currency) AS \"currencies!\",\n                  ARRAY(SELECT tag FROM market_languages l WHERE l.market_id = m.id\n                         ORDER BY tag) AS \"languages!\",\n                  ARRAY(SELECT zone FROM market_timezones z WHERE z.market_id = m.id\n                         ORDER BY zone) AS \"timezones!\"\n             FROM markets m\n            WHERE $1::uuid IS NULL OR m.id = $1\n            ORDER BY m.country",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "country",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "country"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "default_currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "default_currency"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "default_language",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "default_language"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "default_timezone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "default_timezone"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "calling_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "calling_code"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "organizer_registration",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "organizer_registration"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "event_publishing",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "event_publishing"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "paid_events",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "paid_events"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "note"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "markets",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "currencies!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 15,
+        "name": "languages!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "timezones!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "0958966b5ef576dab9be408a3d29e6d685f16420d42c5abaf422fd644e6af252"
+}
