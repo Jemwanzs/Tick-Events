@@ -2894,6 +2894,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tickevents-entitlements"
+version = "0.1.0"
+dependencies = [
+ "sqlx",
+ "tickevents-core",
+ "time",
+ "uuid",
+]
+
+[[package]]
 name = "tickevents-jobs"
 version = "0.1.0"
 dependencies = [
@@ -2935,6 +2945,7 @@ dependencies = [
  "tickevents-audit",
  "tickevents-core",
  "tickevents-email",
+ "tickevents-entitlements",
  "tickevents-jobs",
  "tickevents-limits",
  "tickevents-staff",
@@ -2963,6 +2974,7 @@ dependencies = [
  "tickevents-audit",
  "tickevents-core",
  "tickevents-email",
+ "tickevents-entitlements",
  "tickevents-jobs",
  "tickevents-limits",
  "tickevents-tenancy",

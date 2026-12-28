@@ -14,6 +14,7 @@ tickevents-core = { path = "crates/core" }
 tickevents-accounts = { path = "crates/accounts" }
 tickevents-audit = { path = "crates/audit" }
 tickevents-email = { path = "crates/email" }
+tickevents-entitlements = { path = "crates/entitlements" }
 tickevents-jobs = { path = "crates/jobs" }
 tickevents-limits = { path = "crates/limits" }
 tickevents-staff = { path = "crates/staff" }

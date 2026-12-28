@@ -1722,6 +1722,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every workspace with the plan in force now. Needs `platform.subscriptions.manage`. */
+        get: operations["subscriptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/subscriptions/{tenant}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One workspace's subscriptions, what its plan includes now as the entitlement
+         *     service answers it, and the published versions it may be put on. Needs
+         *     `platform.subscriptions.manage`.
+         */
+        get: operations["workspace_plan"];
+        put?: never;
+        /**
+         * Puts a workspace on a published plan version, now or from a later moment, with a
+         *     reason; what is in force then ends at that moment. 422 `NOT_PUBLISHED` on
+         *     `planVersionId`, `NOT_PRICED` on `currency`, `EXISTS` on `scheduled` while a change
+         *     starts later, `CLOSED` on `workspace`. Nothing is charged. Needs
+         *     `platform.subscriptions.manage` and a confirmed identity.
+         */
+        post: operations["assign_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/subscriptions/{tenant}/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancels a subscription now or at a later moment, with a reason. One that has not
+         *     started never starts, and the one before it keeps its end as it was. 422
+         *     `AFTER_END` on `endsAt` later than it ends anyway. Needs
+         *     `platform.subscriptions.manage` and a confirmed identity.
+         */
+        post: operations["cancel_subscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/subscriptions/{tenant}/{id}/end-trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Makes a trial that has started active from now, with a reason. Nothing is
+         *     charged. Needs `platform.subscriptions.manage` and a confirmed identity.
+         */
+        post: operations["end_trial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/subscriptions/{tenant}/{id}/extend-trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adds 1 to 90 days to a trial, with a reason. 422 `TOO_LONG` on `days` past 365
+         *     days in all, `NOT_VALID` on `state` for one that is not a trial in force or to
+         *     come. Needs `platform.subscriptions.manage` and a confirmed identity.
+         */
+        post: operations["extend_trial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/tenants": {
         parameters: {
             query?: never;
@@ -2523,6 +2631,16 @@ export interface components {
             /** @description Whether there may be more. Ask again with the last `id` as `before`. */
             more: boolean;
         };
+        Cancellation: {
+            /**
+             * Format: date-time
+             * @description Absent: now. Not later than it ends anyway.
+             */
+            endsAt?: string | null;
+            reason?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
         Created: {
             /** Format: uuid */
             id: string;
@@ -2721,6 +2839,23 @@ export interface components {
              */
             sessions: number;
         };
+        /** @description What one key gives the workspace now. */
+        EntitlementAnswer: {
+            included: boolean;
+            /** @example active_events */
+            key: string;
+            /**
+             * @description `limit` or `switch`.
+             * @example limit
+             */
+            kind: string;
+            /**
+             * Format: int32
+             * @description A limit's largest number; absent means no limit.
+             * @example 5
+             */
+            quantity?: number | null;
+        };
         /** @description Whether a version includes something. Keys that are missing are not included. */
         EntitlementBody: {
             included: boolean;
@@ -2745,6 +2880,19 @@ export interface components {
              */
             kind: string;
         };
+        /** @description The entitlement service's answer for the workspace now. */
+        EntitlementsBody: {
+            /** @description Every key plans may list, in their order. */
+            items: components["schemas"]["EntitlementAnswer"][];
+            /**
+             * Format: uuid
+             * @description The subscription it comes from. Absent: no plan is in force, and nothing is
+             *     limited.
+             */
+            subscriptionId?: string | null;
+            /** @description A trial past its end that nobody has decided on. It stays in force. */
+            trialEnded: boolean;
+        };
         FieldProblem: {
             /** @example TOO_SHORT */
             code: string;
@@ -2763,6 +2911,30 @@ export interface components {
             code?: string | null;
             /** Format: password */
             password: string;
+        };
+        InForceBody: {
+            /** Format: date-time */
+            endsAt?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example Growth */
+            planName: string;
+            /** @example growth */
+            reference: string;
+            /** Format: date-time */
+            startsAt: string;
+            /**
+             * @description `trial`, `active` or `cancelled` until billing exists.
+             * @example trial
+             */
+            status: string;
+            /** Format: date-time */
+            trialEndsAt?: string | null;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            version: number;
         };
         IntegrationCategory: {
             /**
@@ -3205,6 +3377,29 @@ export interface components {
             reference?: string | null;
             terms: components["schemas"]["TermsBody"];
         };
+        NewSubscription: {
+            /**
+             * @description One of the version's currencies; none for contract terms.
+             * @example UGX
+             */
+            currency?: string | null;
+            /**
+             * Format: uuid
+             * @description A published version, from `offers`.
+             */
+            planVersionId?: string | null;
+            reason?: string | null;
+            /**
+             * Format: date-time
+             * @description Recorded only: nothing renews before billing exists.
+             */
+            renewsAt?: string | null;
+            /**
+             * Format: date-time
+             * @description Absent: now. At most a year ahead.
+             */
+            startsAt?: string | null;
+        };
         NewWorkspace: {
             name: string;
         };
@@ -3219,6 +3414,30 @@ export interface components {
             /** Format: uuid */
             toMembershipId: string;
             toName: string;
+        };
+        OfferBody: {
+            /** @example monthly */
+            billing: string;
+            /** @description The currencies it has a price in; none for contract terms. */
+            currencies: string[];
+            /** @example Growth */
+            name: string;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            number: number;
+            /** Format: uuid */
+            planId: string;
+            /** @example growth */
+            reference: string;
+            /**
+             * Format: int32
+             * @example 14
+             */
+            trialDays: number;
+            /** Format: uuid */
+            versionId: string;
         };
         OpenInvitation: {
             /** @description The address an account needs to accept it. */
@@ -3926,6 +4145,69 @@ export interface components {
              */
             roles: string[];
         };
+        SubscriptionBody: {
+            /** @example monthly */
+            billing: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * @description One of the version's prices; absent for contract terms.
+             * @example UGX
+             */
+            currency?: string | null;
+            /** Format: date-time */
+            endsAt?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            /** @example Growth */
+            planName: string;
+            /** Format: uuid */
+            planVersionId: string;
+            /** @example growth */
+            reference: string;
+            /**
+             * Format: date-time
+             * @description Recorded only: nothing renews before billing exists.
+             */
+            renewsAt?: string | null;
+            /**
+             * Format: uuid
+             * @description The subscription it took over from.
+             */
+            replaces?: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** @example active */
+            status: string;
+            /** Format: date-time */
+            trialEndsAt?: string | null;
+            /**
+             * Format: int32
+             * @description Send it back with a change. Another change since gives 409 `STALE_VERSION`.
+             */
+            version: number;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            versionNumber: number;
+        };
+        SubscriptionRegisterEntry: {
+            inForce?: components["schemas"]["InForceBody"] | null;
+            /** @description Whether a change of plan starts later. */
+            scheduled: boolean;
+            /** Format: uuid */
+            tenantId: string;
+            /** @example Sample Events */
+            tenantName: string;
+            /** @example active */
+            tenantState: string;
+        };
+        Subscriptions: {
+            items: components["schemas"]["SubscriptionRegisterEntry"][];
+        };
         SystemStatus: {
             /** Format: date-time */
             databaseTime: string;
@@ -4130,6 +4412,22 @@ export interface components {
              */
             trialDays: number;
         };
+        TrialEnd: {
+            reason?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
+        TrialExtension: {
+            /**
+             * Format: int32
+             * @description 1 to 90; a trial lasts 365 days at most.
+             * @example 14
+             */
+            days: number;
+            reason?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
         /** @description The version that was read. An older one is refused. */
         Version: {
             /** Format: int32 */
@@ -4209,6 +4507,24 @@ export interface components {
              * @description The version that was read. An older one is refused.
              */
             version: number;
+        };
+        WorkspacePlanBody: {
+            /**
+             * Format: date-time
+             * @description The moment the answer is for.
+             */
+            at: string;
+            entitlements: components["schemas"]["EntitlementsBody"];
+            /** @description Published versions it may be put on. */
+            offers: components["schemas"]["OfferBody"][];
+            /** @description Newest start first, ended ones included. */
+            subscriptions: components["schemas"]["SubscriptionBody"][];
+            /** Format: uuid */
+            tenantId: string;
+            /** @example Sample Events */
+            tenantName: string;
+            /** @example active */
+            tenantState: string;
         };
         WorkspaceSummary: {
             /** Format: uuid */
@@ -9611,6 +9927,375 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    subscriptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subscriptions"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    workspace_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspacePlanBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    assign_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSubscription"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    cancel_subscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cancellation"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    end_trial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialEnd"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    extend_trial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenant: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialExtension"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

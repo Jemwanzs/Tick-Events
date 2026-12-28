@@ -413,6 +413,14 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                      AND pg_get_functiondef(oid) LIKE
                          '%RETURNS TABLE(user_id uuid, role text)%FROM staff_roles r%WHERE acting_as_staff()%'
                      AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) NOT LIKE '% OR %')
+            -- What a workspace's plan includes (D-305): the published terms of the
+            -- subscription in force, for the workspace asking about itself or for staff,
+            -- word for word, with a fixed search path. Any other body is a fault.
+            AND NOT (proname = 'workspace_entitlements'
+                     AND proconfig = ARRAY['search_path=pg_catalog, public']
+                     AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) LIKE
+                         '%WHERE ((s.id = subscription_in_force(workspace_entitlements.tenant, workspace_entitlements.at)) AND ((workspace_entitlements.tenant = current_tenant_id()) OR acting_as_staff()))%'
+                     AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) NOT LIKE '%UNION%')
             -- The console's paths to workspace data (ADR 0010, D-188, D-198, D-199, D-291, D-292), each
             -- named here, with a fixed search path, and asking for a staff transaction.
             AND NOT (proname IN ('console_tenants', 'console_tenant_people',
@@ -422,7 +430,9 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                                  'console_tenant_owner_invitation', 'console_users',
                                  'console_user_memberships', 'console_user_security',
                                  'console_reveal_user_email', 'console_set_user_status',
-                                 'console_end_user_sessions')
+                                 'console_end_user_sessions', 'console_subscriptions',
+                                 'console_tenant_subscriptions', 'console_assign_plan',
+                                 'console_change_subscription')
                      AND proconfig = ARRAY['search_path=pg_catalog, public']
                      AND pg_get_functiondef(oid) LIKE '%acting_as_staff()%'
                      AND pg_get_functiondef(oid) NOT LIKE '%OR acting_as_staff()%'

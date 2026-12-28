@@ -136,9 +136,22 @@ P005 §14 to §16. **As built (P04-M5 part 1, D-304).** A Commercial group holds
 | Historical terms never overwritten | A published version cannot change, in the API or the database; changing terms means starting a new draft, which copies the newest version |
 | Not published automatically | A plan starts as a draft offered to nobody; publishing waits for a second person, and the page links to the request |
 | Exact money | Amounts are entered and shown in the decimal places of their currency and sent as whole minor units; rates as percentages, sent as basis points |
-| Honest about effect | Every plan page says nothing is charged yet; entitlements are recorded and enforced by nothing until the entitlement service of part 2 |
+| Honest about effect | Every plan page says nothing is charged yet; what a plan includes is answered by the entitlement service (part 2), which no module asks yet |
 | Phones | Prices and entitlements are lists of facts, so a 320px screen shows every amount |
 | Audit history | Every change, with its reason where one is needed, in the plan's activity and the audit log |
+
+## Subscriptions
+
+P005 §16 and §18. **As built (P04-M5 part 2, D-305, D-306).** The Commercial group holds "Subscriptions" (`X05.subscriptions`), for `platform.subscriptions.manage`; Organizer 360 links to a workspace's plan for the same right.
+
+| Rule | How it holds |
+|---|---|
+| No charges, renewals or collection | Every page says nothing is charged or renewed; a renewal date is recorded only, and no status moves by itself |
+| No restriction from simulated payment statuses | Only trial, active and cancelled are set; a trial past its end stays in force and the page says nobody has decided |
+| History of assignments | Rows are never deleted: a change of plan ends one and starts the next, named as replaced; every change is in the workspace's history and the platform's |
+| Upgrades, downgrades and scheduled changes | One assignment, now or on a later day, with one change waiting at most; cancelling it before it starts gives the earlier plan its end back |
+| One entitlement service | The page shows what the workspace's plan includes as the service answers it; without a plan, nothing is limited |
+| Phones | Subscriptions and what they include are lists of facts, so a 320px screen shows every date and limit |
 
 ## First administrator
 

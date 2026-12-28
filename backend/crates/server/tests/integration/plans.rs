@@ -17,9 +17,9 @@ use crate::{
     workspaces::{create, someone},
 };
 
-const REASON: &str = "Preparing the commercial model";
+pub(crate) const REASON: &str = "Preparing the commercial model";
 
-async fn post(site: &Site, session: &str, path: &str, body: Value) -> Reply {
+pub(crate) async fn post(site: &Site, session: &str, path: &str, body: Value) -> Reply {
     site.call(Method::POST, path, session, Some(body)).await
 }
 
@@ -28,7 +28,7 @@ async fn put(site: &Site, session: &str, path: &str, body: Value) -> Reply {
 }
 
 /// Enables currencies in the register, as publishing needs (D-294).
-async fn enable(site: &Site, session: &str, codes: &[&str]) {
+pub(crate) async fn enable(site: &Site, session: &str, codes: &[&str]) {
     for code in codes {
         let body = json!({ "code": code, "reason": REASON });
         let reply = post(site, session, "staff/currencies", body).await;
@@ -38,7 +38,7 @@ async fn enable(site: &Site, session: &str, codes: &[&str]) {
 
 /// Terms that may be published: 2.5% and 250.00 a month in GHS, 2,500 in UGX and
 /// 25.000 in BHD, which have 2, 0 and 3 decimal places.
-fn terms() -> Value {
+pub(crate) fn terms() -> Value {
     json!({
         "name": "Growth",
         "description": "For organizers who run events every month",
@@ -60,7 +60,7 @@ fn terms() -> Value {
     })
 }
 
-async fn create_plan(site: &Site, session: &str, reference: &str) -> (String, String) {
+pub(crate) async fn create_plan(site: &Site, session: &str, reference: &str) -> (String, String) {
     let body = json!({ "reference": reference, "terms": terms(), "reason": REASON });
     let reply = post(site, session, "staff/plans", body).await;
     assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
@@ -107,7 +107,13 @@ async fn decide(site: &Site, session: &str, request: &str, step: &str) -> Reply 
 }
 
 /// Asks, approves as `checker`, and carries out as `maker`.
-async fn publish(site: &Site, maker: &str, checker: &str, plan: &str, draft: &str) -> String {
+pub(crate) async fn publish(
+    site: &Site,
+    maker: &str,
+    checker: &str,
+    plan: &str,
+    draft: &str,
+) -> String {
     let reply = ask_to_publish(site, maker, plan, draft).await;
     assert_eq!(reply.status, StatusCode::OK, "{}", reply.body);
     let request = reply.body["requestId"].as_str().unwrap().to_owned();
@@ -118,7 +124,7 @@ async fn publish(site: &Site, maker: &str, checker: &str, plan: &str, draft: &st
     request
 }
 
-fn codes(reply: &Reply) -> Vec<(String, String)> {
+pub(crate) fn codes(reply: &Reply) -> Vec<(String, String)> {
     let mut found: Vec<(String, String)> = reply.body["errors"]
         .as_array()
         .unwrap_or(&Vec::new())
@@ -134,7 +140,7 @@ fn codes(reply: &Reply) -> Vec<(String, String)> {
     found
 }
 
-fn pairs(expected: &[(&str, &str)]) -> Vec<(String, String)> {
+pub(crate) fn pairs(expected: &[(&str, &str)]) -> Vec<(String, String)> {
     expected
         .iter()
         .map(|(field, code)| ((*field).to_owned(), (*code).to_owned()))

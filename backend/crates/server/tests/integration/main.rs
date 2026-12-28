@@ -24,6 +24,7 @@ mod second_step;
 mod staff;
 mod staff_changes;
 mod staff_invitations;
+mod subscriptions;
 mod tenancy;
 mod tenant_creation;
 mod tenant_register;

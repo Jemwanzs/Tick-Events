@@ -11,6 +11,7 @@ mod platform_integrations;
 mod platform_markets;
 mod platform_people;
 mod platform_plans;
+mod platform_subscriptions;
 pub mod request_id;
 mod staff;
 mod status;
@@ -201,6 +202,12 @@ pub struct AppState {
         platform_plans::retire_version,
         platform_plans::archive_version,
         platform_plans::plan_history,
+        platform_subscriptions::subscriptions,
+        platform_subscriptions::workspace_plan,
+        platform_subscriptions::assign_plan,
+        platform_subscriptions::extend_trial,
+        platform_subscriptions::end_trial,
+        platform_subscriptions::cancel_subscription,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -573,6 +580,26 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/plans/{id}/history",
             get(platform_plans::plan_history),
+        )
+        .route(
+            "/api/v1/staff/subscriptions",
+            get(platform_subscriptions::subscriptions),
+        )
+        .route(
+            "/api/v1/staff/subscriptions/{tenant}",
+            get(platform_subscriptions::workspace_plan).post(platform_subscriptions::assign_plan),
+        )
+        .route(
+            "/api/v1/staff/subscriptions/{tenant}/{id}/extend-trial",
+            post(platform_subscriptions::extend_trial),
+        )
+        .route(
+            "/api/v1/staff/subscriptions/{tenant}/{id}/end-trial",
+            post(platform_subscriptions::end_trial),
+        )
+        .route(
+            "/api/v1/staff/subscriptions/{tenant}/{id}/cancel",
+            post(platform_subscriptions::cancel_subscription),
         )
         .route(
             "/api/v1/staff/invitations",
