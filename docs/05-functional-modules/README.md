@@ -12,6 +12,7 @@
 | [PAYMENT_INTEGRATIONS](PAYMENT_INTEGRATIONS.md) | Payment lifecycle, providers | Detailed draft | P09 |
 | [FINANCIAL_INTEGRITY](FINANCIAL_INTEGRITY.md) | Ledger, fees, refunds, reconciliation | Detailed draft | P09 |
 | [ACCESS_CONTROL](ACCESS_CONTROL.md) | M08, X03 scanner, gates, overrides | Detailed draft | P10 |
+| [EVENT_OPERATIONS](EVENT_OPERATIONS.md) | M09, M14, the personal workspace for event staff | Outline from P012 | P11 |
 
 The partner portal (X04) has no specification yet. Its requirements are too thin to write one honestly; see M14 in [ORGANIZER_WORKSPACE](ORGANIZER_WORKSPACE.md#m14-partners--sponsors).
 

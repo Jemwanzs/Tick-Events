@@ -87,7 +87,7 @@ Specified in [ACCESS_CONTROL](ACCESS_CONTROL.md).
 
 ## M09 Event Operations
 
-**Purpose:** gates, sessions, teams and schedules. Gate teams arrive with access control in P10. Programme, session capacity, staff rosters, tasks and incident notes follow in P11.
+**Purpose:** gates, sessions, teams and schedules. Gate teams arrive with access control in P10. Programme, session capacity, staff rosters, tasks and incident notes follow in P11, as P012 widens them: see [EVENT_OPERATIONS](EVENT_OPERATIONS.md).
 
 ## M10 Payments
 
@@ -107,7 +107,7 @@ Specified in [ACCESS_CONTROL](ACCESS_CONTROL.md).
 
 ## M14 Partners & Sponsors
 
-**Purpose:** sponsors, exhibitors and vendors, with the partner portal. Known topics are packages, deliverables, booths, passes and leads. Detailed requirements are missing (GAP-015). Lead capture involves sharing attendee data, so it needs explicit consent.
+**Purpose:** sponsors, exhibitors and vendors, with the partner portal. Known topics are packages, deliverables, booths, passes and leads. Detailed requirements are missing (GAP-015). Lead capture involves sharing attendee data, so it needs explicit consent. P012 adds sponsors, vendors, exhibitors, booths and their portals: see [EVENT_OPERATIONS](EVENT_OPERATIONS.md) and D-318.
 
 ## M15 Reports & Analytics
 
