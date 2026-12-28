@@ -32,6 +32,8 @@
 
 12. Development Prompt 010 (Phase 09, payments) is recorded with its [section map](PROMPT_REGISTER.md#p010-section-map) and four concept images, to be planned after Phase 08. To decide before its plan: the collection model and accounting treatment (D-295), and who holds ticket money (D-201, legal advice).
 
+13. Development Prompt 011 (Phase 10, access control) is recorded with its [section map](PROMPT_REGISTER.md#p011-section-map) and nine concept images, one of them a preview of P012 (Phase 11). To be planned after Phase 08. To decide before its plan: the manual code format (D-297), bringing zones and sessions into P10 (D-298), corrections instead of overriding "already used" (D-299), offline admission kept off (D-300), how scanner staff sign in (D-301), geofencing (D-302) and live updates (D-303).
+
 Everything else is in the [decision log](DECISION_LOG.md).
 
 ## What works, and where
