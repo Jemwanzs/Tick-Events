@@ -100,7 +100,7 @@ Platform roles and tenant roles never mix in one account; the database refuses i
 
 ### Platform permissions (D-287)
 
-The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Approved 2026-12-24 (D-036). Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Built so far: `platform.audit.read`, `platform.approvals.review`, `platform.settings.manage`, `platform.staff.read` and `platform.staff.manage` (P04-M2), `platform.tenants.read` and `platform.users.reveal` (P04-M3 part 1, D-198), `platform.tenants.suspend` and `platform.tenants.restore` (part 2, D-199), `platform.tenants.create` (part 3, D-291), `platform.users.read` and `platform.users.restrict`, and `platform.users.reveal` for any account (part 4, D-292), `platform.markets.manage` and `platform.markets.activate` (P04-M4 part 1, D-294) and `platform.integrations.configure` (part 2, D-296). A security suspension applies at once, to contain an attack (D-147); an administrative one needs a second person. `platform.tenants.restrict` comes with P05 and P12 (D-290). Deciding on a request needs `platform.approvals.review` and also the permission of what the request would do. "Second person" means the action is a request (ADR 0008).
+The names of P005 §41, in the form already used (`area.object.action`), with the four that §13, §25 and §32 to §34 also need: `platform.staff.read`, `platform.staff.manage`, `platform.legal.manage` and `platform.health.read`, and `platform.users.reveal` for P04-A6. Approved 2026-12-24 (D-036). Following the rule of P03-M10, a permission enters the code only when a route checks it, in the milestone named. Built so far: `platform.audit.read`, `platform.approvals.review`, `platform.settings.manage`, `platform.staff.read` and `platform.staff.manage` (P04-M2), `platform.tenants.read` and `platform.users.reveal` (P04-M3 part 1, D-198), `platform.tenants.suspend` and `platform.tenants.restore` (part 2, D-199), `platform.tenants.create` (part 3, D-291), `platform.users.read` and `platform.users.restrict`, and `platform.users.reveal` for any account (part 4, D-292), `platform.markets.manage` and `platform.markets.activate` (P04-M4 part 1, D-294) `platform.integrations.configure` (part 2, D-296), and `platform.plans.read`, `platform.plans.create` and `platform.plans.publish` (P04-M5 part 1, D-304). A security suspension applies at once, to contain an attack (D-147); an administrative one needs a second person. `platform.tenants.restrict` comes with P05 and P12 (D-290). Deciding on a request needs `platform.approvals.review` and also the permission of what the request would do. "Second person" means the action is a request (ADR 0008).
 
 Columns: O owner, Su super administrator, Op operations, Se security, F finance, Sp support, C compliance, A auditor.
 
@@ -124,9 +124,9 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.markets.manage` | ✓ | ✓ | | | | | | | Built (M4 part 1: read and change markets, currencies and languages; close a market) |
 | `platform.markets.activate` (second person) | ✓ | ✓ | | | | | | | Built (M4 part 1: opening a market further, D-294) |
 | `platform.integrations.configure` (credentials: second person) | ✓ | ✓ | | | | | | | Built (M4 part 2: read and change the integration registry, revoke credentials at once; new credentials wait for a second person, D-296) |
-| `platform.plans.read` | ✓ | ✓ | | | ✓ | ✓ | | ✓ | M5 |
-| `platform.plans.create` | ✓ | | | | ✓ | | | | M5 |
-| `platform.plans.publish` (second person) | ✓ | | | | ✓ | | | | M5 |
+| `platform.plans.read` | ✓ | ✓ | | | ✓ | ✓ | | ✓ | Built (M5 part 1) |
+| `platform.plans.create` | ✓ | | | | ✓ | | | | Built (M5 part 1: plans and their drafts) |
+| `platform.plans.publish` (second person) | ✓ | | | | ✓ | | | | Built (M5 part 1: publishing waits for a second person; retiring and archiving at once, D-304) |
 | `platform.subscriptions.manage` | ✓ | | | | ✓ | | | | M5 |
 | `platform.discounts.request` | ✓ | | | | ✓ | | | | M5 |
 | `platform.discounts.approve` | ✓ | | | | ✓ | | | | M5 |

@@ -151,9 +151,9 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 11 | Verification | P04-M6 | Organizers send documents in P05. Not a regulatory approval |
 | 12 | People register | P04-M3 | No signing in as a customer: D-217 |
 | 13 | Platform administrators | P03-M10, P04-M2 | Eighth role, Compliance: D-146 |
-| 14 | Plans and pricing | P04-M5 | – |
+| 14 | Plans and pricing | P04-M5 part 1 (D-304) | Implemented: versions that never change once published |
 | 15 | Example prices | [PRICING_STRATEGY](../02-business/PRICING_STRATEGY.md) | Kenyan figures match ours; international ones added. Not approved prices (D-202) |
-| 16 | Entitlements | P04-M5, D-150 | – |
+| 16 | Entitlements | P04-M5, D-150 | Part 1 records the 14 keys per version (D-304); the evaluation service comes in part 2 |
 | 17 | Feature flags | P04-M5, D-150 | – |
 | 18 | Subscriptions | P04-M5 records; charging in P12 | – |
 | 19 | Discounts | P04-M5 | Promotion codes for tickets stay in P11 |

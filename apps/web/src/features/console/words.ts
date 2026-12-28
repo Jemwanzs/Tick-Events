@@ -121,6 +121,15 @@ export function requestText({ kind, change }: Pick<ApprovalRequest, 'kind' | 'ch
       fields: fields.filter((field) => typeof field === 'string').join(', '),
     });
   }
+  const { reference, version } = change as Record<string, unknown>;
+  if (
+    kind === 'plan.publish' &&
+    typeof name === 'string' &&
+    typeof reference === 'string' &&
+    typeof version === 'number'
+  ) {
+    return tc('console.approval.kind.plan.publish', { name, reference, version });
+  }
   return tc('console.approval.kind.other');
 }
 

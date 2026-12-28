@@ -16,6 +16,7 @@ mod market;
 mod member;
 pub mod notice;
 mod person;
+mod plan;
 mod role;
 mod setting;
 mod tenant;
@@ -53,6 +54,10 @@ pub use market::{
 pub use member::Member;
 pub use person::{
     PERSON_STATES, PersonMembership, PersonPage, PersonProfile, PersonQuery, PersonRow, PersonSort,
+};
+pub use plan::{
+    BILLING, ENTITLEMENTS, Entitlement, EntitlementKind, PlanProfile, PlanRow, PlanVersion, Price,
+    Terms, VERSION_STATES, VersionSummary,
 };
 pub use role::{Permission, Role};
 pub use setting::{Changed, Setting, SettingState, Unit};
@@ -257,7 +262,7 @@ pub(crate) async fn records(
                   e.changes::text AS "changes!",
                   person_name(a.display_name, a.first_name, a.last_name) AS by_name,
                   coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key, i.email,
-                           mk.country, cu.code, la.tag, ig.provider)
+                           mk.country, cu.code, la.tag, ig.provider, pl.reference)
                       AS target_name
              FROM platform_events e
              LEFT JOIN users a ON a.id = e.actor_user_id
@@ -269,6 +274,7 @@ pub(crate) async fn records(
              LEFT JOIN currencies cu ON e.target_kind = 'currency' AND cu.id = e.target_id
              LEFT JOIN languages la ON e.target_kind = 'language' AND la.id = e.target_id
              LEFT JOIN integrations ig ON e.target_kind = 'integration' AND ig.id = e.target_id
+             LEFT JOIN plans pl ON e.target_kind = 'plan' AND pl.id = e.target_id
             WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))
               AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <
                    (SELECT occurred_at, id FROM platform_events WHERE id = $3))

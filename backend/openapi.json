@@ -5611,6 +5611,786 @@
         }
       }
     },
+    "/api/v1/staff/plans": {
+      "get": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "Every plan, with what its terms may say. Needs `platform.plans.read`.",
+        "operationId": "plans",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plans"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "Adds a plan with its first version as a draft, offered to nobody, with a reason.\n422 `ALREADY_EXISTS` on `reference` for one in use. Needs `platform.plans.create`\nand a confirmed identity.",
+        "operationId": "create_plan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadePlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/plans/{id}": {
+      "get": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "One plan, its versions newest first, and the request to publish its draft while\nit is open. Needs `platform.plans.read`.",
+        "operationId": "plan",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanProfileBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/plans/{id}/history": {
+      "get": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "What was done to a plan and its versions, newest first. Needs `platform.plans.read`.",
+        "operationId": "plan_history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last record already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/plans/{id}/versions": {
+      "post": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "Starts a draft copied from the newest version. 422 `EXISTS` on `draft` when there\nis one. Needs `platform.plans.create` and a confirmed identity.",
+        "operationId": "start_draft",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadeEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/plans/{id}/versions/{version}": {
+      "get": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "One version with all its terms. Needs `platform.plans.read`.",
+        "operationId": "plan_version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanVersionBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "Saves a draft's terms as a whole. 422 `NOT_DRAFT` on `state` for any other version;\n409 `REQUEST_OPEN` while a request to publish it is open. Needs\n`platform.plans.create` and a confirmed identity.",
+        "operationId": "change_draft",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/plans/{id}/versions/{version}/archive": {
+      "post": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "Moves a retired version out of the ordinary list, at once, with a reason. Needs\n`platform.plans.publish` and a confirmed identity.",
+        "operationId": "archive_version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionMove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/plans/{id}/versions/{version}/publish": {
+      "post": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "Asks a second person to publish a draft as it is now: answers `requested` with a\n`requestId`. Carrying it out publishes it and retires the version before. 422 for\nterms that cannot be published yet, such as `REQUIRED` on `markets`. Needs\n`platform.plans.publish` and a confirmed identity.",
+        "operationId": "publish_version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Publication"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffChangeOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/plans/{id}/versions/{version}/retire": {
+      "post": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "Stops offering a published version, at once, with a reason. Needs\n`platform.plans.publish` and a confirmed identity.",
+        "operationId": "retire_version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionMove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/settings": {
       "get": {
         "tags": [
@@ -9557,6 +10337,30 @@
           }
         }
       },
+      "DraftChange": {
+        "type": "object",
+        "required": [
+          "revision",
+          "terms"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional for a draft, which nobody is offered."
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/TermsBody"
+          }
+        },
+        "additionalProperties": false
+      },
       "EmailOnly": {
         "type": "object",
         "required": [
@@ -9580,6 +10384,52 @@
             "type": "integer",
             "format": "int32",
             "description": "How many sessions ended."
+          }
+        }
+      },
+      "EntitlementBody": {
+        "type": "object",
+        "description": "Whether a version includes something. Keys that are missing are not included.",
+        "required": [
+          "key",
+          "included"
+        ],
+        "properties": {
+          "included": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string",
+            "description": "One of `catalogue.entitlements`.",
+            "example": "active_events"
+          },
+          "quantity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "For a limit: its largest number, or none for no limit. Never for a switch.",
+            "example": 5
+          }
+        },
+        "additionalProperties": false
+      },
+      "EntitlementKey": {
+        "type": "object",
+        "required": [
+          "key",
+          "kind"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "active_events"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`limit`, which counts, or `switch`.",
+            "example": "limit"
           }
         }
       },
@@ -10100,6 +10950,24 @@
           }
         }
       },
+      "MadePlan": {
+        "type": "object",
+        "required": [
+          "id",
+          "versionId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its first version, a draft."
+          }
+        }
+      },
       "MarketChange": {
         "type": "object",
         "required": [
@@ -10566,6 +11434,18 @@
         },
         "additionalProperties": false
       },
+      "NewDraft": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "NewIntegration": {
         "type": "object",
         "required": [
@@ -10730,6 +11610,33 @@
             "type": "string",
             "description": "So that the person can tell their passkeys apart.",
             "maxLength": 60
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewPlan": {
+        "type": "object",
+        "required": [
+          "terms"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in the platform history."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A lower-case letter, then letters, digits or hyphens, 2 to 40. Never changes.",
+            "example": "growth"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/TermsBody"
           }
         },
         "additionalProperties": false
@@ -11262,6 +12169,234 @@
           }
         }
       },
+      "PlanCatalogue": {
+        "type": "object",
+        "description": "What terms may say.",
+        "required": [
+          "billing",
+          "entitlements"
+        ],
+        "properties": {
+          "billing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "free",
+              "monthly",
+              "quarterly",
+              "annual",
+              "per_event",
+              "contract"
+            ]
+          },
+          "entitlements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntitlementKey"
+            }
+          }
+        }
+      },
+      "PlanEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "name",
+          "createdAt"
+        ],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "draft": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The number of its draft."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of its newest version.",
+            "example": "Growth"
+          },
+          "published": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VersionEntry",
+                "description": "The version that applies now. Without one the plan is offered to nobody."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "example": "growth"
+          }
+        }
+      },
+      "PlanProfileBody": {
+        "type": "object",
+        "required": [
+          "plan",
+          "versions"
+        ],
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PlanEntry"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The open request to publish its draft."
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionEntry"
+            },
+            "description": "Newest first."
+          }
+        }
+      },
+      "PlanVersionBody": {
+        "type": "object",
+        "required": [
+          "id",
+          "planId",
+          "reference",
+          "number",
+          "state",
+          "terms",
+          "revision",
+          "updatedAt",
+          "catalogue"
+        ],
+        "properties": {
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "archivedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "catalogue": {
+            "$ref": "#/components/schemas/PlanCatalogue"
+          },
+          "effectiveFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publishedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "example": "growth"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The open request to publish this draft. It cannot be edited meanwhile."
+          },
+          "retiredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "retiredBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Send it back with a change or a request to publish. Another change since gives\n409 `STALE_VERSION`."
+          },
+          "state": {
+            "type": "string",
+            "description": "`draft`, `published`, `retired` or `archived`. Only a draft changes.",
+            "example": "draft"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/TermsBody"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Plans": {
+        "type": "object",
+        "required": [
+          "items",
+          "catalogue"
+        ],
+        "properties": {
+          "catalogue": {
+            "$ref": "#/components/schemas/PlanCatalogue"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanEntry"
+            }
+          }
+        }
+      },
       "PlatformRecord": {
         "type": "object",
         "required": [
@@ -11441,6 +12576,42 @@
         },
         "additionalProperties": false
       },
+      "PriceBody": {
+        "type": "object",
+        "description": "A price in one currency. Amounts are whole minor units of that currency: 250000\nis 2,500.00 in a currency of two decimal places, and 2,500 in one of none.",
+        "required": [
+          "currency",
+          "baseAmount",
+          "feeBasisPoints",
+          "ticketFeeAmount"
+        ],
+        "properties": {
+          "baseAmount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "For each billing period, or each event; 0 when free.",
+            "example": 25000
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217, enabled in the currency register to publish.",
+            "example": "GHS"
+          },
+          "feeBasisPoints": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The platform's fee on each ticket sold, in basis points: 250 is 2.5%.",
+            "example": 250
+          },
+          "ticketFeeAmount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "A fixed platform fee on each ticket sold, in minor units.",
+            "example": 0
+          }
+        },
+        "additionalProperties": false
+      },
       "Problem": {
         "type": "object",
         "description": "The body of every error response.",
@@ -11481,6 +12652,25 @@
             "description": "Short description for developers. Clients translate `code` instead."
           }
         }
+      },
+      "Publication": {
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "Reason": {
         "type": "object",
@@ -12522,6 +13712,79 @@
           }
         }
       },
+      "TermsBody": {
+        "type": "object",
+        "description": "Everything a version says.",
+        "required": [
+          "name",
+          "billing",
+          "trialDays",
+          "graceDays",
+          "markets",
+          "prices",
+          "entitlements"
+        ],
+        "properties": {
+          "billing": {
+            "type": "string",
+            "description": "One of `catalogue.billing`.",
+            "example": "monthly"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entitlements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntitlementBody"
+            }
+          },
+          "graceDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "0 to 90.",
+            "example": 7
+          },
+          "markets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "ISO 3166-1 alpha-2 codes where it may be offered. At least one to publish.",
+            "example": [
+              "GH",
+              "NG"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Growth"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceBody"
+            },
+            "description": "One per currency. None for `contract`; at least one otherwise to publish."
+          },
+          "trialDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "0 to 365.",
+            "example": 14
+          }
+        },
+        "additionalProperties": false
+      },
       "Version": {
         "type": "object",
         "description": "The version that was read. An older one is refused.",
@@ -12532,6 +13795,79 @@
           "version": {
             "type": "integer",
             "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "VersionEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "state",
+          "name",
+          "billing",
+          "updatedAt"
+        ],
+        "properties": {
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "billing": {
+            "type": "string",
+            "example": "monthly"
+          },
+          "effectiveFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When its terms began to apply: the moment it was published."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Growth"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          },
+          "retiredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "description": "`draft`, `published`, `retired` or `archived`.",
+            "example": "published"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "VersionMove": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false

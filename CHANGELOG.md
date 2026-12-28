@@ -47,6 +47,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - The whole application runs in production on Railway, for testing, at an address Railway made.
 - Countries and markets, currencies and languages in the platform console: registers that start empty, markets that open only step by step with a second person's approval, and a launch checklist. Nothing reads them yet.
 - An integration registry in the platform console: providers for each environment, with credentials sealed as soon as they are typed, never shown again, put in use only after a second person approves, and revoked at once. Nothing is connected to any provider yet.
+- Plans in the platform console: versions with prices per currency in its own decimal places, fees on tickets, trials, markets and what each plan includes. A published version never changes, publishing waits for a second person, and nothing is charged yet.
 
 ### Changed
 

@@ -42,10 +42,12 @@ pub enum Kind {
     /// Taking new credentials for an integration into use (D-296). The request names
     /// the waiting credentials, never their values.
     IntegrationCredentials,
+    /// Publishing a plan's draft, which retires the version before it (D-304).
+    PlanPublish,
 }
 
 impl Kind {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::SettingChange,
         Self::StaffInvite,
         Self::StaffRoles,
@@ -53,6 +55,7 @@ impl Kind {
         Self::TenantSuspend,
         Self::MarketOpen,
         Self::IntegrationCredentials,
+        Self::PlanPublish,
     ];
 
     pub fn key(self) -> &'static str {
@@ -64,6 +67,7 @@ impl Kind {
             Self::TenantSuspend => "tenant.suspend",
             Self::MarketOpen => "market.open",
             Self::IntegrationCredentials => "integration.credentials",
+            Self::PlanPublish => "plan.publish",
         }
     }
 
@@ -79,6 +83,7 @@ impl Kind {
             Self::TenantSuspend => Permission::TenantsSuspend,
             Self::MarketOpen => Permission::MarketsActivate,
             Self::IntegrationCredentials => Permission::IntegrationsConfigure,
+            Self::PlanPublish => Permission::PlansPublish,
         }
     }
 
@@ -703,7 +708,8 @@ impl Staff {
             | Kind::StaffRestore
             | Kind::TenantSuspend
             | Kind::MarketOpen
-            | Kind::IntegrationCredentials => {
+            | Kind::IntegrationCredentials
+            | Kind::PlanPublish => {
                 return Err(StaffError::RequestState);
             }
         };
@@ -810,6 +816,17 @@ impl Staff {
             }
             Kind::IntegrationCredentials => {
                 self.carry_out_credentials(
+                    tx.connection(),
+                    actor,
+                    id,
+                    held.target_id,
+                    &held.change,
+                    &held.reason,
+                )
+                .await?
+            }
+            Kind::PlanPublish => {
+                self.carry_out_publication(
                     tx.connection(),
                     actor,
                     id,

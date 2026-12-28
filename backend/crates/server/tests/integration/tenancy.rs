@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 34] = [
+const NOT_TENANT_OWNED: [(&str, &str); 38] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -78,6 +78,19 @@ const NOT_TENANT_OWNED: [(&str, &str); 34] = [
         "passkey ceremonies under way, each seen only through its own hash; policies use the person",
     ),
     ("passkeys", "a person's own passkeys, public halves only"),
+    (
+        "plan_entitlements",
+        "what the platform's plans include; only staff read them",
+    ),
+    (
+        "plan_prices",
+        "the prices of the platform's plans; only staff read them",
+    ),
+    (
+        "plan_versions",
+        "the terms of the platform's plans; only staff read them",
+    ),
+    ("plans", "the platform's plans; only staff read them"),
     (
         "platform_settings",
         "rules for the whole platform; nothing personal or secret",
@@ -288,7 +301,25 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                 ('integration_credentials', 'SELECT', 'acting_as_staff()', ''),
                 ('integration_credentials', 'INSERT', '',
                  '(acting_as_staff() AND (created_by = current_user_id()) AND (state = ''pending''::text))'),
-                ('integration_credentials', 'UPDATE', 'acting_as_staff()', 'acting_as_staff()'))
+                ('integration_credentials', 'UPDATE', 'acting_as_staff()', 'acting_as_staff()'),
+                -- Plans (D-304): staff only; drafts are added by whoever adds them,
+                -- and published terms are kept by triggers, not by policies.
+                ('plans', 'SELECT', 'acting_as_staff()', ''),
+                ('plans', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
+                ('plans', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('plan_versions', 'SELECT', 'acting_as_staff()', ''),
+                ('plan_versions', 'INSERT', '',
+                 '(acting_as_staff() AND (state = ''draft''::text) AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
+                ('plan_versions', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('plan_prices', 'SELECT', 'acting_as_staff()', ''),
+                ('plan_prices', 'INSERT', '', 'acting_as_staff()'),
+                ('plan_prices', 'DELETE', 'acting_as_staff()', ''),
+                ('plan_entitlements', 'SELECT', 'acting_as_staff()', ''),
+                ('plan_entitlements', 'INSERT', '', 'acting_as_staff()'),
+                ('plan_entitlements', 'DELETE', 'acting_as_staff()', ''))
             -- Staff add roles only to an invitation they made themselves.
             AND NOT (tablename = 'staff_invitation_roles' AND cmd = 'INSERT'
                      AND regexp_replace(with_check, '[[:space:]]+', ' ', 'g') =

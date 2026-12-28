@@ -33,7 +33,7 @@ Requested in detail by Development Prompt 005; milestones are in [PHASE_04_PLAN]
 | Security & Governance | Security Centre, Platform Administrators, Roles & Permissions, Audit Logs, Compliance |
 | Platform Settings | General Settings, Brand & Templates, Legal Documents, Maintenance, Developer & System Information |
 
-An item appears only when its function is built and the person may use it. Since P04-M1 the real console uses these groups: today Overview (Home, for every staff role) and Security & Governance (Audit Logs, for `platform.audit.read`). The other items arrive with their milestones. The developer preview keeps the older groups of P003 §14 as a layout sample. The shell is dark with the platform logo, so it is never mistaken for a customer's workspace. Items keep stable `X05.*` ids. The backend enforces access, and the preview has no data.
+An item appears only when its function is built and the person may use it. Since P04-M1 the real console uses these groups: today Overview (Home, for every staff role), Business Management, Commercial Management (Plans), Global Configuration and Security & Governance, each item for its own permission. The other items arrive with their milestones. The developer preview keeps the older groups of P003 §14 as a layout sample. The shell is dark with the platform logo, so it is never mistaken for a customer's workspace. Items keep stable `X05.*` ids. The backend enforces access, and the preview has no data.
 
 ## Access rules (Proposed)
 
@@ -126,6 +126,19 @@ P005 §24 and §25. **As built (P04-M4 part 2, D-296).** "Integrations" (`X05.in
 | Changing credentials needs a second person | Entering credentials opens a request; the page shows that they wait, and links to it |
 | Revocation | Applies at once with a reason, and erases the value |
 | Audit history | Every change, with its reason, in the entry's activity and the audit log, naming fields only |
+
+## Plans
+
+P005 §14 to §16. **As built (P04-M5 part 1, D-304).** A Commercial group holds "Plans" (`X05.plans`), for `platform.plans.read`.
+
+| Rule | How it holds |
+|---|---|
+| Historical terms never overwritten | A published version cannot change, in the API or the database; changing terms means starting a new draft, which copies the newest version |
+| Not published automatically | A plan starts as a draft offered to nobody; publishing waits for a second person, and the page links to the request |
+| Exact money | Amounts are entered and shown in the decimal places of their currency and sent as whole minor units; rates as percentages, sent as basis points |
+| Honest about effect | Every plan page says nothing is charged yet; entitlements are recorded and enforced by nothing until the entitlement service of part 2 |
+| Phones | Prices and entitlements are lists of facts, so a 320px screen shows every amount |
+| Audit history | Every change, with its reason where one is needed, in the plan's activity and the audit log |
 
 ## First administrator
 

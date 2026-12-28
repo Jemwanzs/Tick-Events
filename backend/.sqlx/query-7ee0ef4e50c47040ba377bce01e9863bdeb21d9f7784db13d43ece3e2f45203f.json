@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE plan_versions\n                SET state = 'published', published_by = $2, published_at = $3,\n                    effective_from = $3, updated_by = $2, updated_at = $3\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7ee0ef4e50c47040ba377bce01e9863bdeb21d9f7784db13d43ece3e2f45203f"
+}

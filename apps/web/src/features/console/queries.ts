@@ -359,3 +359,53 @@ export function integrationHistoryQuery(person: string, id: string): RecordsQuer
     apiGet(['/api/v1/staff/integrations/{id}/history', id], hasItems, signal, { before }),
   );
 }
+
+export type Plans = ApiBody<'/api/v1/staff/plans'>;
+export type PlanEntry = Plans['items'][number];
+export type PlanCatalogue = Plans['catalogue'];
+export type PlanProfile = ApiBody<'/api/v1/staff/plans/{id}'>;
+export type VersionEntry = PlanProfile['versions'][number];
+export type PlanVersion = ApiBody<'/api/v1/staff/plans/{id}/versions/{version}'>;
+export type PlanTerms = PlanVersion['terms'];
+
+/** Every plan (D-304), with what their terms may say. */
+export function plansQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'plans'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/plans', hasItems, signal),
+    retry,
+  });
+}
+
+function isPlanProfile(body: Partial<PlanProfile>): boolean {
+  return typeof body.plan === 'object' && Array.isArray(body.versions);
+}
+
+/** One plan and its versions, newest first. */
+export function planQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'plans', id],
+    queryFn: ({ signal }) => apiGet(['/api/v1/staff/plans/{id}', id], isPlanProfile, signal),
+    retry,
+  });
+}
+
+function isPlanVersion(body: Partial<PlanVersion>): boolean {
+  return typeof body.terms === 'object' && typeof body.state === 'string';
+}
+
+/** One version with all its terms. */
+export function planVersionQuery(person: string, plan: string, version: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'plans', plan, 'versions', version],
+    queryFn: ({ signal }) =>
+      apiGet(['/api/v1/staff/plans/{id}/versions/{version}', plan, version], isPlanVersion, signal),
+    retry,
+  });
+}
+
+export function planHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'plans', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/plans/{id}/history', id], hasItems, signal, { before }),
+  );
+}

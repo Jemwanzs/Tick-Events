@@ -233,6 +233,15 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner merges part 2 (migration 0022 runs in production), completing P04-M4. Then P04-M5.
 
+- The owner merged #61: P04-M4 is complete. P04-M5 is built in four parts: plans, versions, prices and entitlements; subscriptions with the entitlement evaluation service; feature flags in the order of D-150; discounts and the calculator.
+- Part 1 on `feat/p04-m5-plans`: migration 0023 (`plans`, `plan_versions`, `plan_prices`, `plan_entitlements`, staff-only, with the triggers `keep_published_plan_terms` and `only_draft_plan_terms`); `staff/src/plan.rs` with the 14 entitlement keys and the checks for publishing; the request kind `plan.publish`; `platform_plans.rs` with 10 routes; `platform.plans.read`, `.create` and `.publish` built; console pages for the register, one plan, one version and the draft editor, in a new Commercial group; `shared/forms/percent.ts` for rates in basis points.
+- The details are D-304 (Implemented as recommended; for the owner to confirm).
+- `SELECT … FOR UPDATE` on a plan needs an UPDATE grant, so `plans` keeps `updated_by` and `updated_at`, touched by every change to its versions.
+- Prices on a version page are lists of facts, not a register: a register's phone cards show one value column, which would hide the fees at 320px.
+- Tests: 5 new backend integration tests (`plans.rs`), 186 in all pass, with 6 unit tests in `plan.rs`; 11 unit tests (`plans.test.tsx`) and 3 in `percent.test.ts`; the browser test "staff draft a plan and its publication waits for a second person" at 320px light and 1280px dark in Chromium, Firefox and WebKit. Lint, type check, build, size (123.2 KB of 150), developer text, docs and licences pass. The full unit run fails the same 5 unrelated tests on this machine with or without this change (sign-in pages still loading at the 10-second limit); with two workers all 376 pass.
+
+**Next step:** the owner reviews the pull request for part 1 and confirms D-304 (migration 0023 runs in production on merge). Then part 2: subscription records and the entitlement evaluation service.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

@@ -1,6 +1,6 @@
 # Requirements traceability
 
-**Status:** Current on 2026-12-27. 157 requirements are tracked: 12 Verified, 3 Implemented, 3 Under testing, 8 In progress and 131 Planned.
+**Status:** Current on 2026-12-28. 157 requirements are tracked: 12 Verified, 3 Implemented, 3 Under testing, 9 In progress and 130 Planned.
 
 Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md). This matrix links each one to its specification, acceptance criteria and evidence.
 
@@ -128,7 +128,7 @@ Requirement wording lives only in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_R
 | FR-ADM-008 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A11 | Planned | – |
 | FR-ADM-009 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A11 | Planned | – |
 | FR-ADM-010 | MVP | P04 | [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | P04-A7 | Planned | – |
-| FR-BIL-001 | MVP for fee rules | P04 settings, P09, P12 | [Pricing strategy](../02-business/PRICING_STRATEGY.md) | – | Planned | – |
+| FR-BIL-001 | MVP for fee rules | P04 settings, P09, P12 | [Pricing strategy](../02-business/PRICING_STRATEGY.md); [Phase 04 plan](../07-development/PHASE_04_PLAN.md) | T-28 | In progress (P04-M5 part 1, D-304): plans with versions, prices per currency, trials and markets; discounts and the fee calculation follow in part 4, charging in P12 | `integration/plans.rs`, `console/plans.test.tsx`, `e2e/tests/plans.spec.ts` |
 | FIN-001 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-6 | Planned | – |
 | FIN-002 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-1 | Planned | – |
 | FIN-003 | MVP | P09 | [Payment integrations](../05-functional-modules/PAYMENT_INTEGRATIONS.md) | PAY-2, PAY-3 | Planned | – |

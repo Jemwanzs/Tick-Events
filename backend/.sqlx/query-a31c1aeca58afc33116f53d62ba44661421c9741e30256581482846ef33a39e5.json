@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT currency, base_amount, fee_basis_points, ticket_fee_amount\n           FROM plan_prices WHERE plan_version_id = $1 ORDER BY currency",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan_prices",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "base_amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan_prices",
+            "name": "base_amount"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "fee_basis_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_prices",
+            "name": "fee_basis_points"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "ticket_fee_amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan_prices",
+            "name": "ticket_fee_amount"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a31c1aeca58afc33116f53d62ba44661421c9741e30256581482846ef33a39e5"
+}

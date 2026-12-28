@@ -1501,6 +1501,169 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every plan, with what its terms may say. Needs `platform.plans.read`. */
+        get: operations["plans"];
+        put?: never;
+        /**
+         * Adds a plan with its first version as a draft, offered to nobody, with a reason.
+         *     422 `ALREADY_EXISTS` on `reference` for one in use. Needs `platform.plans.create`
+         *     and a confirmed identity.
+         */
+        post: operations["create_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One plan, its versions newest first, and the request to publish its draft while
+         *     it is open. Needs `platform.plans.read`.
+         */
+        get: operations["plan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/plans/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What was done to a plan and its versions, newest first. Needs `platform.plans.read`. */
+        get: operations["plan_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/plans/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Starts a draft copied from the newest version. 422 `EXISTS` on `draft` when there
+         *     is one. Needs `platform.plans.create` and a confirmed identity.
+         */
+        post: operations["start_draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/plans/{id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One version with all its terms. Needs `platform.plans.read`. */
+        get: operations["plan_version"];
+        /**
+         * Saves a draft's terms as a whole. 422 `NOT_DRAFT` on `state` for any other version;
+         *     409 `REQUEST_OPEN` while a request to publish it is open. Needs
+         *     `platform.plans.create` and a confirmed identity.
+         */
+        put: operations["change_draft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/plans/{id}/versions/{version}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Moves a retired version out of the ordinary list, at once, with a reason. Needs
+         *     `platform.plans.publish` and a confirmed identity.
+         */
+        post: operations["archive_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/plans/{id}/versions/{version}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Asks a second person to publish a draft as it is now: answers `requested` with a
+         *     `requestId`. Carrying it out publishes it and retires the version before. 422 for
+         *     terms that cannot be published yet, such as `REQUIRED` on `markets`. Needs
+         *     `platform.plans.publish` and a confirmed identity.
+         */
+        post: operations["publish_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/plans/{id}/versions/{version}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stops offering a published version, at once, with a reason. Needs
+         *     `platform.plans.publish` and a confirmed identity.
+         */
+        post: operations["retire_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/settings": {
         parameters: {
             query?: never;
@@ -2540,6 +2703,13 @@ export interface components {
         Devices: {
             items: components["schemas"]["Device"][];
         };
+        DraftChange: {
+            /** @description Optional for a draft, which nobody is offered. */
+            reason?: string | null;
+            /** Format: int32 */
+            revision: number;
+            terms: components["schemas"]["TermsBody"];
+        };
         EmailOnly: {
             /** Format: email */
             email: string;
@@ -2550,6 +2720,30 @@ export interface components {
              * @description How many sessions ended.
              */
             sessions: number;
+        };
+        /** @description Whether a version includes something. Keys that are missing are not included. */
+        EntitlementBody: {
+            included: boolean;
+            /**
+             * @description One of `catalogue.entitlements`.
+             * @example active_events
+             */
+            key: string;
+            /**
+             * Format: int32
+             * @description For a limit: its largest number, or none for no limit. Never for a switch.
+             * @example 5
+             */
+            quantity?: number | null;
+        };
+        EntitlementKey: {
+            /** @example active_events */
+            key: string;
+            /**
+             * @description `limit`, which counts, or `switch`.
+             * @example limit
+             */
+            kind: string;
         };
         FieldProblem: {
             /** @example TOO_SHORT */
@@ -2753,6 +2947,15 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        MadePlan: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Its first version, a draft.
+             */
+            versionId: string;
+        };
         MarketChange: {
             reason?: string | null;
             settings: components["schemas"]["MarketSettings"];
@@ -2929,6 +3132,9 @@ export interface components {
              */
             reason?: string | null;
         };
+        NewDraft: {
+            reason?: string | null;
+        };
         NewIntegration: {
             /** @example payments */
             category?: string | null;
@@ -2988,6 +3194,16 @@ export interface components {
             };
             /** @description So that the person can tell their passkeys apart. */
             name: string;
+        };
+        NewPlan: {
+            /** @description Kept in the platform history. */
+            reason?: string | null;
+            /**
+             * @description A lower-case letter, then letters, digits or hyphens, 2 to 40. Never changes.
+             * @example growth
+             */
+            reference?: string | null;
+            terms: components["schemas"]["TermsBody"];
         };
         NewWorkspace: {
             name: string;
@@ -3221,6 +3437,97 @@ export interface components {
              */
             state: string;
         };
+        /** @description What terms may say. */
+        PlanCatalogue: {
+            /**
+             * @example [
+             *       "free",
+             *       "monthly",
+             *       "quarterly",
+             *       "annual",
+             *       "per_event",
+             *       "contract"
+             *     ]
+             */
+            billing: string[];
+            entitlements: components["schemas"]["EntitlementKey"][];
+        };
+        PlanEntry: {
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: int32
+             * @description The number of its draft.
+             */
+            draft?: number | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description The name of its newest version.
+             * @example Growth
+             */
+            name: string;
+            published?: components["schemas"]["VersionEntry"] | null;
+            /** @example growth */
+            reference: string;
+        };
+        PlanProfileBody: {
+            plan: components["schemas"]["PlanEntry"];
+            /**
+             * Format: uuid
+             * @description The open request to publish its draft.
+             */
+            requestId?: string | null;
+            /** @description Newest first. */
+            versions: components["schemas"]["VersionEntry"][];
+        };
+        PlanVersionBody: {
+            /** Format: date-time */
+            archivedAt?: string | null;
+            archivedBy?: string | null;
+            catalogue: components["schemas"]["PlanCatalogue"];
+            /** Format: date-time */
+            effectiveFrom?: string | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            number: number;
+            /** Format: uuid */
+            planId: string;
+            publishedBy?: string | null;
+            /** @example growth */
+            reference: string;
+            /**
+             * Format: uuid
+             * @description The open request to publish this draft. It cannot be edited meanwhile.
+             */
+            requestId?: string | null;
+            /** Format: date-time */
+            retiredAt?: string | null;
+            retiredBy?: string | null;
+            /**
+             * Format: int32
+             * @description Send it back with a change or a request to publish. Another change since gives
+             *     409 `STALE_VERSION`.
+             */
+            revision: number;
+            /**
+             * @description `draft`, `published`, `retired` or `archived`. Only a draft changes.
+             * @example draft
+             */
+            state: string;
+            terms: components["schemas"]["TermsBody"];
+            /** Format: date-time */
+            updatedAt: string;
+            updatedBy?: string | null;
+        };
+        Plans: {
+            catalogue: components["schemas"]["PlanCatalogue"];
+            items: components["schemas"]["PlanEntry"][];
+        };
         PlatformRecord: {
             /** @example staff.appointed */
             action: string;
@@ -3297,6 +3604,35 @@ export interface components {
             /** @description What shows it, or what is missing. Kept in the platform history. */
             note?: string | null;
         };
+        /**
+         * @description A price in one currency. Amounts are whole minor units of that currency: 250000
+         *     is 2,500.00 in a currency of two decimal places, and 2,500 in one of none.
+         */
+        PriceBody: {
+            /**
+             * Format: int64
+             * @description For each billing period, or each event; 0 when free.
+             * @example 25000
+             */
+            baseAmount: number;
+            /**
+             * @description ISO 4217, enabled in the currency register to publish.
+             * @example GHS
+             */
+            currency: string;
+            /**
+             * Format: int32
+             * @description The platform's fee on each ticket sold, in basis points: 250 is 2.5%.
+             * @example 250
+             */
+            feeBasisPoints: number;
+            /**
+             * Format: int64
+             * @description A fixed platform fee on each ticket sold, in minor units.
+             * @example 0
+             */
+            ticketFeeAmount: number;
+        };
         /** @description The body of every error response. */
         Problem: {
             /** @description Stable identifier for the kind of error. */
@@ -3309,6 +3645,11 @@ export interface components {
             status: number;
             /** @description Short description for developers. Clients translate `code` instead. */
             title: string;
+        };
+        Publication: {
+            reason?: string | null;
+            /** Format: int32 */
+            revision: number;
         };
         /** @description Why, for the workspace's own records. */
         Reason: {
@@ -3754,10 +4095,77 @@ export interface components {
              */
             total: number;
         };
+        /** @description Everything a version says. */
+        TermsBody: {
+            /**
+             * @description One of `catalogue.billing`.
+             * @example monthly
+             */
+            billing: string;
+            description?: string | null;
+            entitlements: components["schemas"]["EntitlementBody"][];
+            /**
+             * Format: int32
+             * @description 0 to 90.
+             * @example 7
+             */
+            graceDays: number;
+            /**
+             * @description ISO 3166-1 alpha-2 codes where it may be offered. At least one to publish.
+             * @example [
+             *       "GH",
+             *       "NG"
+             *     ]
+             */
+            markets: string[];
+            /** @example Growth */
+            name: string;
+            note?: string | null;
+            /** @description One per currency. None for `contract`; at least one otherwise to publish. */
+            prices: components["schemas"]["PriceBody"][];
+            /**
+             * Format: int32
+             * @description 0 to 365.
+             * @example 14
+             */
+            trialDays: number;
+        };
         /** @description The version that was read. An older one is refused. */
         Version: {
             /** Format: int32 */
             version: number;
+        };
+        VersionEntry: {
+            /** Format: date-time */
+            archivedAt?: string | null;
+            /** @example monthly */
+            billing: string;
+            /**
+             * Format: date-time
+             * @description When its terms began to apply: the moment it was published.
+             */
+            effectiveFrom?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example Growth */
+            name: string;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            number: number;
+            /** Format: date-time */
+            retiredAt?: string | null;
+            /**
+             * @description `draft`, `published`, `retired` or `archived`.
+             * @example published
+             */
+            state: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        VersionMove: {
+            reason?: string | null;
         };
         /** @description Credentials that wait for a second person, without their values. */
         WaitingCredentialBody: {
@@ -8429,6 +8837,598 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    plans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plans"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewPlan"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadePlan"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanProfileBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    plan_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    start_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewDraft"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    plan_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanVersionBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftChange"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    archive_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionMove"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publish_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Publication"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChangeOutcome"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    retire_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionMove"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
