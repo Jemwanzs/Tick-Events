@@ -101,7 +101,8 @@ for (const [width, height, colorScheme] of [
       .getByLabel(/^Billing/)
       .selectOption('contract');
     await save.click();
-    await expect(toast(page, 'Draft 1 was saved')).toBeVisible();
+    // The first save's message may still be showing.
+    await expect(toast(page, 'Draft 1 was saved').last()).toBeVisible();
     await expect(main(page).getByText(/A contract plan has no listed prices/)).toBeVisible();
 
     await button(page, 'Ask to publish').click();
