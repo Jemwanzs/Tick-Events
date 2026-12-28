@@ -4,7 +4,7 @@
 //! only once a second person approves, and afterwards never changes (the database
 //! refuses it as well): a new draft copies it and is published in its place, and the
 //! version before is retired, still describing what was agreed under it. Nothing here
-//! charges anyone, and no workspace is on a plan until subscriptions exist (part 2).
+//! charges anyone. Workspaces are put on a published version by subscriptions (part 2).
 //! Amounts are whole minor units and fees whole basis points (D-149).
 
 use serde_json::{Value, json};
@@ -39,40 +39,9 @@ pub const BILLING: [&str; 6] = [
 
 pub const VERSION_STATES: [&str; 4] = ["draft", "published", "retired", "archived"];
 
-/// Whether an entitlement counts something or switches something on.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EntitlementKind {
-    Limit,
-    Switch,
-}
-
-impl EntitlementKind {
-    pub fn key(self) -> &'static str {
-        match self {
-            Self::Limit => "limit",
-            Self::Switch => "switch",
-        }
-    }
-}
-
-/// What a plan can include, from P005 §16. Only keys: the features they name are built
-/// in their own phases, and the check that uses them comes with subscriptions (part 2).
-pub const ENTITLEMENTS: [(&str, EntitlementKind); 14] = [
-    ("active_events", EntitlementKind::Limit),
-    ("organizer_users", EntitlementKind::Limit),
-    ("scanner_agents", EntitlementKind::Limit),
-    ("advanced_registration_forms", EntitlementKind::Switch),
-    ("custom_ticket_designs", EntitlementKind::Switch),
-    ("design_studio", EntitlementKind::Switch),
-    ("advanced_analytics", EntitlementKind::Switch),
-    ("custom_domains", EntitlementKind::Switch),
-    ("white_label_branding", EntitlementKind::Switch),
-    ("api_access", EntitlementKind::Switch),
-    ("premium_support", EntitlementKind::Switch),
-    ("advanced_communications", EntitlementKind::Switch),
-    ("sponsor_management", EntitlementKind::Switch),
-    ("multi_event_management", EntitlementKind::Switch),
-];
+/// Whether an entitlement counts something or switches something on, and what a plan
+/// can include (P005 §16): one list, kept by the entitlement service (D-305).
+pub use tickevents_entitlements::{Kind as EntitlementKind, catalogue as entitlements};
 
 const LONGEST_NAME: usize = 80;
 const LONGEST_REFERENCE: usize = 40;
@@ -214,10 +183,7 @@ fn is_reference(reference: &str) -> bool {
 }
 
 fn entitlement_kind(key: &str) -> Option<EntitlementKind> {
-    ENTITLEMENTS
-        .iter()
-        .find(|(known, _)| *known == key)
-        .map(|(_, kind)| *kind)
+    tickevents_entitlements::kind_of(key)
 }
 
 /// The terms as they will be saved, in a fixed order and without repeats, or the
@@ -315,7 +281,8 @@ fn checked(terms: Terms, problems: &mut Problems) -> Terms {
             quantity,
         });
     }
-    let order = |key: &str| ENTITLEMENTS.iter().position(|(known, _)| *known == key);
+    let order =
+        |key: &str| tickevents_entitlements::catalogue().position(|(known, _)| known == key);
     entitlements.sort_by_key(|entitlement| order(&entitlement.key));
 
     Terms {
@@ -1035,7 +1002,8 @@ async fn version_detail(
     )
     .fetch_all(&mut *connection)
     .await?;
-    let order = |key: &str| ENTITLEMENTS.iter().position(|(known, _)| *known == key);
+    let order =
+        |key: &str| tickevents_entitlements::catalogue().position(|(known, _)| known == key);
     entitlements.sort_by_key(|entitlement| order(&entitlement.key));
     Ok(PlanVersion {
         id: row.id,
@@ -1296,15 +1264,5 @@ mod tests {
         let changes = differences(&before, &after);
         assert_eq!(changes, json!({ "trialDays": { "from": 0, "to": 14 } }));
         assert_eq!(differences(&before, &before), json!({}));
-    }
-
-    #[test]
-    fn every_entitlement_key_has_the_stored_form() {
-        for (key, _) in ENTITLEMENTS {
-            assert!(
-                key.chars().all(|c| c.is_ascii_lowercase() || c == '_') && key.len() <= 60,
-                "{key}"
-            );
-        }
     }
 }

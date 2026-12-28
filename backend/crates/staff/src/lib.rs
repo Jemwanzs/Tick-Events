@@ -19,6 +19,7 @@ mod person;
 mod plan;
 mod role;
 mod setting;
+mod subscription;
 mod tenant;
 
 use std::sync::Arc;
@@ -56,11 +57,15 @@ pub use person::{
     PERSON_STATES, PersonMembership, PersonPage, PersonProfile, PersonQuery, PersonRow, PersonSort,
 };
 pub use plan::{
-    BILLING, ENTITLEMENTS, Entitlement, EntitlementKind, PlanProfile, PlanRow, PlanVersion, Price,
-    Terms, VERSION_STATES, VersionSummary,
+    BILLING, Entitlement, EntitlementKind, PlanProfile, PlanRow, PlanVersion, Price, Terms,
+    VERSION_STATES, VersionSummary, entitlements,
 };
 pub use role::{Permission, Role};
 pub use setting::{Changed, Setting, SettingState, Unit};
+pub use subscription::{
+    Assignment, InForce, Offer, SUBSCRIPTION_STATES, SubscriptionChange, SubscriptionEntry,
+    SubscriptionRow, WorkspacePlan,
+};
 pub use tenant::{
     NewTenant, OWNER_INVITED, Owner, OwnerInvitation, OwnerSummary, People, STATES, Suspension,
     SuspensionKind, TenantPage, TenantProfile, TenantQuery, TenantRow, TenantSort,

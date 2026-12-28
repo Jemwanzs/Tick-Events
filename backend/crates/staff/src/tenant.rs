@@ -645,7 +645,7 @@ impl Staff {
     }
 }
 
-async fn one(connection: &mut PgConnection, id: Uuid) -> Result<TenantRow, StaffError> {
+pub(crate) async fn one(connection: &mut PgConnection, id: Uuid) -> Result<TenantRow, StaffError> {
     let row = sqlx::query!(
         r#"SELECT t.id AS "id!", t.name AS "name!", t.status AS "status!",
                   t.created_at AS "created_at!", t.last_active_at, t.members AS "members!",
@@ -698,7 +698,7 @@ fn address<'a>(
     email
 }
 
-fn reasoned<'a>(
+pub(crate) fn reasoned<'a>(
     reason: Option<&'a str>,
     problems: &mut Vec<(&'static str, &'static str)>,
 ) -> Result<&'a str, StaffError> {

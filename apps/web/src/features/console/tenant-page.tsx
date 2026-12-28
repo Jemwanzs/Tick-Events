@@ -27,6 +27,7 @@ import { REVEAL_PERMISSION, RevealForm } from './reveal-form';
 import { tenantSteps } from './tenant-change-page';
 import { mayInviteOwner } from './tenant-create-page';
 import { TENANTS_PERMISSION, TenantState } from './tenants-page';
+import { SUBSCRIPTIONS_MANAGE, workspacePlanPath } from './subscriptions-page';
 import { useConsole } from './use-console';
 import { suspensionName } from './words';
 
@@ -58,8 +59,14 @@ export function TenantPage(): ReactNode {
   }
   const { tenant } = data;
   const steps = tenantSteps(tenant, may);
-  const actions = steps.length > 0 && (
+  const plan = may(SUBSCRIPTIONS_MANAGE);
+  const actions = (steps.length > 0 || plan) && (
     <div className="cluster">
+      {plan && (
+        <ButtonLink to={workspacePlanPath(tenant.id)} variant="secondary">
+          {tc('console.tenant.plan')}
+        </ButtonLink>
+      )}
       {steps.map((step) => (
         <ButtonLink
           key={step}

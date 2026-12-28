@@ -1,0 +1,105 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id, v.plan_id, p.reference, v.number, v.name, v.billing, v.trial_days,\n                  coalesce(array_agg(pr.currency ORDER BY pr.currency)\n                               FILTER (WHERE pr.currency IS NOT NULL), '{}') AS \"currencies!\"\n             FROM plan_versions v\n             JOIN plans p ON p.id = v.plan_id\n             LEFT JOIN plan_prices pr ON pr.plan_version_id = v.id\n            WHERE v.state = 'published'\n            GROUP BY v.id, p.reference\n            ORDER BY p.reference",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "plan_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "plan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plans",
+            "name": "reference"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "billing",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "billing"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "trial_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "plan_versions",
+            "name": "trial_days"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "currencies!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "3b8b9213ec15e63f57dc3c91c173b1c5b06c7f6bb58233606c8078834a2279a2"
+}

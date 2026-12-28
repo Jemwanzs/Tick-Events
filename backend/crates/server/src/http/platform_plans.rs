@@ -15,8 +15,7 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use tickevents_accounts::SignedIn;
 use tickevents_staff::{
-    BILLING, ENTITLEMENTS, Entitlement, Outcome, PlanProfile, PlanRow, PlanVersion, Price, Terms,
-    VersionSummary,
+    BILLING, Entitlement, Outcome, PlanProfile, PlanRow, PlanVersion, Price, Terms, VersionSummary,
 };
 use time::OffsetDateTime;
 use utoipa::ToSchema;
@@ -175,8 +174,7 @@ pub(super) struct PlanCatalogue {
 fn catalogue() -> PlanCatalogue {
     PlanCatalogue {
         billing: BILLING,
-        entitlements: ENTITLEMENTS
-            .into_iter()
+        entitlements: tickevents_staff::entitlements()
             .map(|(key, kind)| EntitlementKey {
                 key,
                 kind: kind.key(),

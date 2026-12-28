@@ -104,6 +104,62 @@ export async function resetPlatformSetting(key: string, value: number): Promise<
   });
 }
 
+/**
+ * A workspace with no members yet, as staff set one up. Only in the database made for
+ * this run of the tests.
+ */
+export async function addWorkspace(name: string): Promise<string> {
+  return asAdmin(async (admin) => {
+    const { rows } = await admin.query<{ id: string }>(
+      'INSERT INTO tenants (id, name) VALUES (gen_random_uuid(), $1) RETURNING id',
+      [name],
+    );
+    const id = rows[0]?.id;
+    if (!id) throw new Error('No workspace was added');
+    return id;
+  });
+}
+
+/**
+ * A published plan version, as publishing does once a second person approves: a 14-day
+ * trial, 1,500 UGX a month, five active events and the design studio. Only in the
+ * database made for this run of the tests; returns the version's id.
+ */
+export async function publishTestPlan(reference: string, staff: string): Promise<string> {
+  return asAdmin(async (admin) => {
+    await admin.query('BEGIN');
+    const { rows } = await admin.query<{ plan: string; version: string }>(
+      `WITH person AS (SELECT id FROM users WHERE email = $2),
+            plan AS (
+              INSERT INTO plans (id, reference, created_by, created_at, updated_by, updated_at)
+              SELECT gen_random_uuid(), $1, id, now(), id, now() FROM person RETURNING id)
+       INSERT INTO plan_versions (id, plan_id, number, name, billing, trial_days, markets,
+                                  created_by, created_at, updated_by, updated_at)
+       SELECT gen_random_uuid(), plan.id, 1, 'Pilot tier', 'monthly', 14, '{UG}',
+              person.id, now(), person.id, now()
+         FROM plan, person
+       RETURNING plan_id AS plan, id AS version`,
+      [reference, staff],
+    );
+    const version = rows[0]?.version;
+    if (!version) throw new Error('No such person');
+    await admin.query("INSERT INTO plan_prices VALUES ($1, 'UGX', 1500, 250, 0)", [version]);
+    await admin.query(
+      `INSERT INTO plan_entitlements VALUES ($1, 'active_events', true, 5),
+                                            ($1, 'design_studio', true, NULL)`,
+      [version],
+    );
+    await admin.query(
+      `UPDATE plan_versions SET state = 'published', published_by = created_by,
+              published_at = now(), effective_from = now()
+        WHERE id = $1`,
+      [version],
+    );
+    await admin.query('COMMIT');
+    return version;
+  });
+}
+
 /** A person's id, as the API names them. Only in the database made for this run. */
 export async function userId(email: string): Promise<string> {
   return asAdmin(async (admin) => {

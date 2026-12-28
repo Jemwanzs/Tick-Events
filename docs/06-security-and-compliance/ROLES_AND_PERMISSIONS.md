@@ -127,7 +127,7 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.plans.read` | ✓ | ✓ | | | ✓ | ✓ | | ✓ | Built (M5 part 1) |
 | `platform.plans.create` | ✓ | | | | ✓ | | | | Built (M5 part 1: plans and their drafts) |
 | `platform.plans.publish` (second person) | ✓ | | | | ✓ | | | | Built (M5 part 1: publishing waits for a second person; retiring and archiving at once, D-304) |
-| `platform.subscriptions.manage` | ✓ | | | | ✓ | | | | M5 |
+| `platform.subscriptions.manage` | ✓ | | | | ✓ | | | | Built (M5 part 2: read and change which plan each workspace is on, at once, with a reason, D-305) |
 | `platform.discounts.request` | ✓ | | | | ✓ | | | | M5 |
 | `platform.discounts.approve` | ✓ | | | | ✓ | | | | M5 |
 | `platform.features.manage` | ✓ | ✓ | ✓ | | | | | | M5 |

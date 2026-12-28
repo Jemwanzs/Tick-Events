@@ -6610,6 +6610,483 @@
         }
       }
     },
+    "/api/v1/staff/subscriptions": {
+      "get": {
+        "tags": [
+          "platform_subscriptions"
+        ],
+        "summary": "Every workspace with the plan in force now. Needs `platform.subscriptions.manage`.",
+        "operationId": "subscriptions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Subscriptions"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/subscriptions/{tenant}": {
+      "get": {
+        "tags": [
+          "platform_subscriptions"
+        ],
+        "summary": "One workspace's subscriptions, what its plan includes now as the entitlement\nservice answers it, and the published versions it may be put on. Needs\n`platform.subscriptions.manage`.",
+        "operationId": "workspace_plan",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspacePlanBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "platform_subscriptions"
+        ],
+        "summary": "Puts a workspace on a published plan version, now or from a later moment, with a\nreason; what is in force then ends at that moment. 422 `NOT_PUBLISHED` on\n`planVersionId`, `NOT_PRICED` on `currency`, `EXISTS` on `scheduled` while a change\nstarts later, `CLOSED` on `workspace`. Nothing is charged. Needs\n`platform.subscriptions.manage` and a confirmed identity.",
+        "operationId": "assign_plan",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSubscription"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadeEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/subscriptions/{tenant}/{id}/cancel": {
+      "post": {
+        "tags": [
+          "platform_subscriptions"
+        ],
+        "summary": "Cancels a subscription now or at a later moment, with a reason. One that has not\nstarted never starts, and the one before it keeps its end as it was. 422\n`AFTER_END` on `endsAt` later than it ends anyway. Needs\n`platform.subscriptions.manage` and a confirmed identity.",
+        "operationId": "cancel_subscription",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cancellation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/subscriptions/{tenant}/{id}/end-trial": {
+      "post": {
+        "tags": [
+          "platform_subscriptions"
+        ],
+        "summary": "Makes a trial that has started active from now, with a reason. Nothing is\ncharged. Needs `platform.subscriptions.manage` and a confirmed identity.",
+        "operationId": "end_trial",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialEnd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/subscriptions/{tenant}/{id}/extend-trial": {
+      "post": {
+        "tags": [
+          "platform_subscriptions"
+        ],
+        "summary": "Adds 1 to 90 days to a trial, with a reason. 422 `TOO_LONG` on `days` past 365\ndays in all, `NOT_VALID` on `state` for one that is not a trial in force or to\ncome. Needs `platform.subscriptions.manage` and a confirmed identity.",
+        "operationId": "extend_trial",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialExtension"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/tenants": {
       "get": {
         "tags": [
@@ -9941,6 +10418,33 @@
           }
         }
       },
+      "Cancellation": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Absent: now. Not later than it ends anyway."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "Created": {
         "type": "object",
         "required": [
@@ -10387,6 +10891,38 @@
           }
         }
       },
+      "EntitlementAnswer": {
+        "type": "object",
+        "description": "What one key gives the workspace now.",
+        "required": [
+          "key",
+          "kind",
+          "included"
+        ],
+        "properties": {
+          "included": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string",
+            "example": "active_events"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`limit` or `switch`.",
+            "example": "limit"
+          },
+          "quantity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "A limit's largest number; absent means no limit.",
+            "example": 5
+          }
+        }
+      },
       "EntitlementBody": {
         "type": "object",
         "description": "Whether a version includes something. Keys that are missing are not included.",
@@ -10430,6 +10966,35 @@
             "type": "string",
             "description": "`limit`, which counts, or `switch`.",
             "example": "limit"
+          }
+        }
+      },
+      "EntitlementsBody": {
+        "type": "object",
+        "description": "The entitlement service's answer for the workspace now.",
+        "required": [
+          "trialEnded",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntitlementAnswer"
+            },
+            "description": "Every key plans may list, in their order."
+          },
+          "subscriptionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The subscription it comes from. Absent: no plan is in force, and nothing is\nlimited."
+          },
+          "trialEnded": {
+            "type": "boolean",
+            "description": "A trial past its end that nobody has decided on. It stays in force."
           }
         }
       },
@@ -10482,6 +11047,59 @@
           }
         },
         "additionalProperties": false
+      },
+      "InForceBody": {
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "version",
+          "planName",
+          "status",
+          "startsAt"
+        ],
+        "properties": {
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planName": {
+            "type": "string",
+            "example": "Growth"
+          },
+          "reference": {
+            "type": "string",
+            "example": "growth"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "`trial`, `active` or `cancelled` until billing exists.",
+            "example": "trial"
+          },
+          "trialEndsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          }
+        }
       },
       "IntegrationCategory": {
         "type": "object",
@@ -11641,6 +12259,50 @@
         },
         "additionalProperties": false
       },
+      "NewSubscription": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One of the version's currencies; none for contract terms.",
+            "example": "UGX"
+          },
+          "planVersionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A published version, from `offers`."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "renewsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Recorded only: nothing renews before billing exists."
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Absent: now. At most a year ahead."
+          }
+        },
+        "additionalProperties": false
+      },
       "NewWorkspace": {
         "type": "object",
         "required": [
@@ -11686,6 +12348,58 @@
           },
           "toName": {
             "type": "string"
+          }
+        }
+      },
+      "OfferBody": {
+        "type": "object",
+        "required": [
+          "planId",
+          "versionId",
+          "reference",
+          "number",
+          "name",
+          "billing",
+          "trialDays",
+          "currencies"
+        ],
+        "properties": {
+          "billing": {
+            "type": "string",
+            "example": "monthly"
+          },
+          "currencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The currencies it has a price in; none for contract terms."
+          },
+          "name": {
+            "type": "string",
+            "example": "Growth"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": "string",
+            "example": "growth"
+          },
+          "trialDays": {
+            "type": "integer",
+            "format": "int32",
+            "example": 14
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -13334,6 +14048,160 @@
         },
         "additionalProperties": false
       },
+      "SubscriptionBody": {
+        "type": "object",
+        "required": [
+          "id",
+          "planId",
+          "planVersionId",
+          "reference",
+          "versionNumber",
+          "planName",
+          "billing",
+          "status",
+          "startsAt",
+          "version",
+          "createdAt"
+        ],
+        "properties": {
+          "billing": {
+            "type": "string",
+            "example": "monthly"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One of the version's prices; absent for contract terms.",
+            "example": "UGX"
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planName": {
+            "type": "string",
+            "example": "Growth"
+          },
+          "planVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": "string",
+            "example": "growth"
+          },
+          "renewsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Recorded only: nothing renews before billing exists."
+          },
+          "replaces": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The subscription it took over from."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "example": "active"
+          },
+          "trialEndsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Send it back with a change. Another change since gives 409 `STALE_VERSION`."
+          },
+          "versionNumber": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          }
+        }
+      },
+      "SubscriptionRegisterEntry": {
+        "type": "object",
+        "required": [
+          "tenantId",
+          "tenantName",
+          "tenantState",
+          "scheduled"
+        ],
+        "properties": {
+          "inForce": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InForceBody",
+                "description": "Absent: no plan, and nothing limited."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scheduled": {
+            "type": "boolean",
+            "description": "Whether a change of plan starts later."
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantName": {
+            "type": "string",
+            "example": "Sample Events"
+          },
+          "tenantState": {
+            "type": "string",
+            "example": "active"
+          }
+        }
+      },
+      "Subscriptions": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionRegisterEntry"
+            }
+          }
+        }
+      },
       "SystemStatus": {
         "type": "object",
         "required": [
@@ -13785,6 +14653,51 @@
         },
         "additionalProperties": false
       },
+      "TrialEnd": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrialExtension": {
+        "type": "object",
+        "required": [
+          "version",
+          "days"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 to 90; a trial lasts 365 days at most.",
+            "example": 14
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "Version": {
         "type": "object",
         "description": "The version that was read. An older one is refused.",
@@ -13963,6 +14876,54 @@
           }
         },
         "additionalProperties": false
+      },
+      "WorkspacePlanBody": {
+        "type": "object",
+        "required": [
+          "tenantId",
+          "tenantName",
+          "tenantState",
+          "subscriptions",
+          "entitlements",
+          "offers",
+          "at"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The moment the answer is for."
+          },
+          "entitlements": {
+            "$ref": "#/components/schemas/EntitlementsBody"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferBody"
+            },
+            "description": "Published versions it may be put on."
+          },
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionBody"
+            },
+            "description": "Newest start first, ended ones included."
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantName": {
+            "type": "string",
+            "example": "Sample Events"
+          },
+          "tenantState": {
+            "type": "string",
+            "example": "active"
+          }
+        }
       },
       "WorkspaceSummary": {
         "type": "object",

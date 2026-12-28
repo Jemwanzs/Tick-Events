@@ -242,6 +242,17 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner reviews the pull request for part 1 and confirms D-304 (migration 0023 runs in production on merge). Then part 2: subscription records and the entitlement evaluation service.
 
+- The owner confirmed D-304 and merged #62 (D-051), and asked for part 2.
+- Part 2 on `feat/p04-m5-subscriptions`: migration 0024 (`tenant_subscriptions`, with `tenant_id` and forced policies, read by the workspace and changed only through `console_assign_plan` and `console_change_subscription`; `console_subscriptions`, `console_tenant_subscriptions`, `subscription_in_force` and `workspace_entitlements`); the crate `tickevents-entitlements`, which now holds the 14 entitlement keys that `plan.rs` uses; `staff/src/subscription.rs`; `platform.subscriptions.manage` built; `platform_subscriptions.rs` with 6 routes; console pages for the register and one workspace's plan in the Commercial group, linked from Organizer 360.
+- The details are D-305, and the second definer exception in the isolation guard is D-306 (both Implemented as recommended; for the owner to confirm). The guard matches `workspace_entitlements` by name, settings and its exact condition; do not widen it.
+- A row lock under row security needs an UPDATE policy: the owner login has only `owner_read` on plan versions, so assigning a plan does not lock the version, which is harmless because retired versions keep their terms.
+- A key between two rows of one tenant-owned table must pair `tenant_id`: `replaces` is `(tenant_id, replaces)` against `UNIQUE (tenant_id, id)`.
+- Plan history records had no words since part 1 ("Something was changed on the platform"); they now have words, and a unit test checks every plan and subscription action has them.
+- Python on Windows writes CRLF; files edited that way were turned back to LF before committing.
+- Tests: 4 new backend integration tests (`subscriptions.rs`), 190 in all pass, with 7 unit tests in the entitlements crate and 5 in `subscription.rs`; 12 unit tests (`subscriptions.test.tsx`); the browser test "staff put a workspace on a plan, extend its trial and cancel it" at 320px light and 1280px dark in Chromium, Firefox and WebKit, with the plans and tenants browser tests again in Chromium. Lint, type check, build, size (123.2 KB of 150), developer text, docs and licences pass. The full unit run with two workers failed BUG-004's 5 sign-in tests while the backend suite ran alongside; those 5 files pass alone, so all 388 pass.
+
+**Next step:** the owner reviews the pull request for part 2 and confirms D-305 and D-306 (migration 0024 runs in production on merge). Then part 3: feature flags in the order of D-150.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

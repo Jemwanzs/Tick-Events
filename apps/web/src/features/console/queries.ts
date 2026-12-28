@@ -409,3 +409,37 @@ export function planHistoryQuery(person: string, id: string): RecordsQuery {
     apiGet(['/api/v1/staff/plans/{id}/history', id], hasItems, signal, { before }),
   );
 }
+
+export type Subscriptions = ApiBody<'/api/v1/staff/subscriptions'>;
+export type SubscriptionRegisterEntry = Subscriptions['items'][number];
+export type WorkspacePlan = ApiBody<'/api/v1/staff/subscriptions/{tenant}'>;
+export type SubscriptionRecord = WorkspacePlan['subscriptions'][number];
+export type PlanOffer = WorkspacePlan['offers'][number];
+export type EntitlementAnswer = WorkspacePlan['entitlements']['items'][number];
+
+/** Every workspace with the plan in force now (D-305). */
+export function subscriptionsQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'subscriptions'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/subscriptions', hasItems, signal),
+    retry,
+  });
+}
+
+function isWorkspacePlan(body: Partial<WorkspacePlan>): boolean {
+  return (
+    Array.isArray(body.subscriptions) &&
+    typeof body.entitlements === 'object' &&
+    Array.isArray(body.offers)
+  );
+}
+
+/** One workspace's subscriptions and what its plan includes now. */
+export function workspacePlanQuery(person: string, tenant: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'subscriptions', tenant],
+    queryFn: ({ signal }) =>
+      apiGet(['/api/v1/staff/subscriptions/{tenant}', tenant], isWorkspacePlan, signal),
+    retry,
+  });
+}

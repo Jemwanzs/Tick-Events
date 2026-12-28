@@ -114,7 +114,9 @@ impl Role {
                     | Self::SupportAdministrator
                     | Self::PlatformAuditor
             ),
-            Permission::PlansCreate | Permission::PlansPublish => {
+            Permission::PlansCreate
+            | Permission::PlansPublish
+            | Permission::SubscriptionsManage => {
                 matches!(self, Self::PlatformOwner | Self::FinanceAdministrator)
             }
         }
@@ -164,10 +166,13 @@ pub enum Permission {
     /// Publishing a draft, which waits for a second person, and retiring and archiving
     /// versions, at once (D-304).
     PlansPublish,
+    /// Reading and changing which plan each workspace is on, and what it includes
+    /// (D-305). Nothing is charged.
+    SubscriptionsManage,
 }
 
 impl Permission {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 19] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -186,6 +191,7 @@ impl Permission {
         Self::PlansRead,
         Self::PlansCreate,
         Self::PlansPublish,
+        Self::SubscriptionsManage,
     ];
 
     pub fn name(self) -> &'static str {
@@ -208,6 +214,7 @@ impl Permission {
             Self::PlansRead => "platform.plans.read",
             Self::PlansCreate => "platform.plans.create",
             Self::PlansPublish => "platform.plans.publish",
+            Self::SubscriptionsManage => "platform.subscriptions.manage",
         }
     }
 }
@@ -258,6 +265,10 @@ mod tests {
         assert_eq!(holders(Permission::PlansRead), [o, o, x, x, o, o, x, o]);
         assert_eq!(holders(Permission::PlansCreate), [o, x, x, x, o, x, x, x]);
         assert_eq!(holders(Permission::PlansPublish), [o, x, x, x, o, x, x, x]);
+        assert_eq!(
+            holders(Permission::SubscriptionsManage),
+            [o, x, x, x, o, x, x, x]
+        );
     }
 
     /// D-193: the roles that can change staff, settings or security.

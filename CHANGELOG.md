@@ -48,6 +48,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Countries and markets, currencies and languages in the platform console: registers that start empty, markets that open only step by step with a second person's approval, and a launch checklist. Nothing reads them yet.
 - An integration registry in the platform console: providers for each environment, with credentials sealed as soon as they are typed, never shown again, put in use only after a second person approves, and revoked at once. Nothing is connected to any provider yet.
 - Plans in the platform console: versions with prices per currency in its own decimal places, fees on tickets, trials, markets and what each plan includes. A published version never changes, publishing waits for a second person, and nothing is charged yet.
+- Subscriptions in the platform console: which plan each workspace is on and from when, trials that can be extended or ended, changes of plan that can wait for a later day, and cancellation, with every subscription kept. One entitlement service answers what a workspace's plan includes, for the console now and for every module later. Nothing is charged, renewed or limited by a payment status.
 
 ### Changed
 
