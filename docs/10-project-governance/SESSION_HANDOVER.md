@@ -225,13 +225,13 @@ Newest session first. Replace details that are out of date; keep a short history
 
 - The owner confirmed D-294 and merged #59 (D-049), and asked for part 2. They also said #60 (Prompt 010 recorded) was merged; GitHub still showed it open when this part started.
 - P04-M4 part 2 on `feat/p04-m4-integrations`: migration 0022 (`integrations`, `integration_credentials`, and a trigger that erases a waiting value when its request ends without being carried out); `staff/src/integration.rs`; the request kind `integration.credentials`; `platform_integrations.rs` with 8 routes; `platform.integrations.configure` built; console pages for the register and one entry (overview, credentials, activity) under Global configuration.
-- The details are D-296 (Implemented as recommended; for the owner to confirm).
+- The details are D-296, approved by the owner on 2026-12-28 (D-050), who also merged #60 (Prompts 010 and 011 recorded). Main was then merged into the branch to settle a conflict in the decision log.
 - `accounts/src/sealed.rs` now seals against any context bytes and is public, so staff seal credentials with the same keys (`ENCRYPTION_KEYS`) as two-step secrets. `Staff::new` takes `Keys`.
 - The application login has no SELECT on `integration_credentials.sealed` or `key_id`: nothing reads a credential back yet. The first adapter (P09) must add that grant deliberately.
 - Fixed BUG-005: `useChange` announced success after a refused field in the currency and language forms. A request that answers `false` now says nothing.
 - Tests: 5 new backend integration tests (`integrations.rs`), which search every answer, every table and the sealed bytes for the typed secret; 181 in all pass. 7 unit tests (`integrations.test.tsx`); the browser test "staff add a provider and its credentials wait for approval, unseen" at 320px light and 1280px dark in Chromium, Firefox and WebKit (with the markets test). The full frontend run still shows BUG-004.
 
-**Next step:** the owner confirms D-296 and merges part 2 (migration 0022 runs in production), completing P04-M4. Then P04-M5.
+**Next step:** the owner merges part 2 (migration 0022 runs in production), completing P04-M4. Then P04-M5.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
