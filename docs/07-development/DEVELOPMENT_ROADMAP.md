@@ -15,7 +15,7 @@
 | P06 | 007 | Event Book, Event Studio, event lifecycle and publishing | P05 | Planned; plan proposed ([plan](PHASE_06_PLAN.md), P007) |
 | P07 | 008 | Event Design Studio, automated branding, promotional assets and templates; discovery | P06 | Planned in the proposed [Phase 07 plan](PHASE_07_PLAN.md) (P008). Name from P007 §70 O (D-244) |
 | P08 | 009 | Registration, ticketing and attendee management | P06, P07 | Planned in the proposed [Phase 08 plan](PHASE_08_PLAN.md) (P009) |
-| P09 | 010 | Payment integrations and financial integrity | P08, D-201 | Planned |
+| P09 | 010 | Payment integrations and financial integrity | P08, D-201 | Planned. Prompt received 2026-12-28 ([P010](../10-project-governance/prompts/P010.md)); plan to be written |
 | P10 | 011 | Access control and scanner | P08 | Planned |
 | P11 | 012 | Event operations and communications | P08 | Planned |
 | P12 | 013 | Analytics, finance and subscriptions | P09 | Planned |
@@ -135,7 +135,7 @@ Detailed in the proposed [Phase 08 plan](PHASE_08_PLAN.md) (P009).
 ## P09 Payment integrations and financial integrity
 
 - **Objective:** take money correctly and prove it.
-- **Scope:** provider interface, first providers, callbacks, ledger, fees, refunds, reconciliation, exceptions, settlement tracking.
+- **Scope:** provider interface, first providers, callbacks, ledger, fees, refunds, reconciliation, exceptions, settlement tracking. P010 widens it to eight milestones (09.1 architecture, 09.2 orchestration, 09.3 first integrations with M-Pesa STK Push first, 09.4 allocation and ticketing, 09.5 reconciliation and ledger, 09.6 refunds and settlements, 09.7 governance, 09.8 QA), three collection models (D-295), organizer self-service integration and a provider marketplace.
 - **Exclusions:** holding customer funds, unless approved; subscriptions.
 - **Dependencies:** **D-201, C-03 and C-05 are hard gates**; D-202, D-207, D-209, D-219; provider agreements.
 - **Testing:** PAY-1 to PAY-7, FIN-A to FIN-G, generated money cases, provider outage.

@@ -1,6 +1,6 @@
 # Development prompt register
 
-**Status:** Current on 2026-12-24.
+**Status:** Current on 2026-12-28.
 
 Each main development prompt from the product owner gets the next sequential reference. Its sections are cited as P00n §n throughout the documents. Requirements taken from a prompt are in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md) and traced in [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md). Conflicts between prompts are settled in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).
 
@@ -16,6 +16,7 @@ Each main development prompt from the product owner gets the next sequential ref
 | P007 | Event Book, Event Studio, event lifecycle management and publishing engine | 2026-12-21 | P06 | Planned in the proposed [Phase 06 plan](../07-development/PHASE_06_PLAN.md), awaiting approval. Starts after Phase 05. [Full text](prompts/P007.md) |
 | P008 | Event Design Studio, automated branding, promotional assets and template management | 2026-12-24 | P07 | Planned in the proposed [Phase 07 plan](../07-development/PHASE_07_PLAN.md), awaiting approval. Starts after Phase 06. [Full text](prompts/P008.md) |
 | P009 | Dynamic registration forms, Attendee Book, ticket categories, ticket inventory, orders and digital ticketing engine | 2026-12-24 | P08 | Planned in the proposed [Phase 08 plan](../07-development/PHASE_08_PLAN.md), awaiting approval. Starts after Phase 07. [Full text](prompts/P009.md) |
+| P010 | Global payment gateway architecture, M-Pesa STK Push, card and bank payments, financial transactions, reconciliation, refunds and organizer settlements | 2026-12-28 | P09 | Recorded; to be planned in a Phase 09 plan once Phase 08 is planned in full and D-201 is settled. Starts after Phase 08 and the owner's approval. Four concept images came with it. [Full text](prompts/P010.md) |
 
 ## P003 section map
 
@@ -504,3 +505,47 @@ An audit, not new scope. Results are in the documents that already cover each su
 | 11 | Corrections and what needs approval | [Steps](../09-infrastructure/RAILWAY_DEPLOYMENT.md#first-hosted-copy), D-177, GAP-049 to GAP-051, BUG-002 |
 | 12 | Documentation | This change. DEPLOYMENT_ARCHITECTURE is [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md), ENVIRONMENT_CONFIGURATION is [ENVIRONMENT_STRATEGY](../09-infrastructure/ENVIRONMENT_STRATEGY.md); DATABASE_SCHEMA and API_SPECIFICATION as for [P004](#documents-named-in-p004) |
 | 13 | Completion report | Given in the conversation, from the documents above |
+
+## P010 section map
+
+P010 describes Phase 09. It arrived on 2026-12-28, while Phase 04 was being built, and asks for Phases 04 to 08 to be in place first (§2) and for M-Pesa STK Push in Kenya to come first while staying global (§103). Its last line, "Proceed with Phase 09", is read with that order and with the rule that each phase starts only with the owner's approval. Nothing in it is built. Every row without another state is Planned.
+
+| § | Subject | Where it is handled | Note on 2026-12-28 |
+|---|---|---|---|
+| 1, 97, 103 | Standing instructions | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged stack |
+| 2 | Review of earlier phases | [PROJECT_STATUS](PROJECT_STATUS.md) | P00 to P03 complete; P04 in progress; P05 to P08 planned, not built. The payment contract of P009 is a plan only |
+| 3 to 4 | Objective and modules | [PAYMENT_INTEGRATIONS](../05-functional-modules/PAYMENT_INTEGRATIONS.md), [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md) | One register per kind of record, as §4 asks |
+| 5 to 8, 74 | Provider adapters, registry, lifecycle, self-service integration, marketplace | PAYMENT_INTEGRATIONS; the integration registry of P04-M4 part 2 (P005 §24, §25) is its platform side | Capabilities declared per provider; sandbox never authorizes live collection |
+| 9, 52 to 57 | Collection models and settlements | PAYMENT_INTEGRATIONS; **D-201 is a hard gate** | Model A (organizer's own account) by default; B and C only with a licensed provider and legal advice (D-295) |
+| 10 | Country and currency payment configuration | Console Global configuration (markets, currencies, languages: P04-M4) | Payment methods, providers and limits per market are added in P09 |
+| 11 to 14 | Event payment settings, checkout, payment intents, lifecycle | PAYMENT_INTEGRATIONS; the order and hold rules of P009 (D-272) | Separate statuses for order, payment, ticket, reconciliation and settlement |
+| 15 to 21 | M-Pesa: STK Push, configuration, callbacks, PayBill and Till | PAYMENT_INTEGRATIONS | Needs a Daraja or partner agreement and sandbox credentials (DEP-004, DEP-005). Daraja callbacks are not signed: status queries confirm them |
+| 22 to 26 | Cards, banks, wallets | PAYMENT_INTEGRATIONS | Provider-hosted only; no card data on our servers; no PCI DSS claim |
+| 27, 28 | Cash and assisted collection | PAYMENT_INTEGRATIONS; P11 for walk-in | Recorded cash is never shown as an electronic payment |
+| 29 to 39 | Routing, attempts, verification, allocation, ticket issuance, partial, under, over, duplicate and late payments, exceptions | [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md); TICKETING_ENGINE | Partial payments off by default (§34) |
+| 40 to 45 | Reconciliation, imports, ledger, accounts, posting rules | FINANCIAL_INTEGRITY | Accounting treatment needs an accountant before production journals (D-295) |
+| 46 to 49 | Platform revenue, fee responsibility, fee engine, tax | [PRICING_STRATEGY](../02-business/PRICING_STRATEGY.md); P04-M5 plans and the calculator | No rates in code; tax needs advice (D-203) |
+| 50, 51, 88 | Financial overview, event finance, reports | P12 analytics and finance | Built on ledger records only |
+| 58 to 67 | Refunds, cancellations, reversals, disputes | FINANCIAL_INTEGRITY | Approval reuses ADR 0008 |
+| 68, 69 | Receipts, numbering | D-274 (random part) | Not a tax invoice |
+| 70 to 73 | Payment register, Payment 360, platform financial console, provider health | P04 console patterns | No figure without a source (P005) |
+| 75 to 81 | Entitlements, permissions, approvals, webhooks, jobs, notifications, audit | ROLES_AND_PERMISSIONS; the PostgreSQL job queue of P03 | Permission names follow our `area.object.action` form |
+| 82 to 85 | Data, invariants, API, security | DATA_DICTIONARY, API_STANDARDS, THREAT_MODEL when built | Logical names, adapted |
+| 86, 87 | Regulation and retention | COMPLIANCE_REGISTER, DATA_PRIVACY | No licensed-provider claim |
+| 89, 90 | Mobile experience, performance | RESPONSIVE_TEST_MATRIX, QA_STRATEGY | – |
+| 91 to 96, 101, 102 | Milestones, tests, acceptance, report | The Phase 09 plan, when written | – |
+| 98 | Documentation list | Existing documents are extended rather than duplicated, as §98 itself allows | `PROMPT_010.md` is kept as `prompts/P010.md`, the existing naming |
+| 99 | GitHub and Railway | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md) | The Railway address is left out of the public copy. No live payments, refunds or payouts without approval |
+| 100 | Out of scope | Unchanged | No custody, wallet, crypto or lending |
+
+### Concept images that came with P010
+
+Four images, kept in the conversation and not in the repository because they show third-party logos and a chat window. They are concepts, not designs to copy, and each says so.
+
+| Image | What it shows | How it is used |
+|---|---|---|
+| Intended payment ecosystem | Six channels (mobile money, cards, banking, digital wallets, cash, global gateways) feeding one payment orchestration engine (verification, routing, idempotency, reconciliation), which feeds ticket issuance, the financial ledger and settlements. Labelled "Proposed architecture" | The shape of PAYMENT_INTEGRATIONS |
+| Automated payment-to-ticket issuance | Order, payment intent, M-Pesa, card or bank, the payment verification engine, then a verified payment (to order and inventory confirmation, then ticket, receipt and ledger) or a payment exception (reconcile, retry or resolve) | The flow FINANCIAL_INTEGRITY and TICKETING_ENGINE follow |
+| Secure checkout concept | A phone checkout: event, amount payable, quantity, method choice (M-Pesa, card, bank transfer), a paying number that may differ from the registered one, fee responsibility, total. Labelled as a demonstration that sends nothing | Checkout content. Its KES prices and +254 are the Kenyan example only; the event's market decides (D-221 row in the conflicts) |
+| Organizer payment integrations | Integrations → Payment providers: search and provider cards (M-Pesa, Paystack, Flutterwave, Stripe, Pesapal, bank integrations) with Connect, Check eligibility or Request integration. Labelled illustrative | The marketplace of §74. No provider is shown as connected until it is; provider names and logos only with their permission |
+

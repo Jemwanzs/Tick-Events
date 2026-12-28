@@ -6,6 +6,18 @@
 
 Phase 09 cannot start until the funds-flow model is decided, at least one provider has agreed commercially, and sandbox access exists. Approval by a provider can take time, so begin these during earlier phases (DEP-004, DEP-005).
 
+## Shape asked in P010
+
+Development Prompt 010 asks for one payment orchestration engine that every channel passes through: mobile money (M-Pesa first, in Kenya), cards, banks, digital wallets, authorized cash and country gateways. The engine verifies, routes, keeps attempts idempotent and reconciles, and only a verified payment reaches order confirmation, ticket issuance, the receipt and the ledger. Anything it cannot confirm becomes a payment exception. Each provider declares what it can do; nothing assumes every provider does everything.
+
+| Collection model | Who holds the money | Status |
+|---|---|---|
+| A. Organizer direct collection | The organizer's own merchant account; Tick'Events records, reconciles and charges its fee | Default (D-295) |
+| B. Licensed marketplace or split payment | A licensed provider splits organizer proceeds, platform charges and processing charges | Only with an approved provider (D-201) |
+| C. Managed event settlement | A licensed partner holds proceeds and pays out, possibly after the event | Only with legal and commercial approval (D-201); never an ordinary SyncScore account |
+
+Section map, open points and the concept images are in the [prompt register](../10-project-governance/PROMPT_REGISTER.md#p010-section-map).
+
 ## Payment lifecycle
 
 ```text
