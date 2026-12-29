@@ -139,6 +139,7 @@ P005 §14 to §16. **As built (P04-M5 part 1, D-304).** A Commercial group holds
 | Honest about effect | Every plan page says nothing is charged yet; what a plan includes is answered by the entitlement service (part 2), which no module asks yet |
 | Phones | Prices and entitlements are lists of facts, so a 320px screen shows every amount |
 | Audit history | Every change, with its reason where one is needed, in the plan's activity and the audit log |
+| Quotes (part 4a, D-323) | "Work out a quote" on a version prices a subscription and one ticket's fee from the one calculator, with a rounding rule the person chooses (none is chosen for them, D-219) and up to five what-if discounts; it keeps nothing |
 
 ## Subscriptions
 

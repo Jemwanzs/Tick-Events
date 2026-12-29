@@ -6817,6 +6817,101 @@
         }
       }
     },
+    "/api/v1/staff/plans/{id}/versions/{version}/quote": {
+      "post": {
+        "tags": [
+          "platform_plans"
+        ],
+        "summary": "What a version's terms come to in one currency, with a rounding rule the caller\nnames and up to five what-if discounts: a preview that charges and keeps nothing\n(D-323). 422 `REQUIRED` or `NOT_VALID` on `rounding`, `NOT_PRICED` on `currency`,\n`BELOW_ZERO` on `discounts` when one would take an amount below zero. Needs\n`platform.plans.read`.",
+        "operationId": "quote_version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/plans/{id}/versions/{version}/retire": {
       "post": {
         "tags": [
@@ -14191,6 +14286,94 @@
         },
         "additionalProperties": false
       },
+      "QuoteAnswer": {
+        "type": "object",
+        "required": [
+          "currency",
+          "rounding",
+          "subscription"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "example": "GHS"
+          },
+          "rounding": {
+            "type": "string",
+            "example": "half_even"
+          },
+          "subscription": {
+            "$ref": "#/components/schemas/Reduction",
+            "description": "One period of the subscription, or the version's base amount per event."
+          },
+          "ticket": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TicketFeeBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "QuoteBody": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One the version is priced in.",
+            "example": "GHS"
+          },
+          "discounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatIfBody"
+            },
+            "description": "Up to five what-if discounts."
+          },
+          "rounding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`half_up`, `half_even`, `down` or `up`. There is no default: the rule for fees is\nopen (D-219).",
+            "example": "half_even"
+          },
+          "ticketPrice": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "One ticket's price in minor units, for the fee on it.",
+            "example": 150000
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuoteLine": {
+        "type": "object",
+        "required": [
+          "reference",
+          "amount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Taken off, in minor units."
+          },
+          "reference": {
+            "type": "string",
+            "example": "launch"
+          }
+        }
+      },
       "Reason": {
         "type": "object",
         "description": "Why, for the workspace's own records.",
@@ -14217,6 +14400,39 @@
               "type": "string"
             },
             "description": "Each works once. Shown only now."
+          }
+        }
+      },
+      "Reduction": {
+        "type": "object",
+        "description": "`start − Σ lines = total`, exactly.",
+        "required": [
+          "start",
+          "lines",
+          "leftOut",
+          "total"
+        ],
+        "properties": {
+          "leftOut": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Discounts that apply but do not stack with the ones taken."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteLine"
+            }
+          },
+          "start": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -15458,6 +15674,34 @@
         },
         "additionalProperties": false
       },
+      "TicketFeeBody": {
+        "type": "object",
+        "required": [
+          "price",
+          "percentagePart",
+          "fixedPart",
+          "fee"
+        ],
+        "properties": {
+          "fee": {
+            "$ref": "#/components/schemas/Reduction",
+            "description": "The Tick'Events fee on the ticket. Who pays it is open (D-209)."
+          },
+          "fixedPart": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "percentagePart": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "price": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The organizer's sale, not SyncScore's revenue."
+          }
+        }
+      },
       "TrialEnd": {
         "type": "object",
         "required": [
@@ -15619,6 +15863,53 @@
             ]
           }
         }
+      },
+      "WhatIfBody": {
+        "type": "object",
+        "description": "A discount typed for a preview; nothing is kept.",
+        "properties": {
+          "applies": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`subscription` or `ticket_fee`.",
+            "example": "subscription"
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`percent` (basis points, 1 to 10 000) or `amount` (minor units of the quote's\ncurrency).",
+            "example": "percent"
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Higher comes first."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "launch"
+          },
+          "stacks": {
+            "type": "boolean",
+            "description": "Added to the ones before only if they all stack."
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "example": 1000
+          }
+        },
+        "additionalProperties": false
       },
       "Workspace": {
         "type": "object",

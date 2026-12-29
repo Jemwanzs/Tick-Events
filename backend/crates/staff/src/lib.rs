@@ -18,6 +18,7 @@ mod member;
 pub mod notice;
 mod person;
 mod plan;
+mod quote;
 mod role;
 mod setting;
 mod subscription;
@@ -65,6 +66,7 @@ pub use plan::{
     BILLING, Entitlement, EntitlementKind, PlanProfile, PlanRow, PlanVersion, Price, Terms,
     VERSION_STATES, VersionSummary, entitlements,
 };
+pub use quote::{MOST_WHAT_IFS, Quote, QuoteRequest, TicketQuote, WhatIf};
 pub use role::{Permission, Role};
 pub use setting::{Changed, Setting, SettingState, Unit};
 pub use subscription::{
