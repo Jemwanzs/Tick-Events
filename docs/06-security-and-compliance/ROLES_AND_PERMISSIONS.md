@@ -133,7 +133,7 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.features.manage` | ✓ | ✓ | ✓ | | | | | | Built (M5 part 3: read and change feature flags and their rules, at once, with a reason, D-321) |
 | `platform.verification.review` | ✓ | | | | | | ✓ | | M6 |
 | `platform.verification.approve` | ✓ | | | | | | ✓ | | M6 |
-| `platform.legal.manage` (publishing: second person) | ✓ | | | | | | ✓ | | M6 |
+| `platform.legal.manage` (publishing: second person) | ✓ | | | | | | ✓ | | Built (M6 part 1: the register of legal documents, drafts, recording a review, and asking for and deciding `legal.publish` requests; D-325) |
 | `platform.support.manage` | ✓ | | ✓ | | | ✓ | | | M7 |
 | `platform.communications.publish` (broad notices: second person) | ✓ | ✓ | ✓ | | | | | | M7 |
 | `platform.security.read` | ✓ | | | ✓ | | | | ✓ | M8 |

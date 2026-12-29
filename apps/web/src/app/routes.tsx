@@ -403,6 +403,41 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'legal',
+            lazy: async () => {
+              const page = await import('../features/console/legal-page');
+              return { Component: page.LegalPage };
+            },
+          },
+          {
+            path: 'legal/new',
+            lazy: async () => {
+              const page = await import('../features/console/legal-draft-page');
+              return { Component: page.LegalNewPage };
+            },
+          },
+          {
+            path: 'legal/:id',
+            lazy: async () => {
+              const page = await import('../features/console/legal-document-page');
+              return { Component: page.LegalDocumentPage };
+            },
+          },
+          {
+            path: 'legal/:id/versions/:version',
+            lazy: async () => {
+              const page = await import('../features/console/legal-version-page');
+              return { Component: page.LegalVersionPage };
+            },
+          },
+          {
+            path: 'legal/:id/versions/:version/edit',
+            lazy: async () => {
+              const page = await import('../features/console/legal-draft-page');
+              return { Component: page.LegalDraftPage };
+            },
+          },
+          {
             path: 'features',
             lazy: async () => {
               const page = await import('../features/console/features-page');

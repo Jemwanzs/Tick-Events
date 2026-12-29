@@ -4785,6 +4785,708 @@
         }
       }
     },
+    "/api/v1/staff/legal": {
+      "get": {
+        "tags": [
+          "platform_legal"
+        ],
+        "summary": "Every legal document, with what they may say. Needs `platform.legal.manage`.",
+        "operationId": "legal_documents",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalDocuments"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "platform_legal"
+        ],
+        "summary": "Adds a document with its first version as a draft, which nobody reads, with a\nreason. 422 `ALREADY_EXISTS` on `reference` for one in use, and on `kind` when one of\nthat kind exists for the audience and country. Needs `platform.legal.manage` and a\nconfirmed identity.",
+        "operationId": "create_legal_document",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLegal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadeLegal"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/legal/{id}": {
+      "get": {
+        "tags": [
+          "platform_legal"
+        ],
+        "summary": "One document, its versions newest first, and the request to publish its draft while\nit is open. Needs `platform.legal.manage`.",
+        "operationId": "legal_document",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalProfileBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/legal/{id}/history": {
+      "get": {
+        "tags": [
+          "platform_legal"
+        ],
+        "summary": "What was done to a document and its versions, newest first. Needs\n`platform.legal.manage`.",
+        "operationId": "legal_history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last record already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/legal/{id}/versions": {
+      "post": {
+        "tags": [
+          "platform_legal"
+        ],
+        "summary": "Starts a draft copied from the newest version, unreviewed. 422 `EXISTS` on `draft`\nwhen there is one. Needs `platform.legal.manage` and a confirmed identity.",
+        "operationId": "start_legal_draft",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewLegalDraft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadeEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/legal/{id}/versions/{version}": {
+      "get": {
+        "tags": [
+          "platform_legal"
+        ],
+        "summary": "One version with its words. Needs `platform.legal.manage`.",
+        "operationId": "legal_version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalVersionBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "platform_legal"
+        ],
+        "summary": "Saves a draft's words as a whole; a review covers only the words it was recorded\nfor. 422 `NOT_DRAFT` on `state` for any other version; 409 `REQUEST_OPEN` while a\nrequest to publish it is open. Needs `platform.legal.manage` and a confirmed\nidentity.",
+        "operationId": "change_legal_draft",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegalDraftChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/legal/{id}/versions/{version}/publish": {
+      "post": {
+        "tags": [
+          "platform_legal"
+        ],
+        "summary": "Asks a second person to publish a reviewed draft as it is now: answers `requested`\nwith a `requestId`. 422 `REQUIRED` on `review` for words nobody reviewed;\n`IN_PAST`, `TOO_FAR` or `BEFORE_LATEST` on `effectiveFrom` for a start that is not\nlater than now and the latest published version, or more than a year ahead. Needs\n`platform.legal.manage` and a confirmed identity.",
+        "operationId": "publish_legal_version",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegalPublication"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffChangeOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/legal/{id}/versions/{version}/review": {
+      "post": {
+        "tags": [
+          "platform_legal"
+        ],
+        "summary": "Records who reviewed a draft as it is now, naming the reviewer and their capacity.\n422 `NOT_DRAFT` on `state` for any other version; 409 `REQUEST_OPEN` while a request\nto publish it is open. Needs `platform.legal.manage` and a confirmed identity.",
+        "operationId": "review_legal_draft",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LegalReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/markets": {
       "get": {
         "tags": [
@@ -12888,6 +13590,405 @@
           }
         }
       },
+      "LegalCatalogue": {
+        "type": "object",
+        "description": "What a document and its versions may say.",
+        "required": [
+          "kinds",
+          "audiences",
+          "acceptance"
+        ],
+        "properties": {
+          "acceptance": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "none",
+              "account",
+              "workspace"
+            ]
+          },
+          "audiences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "everyone",
+              "organizers",
+              "attendees"
+            ]
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "terms_of_service",
+              "privacy_notice"
+            ]
+          }
+        }
+      },
+      "LegalDocuments": {
+        "type": "object",
+        "required": [
+          "items",
+          "catalogue"
+        ],
+        "properties": {
+          "catalogue": {
+            "$ref": "#/components/schemas/LegalCatalogue"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegalEntry"
+            }
+          }
+        }
+      },
+      "LegalDraftChange": {
+        "type": "object",
+        "required": [
+          "revision",
+          "words"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional for a draft, which nobody reads."
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "words": {
+            "$ref": "#/components/schemas/WordsBody"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LegalEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "kind",
+          "audience",
+          "title",
+          "createdAt"
+        ],
+        "properties": {
+          "audience": {
+            "type": "string",
+            "example": "everyone"
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 3166-1 alpha-2, or none for everywhere.",
+            "example": "GH"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "draft": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The number of its draft."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inForce": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LegalVersionEntry",
+                "description": "The version that applies now. Without one, nobody is shown the document."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "example": "terms_of_service"
+          },
+          "reference": {
+            "type": "string",
+            "example": "terms-of-service"
+          },
+          "scheduled": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LegalVersionEntry",
+                "description": "A published version that starts later."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of its newest version.",
+            "example": "Terms of service"
+          }
+        }
+      },
+      "LegalProfileBody": {
+        "type": "object",
+        "required": [
+          "document",
+          "versions"
+        ],
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/LegalEntry"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The open request to publish its draft."
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegalVersionEntry"
+            },
+            "description": "Newest first."
+          }
+        }
+      },
+      "LegalPublication": {
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "effectiveFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "A later moment within a year from which it applies, or none for the moment it\nis carried out."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LegalReview": {
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "statement": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who reviewed it and in what capacity, up to 1 000 characters.",
+            "example": "Reviewed by Sample Name, counsel, on 10 January 2027"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LegalVersionBody": {
+        "type": "object",
+        "required": [
+          "id",
+          "documentId",
+          "reference",
+          "number",
+          "state",
+          "words",
+          "revision",
+          "updatedAt",
+          "catalogue"
+        ],
+        "properties": {
+          "catalogue": {
+            "$ref": "#/components/schemas/LegalCatalogue"
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "effectiveFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          },
+          "publishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "publishedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "example": "terms-of-service"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The open request to publish this draft. It cannot be changed meanwhile."
+          },
+          "reviewStatement": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Who reviewed it, as staff recorded it."
+          },
+          "reviewedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "reviewedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The member of staff who recorded the review."
+          },
+          "reviewedRevision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "The revision the review covers. Another means the draft changed since."
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Send it back with a change, a review or a request to publish. Another change\nsince gives 409 `STALE_VERSION`."
+          },
+          "state": {
+            "type": "string",
+            "description": "`draft`, `scheduled`, `in_force` or `superseded`. Only a draft changes.",
+            "example": "draft"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "words": {
+            "$ref": "#/components/schemas/WordsBody"
+          }
+        }
+      },
+      "LegalVersionEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "state",
+          "title",
+          "acceptance",
+          "updatedAt"
+        ],
+        "properties": {
+          "acceptance": {
+            "type": "string",
+            "example": "account"
+          },
+          "effectiveFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it applies from. None for a draft."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          },
+          "state": {
+            "type": "string",
+            "description": "`draft`, `scheduled`, `in_force` or `superseded`.",
+            "example": "in_force"
+          },
+          "title": {
+            "type": "string",
+            "example": "Terms of service"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "LinkAndPassword": {
         "type": "object",
         "required": [
@@ -12929,6 +14030,24 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "MadeLegal": {
+        "type": "object",
+        "required": [
+          "id",
+          "versionId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Its first version, a draft."
           }
         }
       },
@@ -13723,6 +14842,68 @@
               "null"
             ],
             "example": "planned"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewLegal": {
+        "type": "object",
+        "required": [
+          "words"
+        ],
+        "properties": {
+          "audience": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One of `catalogue.audiences`.",
+            "example": "everyone"
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A country in the market register, or none for everywhere. Required for\n`country_terms`."
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One of `catalogue.kinds`.",
+            "example": "terms_of_service"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kept in the platform history."
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A lower-case letter, then letters, digits or hyphens, 2 to 60. Never changes.",
+            "example": "terms-of-service"
+          },
+          "words": {
+            "$ref": "#/components/schemas/WordsBody"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewLegalDraft": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false
@@ -16619,6 +17800,38 @@
             ],
             "format": "int64",
             "example": 1000
+          }
+        },
+        "additionalProperties": false
+      },
+      "WordsBody": {
+        "type": "object",
+        "description": "What a version says.",
+        "required": [
+          "title",
+          "body",
+          "changeSummary",
+          "acceptance"
+        ],
+        "properties": {
+          "acceptance": {
+            "type": "string",
+            "description": "One of `catalogue.acceptance`: when it is asked for.",
+            "example": "account"
+          },
+          "body": {
+            "type": "string",
+            "description": "Plain text, up to 200 000 characters. A blank line starts a paragraph."
+          },
+          "changeSummary": {
+            "type": "string",
+            "description": "What changed, up to 1 000 characters.",
+            "example": "First version"
+          },
+          "title": {
+            "type": "string",
+            "description": "1 to 120 characters.",
+            "example": "Terms of service"
           }
         },
         "additionalProperties": false

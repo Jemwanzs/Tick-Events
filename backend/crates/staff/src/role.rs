@@ -118,6 +118,9 @@ impl Role {
                     | Self::SupportAdministrator
                     | Self::PlatformAuditor
             ),
+            Permission::LegalManage => {
+                matches!(self, Self::PlatformOwner | Self::ComplianceAdministrator)
+            }
             Permission::PlansCreate
             | Permission::PlansPublish
             | Permission::SubscriptionsManage
@@ -182,10 +185,13 @@ pub enum Permission {
     DiscountsRequest,
     /// Approving a discount, besides reviewing requests (D-324).
     DiscountsApprove,
+    /// Legal documents and their versions. Publishing a reviewed draft waits for a
+    /// second person (D-325).
+    LegalManage,
 }
 
 impl Permission {
-    pub const ALL: [Self; 22] = [
+    pub const ALL: [Self; 23] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -208,6 +214,7 @@ impl Permission {
         Self::FeaturesManage,
         Self::DiscountsRequest,
         Self::DiscountsApprove,
+        Self::LegalManage,
     ];
 
     pub fn name(self) -> &'static str {
@@ -234,6 +241,7 @@ impl Permission {
             Self::FeaturesManage => "platform.features.manage",
             Self::DiscountsRequest => "platform.discounts.request",
             Self::DiscountsApprove => "platform.discounts.approve",
+            Self::LegalManage => "platform.legal.manage",
         }
     }
 }
@@ -300,6 +308,7 @@ mod tests {
             holders(Permission::DiscountsApprove),
             [o, x, x, x, o, x, x, x]
         );
+        assert_eq!(holders(Permission::LegalManage), [o, x, x, x, x, x, o, x]);
     }
 
     /// D-193: the roles that can change staff, settings or security.

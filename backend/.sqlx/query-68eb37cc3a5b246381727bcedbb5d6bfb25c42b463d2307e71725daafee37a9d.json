@@ -1,0 +1,218 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id, v.document_id, d.reference, v.number, v.title, v.body,\n                    v.change_summary, v.acceptance, v.revision, v.review_statement,\n                    v.reviewed_revision, v.reviewed_at, v.effective_from, v.published_at,\n                    v.updated_at,\n                    person_name(rb.display_name, rb.first_name, rb.last_name) AS reviewed_by,\n                    person_name(pb.display_name, pb.first_name, pb.last_name) AS published_by,\n                    person_name(ub.display_name, ub.first_name, ub.last_name) AS updated_by\n               FROM legal_document_versions v\n               JOIN legal_documents d ON d.id = v.document_id\n               LEFT JOIN users rb ON rb.id = v.reviewed_by\n               LEFT JOIN users pb ON pb.id = v.published_by\n               LEFT JOIN users ub ON ub.id = v.updated_by\n              WHERE v.id = $1 AND v.document_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "document_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "document_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_documents",
+            "name": "reference"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "body",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "body"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "change_summary",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "change_summary"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "acceptance",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "acceptance"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "revision"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "review_statement",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "review_statement"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "reviewed_revision",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "reviewed_revision"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "reviewed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "reviewed_at"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "effective_from",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "effective_from"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "published_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "published_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "reviewed_by",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "published_by",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "updated_by",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "68eb37cc3a5b246381727bcedbb5d6bfb25c42b463d2307e71725daafee37a9d"
+}

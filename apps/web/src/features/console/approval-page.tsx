@@ -44,6 +44,12 @@ export function ApprovalPage(): ReactNode {
   return <Request request={data} />;
 }
 
+/** The version a request to publish a legal document is about, so the approver reads it. */
+function legalVersion(request: ApprovalRequest): string | undefined {
+  const { versionId } = request.change as Record<string, unknown>;
+  return typeof versionId === 'string' ? versionId : undefined;
+}
+
 function isRequest(body: Partial<ApprovalRequest>): boolean {
   return typeof body.id === 'string' && typeof body.status === 'string';
 }
@@ -76,6 +82,7 @@ function Request({ request }: { request: ApprovalRequest }): ReactNode {
     );
   const allowed = new Set(request.allowed);
   const waiting = request.status === 'pending' && request.singleApprover;
+  const legal = request.targetKind === 'legal' ? legalVersion(request) : undefined;
   return (
     <ConsolePage title={requestText(request)}>
       <p>
@@ -85,6 +92,13 @@ function Request({ request }: { request: ApprovalRequest }): ReactNode {
         <p>
           <TextLink to={`${consoleBase}/discounts/${request.targetId}`}>
             {tc('console.approval.openDiscount')}
+          </TextLink>
+        </p>
+      )}
+      {legal !== undefined && (
+        <p>
+          <TextLink to={`${consoleBase}/legal/${request.targetId}/versions/${legal}`}>
+            {tc('console.approval.readLegal')}
           </TextLink>
         </p>
       )}

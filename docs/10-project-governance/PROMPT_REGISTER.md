@@ -170,7 +170,7 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 29 | Communications | P04-M7 | Inside the product. Email waits for a domain |
 | 30 | Banners | P04-M7 | – |
 | 31 | Brand and templates | P04-M7 | Approved logo unchanged; light version missing (GAP-001) |
-| 32 | Legal documents | P04-M6 | The tool, not the texts (GAP-040) |
+| 32 | Legal documents | P04-M6 | The tool, not the texts (GAP-040). Part 1 implemented: versions, a recorded review, publishing by a second person, published versions never change (D-325). Acceptance in part 2 |
 | 33 | Security centre | P04-M8 | Uses events recorded since P03-M2 |
 | 34 | System health | P04-M8 | – |
 | 35 | Audit | P03-M2 (Implemented), P04-M8 (search) | – |

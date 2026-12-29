@@ -504,3 +504,57 @@ export function discountHistoryQuery(person: string, id: string): RecordsQuery {
     apiGet(['/api/v1/staff/discounts/{id}/history', id], hasItems, signal, { before }),
   );
 }
+
+export type LegalDocuments = ApiBody<'/api/v1/staff/legal'>;
+export type LegalEntry = LegalDocuments['items'][number];
+export type LegalCatalogue = LegalDocuments['catalogue'];
+export type LegalProfile = ApiBody<'/api/v1/staff/legal/{id}'>;
+export type LegalVersionEntry = LegalProfile['versions'][number];
+export type LegalVersion = ApiBody<'/api/v1/staff/legal/{id}/versions/{version}'>;
+export type LegalWords = LegalVersion['words'];
+
+/** Every legal document (D-325), with what they may say. */
+export function legalDocumentsQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'legal'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/legal', hasItems, signal),
+    retry,
+  });
+}
+
+function isLegalProfile(body: Partial<LegalProfile>): boolean {
+  return typeof body.document === 'object' && Array.isArray(body.versions);
+}
+
+/** One legal document and its versions, newest first. */
+export function legalDocumentQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'legal', id],
+    queryFn: ({ signal }) => apiGet(['/api/v1/staff/legal/{id}', id], isLegalProfile, signal),
+    retry,
+  });
+}
+
+function isLegalVersion(body: Partial<LegalVersion>): boolean {
+  return typeof body.words === 'object' && typeof body.state === 'string';
+}
+
+/** One version with its words. */
+export function legalVersionQuery(person: string, document: string, version: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'legal', document, 'versions', version],
+    queryFn: ({ signal }) =>
+      apiGet(
+        ['/api/v1/staff/legal/{id}/versions/{version}', document, version],
+        isLegalVersion,
+        signal,
+      ),
+    retry,
+  });
+}
+
+export function legalHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'legal', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/legal/{id}/history', id], hasItems, signal, { before }),
+  );
+}

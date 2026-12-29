@@ -182,6 +182,22 @@ P005 §17. **As built (P04-M5 part 3, D-321, D-322).** The Configuration group h
 | Countries | Workspaces record no country until onboarding asks for one (P05), so a country rule applies to no workspace yet, and the form says so |
 | Phones | The rules are a list of cards at 320px, and the sections are a select |
 
+## Legal documents
+
+P005 §32. **As built (P04-M6 part 1, D-325).** The Platform group holds "Legal documents" (`X05.legal`), for `platform.legal.manage` (platform owner, compliance administrator). Each document has a page with its versions and activity, and each version a page with its facts, review and text.
+
+| Rule | How it holds |
+|---|---|
+| Never overwritten | A published version never changes, in the API or the database, and none is deleted. A new draft copies the newest version; earlier ones stay readable as what applied until the next one started |
+| Reviewed before publishing | Only a draft with a recorded review statement can be asked to publish, and the review covers that exact revision: any later edit clears it. Writing a draft, with AI or without, never makes it approved |
+| Second person | Publishing is a `legal.publish` approval request; the request links to the version so the approver reads what they approve |
+| Clear dates | A version applies from approval or from a later moment within a year, always after the one before it. Each version shows whether it is a draft, scheduled, in force or superseded |
+| Honest about acceptance | Each version says whether it will need acceptance, and the form says acceptance is recorded from the next part. Nobody is asked to accept anything yet |
+| Audit | Every step needs a confirmed identity and is in the document's activity and the audit log; the text itself is never copied into the audit |
+| Phones | The register and versions are cards at 320px, and the text wraps |
+
+The texts themselves need legal advice (GAP-040); the tool writes none.
+
 ## First administrator
 
 Created by a one-time command run by an authorized operator, never by a default password or an open sign-up page.
