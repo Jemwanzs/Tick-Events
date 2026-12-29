@@ -271,6 +271,13 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner merges #65 (migration 0025 runs in production). Part 4, discounts and the calculator, follows.
 
+- The owner approved D-321 and D-322 and merged #64 (D-053), and asked for part 4 and for the conflicts of #65 to be settled. They were, by merging `main` into the branch.
+- Part 4 is split in two pull requests. 4a on `feat/p04-m5-pricing`, branched from the flags branch so the documents do not conflict again: `tickevents_core::pricing` (the one calculator: four rounding rules and no default, a ticket's fee as its rate rounded once plus the fixed part, discounts by priority that stack only when they all say so, a result below zero refused); `Staff::plan_quote` in `quote.rs`; `POST /api/v1/staff/plans/{id}/versions/{version}/quote` for `platform.plans.read`; "Work out a quote" on a plan version; the kinds of money and later contracts in FINANCIAL_INTEGRITY. No migration.
+- The details are D-323 (Implemented as recommended; for the owner to confirm).
+- Tests: 7 unit tests in `pricing.rs`, two of them generated across every currency; 2 new backend integration tests (`quotes.rs`); 3 unit tests (`quote.test.tsx`); the plans browser test now works out a quote at 320px and 1280px.
+
+**Next step:** the owner merges #65, then reviews the pull request for part 4a and confirms D-323. Then 4b: the discount register, where every discount needs a second person's approval, feeding the same calculator.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

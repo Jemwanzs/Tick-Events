@@ -202,6 +202,7 @@ pub struct AppState {
         platform_plans::publish_version,
         platform_plans::retire_version,
         platform_plans::archive_version,
+        platform_plans::quote_version,
         platform_plans::plan_history,
         platform_subscriptions::subscriptions,
         platform_subscriptions::workspace_plan,
@@ -584,6 +585,10 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/plans/{id}/versions/{version}/archive",
             post(platform_plans::archive_version),
+        )
+        .route(
+            "/api/v1/staff/plans/{id}/versions/{version}/quote",
+            post(platform_plans::quote_version),
         )
         .route(
             "/api/v1/staff/plans/{id}/history",

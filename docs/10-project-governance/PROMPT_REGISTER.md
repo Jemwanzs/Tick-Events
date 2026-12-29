@@ -157,8 +157,8 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 16 | Entitlements | P04-M5, D-150 | Part 1 records the 14 keys per version (D-304); part 2 builds the one evaluation service every module asks (D-305), which no module uses yet |
 | 17 | Feature flags | P04-M5, D-150 | Part 3 (D-321, D-322): flags with a general setting, a stop and rules for a workspace, plan or country, in the order of D-150, and the one flag service, which no module asks yet |
 | 18 | Subscriptions | P04-M5 records; charging in P12 | Part 2 (D-305): assignment, scheduled changes, trials and cancellation, with history. No charge, renewal or automatic status |
-| 19 | Discounts | P04-M5 | Promotion codes for tickets stay in P11 |
-| 20 | Billing and revenue | [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md) | Contracts only. Ticket money is not SyncScore revenue |
+| 19 | Discounts | P04-M5 | Part 4a (D-323): stacking rules and calculation order in the one calculator, refusing a result below zero. The register with approval follows in 4b. Promotion codes for tickets stay in P11 |
+| 20 | Billing and revenue | [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md) | Contracts only (D-323): the kinds of money kept apart and what later phases call. Ticket money is not SyncScore revenue |
 | 21 | Markets | P04-M4 part 1 | Implemented (D-294): planned by default, opening needs a second person, checklist kept. Nothing reads markets until P05 |
 | 22 | Currencies | P04-M4 part 1 | Implemented: ISO 4217 register with decimal places from `money.rs`; no exchange rates |
 | 23 | Languages | P04-M4 part 1 | Implemented: BCP 47 register with direction and translation state. The interface ships English only; right-to-left not checked |

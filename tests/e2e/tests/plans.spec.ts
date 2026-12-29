@@ -94,6 +94,17 @@ for (const [width, height, colorScheme] of [
     await expect(main(page).getByText('Up to 5')).toBeVisible();
     await expectSound(page);
 
+    // A quote from the one calculator, with a rounding rule chosen for it (D-219, D-323).
+    const quote = main(page).getByRole('region', { name: 'Work out a quote' });
+    await quote.getByLabel('Rounding rule', { exact: true }).selectOption({ label: 'Always up' });
+    await quote.getByLabel(/^Ticket price/).fill('10001');
+    await quote.getByRole('button', { name: 'Work it out' }).click();
+    const answer = quote.getByRole('status');
+    await expect(answer.getByText('The quote, with Always up')).toBeVisible();
+    // 2.5% of UGX 10,001 is 250.025, rounded up to 251.
+    await expect(answer.getByText(/251/)).toHaveCount(2);
+    await expectSound(page);
+
     // A contract plan lists no prices, so it can be published without an enabled currency.
     await page.getByRole('link', { name: 'Change the draft' }).click();
     await expect(save).toBeVisible();
