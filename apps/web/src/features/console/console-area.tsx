@@ -10,6 +10,7 @@ import type { NavGroup } from '../../shared/layout/nav';
 import { NotFoundPage } from '../../shared/not-found-page';
 import { Page } from '../../shared/page';
 import {
+  BadgePercent,
   Building2,
   CircleUser,
   ClipboardList,
@@ -90,6 +91,14 @@ function menu(): NavGroup[] {
           label: tc('console.menu.subscriptions'),
           icon: CreditCard,
           permission: 'platform.subscriptions.manage',
+        },
+        {
+          id: 'X05.discounts',
+          to: `${consoleBase}/discounts`,
+          label: tc('console.menu.discounts'),
+          icon: BadgePercent,
+          // Both roles that may read discounts hold both rights (D-324).
+          permission: 'platform.discounts.request',
         },
       ],
     },

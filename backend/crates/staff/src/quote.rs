@@ -1,9 +1,10 @@
 //! What a plan version's terms come to (P005 §19 and §20, P04-M5 part 4, D-323).
 //!
 //! A preview only: the rounding rule for fees is open (D-219), so staff choose one for
-//! each quote, and nothing is charged or kept. Discounts here are what-ifs typed for
-//! the preview; recorded and approved discounts come with the discount register. The
-//! numbers come from `tickevents_core::pricing`, the one calculator.
+//! each quote, and nothing is charged or kept. Discounts are what-ifs typed for the
+//! preview and, when asked for, the approved discounts in force now for the plan and for
+//! the workspace or country named (D-324). The numbers come from
+//! `tickevents_core::pricing`, the one calculator.
 
 use tickevents_core::{
     id::UserId,
@@ -12,7 +13,11 @@ use tickevents_core::{
 };
 use uuid::Uuid;
 
-use crate::{Permission, Staff, StaffError, plan::version_detail};
+use crate::{
+    Permission, Staff, StaffError,
+    discount::{QuoteFor, discounts_in_force},
+    plan::version_detail,
+};
 
 /// At most this many what-if discounts in one quote.
 pub const MOST_WHAT_IFS: usize = 5;
@@ -38,6 +43,11 @@ pub struct QuoteRequest<'a> {
     /// The price of one ticket, in minor units; none for no ticket fee.
     pub ticket_price: Option<i64>,
     pub what_ifs: Vec<WhatIf<'a>>,
+    /// Whether to take the approved discounts in force, which needs the right to read
+    /// the discount register.
+    pub recorded: bool,
+    /// Whom recorded discounts are looked up for, besides the plan.
+    pub whom: QuoteFor<'a>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,6 +56,8 @@ pub struct Quote {
     pub rounding: Rounding,
     pub subscription: Reduced,
     pub ticket: Option<TicketQuote>,
+    /// The references of the recorded discounts that were considered, taken or not.
+    pub recorded: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -116,9 +128,14 @@ impl Staff {
         version: Uuid,
         request: QuoteRequest<'_>,
     ) -> Result<Quote, StaffError> {
-        let (mut tx, _) = self.open(user, Some(Permission::PlansRead)).await?;
+        let (mut tx, access) = self.open(user, Some(Permission::PlansRead)).await?;
+        let reads_discounts = [Permission::DiscountsRequest, Permission::DiscountsApprove]
+            .iter()
+            .any(|need| access.permissions.contains(need));
+        if request.recorded && !reads_discounts {
+            return Err(StaffError::NotAllowed);
+        }
         let found = version_detail(tx.connection(), plan, version).await?;
-        tx.commit().await?;
 
         let mut problems: Problems = Vec::new();
         let rounding = match request.rounding {
@@ -152,9 +169,26 @@ impl Staff {
         if request.what_ifs.len() > MOST_WHAT_IFS {
             problems.push(("discounts", "TOO_MANY"));
         }
+        let whom = if request.recorded {
+            request.whom
+        } else {
+            QuoteFor::default()
+        };
+        if whom.tenant.is_some() && whom.country.is_some() {
+            problems.push(("for", "NOT_VALID"));
+        }
         let currency = price.and_then(|price| Currency::from_code(&price.currency).ok());
         let mut discounts = Vec::new();
+        let mut recorded = Vec::new();
         if let Some(currency) = currency {
+            if request.recorded {
+                let now = self.clock.now();
+                let found_now =
+                    discounts_in_force(tx.connection(), &found.reference, currency, whom, now)
+                        .await?;
+                recorded = found_now.iter().map(|one| one.reference.clone()).collect();
+                discounts.extend(found_now);
+            }
             for one in &request.what_ifs {
                 discounts.extend(discount_of(one, currency, &mut problems));
             }
@@ -192,11 +226,13 @@ impl Staff {
                 fixed_part: quote.fixed_part,
                 fee: quote.fee,
             });
+        tx.commit().await?;
         Ok(Quote {
             currency: price.currency.clone(),
             rounding,
             subscription: subscription.charge,
             ticket,
+            recorded,
         })
     }
 }

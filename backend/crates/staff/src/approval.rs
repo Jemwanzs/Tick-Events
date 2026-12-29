@@ -44,10 +44,12 @@ pub enum Kind {
     IntegrationCredentials,
     /// Publishing a plan's draft, which retires the version before it (D-304).
     PlanPublish,
+    /// Putting a discount into force (D-324). Its terms are fixed when it is asked.
+    DiscountGrant,
 }
 
 impl Kind {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::SettingChange,
         Self::StaffInvite,
         Self::StaffRoles,
@@ -56,6 +58,7 @@ impl Kind {
         Self::MarketOpen,
         Self::IntegrationCredentials,
         Self::PlanPublish,
+        Self::DiscountGrant,
     ];
 
     pub fn key(self) -> &'static str {
@@ -68,6 +71,7 @@ impl Kind {
             Self::MarketOpen => "market.open",
             Self::IntegrationCredentials => "integration.credentials",
             Self::PlanPublish => "plan.publish",
+            Self::DiscountGrant => "discount.grant",
         }
     }
 
@@ -75,7 +79,8 @@ impl Kind {
         Self::ALL.into_iter().find(|kind| kind.key() == key)
     }
 
-    /// Needed to ask, to decide and to carry out, besides reviewing for deciding.
+    /// Needed to ask and to carry out, and to decide unless [`Kind::decision`] names
+    /// another.
     pub fn permission(self) -> Permission {
         match self {
             Self::SettingChange => Permission::SettingsManage,
@@ -84,6 +89,16 @@ impl Kind {
             Self::MarketOpen => Permission::MarketsActivate,
             Self::IntegrationCredentials => Permission::IntegrationsConfigure,
             Self::PlanPublish => Permission::PlansPublish,
+            Self::DiscountGrant => Permission::DiscountsRequest,
+        }
+    }
+
+    /// Needed to decide, besides reviewing. A discount is asked for with one right and
+    /// approved with another (P005 §19).
+    pub fn decision(self) -> Permission {
+        match self {
+            Self::DiscountGrant => Permission::DiscountsApprove,
+            _ => self.permission(),
         }
     }
 
@@ -567,7 +582,7 @@ impl Staff {
             return Err(StaffError::NotAllowed);
         }
         let reviews = access.permissions.contains(&Permission::ApprovalsReview)
-            && access.permissions.contains(&kind.permission());
+            && access.permissions.contains(&kind.decision());
         let now = self.clock.now();
         let mut alone = false;
         let (status, action) = match decision {
@@ -709,7 +724,8 @@ impl Staff {
             | Kind::TenantSuspend
             | Kind::MarketOpen
             | Kind::IntegrationCredentials
-            | Kind::PlanPublish => {
+            | Kind::PlanPublish
+            | Kind::DiscountGrant => {
                 return Err(StaffError::RequestState);
             }
         };
@@ -827,6 +843,17 @@ impl Staff {
             }
             Kind::PlanPublish => {
                 self.carry_out_publication(
+                    tx.connection(),
+                    actor,
+                    id,
+                    held.target_id,
+                    &held.change,
+                    &held.reason,
+                )
+                .await?
+            }
+            Kind::DiscountGrant => {
+                self.carry_out_discount(
                     tx.connection(),
                     actor,
                     id,
@@ -989,7 +1016,7 @@ async fn others_may_approve(
     let holds = |roles: &[Role], permission| roles.iter().any(|role| role.allows(permission));
     Ok(people
         .values()
-        .any(|roles| holds(roles, Permission::ApprovalsReview) && holds(roles, kind.permission())))
+        .any(|roles| holds(roles, Permission::ApprovalsReview) && holds(roles, kind.decision())))
 }
 
 /// What the reader may do with a request now, as the steps above will check it.
@@ -1002,7 +1029,8 @@ fn allowed(
 ) -> Vec<Allowed> {
     let Some(kind) = kind else { return Vec::new() };
     let may_change = access.permissions.contains(&kind.permission());
-    let reviews = may_change && access.permissions.contains(&Permission::ApprovalsReview);
+    let reviews = access.permissions.contains(&kind.decision())
+        && access.permissions.contains(&Permission::ApprovalsReview);
     let mut allowed = Vec::new();
     match request.status {
         Status::Pending => {

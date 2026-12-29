@@ -10,7 +10,10 @@ import { Button } from '../../shared/ui/button';
 import { DescriptionList } from '../../shared/ui/description-list';
 import { InlineAlert } from '../../shared/ui/status';
 import { Problem } from '../account/problem';
+import { Choices, WorkspacePicker } from './choice-fields';
+import { mayReadDiscounts } from './discount-rights';
 import type { PlanVersion } from './queries';
+import { useConsole } from './use-console';
 import { currencyName } from './words';
 
 type QuoteAnswer = components['schemas']['QuoteAnswer'];
@@ -19,6 +22,9 @@ type Reduction = QuoteAnswer['subscription'];
 /** The rules a quote may use. None is chosen for the person: the rule is open (D-219). */
 const ROUNDING = ['half_up', 'half_even', 'down', 'up'] as const;
 const MOST_WHAT_IFS = 5;
+
+/** Whom approved discounts are looked up for, besides the plan. */
+type Whom = 'plan' | 'workspace' | 'country';
 
 interface WhatIf {
   id: number;
@@ -41,11 +47,18 @@ function quoteProblem(field: string, code: string): string {
 
 /**
  * Works out what a version's terms come to in one currency, with a rounding rule the
- * person chooses and what-if discounts: a preview from the one calculator that charges
- * and keeps nothing (D-323).
+ * person chooses, what-if discounts and, for those who may read them, the approved
+ * discounts in force: a preview from the one calculator that charges and keeps nothing
+ * (D-323, D-324).
  */
 export function QuoteSection({ version }: { version: PlanVersion }): ReactNode {
   const locale = currentLocale();
+  const { may } = useConsole();
+  const readsDiscounts = mayReadDiscounts(may);
+  const [recorded, setRecorded] = useState(false);
+  const [whom, setWhom] = useState<Whom>('plan');
+  const [tenantId, setTenantId] = useState('');
+  const [country, setCountry] = useState('');
   const currencies = version.terms.prices.map(({ currency }) => currency);
   const [currency, setCurrency] = useState(currencies[0] ?? '');
   const [rounding, setRounding] = useState('');
@@ -73,6 +86,14 @@ export function QuoteSection({ version }: { version: PlanVersion }): ReactNode {
           setError(undefined);
           if (!rounding) {
             setFault(tc('console.quote.missing.rounding'));
+            return;
+          }
+          if (recorded && whom === 'workspace' && !tenantId) {
+            setFault(tc('console.discounts.missing.workspace'));
+            return;
+          }
+          if (recorded && whom === 'country' && !country.trim()) {
+            setFault(tc('console.discounts.missing.country'));
             return;
           }
           let ticketPrice: number | null = null;
@@ -111,7 +132,17 @@ export function QuoteSection({ version }: { version: PlanVersion }): ReactNode {
             'post',
             ['/api/v1/staff/plans/{id}/versions/{version}/quote', version.planId, version.id],
             (body) => typeof body.subscription === 'object',
-            { currency, rounding, ticketPrice, discounts },
+            {
+              currency,
+              rounding,
+              ticketPrice,
+              discounts,
+              ...(recorded && {
+                recorded,
+                tenantId: whom === 'workspace' ? tenantId : null,
+                country: whom === 'country' ? country.trim() : null,
+              }),
+            },
           )
             .then(setAnswer)
             .catch((refused: unknown) => {
@@ -193,6 +224,68 @@ export function QuoteSection({ version }: { version: PlanVersion }): ReactNode {
             }}
           />
         </div>
+        {readsDiscounts && (
+          <fieldset className="field fieldset">
+            <legend className="field-label">{tc('console.quote.recordedTitle')}</legend>
+            <div className="check-field">
+              <input
+                id="quote-recorded"
+                type="checkbox"
+                className="checkbox"
+                aria-describedby="quote-recorded-hint"
+                checked={recorded}
+                onChange={(event) => {
+                  setRecorded(event.target.checked);
+                  // The answer shown is always the one asked with this choice.
+                  setAnswer(undefined);
+                }}
+              />
+              <label htmlFor="quote-recorded">{tc('console.quote.recorded')}</label>
+            </div>
+            <p className="field-description" id="quote-recorded-hint">
+              {tc('console.quote.recordedHint')}
+            </p>
+            {recorded && (
+              <>
+                <Choices
+                  name="quote-whom"
+                  label={tc('console.quote.whom')}
+                  options={(['plan', 'workspace', 'country'] as const).map((one) => ({
+                    value: one,
+                    label: tc(`console.quote.whom.${one}`),
+                  }))}
+                  value={whom}
+                  onChange={setWhom}
+                />
+                {whom === 'workspace' && (
+                  <WorkspacePicker id="quote-workspace" value={tenantId} onChange={setTenantId} />
+                )}
+                {whom === 'country' && (
+                  <div className="field">
+                    <label className="field-label" htmlFor="quote-country">
+                      {tc('console.feature.countryCode')}
+                    </label>
+                    <p className="field-description" id="quote-country-hint">
+                      {tc('console.feature.countryCodeHint')}
+                    </p>
+                    <input
+                      id="quote-country"
+                      className="input"
+                      autoComplete="off"
+                      spellCheck={false}
+                      maxLength={2}
+                      aria-describedby="quote-country-hint"
+                      value={country}
+                      onChange={(event) => {
+                        setCountry(event.target.value.toUpperCase());
+                      }}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </fieldset>
+        )}
         <fieldset className="field fieldset">
           <legend className="field-label">{tc('console.quote.whatIfs')}</legend>
           <p className="field-description">{tc('console.quote.whatIfsHint')}</p>
@@ -343,12 +436,12 @@ export function QuoteSection({ version }: { version: PlanVersion }): ReactNode {
           </Button>
         </div>
       </form>
-      {answer && <Answer answer={answer} />}
+      {answer && <Answer answer={answer} recorded={recorded} />}
     </section>
   );
 }
 
-function Answer({ answer }: { answer: QuoteAnswer }): ReactNode {
+function Answer({ answer, recorded }: { answer: QuoteAnswer; recorded: boolean }): ReactNode {
   const locale = currentLocale();
   const money = (minor: number) => formatMoney(minor, answer.currency, locale);
   const lines = (reduction: Reduction) => [
@@ -369,6 +462,13 @@ function Answer({ answer }: { answer: QuoteAnswer }): ReactNode {
         })}
       </h3>
       <InlineAlert tone="info" title={tc('console.quote.previewOnly')} />
+      {recorded && (
+        <p>
+          {answer.recorded.length > 0
+            ? tc('console.quote.recordedUsed', { references: answer.recorded.join(', ') })
+            : tc('console.quote.recordedNone')}
+        </p>
+      )}
       <section className="stack" aria-labelledby="quote-subscription">
         <h4 id="quote-subscription">{tc('console.quote.subscription')}</h4>
         <DescriptionList

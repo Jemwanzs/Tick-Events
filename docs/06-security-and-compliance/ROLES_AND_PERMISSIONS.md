@@ -128,8 +128,8 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.plans.create` | ✓ | | | | ✓ | | | | Built (M5 part 1: plans and their drafts) |
 | `platform.plans.publish` (second person) | ✓ | | | | ✓ | | | | Built (M5 part 1: publishing waits for a second person; retiring and archiving at once, D-304) |
 | `platform.subscriptions.manage` | ✓ | | | | ✓ | | | | Built (M5 part 2: read and change which plan each workspace is on, at once, with a reason, D-305) |
-| `platform.discounts.request` | ✓ | | | | ✓ | | | | M5 |
-| `platform.discounts.approve` | ✓ | | | | ✓ | | | | M5 |
+| `platform.discounts.request` | ✓ | | | | ✓ | | | | Built (M5 part 4b: read the discount register, ask for a discount, end one early, include approved discounts in quotes, D-324) |
+| `platform.discounts.approve` (decides `discount.grant` requests) | ✓ | | | | ✓ | | | | Built (M5 part 4b: read the register and decide whether a discount goes into force; every discount needs a second person, D-324) |
 | `platform.features.manage` | ✓ | ✓ | ✓ | | | | | | Built (M5 part 3: read and change feature flags and their rules, at once, with a reason, D-321) |
 | `platform.verification.review` | ✓ | | | | | | ✓ | | M6 |
 | `platform.verification.approve` | ✓ | | | | | | ✓ | | M6 |

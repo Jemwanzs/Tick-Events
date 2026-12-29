@@ -1,6 +1,6 @@
 # Financial integrity (M11 and the ledger)
 
-**Status:** Detailed draft; the calculator is built (P04-M5 part 4a). Separation of money types and exact arithmetic are Approved (P001 §13). The ledger design is Proposed. Core in P09, full finance module in P12.
+**Status:** Detailed draft; the calculator (P04-M5 part 4a) and the discount register (part 4b) are built. Separation of money types and exact arithmetic are Approved (P001 §13). The ledger design is Proposed. Core in P09, full finance module in P12.
 
 ## Rules
 
@@ -53,6 +53,17 @@ The provider's fee is posted when its statement confirms it.
 - A discount larger than what is left is refused, never set to zero. Every quote's lines add up exactly to its total.
 - Generated cases in every currency of the ISO table (0, 2 and 3 decimal places) check that each share is within one minor unit of the exact value and that quotes add up and never go below zero.
 - Until D-219 is decided, staff use it only for previews: "Work out a quote" on a plan version (`POST /api/v1/staff/plans/{id}/versions/{version}/quote`, for `platform.plans.read`), with up to five what-if discounts. Nothing is charged, sent or kept.
+
+## Discount register
+
+**As built (P04-M5 part 4b, D-324).** Discounts and commercial overrides are records in `commercial_adjustments`, and the calculator is the only thing that applies them.
+
+- Each has a lasting reference, never used again, and its terms: what it takes off (the subscription or the fee on each ticket), a percentage in basis points or a fixed amount in integer minor units with its currency, priority, whether it stacks, who it is for (a plan, a country or one workspace), its dates, a most-uses figure, the reason and who asked.
+- **Every discount needs a second person** (`discount.grant` request), because no limit below which one could apply at once has been set. One right asks, another decides.
+- Terms never change. The database allows only pending to approved, and approved to ended; ending only brings the end forward. A discount is in force from the later of its start and its approval until its end.
+- A fixed amount larger than the plan's published subscription price in that currency is refused when asked, and the calculator still refuses any result below zero.
+- Approved discounts in force feed staff quotes. Orders and invoices do not exist yet, so the most-uses figure is recorded and nothing uses one up.
+- Nothing charges, renews, or changes an invoice or a settled transaction (P005 §19). A later invoice keeps the discount lines it was issued with.
 
 ## Kinds of money (P005 §20)
 

@@ -278,6 +278,14 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner merges #65, then reviews the pull request for part 4a and confirms D-323. Then 4b: the discount register, where every discount needs a second person's approval, feeding the same calculator.
 
+- The owner approved D-323 and merged #65 and #66 (D-054). #66 had been opened against the flags branch, so it landed there; #67 (`feat/p04-m5-calculator`, `main` plus the same commit) brings the calculator to `main`.
+- Part 4b on `feat/p04-m5-discounts`, branched from `feat/p04-m5-calculator`: migration 0026 (`commercial_adjustments`, a platform register that only staff read, with a trigger that keeps terms fixed and allows only pending to approved and approved to ended; `workspace_commercial_adjustments`, with `tenant_id`; three `console_*` functions for the workspace link and its history). The approval kind `discount.grant`, with a separate right to decide (`Kind::decision`). Two rights, `platform.discounts.request` and `platform.discounts.approve`, for the platform owner and the finance administrator. The register and discount pages in the console, the link from a request to its discount, and quotes that can include the approved discounts in force for a plan, one workspace or one country. The workspace picker moved to `choice-fields.tsx`, shared by flags and discounts.
+- The details are D-324 (Implemented as recommended; for the owner to confirm). The isolation guard lists the new table, its three policies and the three functions by name.
+- Tests: 3 new backend integration tests (`discounts.rs`, including the cross-tenant negative test), 198 in all pass, with 4 unit tests in `discount.rs`; 9 unit tests (`discounts.test.tsx`), 412 in all pass; the browser test "staff ask a second person for a discount for one workspace, and take the request back" passes at 320px light and 1280px dark in Chromium, WebKit and Firefox. Approving and carrying out a discount are covered by the backend tests, since a browser test has one person.
+- Known limits, stated in the console: the most-uses figure is recorded only, since orders and invoices do not exist yet; promotion codes for tickets stay in P11.
+
+**Next step:** the owner merges #67, then reviews the pull request for part 4b, confirms D-324 and merges it. That completes P04-M5 in code; the milestone report and P04-M6 wait for the owner's approval.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

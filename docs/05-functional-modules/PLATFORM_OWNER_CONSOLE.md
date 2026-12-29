@@ -154,6 +154,20 @@ P005 §16 and §18. **As built (P04-M5 part 2, D-305, D-306).** The Commercial g
 | One entitlement service | The page shows what the workspace's plan includes as the service answers it; without a plan, nothing is limited |
 | Phones | Subscriptions and what they include are lists of facts, so a 320px screen shows every date and limit |
 
+## Discounts
+
+P005 §19. **As built (P04-M5 part 4b, D-324).** The Commercial group holds "Discounts" (`X05.discounts`), for `platform.discounts.request`; approvers with `platform.discounts.approve` reach each discount from its request.
+
+| Rule | How it holds |
+|---|---|
+| No unauthorized discount | Asking and deciding are separate rights, and every discount waits for a second person, since no limit below which one could apply at once has been set. The register says so |
+| Terms kept | Once asked, a discount's terms never change, in the API or the database. Ending it early only brings the end forward; to change one, end it and ask for another with a new reference |
+| Never below zero | A fixed amount above the plan's published subscription price is refused when asked; the calculator refuses any result below zero |
+| Honest about effect | Approved discounts in force feed quotes now; the page says nothing is charged and that orders and invoices, which would use up the most-uses figure, come later |
+| Tenant isolation | A discount for one workspace appears in that workspace's history without a name; no workspace reads another's discounts or the register |
+| Quotes | "Work out a quote" can include the approved discounts in force now for a plan, one workspace or one country, alongside what-if ones, and lists which it considered |
+| Phones | The register is a list of cards at 320px, and the terms are a list of facts |
+
 ## Feature flags
 
 P005 §17. **As built (P04-M5 part 3, D-321, D-322).** The Configuration group holds "Feature flags" (`X05.features`), for `platform.features.manage` (platform owner, super administrator, operations administrator). Each flag has a page with its rules and its activity.
