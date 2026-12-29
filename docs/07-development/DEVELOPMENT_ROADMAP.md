@@ -17,8 +17,8 @@
 | P08 | 009 | Registration, ticketing and attendee management | P06, P07 | Planned in the proposed [Phase 08 plan](PHASE_08_PLAN.md) (P009) |
 | P09 | 010 | Payment integrations and financial integrity | P08, D-201 | Planned. Prompt received 2026-12-28 ([P010](../10-project-governance/prompts/P010.md)); plan to be written |
 | P10 | 011 | Access control and scanner | P08 | Planned. Prompt received 2026-12-28 ([P011](../10-project-governance/prompts/P011.md)); plan to be written |
-| P11 | 012 | Event operations and communications | P08 | Planned. Previewed in P011 as event operations, workforce, tasks, programmes, incidents and walk-in registration; settled when P012 arrives |
-| P12 | 013 | Analytics, finance and subscriptions | P09 | Planned |
+| P11 | 012 | Event operations, workforce, tasks, programmes, incidents and walk-in registration | P06, P08, P09, P10 | Planned. Prompt received 2026-12-29 ([P012](../10-project-governance/prompts/P012.md)); plan to be written |
+| P12 | 013 | Analytics, finance and subscriptions | P09 | Planned. Previewed in P012 as analytics, accounting, settlements, subscription management, SaaS billing and revenue intelligence; settled when P013 arrives |
 | P13 | 014 | Comprehensive QA, UAT and production readiness | P09, P10, MVP parts of P12 | Planned |
 | P14 | 015 | Controlled commercial launch | P13 | Planned |
 | P15 | 016 | Post-launch enhancements and global expansion | P14 | Planned |
@@ -151,14 +151,14 @@ Detailed in the proposed [Phase 08 plan](PHASE_08_PLAN.md) (P009).
 - **Testing:** ACC-1 to ACC-9, real phones, poor light, weak networks.
 - **Acceptance:** all ACC criteria; a rehearsal with at least two gates. Then the free-event pilot.
 
-## P11 Event operations and communications
+## P11 Event operations
 
-- **Objective:** run the event and keep people informed.
-- **Scope:** sessions, zones, rosters, SMS and WhatsApp, reminders, campaigns, promotion codes, partners, invitation-only and approval-based registration.
-- **Exclusions:** partner lead sales, marketing automation.
-- **Dependencies:** GAP-015, C-08, messaging providers.
-- **Testing:** consent, opt-out, cost limits, duplicate messages.
-- **Acceptance:** no marketing message goes out without recorded consent. Most of this phase is after the MVP and may move behind P13 (D-204).
+- **Objective:** plan, staff, run and close each event.
+- **Scope:** P012 in nine milestones (D-307): 11.1 architecture, 11.2 workforce and departments, 11.3 tasks and readiness, 11.4 programme and participants, 11.5 partners and logistics, 11.6 walk-in registration, 11.7 incidents and command centre, 11.8 event closure, 11.9 QA. See [EVENT_OPERATIONS](../05-functional-modules/EVENT_OPERATIONS.md). Zones and sessions move to P10 (D-298); promotion codes and invitation or approval registration to P08 (D-271); marketing campaigns, referrals and SMS or WhatsApp marketing to P15.
+- **Exclusions:** payroll, procurement, ledger, payouts, emergency or crowd-safety systems, biometrics, offline money or admission (P012 §129); partner lead sales until consent rules exist (GAP-015).
+- **Dependencies:** P06 agenda and completion, P08 orders and issuance, P09 verified payment, P10 admission engine; D-307 to D-320 (D-311 changes the money rule for cash); object storage (DEP-014); malware scanning (GAP-062); SMS providers for more than email (DEP-011, DEP-015).
+- **Testing:** P012 §120 to §126 against real PostgreSQL, including concurrent walk-in and online purchase of the last ticket, concurrent booth and resource allocation, repeated completion, and one mobile number across active events.
+- **Acceptance:** P012 §130. Before the pilot, walk-in registration with verified payment and the closure steps completion needs (D-307, D-204); the rest may follow launch.
 
 ## P12 Analytics, finance and subscriptions
 
@@ -188,5 +188,5 @@ Detailed in the proposed [Phase 08 plan](PHASE_08_PLAN.md) (P009).
 ## P15 Post-launch enhancements and global expansion
 
 - **Objective:** grow on evidence.
-- **Candidates:** agency workspaces, recurring events, transfers, more markets and languages, white label, public API, offline admission study, AI assistance.
+- **Candidates:** agency workspaces, recurring events, transfers, more markets and languages, white label, public API, offline admission study, AI assistance, marketing campaigns, referrals and SMS or WhatsApp marketing (moved from P11, D-307).
 - **Acceptance:** each candidate gets its own plan, case and approval.
