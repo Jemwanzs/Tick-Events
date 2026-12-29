@@ -33,7 +33,7 @@ Tick-Events/
 │   │   ├── jobs/             Background job queue
 │   │   ├── limits/           Limits on repeated attempts
 │   │   ├── tenancy/          Workspace isolation in the database
-│   │   ├── staff/            The platform console: staff, approvals, registers, plans, subscriptions, feature flags
+│   │   ├── staff/            The platform console: staff, approvals, registers, plans, subscriptions, feature flags, discounts
 │   │   ├── workspaces/       Workspaces, roles, and who may do what
 │   │   └── <module>/         events, ticketing… (added by phase)
 │   └── migrations/

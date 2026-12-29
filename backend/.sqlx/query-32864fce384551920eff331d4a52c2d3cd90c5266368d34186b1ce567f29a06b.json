@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pr.base_amount FROM plan_prices pr\n                   JOIN plan_versions v ON v.id = pr.plan_version_id\n                   JOIN plans p ON p.id = v.plan_id\n                  WHERE p.reference = $1 AND v.state = 'published' AND pr.currency = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "base_amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "plan_prices",
+            "name": "base_amount"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "32864fce384551920eff331d4a52c2d3cd90c5266368d34186b1ce567f29a06b"
+}

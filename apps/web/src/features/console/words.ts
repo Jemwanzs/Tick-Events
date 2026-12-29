@@ -1,3 +1,5 @@
+import { formatMoney } from '../../shared/forms/money';
+import { formatPercent } from '../../shared/forms/percent';
 import { currentLocale } from '../../shared/i18n';
 import { knownText, tc } from '../../shared/i18n/console';
 import { staffRoleName } from './console-page';
@@ -129,6 +131,23 @@ export function requestText({ kind, change }: Pick<ApprovalRequest, 'kind' | 'ch
     typeof version === 'number'
   ) {
     return tc('console.approval.kind.plan.publish', { name, reference, version });
+  }
+  const { applies, basisPoints, amount, currency } = change as Record<string, unknown>;
+  if (kind === 'discount.grant' && typeof reference === 'string' && typeof applies === 'string') {
+    const locale = currentLocale();
+    const value =
+      typeof basisPoints === 'number'
+        ? formatPercent(basisPoints, locale)
+        : typeof amount === 'number' && typeof currency === 'string'
+          ? formatMoney(amount, currency, locale)
+          : undefined;
+    if (value !== undefined) {
+      return tc('console.approval.kind.discount.grant', {
+        reference,
+        value,
+        applies: knownText(`console.discount.off.${applies}`) ?? applies,
+      });
+    }
   }
   return tc('console.approval.kind.other');
 }

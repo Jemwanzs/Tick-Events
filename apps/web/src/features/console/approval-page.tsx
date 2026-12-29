@@ -81,6 +81,13 @@ function Request({ request }: { request: ApprovalRequest }): ReactNode {
       <p>
         <TextLink to={`${consoleBase}/approvals`}>{tc('console.approvals.back')}</TextLink>
       </p>
+      {request.targetKind === 'discount' && (
+        <p>
+          <TextLink to={`${consoleBase}/discounts/${request.targetId}`}>
+            {tc('console.approval.openDiscount')}
+          </TextLink>
+        </p>
+      )}
       {request.targetKind === 'tenant' && (
         <p>
           <TextLink to={`${consoleBase}/tenants/${request.targetId}`}>

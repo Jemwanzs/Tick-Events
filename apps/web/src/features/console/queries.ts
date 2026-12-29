@@ -475,3 +475,32 @@ export function featureHistoryQuery(person: string, id: string): RecordsQuery {
     apiGet(['/api/v1/staff/features/{id}/history', id], hasItems, signal, { before }),
   );
 }
+
+export type DiscountEntry = ApiBody<'/api/v1/staff/discounts'>['items'][number];
+
+/** Every discount, newest first (D-324). */
+export function discountsQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'discounts'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/discounts', hasItems, signal),
+    retry,
+  });
+}
+
+function isDiscount(body: Partial<DiscountEntry>): boolean {
+  return typeof body.reference === 'string' && typeof body.state === 'string';
+}
+
+export function discountQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'discounts', id],
+    queryFn: ({ signal }) => apiGet(['/api/v1/staff/discounts/{id}', id], isDiscount, signal),
+    retry,
+  });
+}
+
+export function discountHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'discounts', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/discounts/{id}/history', id], hasItems, signal, { before }),
+  );
+}
