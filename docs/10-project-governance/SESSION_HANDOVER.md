@@ -260,6 +260,17 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner reviews the pull request for P012 and decides D-307 to D-320 before a Phase 11 plan. P04-M5 part 3 (feature flags in the order of D-150) continues on its own branch.
 
+- The owner confirmed D-305 and D-306 and merged #63 (D-052), and asked to continue the current work before Phase 11.
+- Part 3 on `feat/p04-m5-flags`: migration 0025 (`feature_flags` and `feature_flag_rules`, readable by every transaction and changed only by staff; `workspace_feature_rules`, with `tenant_id`, read by the workspace and changed only through `console_add_workspace_feature_rule` and `console_remove_workspace_feature_rule`; the trigger `keep_retired_feature_flags`); crate `tickevents-features` with the one flag service; staff methods in `feature.rs`; seven endpoints under `/api/v1/staff/features`; the console's "Feature flags" register and flag page.
+- The details are D-321, and the choice of a read policy of `true` over a third definer exception is D-322 (approved by the owner on 2026-12-29, D-053, who also merged #64). The isolation guard lists both policies and the three console functions by name.
+- The definer functions take the moment from the caller, so a flag's history keeps the order of the test clock; with the database's `now()` the records came out of order.
+- `READ_BY_THE_APPLICATION` is empty, so every flag says it is read by nothing. A module adds its key there when it starts asking.
+- Tests: 3 new backend integration tests (`features.rs`), 193 in all pass, with 5 unit tests in the features crate and 2 in `feature.rs`; 12 unit tests (`features.test.tsx`), 400 in all pass; the browser test "staff add a flag, give one workspace a rule, switch it and stop it" passes at 320px light and 1280px dark in Chromium, Firefox and WebKit.
+
+- #65 conflicted with #64 in four documents; `main` was merged into the branch, keeping both sides (no force-push).
+
+**Next step:** the owner merges #65 (migration 0025 runs in production). Part 4, discounts and the calculator, follows.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

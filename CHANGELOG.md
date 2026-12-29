@@ -49,6 +49,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - An integration registry in the platform console: providers for each environment, with credentials sealed as soon as they are typed, never shown again, put in use only after a second person approves, and revoked at once. Nothing is connected to any provider yet.
 - Plans in the platform console: versions with prices per currency in its own decimal places, fees on tickets, trials, markets and what each plan includes. A published version never changes, publishing waits for a second person, and nothing is charged yet.
 - Subscriptions in the platform console: which plan each workspace is on and from when, trials that can be extended or ended, changes of plan that can wait for a later day, and cancellation, with every subscription kept. One entitlement service answers what a workspace's plan includes, for the console now and for every module later. Nothing is charged, renewed or limited by a payment status.
+- Feature flags in the platform console: a switch for each feature, off when made, with a setting for everyone, a stop for emergencies, and rules for one workspace, a plan or a country that decide in a fixed order, each change with a reason and kept in its history. One flag service that every module will ask; a flag can only switch a feature off, never grant access. No part of Tick'Events reads a flag yet.
 
 ### Changed
 

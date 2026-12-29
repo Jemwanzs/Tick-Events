@@ -29,10 +29,11 @@ Tick-Events/
 │   │   ├── audit/            Records of who did what
 │   │   ├── email/            Sending email, and the provider's adapter
 │   │   ├── entitlements/     What a workspace's plan includes: the one service modules ask (D-305)
+│   │   ├── features/         Whether a feature is switched on for a workspace: the one flag service (D-150, D-321)
 │   │   ├── jobs/             Background job queue
 │   │   ├── limits/           Limits on repeated attempts
 │   │   ├── tenancy/          Workspace isolation in the database
-│   │   ├── staff/            The platform console: staff, approvals, registers, plans, subscriptions
+│   │   ├── staff/            The platform console: staff, approvals, registers, plans, subscriptions, feature flags
 │   │   ├── workspaces/       Workspaces, roles, and who may do what
 │   │   └── <module>/         events, ticketing… (added by phase)
 │   └── migrations/

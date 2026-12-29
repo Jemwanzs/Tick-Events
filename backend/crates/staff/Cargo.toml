@@ -12,6 +12,7 @@ tickevents-audit.workspace = true
 tickevents-core.workspace = true
 tickevents-email.workspace = true
 tickevents-entitlements.workspace = true
+tickevents-features.workspace = true
 tickevents-jobs.workspace = true
 tickevents-limits.workspace = true
 tickevents-tenancy.workspace = true

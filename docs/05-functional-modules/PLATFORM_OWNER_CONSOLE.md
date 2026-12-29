@@ -153,6 +153,20 @@ P005 §16 and §18. **As built (P04-M5 part 2, D-305, D-306).** The Commercial g
 | One entitlement service | The page shows what the workspace's plan includes as the service answers it; without a plan, nothing is limited |
 | Phones | Subscriptions and what they include are lists of facts, so a 320px screen shows every date and limit |
 
+## Feature flags
+
+P005 §17. **As built (P04-M5 part 3, D-321, D-322).** The Configuration group holds "Feature flags" (`X05.features`), for `platform.features.manage` (platform owner, super administrator, operations administrator). Each flag has a page with its rules and its activity.
+
+| Rule | How it holds |
+|---|---|
+| Safe defaults | A new flag is off for everyone; an unknown key is off; a flag only switches a feature off or limits who has it |
+| One order, no conflicts | Stopped or retired first, then the rule for the workspace, its plan, its country and the setting for everyone else (D-150). One rule for each target, refused when saved; a rule is removed, never changed |
+| Not authorization | The flag service is check 4 of D-150 and answers only on or off with a reason; it never grants a permission, skips sign-in, crosses tenants or replaces a role check |
+| Honest status | Each flag says whether any part of Tick'Events reads it. None does yet, so the register says switching one changes nothing anyone can see |
+| Audit | Adding, changing, stopping, resuming and retiring a flag and adding or removing a rule need a reason and a confirmed identity, and are in the flag's activity and the audit log; a workspace rule is in the workspace's history too, without the staff member's name |
+| Countries | Workspaces record no country until onboarding asks for one (P05), so a country rule applies to no workspace yet, and the form says so |
+| Phones | The rules are a list of cards at 320px, and the sections are a select |
+
 ## First administrator
 
 Created by a one-time command run by an authorized operator, never by a default password or an open sign-up page.

@@ -36,6 +36,7 @@ utoipa.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
+tickevents-features.workspace = true
 tickevents-audit.workspace = true
 argon2.workspace = true
 http-body-util.workspace = true

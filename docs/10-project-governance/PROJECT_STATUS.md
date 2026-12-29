@@ -7,11 +7,11 @@
 | Current phase | P04 Platform owner console, global administration and SaaS governance |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: complete and approved (D-035), with GAP-032 and GAP-033 open ([report](../07-development/PHASE_03_REPORT.md)). P04: started 2026-12-24 |
 | Last completed milestone | P03-M11, the workspace screens: workspaces, people and invitations (#37), roles, member access and ownership (#40), and security, history and settings (#41), merged by 2026-12-23. Like the account screens, left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P04-M5 part 3, feature flags in the order of D-150 (P005 §17), next. Parts 1 (plans, D-304) and 2 (subscriptions and the entitlement service, D-305 and D-306, approved by D-052) merged as #62 and #63 |
+| Current milestone | P04-M5 part 3, feature flags: a switch for each feature with a setting for everyone, a stop, and rules for one workspace, a plan or a country that decide in the order of D-150; one service, `tickevents-features`, that every later module asks (D-321 and D-322, approved by D-053; migration 0025), implemented and tested on `feat/p04-m5-flags` (#65). A flag only switches a feature off; none is read by any module yet. Parts 1 and 2 (plans, subscriptions and the entitlement service; D-304 to D-306) merged as #62 and #63. Prompt 012 (Phase 11) recorded by #64 |
 | Approved scope | [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md) (D-032); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The whole application runs in `production` for testing (D-039, #49): web, API, migrations and PostgreSQL 17 in Amsterdam with daily, weekly and monthly backups, at a Railway-generated address kept out of the repository. No worker yet, so no email (DEP-009, DEP-003). `staging` is unused. `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Review the pull request that records Development Prompt 012 (Phase 11), and decide D-307 to D-320 before the Phase 11 plan; D-311 would change the money rule for cash.** Meanwhile P04-M5 part 3, feature flags in the order of D-150 (P005 §17) |
+| **Next action** | **Merge #65 (feature flags; migration 0025 runs in production).** Then P04-M5 part 4: discounts and the calculator (P005 §19 and §20). D-307 to D-320 are to be decided before a Phase 11 plan; D-311 would change the money rule for cash |
 
 ## Decisions needed now
 

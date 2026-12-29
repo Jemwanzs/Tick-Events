@@ -155,7 +155,7 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 14 | Plans and pricing | P04-M5 part 1 (D-304) | Implemented: versions that never change once published |
 | 15 | Example prices | [PRICING_STRATEGY](../02-business/PRICING_STRATEGY.md) | Kenyan figures match ours; international ones added. Not approved prices (D-202) |
 | 16 | Entitlements | P04-M5, D-150 | Part 1 records the 14 keys per version (D-304); part 2 builds the one evaluation service every module asks (D-305), which no module uses yet |
-| 17 | Feature flags | P04-M5, D-150 | – |
+| 17 | Feature flags | P04-M5, D-150 | Part 3 (D-321, D-322): flags with a general setting, a stop and rules for a workspace, plan or country, in the order of D-150, and the one flag service, which no module asks yet |
 | 18 | Subscriptions | P04-M5 records; charging in P12 | Part 2 (D-305): assignment, scheduled changes, trials and cancellation, with history. No charge, renewal or automatic status |
 | 19 | Discounts | P04-M5 | Promotion codes for tickets stay in P11 |
 | 20 | Billing and revenue | [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md) | Contracts only. Ticket money is not SyncScore revenue |

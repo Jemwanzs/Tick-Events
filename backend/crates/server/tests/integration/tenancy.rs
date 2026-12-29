@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 38] = [
+const NOT_TENANT_OWNED: [(&str, &str); 40] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -33,6 +33,14 @@ const NOT_TENANT_OWNED: [(&str, &str); 38] = [
     ("devices", "browsers a person signed in with"),
     ("email_changes", "a person's own change of address"),
     ("email_tokens", "links sent to a person"),
+    (
+        "feature_flag_rules",
+        "rules of a flag for a plan or a country; every transaction reads them, staff change them",
+    ),
+    (
+        "feature_flags",
+        "the platform's feature flags; every transaction reads them, staff change them",
+    ),
     (
         "languages",
         "the platform's register of languages; only staff read it",
@@ -319,7 +327,21 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                 ('plan_prices', 'DELETE', 'acting_as_staff()', ''),
                 ('plan_entitlements', 'SELECT', 'acting_as_staff()', ''),
                 ('plan_entitlements', 'INSERT', '', 'acting_as_staff()'),
-                ('plan_entitlements', 'DELETE', 'acting_as_staff()', ''))
+                ('plan_entitlements', 'DELETE', 'acting_as_staff()', ''),
+                -- Feature flags (D-321): every transaction reads a flag and its rules for
+                -- plans and countries, as with platform settings, so that a module can
+                -- ask inside a workspace; staff change them, and each row names whoever
+                -- wrote it. A new flag starts active and off for everyone. Rules for one
+                -- workspace carry tenant_id and are not among these.
+                ('feature_flags', 'SELECT', 'true', ''),
+                ('feature_flags', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()) AND (status = ''active''::text) AND (NOT enabled))'),
+                ('feature_flags', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('feature_flag_rules', 'SELECT', 'true', ''),
+                ('feature_flag_rules', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()))'),
+                ('feature_flag_rules', 'DELETE', 'acting_as_staff()', ''))
             -- Staff add roles only to an invitation they made themselves.
             AND NOT (tablename = 'staff_invitation_roles' AND cmd = 'INSERT'
                      AND regexp_replace(with_check, '[[:space:]]+', ' ', 'g') =
@@ -421,7 +443,8 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                      AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) LIKE
                          '%WHERE ((s.id = subscription_in_force(workspace_entitlements.tenant, workspace_entitlements.at)) AND ((workspace_entitlements.tenant = current_tenant_id()) OR acting_as_staff()))%'
                      AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) NOT LIKE '%UNION%')
-            -- The console's paths to workspace data (ADR 0010, D-188, D-198, D-199, D-291, D-292), each
+            -- The console's paths to workspace data (ADR 0010, D-188, D-198, D-199, D-291, D-292,
+            -- D-305, D-321), each
             -- named here, with a fixed search path, and asking for a staff transaction.
             AND NOT (proname IN ('console_tenants', 'console_tenant_people',
                                  'console_tenant_owners', 'console_reveal_owner_email',
@@ -432,7 +455,10 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                                  'console_reveal_user_email', 'console_set_user_status',
                                  'console_end_user_sessions', 'console_subscriptions',
                                  'console_tenant_subscriptions', 'console_assign_plan',
-                                 'console_change_subscription')
+                                 'console_change_subscription',
+                                 'console_workspace_feature_rules',
+                                 'console_add_workspace_feature_rule',
+                                 'console_remove_workspace_feature_rule')
                      AND proconfig = ARRAY['search_path=pg_catalog, public']
                      AND pg_get_functiondef(oid) LIKE '%acting_as_staff()%'
                      AND pg_get_functiondef(oid) NOT LIKE '%OR acting_as_staff()%'

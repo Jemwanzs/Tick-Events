@@ -106,6 +106,10 @@ impl Role {
             | Permission::IntegrationsConfigure => {
                 matches!(self, Self::PlatformOwner | Self::SuperAdministrator)
             }
+            Permission::FeaturesManage => matches!(
+                self,
+                Self::PlatformOwner | Self::SuperAdministrator | Self::OperationsAdministrator
+            ),
             Permission::PlansRead => matches!(
                 self,
                 Self::PlatformOwner
@@ -169,10 +173,13 @@ pub enum Permission {
     /// Reading and changing which plan each workspace is on, and what it includes
     /// (D-305). Nothing is charged.
     SubscriptionsManage,
+    /// Feature flags and their rules, changed at once with a reason (D-321). A flag
+    /// only switches features off or limits who has them.
+    FeaturesManage,
 }
 
 impl Permission {
-    pub const ALL: [Self; 19] = [
+    pub const ALL: [Self; 20] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -192,6 +199,7 @@ impl Permission {
         Self::PlansCreate,
         Self::PlansPublish,
         Self::SubscriptionsManage,
+        Self::FeaturesManage,
     ];
 
     pub fn name(self) -> &'static str {
@@ -215,6 +223,7 @@ impl Permission {
             Self::PlansCreate => "platform.plans.create",
             Self::PlansPublish => "platform.plans.publish",
             Self::SubscriptionsManage => "platform.subscriptions.manage",
+            Self::FeaturesManage => "platform.features.manage",
         }
     }
 }
@@ -268,6 +277,10 @@ mod tests {
         assert_eq!(
             holders(Permission::SubscriptionsManage),
             [o, x, x, x, o, x, x, x]
+        );
+        assert_eq!(
+            holders(Permission::FeaturesManage),
+            [o, o, o, x, x, x, x, x]
         );
     }
 

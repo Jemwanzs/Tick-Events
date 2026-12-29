@@ -2904,6 +2904,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "tickevents-features"
+version = "0.1.0"
+dependencies = [
+ "sqlx",
+ "tickevents-core",
+ "time",
+]
+
+[[package]]
 name = "tickevents-jobs"
 version = "0.1.0"
 dependencies = [
@@ -2946,6 +2955,7 @@ dependencies = [
  "tickevents-core",
  "tickevents-email",
  "tickevents-entitlements",
+ "tickevents-features",
  "tickevents-jobs",
  "tickevents-limits",
  "tickevents-staff",
@@ -2975,6 +2985,7 @@ dependencies = [
  "tickevents-core",
  "tickevents-email",
  "tickevents-entitlements",
+ "tickevents-features",
  "tickevents-jobs",
  "tickevents-limits",
  "tickevents-tenancy",

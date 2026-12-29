@@ -130,7 +130,7 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.subscriptions.manage` | ✓ | | | | ✓ | | | | Built (M5 part 2: read and change which plan each workspace is on, at once, with a reason, D-305) |
 | `platform.discounts.request` | ✓ | | | | ✓ | | | | M5 |
 | `platform.discounts.approve` | ✓ | | | | ✓ | | | | M5 |
-| `platform.features.manage` | ✓ | ✓ | ✓ | | | | | | M5 |
+| `platform.features.manage` | ✓ | ✓ | ✓ | | | | | | Built (M5 part 3: read and change feature flags and their rules, at once, with a reason, D-321) |
 | `platform.verification.review` | ✓ | | | | | | ✓ | | M6 |
 | `platform.verification.approve` | ✓ | | | | | | ✓ | | M6 |
 | `platform.legal.manage` (publishing: second person) | ✓ | | | | | | ✓ | | M6 |
