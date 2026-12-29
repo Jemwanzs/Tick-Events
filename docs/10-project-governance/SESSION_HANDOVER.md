@@ -286,6 +286,10 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner merges #67, then reviews the pull request for part 4b, confirms D-324 and merges it. That completes P04-M5 in code; the milestone report and P04-M6 wait for the owner's approval.
 
+- The owner approved D-324 and merged #67 and #68 (D-055). #68 was opened against `feat/p04-m5-calculator`, so it landed there, as #66 had; `feat/p04-m5-discounts-main` is `main` plus the same commit, with identical files, and records D-055. In future, a stacked pull request is retargeted to `main` as soon as the one beneath it merges, before the owner merges it.
+
+**Next step:** the owner merges the pull request from `feat/p04-m5-discounts-main`, which runs migration 0026 in production and completes P04-M5 on `main`. Then the P04-M6 plan (verification queue, legal documents with versions and acceptance) is drafted for review.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.
