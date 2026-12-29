@@ -24,7 +24,7 @@ Tick-Events/
 │   ├── openapi.json          Generated API contract
 │   ├── crates/
 │   │   ├── server/           Binary: `api`, `worker`, `migrate`, `openapi`, `email-check`
-│   │   ├── core/             Money, time and identifiers
+│   │   ├── core/             Money, the one calculator (D-323), time and identifiers
 │   │   ├── accounts/         Registration, sign-in, recovery, sessions
 │   │   ├── audit/            Records of who did what
 │   │   ├── email/            Sending email, and the provider's adapter

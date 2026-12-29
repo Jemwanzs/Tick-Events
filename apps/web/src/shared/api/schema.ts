@@ -1753,6 +1753,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/plans/{id}/versions/{version}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * What a version's terms come to in one currency, with a rounding rule the caller
+         *     names and up to five what-if discounts: a preview that charges and keeps nothing
+         *     (D-323). 422 `REQUIRED` or `NOT_VALID` on `rounding`, `NOT_PRICED` on `currency`,
+         *     `BELOW_ZERO` on `discounts` when one would take an amount below zero. Needs
+         *     `platform.plans.read`.
+         */
+        post: operations["quote_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/plans/{id}/versions/{version}/retire": {
         parameters: {
             query?: never;
@@ -4099,6 +4122,45 @@ export interface components {
             /** Format: int32 */
             revision: number;
         };
+        QuoteAnswer: {
+            /** @example GHS */
+            currency: string;
+            /** @example half_even */
+            rounding: string;
+            /** @description One period of the subscription, or the version's base amount per event. */
+            subscription: components["schemas"]["Reduction"];
+            ticket?: components["schemas"]["TicketFeeBody"] | null;
+        };
+        QuoteBody: {
+            /**
+             * @description One the version is priced in.
+             * @example GHS
+             */
+            currency?: string | null;
+            /** @description Up to five what-if discounts. */
+            discounts?: components["schemas"]["WhatIfBody"][];
+            /**
+             * @description `half_up`, `half_even`, `down` or `up`. There is no default: the rule for fees is
+             *     open (D-219).
+             * @example half_even
+             */
+            rounding?: string | null;
+            /**
+             * Format: int64
+             * @description One ticket's price in minor units, for the fee on it.
+             * @example 150000
+             */
+            ticketPrice?: number | null;
+        };
+        QuoteLine: {
+            /**
+             * Format: int64
+             * @description Taken off, in minor units.
+             */
+            amount: number;
+            /** @example launch */
+            reference: string;
+        };
         /** @description Why, for the workspace's own records. */
         Reason: {
             reason?: string | null;
@@ -4106,6 +4168,16 @@ export interface components {
         RecoveryCodes: {
             /** @description Each works once. Shown only now. */
             codes: string[];
+        };
+        /** @description `start − Σ lines = total`, exactly. */
+        Reduction: {
+            /** @description Discounts that apply but do not stack with the ones taken. */
+            leftOut: string[];
+            lines: components["schemas"]["QuoteLine"][];
+            /** Format: int64 */
+            start: number;
+            /** Format: int64 */
+            total: number;
         };
         RevealedEmail: {
             /** @example amara@example.com */
@@ -4641,6 +4713,19 @@ export interface components {
              */
             trialDays: number;
         };
+        TicketFeeBody: {
+            /** @description The Tick'Events fee on the ticket. Who pays it is open (D-209). */
+            fee: components["schemas"]["Reduction"];
+            /** Format: int64 */
+            fixedPart: number;
+            /** Format: int64 */
+            percentagePart: number;
+            /**
+             * Format: int64
+             * @description The organizer's sale, not SyncScore's revenue.
+             */
+            price: number;
+        };
         TrialEnd: {
             reason?: string | null;
             /** Format: int32 */
@@ -4706,6 +4791,34 @@ export interface components {
             /** Format: date-time */
             requestedAt: string;
             requestedBy?: string | null;
+        };
+        /** @description A discount typed for a preview; nothing is kept. */
+        WhatIfBody: {
+            /**
+             * @description `subscription` or `ticket_fee`.
+             * @example subscription
+             */
+            applies?: string | null;
+            /**
+             * @description `percent` (basis points, 1 to 10 000) or `amount` (minor units of the quote's
+             *     currency).
+             * @example percent
+             */
+            kind?: string | null;
+            /**
+             * Format: int32
+             * @description Higher comes first.
+             */
+            priority?: number;
+            /** @example launch */
+            reference?: string | null;
+            /** @description Added to the ones before only if they all stack. */
+            stacks?: boolean;
+            /**
+             * Format: int64
+             * @example 1000
+             */
+            value?: number | null;
         };
         Workspace: {
             /** Format: uuid */
@@ -10317,6 +10430,72 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    quote_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuoteAnswer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
