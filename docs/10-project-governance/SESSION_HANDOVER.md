@@ -308,6 +308,10 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner merges #70; the part 2 pull request is then retargeted to `main`. The owner confirms D-326 and answers its question. Part 3, the verification queue, follows.
 
+- The owner approved D-326 and merged #70 (D-057); the question of blocking was not answered, so acceptance stays non-blocking. `main` was merged into `feat/p04-m6-acceptance` keeping its files, and #71 was retargeted to `main`.
+
+**Next step:** the owner merges #71 (migration 0028 runs in production). Part 3, the verification queue, follows.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.
