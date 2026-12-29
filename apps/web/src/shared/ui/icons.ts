@@ -11,6 +11,7 @@
 export type { LucideIcon as Icon } from 'lucide-react';
 export {
   Activity,
+  BadgePercent,
   Building2,
   CalendarDays,
   ChartColumn,

@@ -859,6 +859,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every discount, newest first. Needs `platform.discounts.request` or
+         *     `platform.discounts.approve`.
+         */
+        get: operations["discounts"];
+        put?: never;
+        /**
+         * Adds a discount, pending, and asks a second person to approve it, with a reason.
+         *     Its terms never change afterwards. 422 `ALREADY_EXISTS` or `NOT_VALID` on
+         *     `reference`, `NOT_VALID` on `value` (a percentage above 100% or an amount of
+         *     nothing), `REQUIRED` on `currency` with an amount, `REQUIRED` or `NOT_VALID` on
+         *     `target` (nobody named, or a country and a workspace), `NOT_FOUND` on
+         *     `planReference`, `country` or `tenantId`, `CLOSED` on `tenantId`, `ABOVE_PRICE` on
+         *     `value` for more than the plan's published price, `IN_PAST` or `TOO_FAR` on
+         *     `startsAt`, `BEFORE_START` on `endsAt`. Needs `platform.discounts.request` and a
+         *     confirmed identity.
+         */
+        post: operations["request_discount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/discounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One discount. Needs `platform.discounts.request` or `platform.discounts.approve`. */
+        get: operations["discount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/discounts/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ends an approved discount now, or, before it starts, so that it never applies, with
+         *     a reason. 422 `NOT_APPROVED` or `EXPIRED` on `state`; 409 `STALE_VERSION` after
+         *     another change. Needs `platform.discounts.request` and a confirmed identity.
+         */
+        post: operations["end_discount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/discounts/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What was done to a discount, newest first. Needs `platform.discounts.request` or
+         *     `platform.discounts.approve`.
+         */
+        get: operations["discount_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/features": {
         parameters: {
             query?: never;
@@ -1766,8 +1855,10 @@ export interface paths {
          * What a version's terms come to in one currency, with a rounding rule the caller
          *     names and up to five what-if discounts: a preview that charges and keeps nothing
          *     (D-323). 422 `REQUIRED` or `NOT_VALID` on `rounding`, `NOT_PRICED` on `currency`,
-         *     `BELOW_ZERO` on `discounts` when one would take an amount below zero. Needs
-         *     `platform.plans.read`.
+         *     `BELOW_ZERO` on `discounts` when one would take an amount below zero,
+         *     `REFERENCE_REPEATED` when a what-if has the reference of a recorded discount. Needs
+         *     `platform.plans.read`, and `platform.discounts.request` or `.approve` with
+         *     `recorded`.
          */
         post: operations["quote_version"];
         delete?: never;
@@ -2953,6 +3044,95 @@ export interface components {
         Devices: {
             items: components["schemas"]["Device"][];
         };
+        DiscountEnding: {
+            reason?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
+        DiscountEntry: {
+            /**
+             * Format: int64
+             * @description A fixed amount in minor units of `currency`.
+             */
+            amount?: number | null;
+            /**
+             * @description `subscription` or `ticket_fee`.
+             * @example subscription
+             */
+            applies: string;
+            /** Format: date-time */
+            approvedAt?: string | null;
+            /**
+             * Format: int32
+             * @description A percentage of what is left, in basis points: 1000 is 10%.
+             * @example 1000
+             */
+            basisPoints?: number | null;
+            /** @example GH */
+            country?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example Sample Name */
+            createdBy?: string | null;
+            /**
+             * @description Required with an amount; with a percentage, only prices in it are reduced.
+             * @example GHS
+             */
+            currency?: string | null;
+            /** @example Launch offer for the first organizers */
+            description: string;
+            /** Format: date-time */
+            endedAt?: string | null;
+            /** Format: date-time */
+            endsAt?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example growth */
+            planReference?: string | null;
+            /**
+             * Format: int32
+             * @description Higher comes first; ties go by reference.
+             */
+            priority: number;
+            reason: string;
+            /** @example LAUNCH-2027 */
+            reference: string;
+            /**
+             * Format: uuid
+             * @description The latest request to approve it.
+             */
+            requestId?: string | null;
+            /** @description Taken together with others only if they all stack. */
+            stacks: boolean;
+            /**
+             * Format: date-time
+             * @description In force from the later of this and its approval.
+             */
+            startsAt: string;
+            /**
+             * @description `pending`, `not_approved`, `scheduled`, `in_force`, `expired` or `ended`.
+             * @example in_force
+             */
+            state: string;
+            /** Format: uuid */
+            tenantId?: string | null;
+            /** @example Sample Events */
+            tenantName?: string | null;
+            /** @example active */
+            tenantState?: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /**
+             * Format: int32
+             * @description Recorded for the modules that apply discounts to orders and invoices.
+             */
+            usesLimit?: number | null;
+            /** Format: int32 */
+            version: number;
+        };
+        Discounts: {
+            items: components["schemas"]["DiscountEntry"][];
+        };
         DraftChange: {
             /** @description Optional for a draft, which nobody is offered. */
             reason?: string | null;
@@ -3513,6 +3693,69 @@ export interface components {
              * @example Preparing Uganda
              */
             reason?: string | null;
+        };
+        NewDiscountBody: {
+            /**
+             * @description `subscription` or `ticket_fee`.
+             * @example subscription
+             */
+            applies?: string | null;
+            /**
+             * @description A country in the market register. Not with `tenantId`.
+             * @example GH
+             */
+            country?: string | null;
+            /**
+             * @description ISO 4217. Required with `amount`.
+             * @example GHS
+             */
+            currency?: string | null;
+            /** @description Up to 500 characters. */
+            description?: string | null;
+            /**
+             * Format: date-time
+             * @description Absent: no end.
+             */
+            endsAt?: string | null;
+            /**
+             * @description `percent` (basis points, 1 to 10 000) or `amount` (minor units of `currency`).
+             * @example percent
+             */
+            kind?: string | null;
+            /**
+             * @description A plan's reference. May be combined with a workspace or a country.
+             * @example growth
+             */
+            planReference?: string | null;
+            /**
+             * Format: int32
+             * @description 0 to 1000; absent is 0.
+             */
+            priority?: number | null;
+            reason?: string | null;
+            /**
+             * @description Uppercase letters, digits and hyphens, 2 to 40. Never reused.
+             * @example LAUNCH-2027
+             */
+            reference?: string | null;
+            stacks?: boolean;
+            /**
+             * Format: date-time
+             * @description Absent: now. At most a year ahead.
+             */
+            startsAt?: string | null;
+            /** Format: uuid */
+            tenantId?: string | null;
+            /**
+             * Format: int32
+             * @description 1 to 1 000 000; absent: no limit.
+             */
+            usesLimit?: number | null;
+            /**
+             * Format: int64
+             * @example 1000
+             */
+            value?: number | null;
         };
         NewDraft: {
             reason?: string | null;
@@ -4125,6 +4368,8 @@ export interface components {
         QuoteAnswer: {
             /** @example GHS */
             currency: string;
+            /** @description The references of recorded discounts that were considered, taken or left out. */
+            recorded: string[];
             /** @example half_even */
             rounding: string;
             /** @description One period of the subscription, or the version's base amount per event. */
@@ -4133,6 +4378,11 @@ export interface components {
         };
         QuoteBody: {
             /**
+             * @description The country recorded discounts are looked up for, ISO 3166-1 alpha-2.
+             * @example GH
+             */
+            country?: string | null;
+            /**
              * @description One the version is priced in.
              * @example GHS
              */
@@ -4140,11 +4390,22 @@ export interface components {
             /** @description Up to five what-if discounts. */
             discounts?: components["schemas"]["WhatIfBody"][];
             /**
+             * @description Also take the approved discounts in force now: those for the plan alone, and
+             *     those for the workspace or country named (D-324). Needs the right to read the
+             *     discount register.
+             */
+            recorded?: boolean;
+            /**
              * @description `half_up`, `half_even`, `down` or `up`. There is no default: the rule for fees is
              *     open (D-219).
              * @example half_even
              */
             rounding?: string | null;
+            /**
+             * Format: uuid
+             * @description The workspace recorded discounts are looked up for. Not with `country`.
+             */
+            tenantId?: string | null;
             /**
              * Format: int64
              * @description One ticket's price in minor units, for the fee on it.
@@ -4178,6 +4439,15 @@ export interface components {
             start: number;
             /** Format: int64 */
             total: number;
+        };
+        RequestedDiscount: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The request a second person approves.
+             */
+            requestId: string;
         };
         RevealedEmail: {
             /** @example amara@example.com */
@@ -7228,6 +7498,284 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    discounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Discounts"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    request_discount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewDiscountBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestedDiscount"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    discount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscountEntry"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    end_discount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscountEnding"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    discount_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

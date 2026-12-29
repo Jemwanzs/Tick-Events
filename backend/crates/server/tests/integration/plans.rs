@@ -100,7 +100,7 @@ async fn ask_to_publish(site: &Site, session: &str, plan: &str, draft: &str) -> 
     post(site, session, &path, body).await
 }
 
-async fn decide(site: &Site, session: &str, request: &str, step: &str) -> Reply {
+pub(crate) async fn decide(site: &Site, session: &str, request: &str, step: &str) -> Reply {
     let path = format!("staff/approvals/{request}/{step}");
     let body = (step != "carry-out").then(|| json!({}));
     site.call(Method::POST, &path, session, body).await

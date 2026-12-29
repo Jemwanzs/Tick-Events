@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE commercial_adjustments\n                SET status = 'ended', ends_at = $2, ended_by = $3, ended_at = $4,\n                    version = version + 1, updated_by = $3, updated_at = $4\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d35b8fdef518b5b4f4b340abcc8d112b2dde4a111f73b0e941bc4851efe0d51b"
+}

@@ -347,5 +347,7 @@
   "workspace.history.no": "No",
   "workspace.history.empty": "nothing",
   "workspace.history.action.feature.workspace_rule_added": "Tick'Events set a feature for the workspace",
-  "workspace.history.action.feature.workspace_rule_removed": "Tick'Events removed a feature setting for the workspace"
+  "workspace.history.action.feature.workspace_rule_removed": "Tick'Events removed a feature setting for the workspace",
+  "workspace.history.action.discount.approved": "Tick'Events put a discount for the workspace into force",
+  "workspace.history.action.discount.ended": "Tick'Events ended a discount for the workspace"
 }

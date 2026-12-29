@@ -2751,6 +2751,348 @@
         }
       }
     },
+    "/api/v1/staff/discounts": {
+      "get": {
+        "tags": [
+          "platform_discounts"
+        ],
+        "summary": "Every discount, newest first. Needs `platform.discounts.request` or\n`platform.discounts.approve`.",
+        "operationId": "discounts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Discounts"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "platform_discounts"
+        ],
+        "summary": "Adds a discount, pending, and asks a second person to approve it, with a reason.\nIts terms never change afterwards. 422 `ALREADY_EXISTS` or `NOT_VALID` on\n`reference`, `NOT_VALID` on `value` (a percentage above 100% or an amount of\nnothing), `REQUIRED` on `currency` with an amount, `REQUIRED` or `NOT_VALID` on\n`target` (nobody named, or a country and a workspace), `NOT_FOUND` on\n`planReference`, `country` or `tenantId`, `CLOSED` on `tenantId`, `ABOVE_PRICE` on\n`value` for more than the plan's published price, `IN_PAST` or `TOO_FAR` on\n`startsAt`, `BEFORE_START` on `endsAt`. Needs `platform.discounts.request` and a\nconfirmed identity.",
+        "operationId": "request_discount",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewDiscountBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestedDiscount"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/discounts/{id}": {
+      "get": {
+        "tags": [
+          "platform_discounts"
+        ],
+        "summary": "One discount. Needs `platform.discounts.request` or `platform.discounts.approve`.",
+        "operationId": "discount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscountEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/discounts/{id}/end": {
+      "post": {
+        "tags": [
+          "platform_discounts"
+        ],
+        "summary": "Ends an approved discount now, or, before it starts, so that it never applies, with\na reason. 422 `NOT_APPROVED` or `EXPIRED` on `state`; 409 `STALE_VERSION` after\nanother change. Needs `platform.discounts.request` and a confirmed identity.",
+        "operationId": "end_discount",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscountEnding"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/discounts/{id}/history": {
+      "get": {
+        "tags": [
+          "platform_discounts"
+        ],
+        "summary": "What was done to a discount, newest first. Needs `platform.discounts.request` or\n`platform.discounts.approve`.",
+        "operationId": "discount_history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "The last record already seen.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/features": {
       "get": {
         "tags": [
@@ -6822,7 +7164,7 @@
         "tags": [
           "platform_plans"
         ],
-        "summary": "What a version's terms come to in one currency, with a rounding rule the caller\nnames and up to five what-if discounts: a preview that charges and keeps nothing\n(D-323). 422 `REQUIRED` or `NOT_VALID` on `rounding`, `NOT_PRICED` on `currency`,\n`BELOW_ZERO` on `discounts` when one would take an amount below zero. Needs\n`platform.plans.read`.",
+        "summary": "What a version's terms come to in one currency, with a rounding rule the caller\nnames and up to five what-if discounts: a preview that charges and keeps nothing\n(D-323). 422 `REQUIRED` or `NOT_VALID` on `rounding`, `NOT_PRICED` on `currency`,\n`BELOW_ZERO` on `discounts` when one would take an amount below zero,\n`REFERENCE_REPEATED` when a what-if has the reference of a recorded discount. Needs\n`platform.plans.read`, and `platform.discounts.request` or `.approve` with\n`recorded`.",
         "operationId": "quote_version",
         "parameters": [
           {
@@ -11449,6 +11791,213 @@
           }
         }
       },
+      "DiscountEnding": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DiscountEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "description",
+          "applies",
+          "priority",
+          "stacks",
+          "startsAt",
+          "reason",
+          "state",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "amount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "A fixed amount in minor units of `currency`."
+          },
+          "applies": {
+            "type": "string",
+            "description": "`subscription` or `ticket_fee`.",
+            "example": "subscription"
+          },
+          "approvedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "basisPoints": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "A percentage of what is left, in basis points: 1000 is 10%.",
+            "example": 1000
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "GH"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Sample Name"
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Required with an amount; with a percentage, only prices in it are reduced.",
+            "example": "GHS"
+          },
+          "description": {
+            "type": "string",
+            "example": "Launch offer for the first organizers"
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planReference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "growth"
+          },
+          "priority": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Higher comes first; ties go by reference."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string",
+            "example": "LAUNCH-2027"
+          },
+          "requestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The latest request to approve it."
+          },
+          "stacks": {
+            "type": "boolean",
+            "description": "Taken together with others only if they all stack."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "In force from the later of this and its approval."
+          },
+          "state": {
+            "type": "string",
+            "description": "`pending`, `not_approved`, `scheduled`, `in_force`, `expired` or `ended`.",
+            "example": "in_force"
+          },
+          "tenantId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "tenantName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Sample Events"
+          },
+          "tenantState": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "active"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "usesLimit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Recorded for the modules that apply discounts to orders and invoices."
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Discounts": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscountEntry"
+            }
+          }
+        }
+      },
       "DraftChange": {
         "type": "object",
         "required": [
@@ -12863,6 +13412,123 @@
             ],
             "description": "Kept in the platform history.",
             "example": "Preparing Uganda"
+          }
+        },
+        "additionalProperties": false
+      },
+      "NewDiscountBody": {
+        "type": "object",
+        "properties": {
+          "applies": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`subscription` or `ticket_fee`.",
+            "example": "subscription"
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A country in the market register. Not with `tenantId`.",
+            "example": "GH"
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 4217. Required with `amount`.",
+            "example": "GHS"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Up to 500 characters."
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Absent: no end."
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`percent` (basis points, 1 to 10 000) or `amount` (minor units of `currency`).",
+            "example": "percent"
+          },
+          "planReference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A plan's reference. May be combined with a workspace or a country.",
+            "example": "growth"
+          },
+          "priority": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "0 to 1000; absent is 0."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Uppercase letters, digits and hyphens, 2 to 40. Never reused.",
+            "example": "LAUNCH-2027"
+          },
+          "stacks": {
+            "type": "boolean"
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Absent: now. At most a year ahead."
+          },
+          "tenantId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "usesLimit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "1 to 1 000 000; absent: no limit."
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "example": 1000
           }
         },
         "additionalProperties": false
@@ -14291,12 +14957,20 @@
         "required": [
           "currency",
           "rounding",
-          "subscription"
+          "subscription",
+          "recorded"
         ],
         "properties": {
           "currency": {
             "type": "string",
             "example": "GHS"
+          },
+          "recorded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The references of recorded discounts that were considered, taken or left out."
           },
           "rounding": {
             "type": "string",
@@ -14321,6 +14995,14 @@
       "QuoteBody": {
         "type": "object",
         "properties": {
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The country recorded discounts are looked up for, ISO 3166-1 alpha-2.",
+            "example": "GH"
+          },
           "currency": {
             "type": [
               "string",
@@ -14336,6 +15018,10 @@
             },
             "description": "Up to five what-if discounts."
           },
+          "recorded": {
+            "type": "boolean",
+            "description": "Also take the approved discounts in force now: those for the plan alone, and\nthose for the workspace or country named (D-324). Needs the right to read the\ndiscount register."
+          },
           "rounding": {
             "type": [
               "string",
@@ -14343,6 +15029,14 @@
             ],
             "description": "`half_up`, `half_even`, `down` or `up`. There is no default: the rule for fees is\nopen (D-219).",
             "example": "half_even"
+          },
+          "tenantId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The workspace recorded discounts are looked up for. Not with `country`."
           },
           "ticketPrice": {
             "type": [
@@ -14433,6 +15127,24 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "RequestedDiscount": {
+        "type": "object",
+        "required": [
+          "id",
+          "requestId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The request a second person approves."
           }
         }
       },
