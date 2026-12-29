@@ -291,11 +291,15 @@ Newest session first. Replace details that are out of date; keep a short history
 **Next step:** the owner merges the pull request from `feat/p04-m5-discounts-main`, which runs migration 0026 in production and completes P04-M5 on `main`. Then the P04-M6 plan (verification queue, legal documents with versions and acceptance) is drafted for review.
 
 - P04-M6 is split in three parts in the plan row: legal documents; acceptance; the verification queue (D-164). Part 1 on `feat/p04-m6-legal`, branched from `feat/p04-m5-discounts-main`: migration 0027 (`legal_documents`, one for each kind, audience and country; `legal_document_versions`, with a trigger that keeps published rows fixed, one draft per document, and a check that a published version's review covers its revision; staff-only policies, no delete). The approval kind `legal.publish` and the right `platform.legal.manage` (platform owner, compliance administrator). `legal.rs` in the staff crate; `platform_legal.rs` with nine endpoints; the register, document, version and draft pages in the console; the link from a request to its version.
-- The details are D-325 (Implemented as recommended; for the owner to confirm). The isolation guard lists both tables and their six policies.
+- The details are D-325 (approved, D-056). The isolation guard lists both tables and their six policies.
 - Tests: 2 new backend integration tests (`legal.rs`, including a workspace-transaction negative check), 200 in all pass, with 4 unit tests in `legal.rs`; 11 unit tests (`legal.test.tsx`), 423 in all pass; the browser test `legal.spec.ts` adds a document, records the review, asks to publish and takes the request back; it passes at 320px light and 1280px dark in Chromium, WebKit and Firefox. Approving and carrying out a publication are covered by the backend tests, since a browser test has one person.
 - Known limits, stated in the console: nobody is asked to accept anything until part 2; one text per version; the texts themselves need legal advice (GAP-040).
 
 **Next step:** the owner merges the pull request from `feat/p04-m5-discounts-main`; the part 1 pull request is then retargeted to `main`. The owner confirms D-325 and merges it (migration 0027 runs in production). Part 2, acceptance, follows.
+
+- The owner approved D-325 and merged #69 (D-056), which was squashed onto `main`. #70 was stacked on it; `main` was merged into `feat/p04-m6-legal` keeping the branch's files (they already held #69's), and #70 was retargeted to `main`.
+
+**Next step:** the owner merges #70 (migration 0027 runs in production). Part 2, acceptance, follows.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 
