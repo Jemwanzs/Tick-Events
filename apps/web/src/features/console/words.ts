@@ -132,6 +132,15 @@ export function requestText({ kind, change }: Pick<ApprovalRequest, 'kind' | 'ch
   ) {
     return tc('console.approval.kind.plan.publish', { name, reference, version });
   }
+  const { title } = change as Record<string, unknown>;
+  if (
+    kind === 'legal.publish' &&
+    typeof title === 'string' &&
+    typeof reference === 'string' &&
+    typeof version === 'number'
+  ) {
+    return tc('console.approval.kind.legal.publish', { title, reference, version });
+  }
   const { applies, basisPoints, amount, currency } = change as Record<string, unknown>;
   if (kind === 'discount.grant' && typeof reference === 'string' && typeof applies === 'string') {
     const locale = currentLocale();

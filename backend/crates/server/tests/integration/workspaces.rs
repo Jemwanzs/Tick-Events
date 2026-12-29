@@ -37,7 +37,7 @@ use Access::{Member, Needs, Offered, Owner, PlatformStaff, Public, SignedIn};
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 162] = [
+const ENDPOINTS: [(&str, &str, Access); 171] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
@@ -371,6 +371,31 @@ const ENDPOINTS: [(&str, &str, Access); 162] = [
     ("get", "/api/v1/staff/discounts/{id}", PlatformStaff),
     ("post", "/api/v1/staff/discounts/{id}/end", PlatformStaff),
     ("get", "/api/v1/staff/discounts/{id}/history", PlatformStaff),
+    ("get", "/api/v1/staff/legal", PlatformStaff),
+    ("post", "/api/v1/staff/legal", PlatformStaff),
+    ("get", "/api/v1/staff/legal/{id}", PlatformStaff),
+    ("post", "/api/v1/staff/legal/{id}/versions", PlatformStaff),
+    (
+        "get",
+        "/api/v1/staff/legal/{id}/versions/{version}",
+        PlatformStaff,
+    ),
+    (
+        "put",
+        "/api/v1/staff/legal/{id}/versions/{version}",
+        PlatformStaff,
+    ),
+    (
+        "post",
+        "/api/v1/staff/legal/{id}/versions/{version}/review",
+        PlatformStaff,
+    ),
+    (
+        "post",
+        "/api/v1/staff/legal/{id}/versions/{version}/publish",
+        PlatformStaff,
+    ),
+    ("get", "/api/v1/staff/legal/{id}/history", PlatformStaff),
     ("get", "/api/v1/staff/invitations", PlatformStaff),
     ("post", "/api/v1/staff/invitations", PlatformStaff),
     (

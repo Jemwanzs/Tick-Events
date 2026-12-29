@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE legal_document_versions\n                SET title = $2, body = $3, change_summary = $4, acceptance = $5,\n                    revision = revision + 1, updated_by = $6, updated_at = $7\n              WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5a63d99f0ce48a94a864c9df5bdd99dce02aedb953f543ff649fb45867020b97"
+}

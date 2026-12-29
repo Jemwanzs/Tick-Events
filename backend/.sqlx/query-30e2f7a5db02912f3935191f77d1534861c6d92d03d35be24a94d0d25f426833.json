@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM legal_documents\n                               WHERE kind = $1 AND audience = $2\n                                 AND country IS NOT DISTINCT FROM $3) AS \"repeated!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "repeated!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "30e2f7a5db02912f3935191f77d1534861c6d92d03d35be24a94d0d25f426833"
+}

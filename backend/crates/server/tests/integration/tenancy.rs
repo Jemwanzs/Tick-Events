@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 41] = [
+const NOT_TENANT_OWNED: [(&str, &str); 43] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -48,6 +48,14 @@ const NOT_TENANT_OWNED: [(&str, &str); 41] = [
     (
         "languages",
         "the platform's register of languages; only staff read it",
+    ),
+    (
+        "legal_document_versions",
+        "the words of the platform's legal documents; only staff read them",
+    ),
+    (
+        "legal_documents",
+        "the platform's legal documents; only staff read them",
     ),
     (
         "integration_credentials",
@@ -353,6 +361,18 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                 ('commercial_adjustments', 'INSERT', '',
                  '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()) AND (status = ''pending''::text))'),
                 ('commercial_adjustments', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                -- Legal documents (D-325): staff only; drafts are added by whoever adds
+                -- them, and published versions are kept by a trigger, not by policies.
+                ('legal_documents', 'SELECT', 'acting_as_staff()', ''),
+                ('legal_documents', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
+                ('legal_documents', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('legal_document_versions', 'SELECT', 'acting_as_staff()', ''),
+                ('legal_document_versions', 'INSERT', '',
+                 '(acting_as_staff() AND (state = ''draft''::text) AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
+                ('legal_document_versions', 'UPDATE', 'acting_as_staff()',
                  '(acting_as_staff() AND (updated_by = current_user_id()))'))
             -- Staff add roles only to an invitation they made themselves.
             AND NOT (tablename = 'staff_invitation_roles' AND cmd = 'INSERT'

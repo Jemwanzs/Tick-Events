@@ -46,10 +46,12 @@ pub enum Kind {
     PlanPublish,
     /// Putting a discount into force (D-324). Its terms are fixed when it is asked.
     DiscountGrant,
+    /// Publishing a reviewed draft of a legal document (D-325).
+    LegalPublish,
 }
 
 impl Kind {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::SettingChange,
         Self::StaffInvite,
         Self::StaffRoles,
@@ -59,6 +61,7 @@ impl Kind {
         Self::IntegrationCredentials,
         Self::PlanPublish,
         Self::DiscountGrant,
+        Self::LegalPublish,
     ];
 
     pub fn key(self) -> &'static str {
@@ -72,6 +75,7 @@ impl Kind {
             Self::IntegrationCredentials => "integration.credentials",
             Self::PlanPublish => "plan.publish",
             Self::DiscountGrant => "discount.grant",
+            Self::LegalPublish => "legal.publish",
         }
     }
 
@@ -90,6 +94,7 @@ impl Kind {
             Self::IntegrationCredentials => Permission::IntegrationsConfigure,
             Self::PlanPublish => Permission::PlansPublish,
             Self::DiscountGrant => Permission::DiscountsRequest,
+            Self::LegalPublish => Permission::LegalManage,
         }
     }
 
@@ -725,7 +730,8 @@ impl Staff {
             | Kind::MarketOpen
             | Kind::IntegrationCredentials
             | Kind::PlanPublish
-            | Kind::DiscountGrant => {
+            | Kind::DiscountGrant
+            | Kind::LegalPublish => {
                 return Err(StaffError::RequestState);
             }
         };
@@ -854,6 +860,17 @@ impl Staff {
             }
             Kind::DiscountGrant => {
                 self.carry_out_discount(
+                    tx.connection(),
+                    actor,
+                    id,
+                    held.target_id,
+                    &held.change,
+                    &held.reason,
+                )
+                .await?
+            }
+            Kind::LegalPublish => {
+                self.carry_out_legal_publication(
                     tx.connection(),
                     actor,
                     id,

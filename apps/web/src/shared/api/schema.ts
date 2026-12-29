@@ -1312,6 +1312,156 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every legal document, with what they may say. Needs `platform.legal.manage`. */
+        get: operations["legal_documents"];
+        put?: never;
+        /**
+         * Adds a document with its first version as a draft, which nobody reads, with a
+         *     reason. 422 `ALREADY_EXISTS` on `reference` for one in use, and on `kind` when one of
+         *     that kind exists for the audience and country. Needs `platform.legal.manage` and a
+         *     confirmed identity.
+         */
+        post: operations["create_legal_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/legal/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One document, its versions newest first, and the request to publish its draft while
+         *     it is open. Needs `platform.legal.manage`.
+         */
+        get: operations["legal_document"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/legal/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What was done to a document and its versions, newest first. Needs
+         *     `platform.legal.manage`.
+         */
+        get: operations["legal_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/legal/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Starts a draft copied from the newest version, unreviewed. 422 `EXISTS` on `draft`
+         *     when there is one. Needs `platform.legal.manage` and a confirmed identity.
+         */
+        post: operations["start_legal_draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/legal/{id}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One version with its words. Needs `platform.legal.manage`. */
+        get: operations["legal_version"];
+        /**
+         * Saves a draft's words as a whole; a review covers only the words it was recorded
+         *     for. 422 `NOT_DRAFT` on `state` for any other version; 409 `REQUEST_OPEN` while a
+         *     request to publish it is open. Needs `platform.legal.manage` and a confirmed
+         *     identity.
+         */
+        put: operations["change_legal_draft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/legal/{id}/versions/{version}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Asks a second person to publish a reviewed draft as it is now: answers `requested`
+         *     with a `requestId`. 422 `REQUIRED` on `review` for words nobody reviewed;
+         *     `IN_PAST`, `TOO_FAR` or `BEFORE_LATEST` on `effectiveFrom` for a start that is not
+         *     later than now and the latest published version, or more than a year ahead. Needs
+         *     `platform.legal.manage` and a confirmed identity.
+         */
+        post: operations["publish_legal_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/legal/{id}/versions/{version}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Records who reviewed a draft as it is now, naming the reviewer and their capacity.
+         *     422 `NOT_DRAFT` on `state` for any other version; 409 `REQUEST_OPEN` while a request
+         *     to publish it is open. Needs `platform.legal.manage` and a confirmed identity.
+         */
+        post: operations["review_legal_draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/markets": {
         parameters: {
             query?: never;
@@ -3494,6 +3644,177 @@ export interface components {
         Languages: {
             items: components["schemas"]["LanguageEntry"][];
         };
+        /** @description What a document and its versions may say. */
+        LegalCatalogue: {
+            /**
+             * @example [
+             *       "none",
+             *       "account",
+             *       "workspace"
+             *     ]
+             */
+            acceptance: string[];
+            /**
+             * @example [
+             *       "everyone",
+             *       "organizers",
+             *       "attendees"
+             *     ]
+             */
+            audiences: string[];
+            /**
+             * @example [
+             *       "terms_of_service",
+             *       "privacy_notice"
+             *     ]
+             */
+            kinds: string[];
+        };
+        LegalDocuments: {
+            catalogue: components["schemas"]["LegalCatalogue"];
+            items: components["schemas"]["LegalEntry"][];
+        };
+        LegalDraftChange: {
+            /** @description Optional for a draft, which nobody reads. */
+            reason?: string | null;
+            /** Format: int32 */
+            revision: number;
+            words: components["schemas"]["WordsBody"];
+        };
+        LegalEntry: {
+            /** @example everyone */
+            audience: string;
+            /**
+             * @description ISO 3166-1 alpha-2, or none for everywhere.
+             * @example GH
+             */
+            country?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: int32
+             * @description The number of its draft.
+             */
+            draft?: number | null;
+            /** Format: uuid */
+            id: string;
+            inForce?: components["schemas"]["LegalVersionEntry"] | null;
+            /** @example terms_of_service */
+            kind: string;
+            /** @example terms-of-service */
+            reference: string;
+            scheduled?: components["schemas"]["LegalVersionEntry"] | null;
+            /**
+             * @description The title of its newest version.
+             * @example Terms of service
+             */
+            title: string;
+        };
+        LegalProfileBody: {
+            document: components["schemas"]["LegalEntry"];
+            /**
+             * Format: uuid
+             * @description The open request to publish its draft.
+             */
+            requestId?: string | null;
+            /** @description Newest first. */
+            versions: components["schemas"]["LegalVersionEntry"][];
+        };
+        LegalPublication: {
+            /**
+             * Format: date-time
+             * @description A later moment within a year from which it applies, or none for the moment it
+             *     is carried out.
+             */
+            effectiveFrom?: string | null;
+            reason?: string | null;
+            /** Format: int32 */
+            revision: number;
+        };
+        LegalReview: {
+            /** Format: int32 */
+            revision: number;
+            /**
+             * @description Who reviewed it and in what capacity, up to 1 000 characters.
+             * @example Reviewed by Sample Name, counsel, on 10 January 2027
+             */
+            statement?: string | null;
+        };
+        LegalVersionBody: {
+            catalogue: components["schemas"]["LegalCatalogue"];
+            /** Format: uuid */
+            documentId: string;
+            /** Format: date-time */
+            effectiveFrom?: string | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            number: number;
+            /** Format: date-time */
+            publishedAt?: string | null;
+            publishedBy?: string | null;
+            /** @example terms-of-service */
+            reference: string;
+            /**
+             * Format: uuid
+             * @description The open request to publish this draft. It cannot be changed meanwhile.
+             */
+            requestId?: string | null;
+            /** @description Who reviewed it, as staff recorded it. */
+            reviewStatement?: string | null;
+            /** Format: date-time */
+            reviewedAt?: string | null;
+            /** @description The member of staff who recorded the review. */
+            reviewedBy?: string | null;
+            /**
+             * Format: int32
+             * @description The revision the review covers. Another means the draft changed since.
+             */
+            reviewedRevision?: number | null;
+            /**
+             * Format: int32
+             * @description Send it back with a change, a review or a request to publish. Another change
+             *     since gives 409 `STALE_VERSION`.
+             */
+            revision: number;
+            /**
+             * @description `draft`, `scheduled`, `in_force` or `superseded`. Only a draft changes.
+             * @example draft
+             */
+            state: string;
+            /** Format: date-time */
+            updatedAt: string;
+            updatedBy?: string | null;
+            words: components["schemas"]["WordsBody"];
+        };
+        LegalVersionEntry: {
+            /** @example account */
+            acceptance: string;
+            /**
+             * Format: date-time
+             * @description When it applies from. None for a draft.
+             */
+            effectiveFrom?: string | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            number: number;
+            /**
+             * @description `draft`, `scheduled`, `in_force` or `superseded`.
+             * @example in_force
+             */
+            state: string;
+            /** @example Terms of service */
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         LinkAndPassword: {
             /** Format: password */
             password: string;
@@ -3508,6 +3829,15 @@ export interface components {
         MadeEntry: {
             /** Format: uuid */
             id: string;
+        };
+        MadeLegal: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Its first version, a draft.
+             */
+            versionId: string;
         };
         MadePlan: {
             /** Format: uuid */
@@ -3831,6 +4161,34 @@ export interface components {
             tag?: string | null;
             /** @example planned */
             translation?: string | null;
+        };
+        NewLegal: {
+            /**
+             * @description One of `catalogue.audiences`.
+             * @example everyone
+             */
+            audience?: string | null;
+            /**
+             * @description A country in the market register, or none for everywhere. Required for
+             *     `country_terms`.
+             */
+            country?: string | null;
+            /**
+             * @description One of `catalogue.kinds`.
+             * @example terms_of_service
+             */
+            kind?: string | null;
+            /** @description Kept in the platform history. */
+            reason?: string | null;
+            /**
+             * @description A lower-case letter, then letters, digits or hyphens, 2 to 60. Never changes.
+             * @example terms-of-service
+             */
+            reference?: string | null;
+            words: components["schemas"]["WordsBody"];
+        };
+        NewLegalDraft: {
+            reason?: string | null;
         };
         NewMarket: {
             /**
@@ -5089,6 +5447,26 @@ export interface components {
              * @example 1000
              */
             value?: number | null;
+        };
+        /** @description What a version says. */
+        WordsBody: {
+            /**
+             * @description One of `catalogue.acceptance`: when it is asked for.
+             * @example account
+             */
+            acceptance: string;
+            /** @description Plain text, up to 200 000 characters. A blank line starts a paragraph. */
+            body: string;
+            /**
+             * @description What changed, up to 1 000 characters.
+             * @example First version
+             */
+            changeSummary: string;
+            /**
+             * @description 1 to 120 characters.
+             * @example Terms of service
+             */
+            title: string;
         };
         Workspace: {
             /** Format: uuid */
@@ -9152,6 +9530,542 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    legal_documents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalDocuments"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_legal_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewLegal"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeLegal"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    legal_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalProfileBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    legal_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    start_legal_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewLegalDraft"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    legal_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalVersionBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_legal_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegalDraftChange"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    publish_legal_version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegalPublication"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffChangeOutcome"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    review_legal_draft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LegalReview"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

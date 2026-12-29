@@ -15,6 +15,7 @@ mod governance;
 mod http;
 mod integrations;
 mod jobs;
+mod legal;
 mod limits;
 mod markets;
 mod members;

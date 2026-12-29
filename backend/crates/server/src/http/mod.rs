@@ -10,6 +10,7 @@ mod people;
 mod platform_discounts;
 mod platform_features;
 mod platform_integrations;
+mod platform_legal;
 mod platform_markets;
 mod platform_people;
 mod platform_plans;
@@ -223,6 +224,15 @@ pub struct AppState {
         platform_discounts::discount,
         platform_discounts::end_discount,
         platform_discounts::discount_history,
+        platform_legal::legal_documents,
+        platform_legal::create_legal_document,
+        platform_legal::legal_document,
+        platform_legal::start_legal_draft,
+        platform_legal::legal_version,
+        platform_legal::change_legal_draft,
+        platform_legal::review_legal_draft,
+        platform_legal::publish_legal_version,
+        platform_legal::legal_history,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -655,6 +665,34 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/discounts/{id}/history",
             get(platform_discounts::discount_history),
+        )
+        .route(
+            "/api/v1/staff/legal",
+            get(platform_legal::legal_documents).post(platform_legal::create_legal_document),
+        )
+        .route(
+            "/api/v1/staff/legal/{id}",
+            get(platform_legal::legal_document),
+        )
+        .route(
+            "/api/v1/staff/legal/{id}/versions",
+            post(platform_legal::start_legal_draft),
+        )
+        .route(
+            "/api/v1/staff/legal/{id}/versions/{version}",
+            get(platform_legal::legal_version).put(platform_legal::change_legal_draft),
+        )
+        .route(
+            "/api/v1/staff/legal/{id}/versions/{version}/review",
+            post(platform_legal::review_legal_draft),
+        )
+        .route(
+            "/api/v1/staff/legal/{id}/versions/{version}/publish",
+            post(platform_legal::publish_legal_version),
+        )
+        .route(
+            "/api/v1/staff/legal/{id}/history",
+            get(platform_legal::legal_history),
         )
         .route(
             "/api/v1/staff/invitations",

@@ -52,6 +52,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Feature flags in the platform console: a switch for each feature, off when made, with a setting for everyone, a stop for emergencies, and rules for one workspace, a plan or a country that decide in a fixed order, each change with a reason and kept in its history. One flag service that every module will ask; a flag can only switch a feature off, never grant access. No part of Tick'Events reads a flag yet.
 - One calculator for plan terms: what a subscription and the fee on a ticket come to in any currency, with discounts applied in a fixed order and never below zero, and a rounding rule that staff must choose while the rule for fees is undecided. Staff can work out a quote on a plan version; nothing is charged or kept.
 - A register of discounts in the platform console: a percentage or fixed amount off the subscription or the fee on each ticket, for a plan, a country or one workspace, between set dates. Every discount waits for a second person, its terms never change once asked, ending one only brings its end forward, and approved discounts in force can be included in quotes. Nothing is charged.
+- Legal documents in the platform console: terms, notices and agreements with versions, a recorded review of each draft, and publishing by a second person from a chosen date. A published version never changes. Acceptance comes next.
 
 ### Changed
 

@@ -14,6 +14,7 @@ mod discount;
 mod feature;
 mod integration;
 mod invitation;
+mod legal;
 mod market;
 mod member;
 pub mod notice;
@@ -55,6 +56,10 @@ pub use integration::{
 pub use invitation::{
     Accepting, INVITED, Invitation, InvitationStatus, InvitationStep, Invited, NewInvitation,
     OpenInvitation, add_link,
+};
+pub use legal::{
+    LEGAL_ACCEPTANCE, LEGAL_AUDIENCES, LEGAL_KINDS, LEGAL_VERSION_STATES, LegalProfile, LegalRow,
+    LegalVersion, LegalVersionSummary, NewLegalDocument, Words, is_legal_reference,
 };
 pub use market::{
     CurrencyRow, DIRECTIONS, LanguageRow, MARKET_STATES, MarketDetails, MarketProfile, MarketRow,
@@ -277,7 +282,7 @@ pub(crate) async fn records(
                   person_name(a.display_name, a.first_name, a.last_name) AS by_name,
                   coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key, i.email,
                            mk.country, cu.code, la.tag, ig.provider, pl.reference, ff.key,
-                           ca.reference)
+                           ca.reference, ld.reference)
                       AS target_name
              FROM platform_events e
              LEFT JOIN users a ON a.id = e.actor_user_id
@@ -293,6 +298,7 @@ pub(crate) async fn records(
              LEFT JOIN feature_flags ff ON e.target_kind = 'feature' AND ff.id = e.target_id
              LEFT JOIN commercial_adjustments ca
                     ON e.target_kind = 'discount' AND ca.id = e.target_id
+             LEFT JOIN legal_documents ld ON e.target_kind = 'legal' AND ld.id = e.target_id
             WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))
               AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <
                    (SELECT occurred_at, id FROM platform_events WHERE id = $3))
