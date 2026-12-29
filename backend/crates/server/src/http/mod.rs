@@ -4,6 +4,7 @@ mod accounts;
 mod caller;
 mod governance;
 mod health;
+mod legal;
 mod middleware;
 mod passkeys;
 mod people;
@@ -33,6 +34,7 @@ use axum::{
 use sqlx::PgPool;
 use tickevents_accounts::Accounts;
 use tickevents_core::id::IdSource;
+use tickevents_legal::Legal;
 use tickevents_staff::Staff;
 use tickevents_workspaces::Workspaces;
 use tower_http::{catch_panic::CatchPanicLayer, cors::CorsLayer, limit::RequestBodyLimitLayer};
@@ -51,6 +53,7 @@ pub struct AppState {
     pub accounts: Arc<Accounts>,
     pub workspaces: Arc<Workspaces>,
     pub staff: Arc<Staff>,
+    pub legal: Arc<Legal>,
     pub web_origin: WebOrigin,
     pub client_address: ClientAddress,
 }
@@ -78,6 +81,11 @@ pub struct AppState {
         accounts::end_other_sessions,
         accounts::confirm_identity,
         accounts::account,
+        legal::documents,
+        legal::document,
+        legal::version,
+        legal::account_terms,
+        legal::accept,
         accounts::change_account,
         accounts::request_email_change,
         accounts::confirm_email_change,
@@ -248,6 +256,14 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route("/health/ready", get(health::ready))
         .route("/api/v1/status", get(status::status))
         .route("/api/v1/registrations", post(accounts::register))
+        .route("/api/v1/legal", get(legal::documents))
+        .route("/api/v1/legal/{reference}", get(legal::document))
+        .route(
+            "/api/v1/legal/{reference}/versions/{number}",
+            get(legal::version),
+        )
+        .route("/api/v1/account/legal", get(legal::account_terms))
+        .route("/api/v1/account/legal/acceptances", post(legal::accept))
         .route(
             "/api/v1/email-verifications",
             post(accounts::request_verification),

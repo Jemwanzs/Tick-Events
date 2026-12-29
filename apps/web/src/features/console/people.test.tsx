@@ -72,6 +72,15 @@ function profile(person: Partial<PersonSummary> = {}, extra: Partial<PersonProfi
         joinedAt: '2026-12-20T09:00:00Z',
       },
     ],
+    acceptances: [
+      {
+        reference: 'terms-of-service',
+        number: 1,
+        title: 'Terms of service',
+        way: 'registration',
+        acceptedAt: '2026-12-20T09:00:00Z',
+      },
+    ],
     ...extra,
   };
   answers['GET /api/v1/staff/people/u1'] = () => Response.json(body);
@@ -170,6 +179,16 @@ describe('one account', () => {
     fireEvent.click(await screen.findByRole('tab', { name: 'Workspaces' }));
     expect((await screen.findAllByText('Harbour Events')).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: 'Harbour Events' })).toBeNull();
+  });
+
+  it('lists the legal versions the account accepted, and how', async () => {
+    staff([READ]);
+    profile();
+    open('/console/people/u1');
+    await heading('Amara');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Legal acceptances' }));
+    expect((await screen.findAllByText('Terms of service, version 1')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('When creating the account').length).toBeGreaterThan(0);
   });
 
   it('shows a full address only for a reason, and only on this page', async () => {

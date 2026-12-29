@@ -184,7 +184,7 @@ P005 §17. **As built (P04-M5 part 3, D-321, D-322).** The Configuration group h
 
 ## Legal documents
 
-P005 §32. **As built (P04-M6 part 1, D-325).** The Platform group holds "Legal documents" (`X05.legal`), for `platform.legal.manage` (platform owner, compliance administrator). Each document has a page with its versions and activity, and each version a page with its facts, review and text.
+P005 §32. **As built (P04-M6 parts 1 and 2, D-325, D-326).** The Platform group holds "Legal documents" (`X05.legal`), for `platform.legal.manage` (platform owner, compliance administrator). Each document has a page with its versions and activity, and each version a page with its facts, review and text.
 
 | Rule | How it holds |
 |---|---|
@@ -192,7 +192,8 @@ P005 §32. **As built (P04-M6 part 1, D-325).** The Platform group holds "Legal 
 | Reviewed before publishing | Only a draft with a recorded review statement can be asked to publish, and the review covers that exact revision: any later edit clears it. Writing a draft, with AI or without, never makes it approved |
 | Second person | Publishing is a `legal.publish` approval request; the request links to the version so the approver reads what they approve |
 | Clear dates | A version applies from approval or from a later moment within a year, always after the one before it. Each version shows whether it is a draft, scheduled, in force or superseded |
-| Honest about acceptance | Each version says whether it will need acceptance, and the form says acceptance is recorded from the next part. Nobody is asked to accept anything yet |
+| Acceptance (P04-M6 part 2, D-326) | A version accepted by an account is asked on the form that creates one and, once it comes into force, of every signed-in account that has not accepted it; a document for one country only of accounts in that country. Asking for a workspace waits for onboarding (P05). Each published version shows how many accounts accepted it, and a person's page lists what they accepted, how and when |
+| Public | Published versions are readable by anyone at `/legal`, with the version in force, any coming one and earlier ones; drafts never leave the console |
 | Audit | Every step needs a confirmed identity and is in the document's activity and the audit log; the text itself is never copied into the audit |
 | Phones | The register and versions are cards at 320px, and the text wraps |
 

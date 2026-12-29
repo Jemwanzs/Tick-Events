@@ -10,6 +10,7 @@ use tickevents_core::{
     clock::{Clock, SystemClock},
     id::TimeOrderedIds,
 };
+use tickevents_legal::Legal;
 use tickevents_limits::Limiter;
 use tickevents_server::{
     config::{ClientAddress, Environment, RequestLimits},
@@ -151,6 +152,7 @@ impl TestDatabase {
             limiter.clone(),
         );
         let keys = Keys::new(&[SecretBox::new(Box::new(TEST_KEY))]).unwrap();
+        let legal = Legal::new(self.pool.clone(), clock.clone());
         let staff = Staff::new(
             self.pool.clone(),
             clock.clone(),
@@ -175,6 +177,7 @@ impl TestDatabase {
             accounts: Arc::new(accounts),
             workspaces: Arc::new(workspaces),
             staff: Arc::new(staff),
+            legal: Arc::new(legal),
             web_origin: WEB_ORIGIN.parse().unwrap(),
             client_address: ClientAddress::Header("x-real-ip".parse().unwrap()),
         };

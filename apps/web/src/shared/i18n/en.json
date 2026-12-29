@@ -116,5 +116,7 @@
   "chart.showTable": "Show as a table",
   "facts.missing": "Not provided",
   "events.free": "Free",
-  "events.from": "From {price}"
+  "events.from": "From {price}",
+  "footer.legal": "Legal",
+  "footer.legalDocuments": "Terms, notices and policies"
 }

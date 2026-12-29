@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 43] = [
+const NOT_TENANT_OWNED: [(&str, &str); 44] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -50,12 +50,16 @@ const NOT_TENANT_OWNED: [(&str, &str); 43] = [
         "the platform's register of languages; only staff read it",
     ),
     (
+        "legal_acceptances",
+        "a person's own acceptance of a published legal version; staff read them",
+    ),
+    (
         "legal_document_versions",
-        "the words of the platform's legal documents; only staff read them",
+        "the words of the platform's legal documents; anyone reads published ones, staff the rest",
     ),
     (
         "legal_documents",
-        "the platform's legal documents; only staff read them",
+        "the platform's legal documents; anyone reads published ones, staff the rest",
     ),
     (
         "integration_credentials",
@@ -149,11 +153,12 @@ const NOT_TENANT_OWNED: [(&str, &str); 43] = [
 const WITHOUT_POLICIES: [&str; 3] = ["_sqlx_migrations", "rate_limits", "system_info"];
 
 /// Those whose policies check the person instead of the tenant.
-const PERSON_OWNED: [&str; 13] = [
+const PERSON_OWNED: [&str; 14] = [
     "account_events",
     "devices",
     "email_changes",
     "email_tokens",
+    "legal_acceptances",
     "passkey_challenges",
     "passkeys",
     "recovery_codes",
@@ -373,7 +378,14 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                 ('legal_document_versions', 'INSERT', '',
                  '(acting_as_staff() AND (state = ''draft''::text) AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
                 ('legal_document_versions', 'UPDATE', 'acting_as_staff()',
-                 '(acting_as_staff() AND (updated_by = current_user_id()))'))
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                -- Published versions are public (D-326): the texts people accept, read
+                -- before an account exists. Drafts stay with staff.
+                ('legal_document_versions', 'SELECT', '(state = ''published''::text)', ''))
+            AND NOT (tablename = 'legal_documents' AND policyname = 'anyone_reads_published'
+                     AND cmd = 'SELECT' AND with_check IS NULL
+                     AND regexp_replace(qual, '[[:space:]]+', ' ', 'g') =
+                         '(EXISTS ( SELECT 1 FROM legal_document_versions v WHERE ((v.document_id = legal_documents.id) AND (v.state = ''published''::text))))')
             -- Staff add roles only to an invitation they made themselves.
             AND NOT (tablename = 'staff_invitation_roles' AND cmd = 'INSERT'
                      AND regexp_replace(with_check, '[[:space:]]+', ' ', 'g') =
@@ -399,6 +411,9 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
             AND roles <> '{tickevents_migrator}'
             -- Staff see each other, and nobody else.
             AND NOT (tablename = 'users' AND cmd = 'SELECT' AND qual = '(is_staff AND acting_as_staff())')
+            -- Staff read acceptances as evidence (D-326); nobody else reads another's.
+            AND NOT (tablename = 'legal_acceptances' AND policyname = 'staff_read'
+                     AND cmd = 'SELECT' AND qual = 'acting_as_staff()')
             -- The people of the open workspace see each other, while they belong to it.
             AND NOT (tablename = 'users' AND policyname = 'fellow_members' AND cmd = 'SELECT'
                      AND qual LIKE '%m.tenant_id = current_tenant_id()%'

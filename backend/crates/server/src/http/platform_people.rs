@@ -19,6 +19,7 @@ use uuid::Uuid;
 use super::{
     AppState,
     caller::{Input, Person},
+    legal::AcceptedVersion,
     staff::{PlatformAuditQuery, PlatformRecords, actor, id_in, page_of, readable},
 };
 use crate::error::{ApiError, Problem};
@@ -145,6 +146,8 @@ pub(super) struct PersonProfileBody {
     )]
     restricted_since: Option<OffsetDateTime>,
     workspaces: Vec<PersonWorkspace>,
+    /// Legal versions the account accepted, newest first.
+    acceptances: Vec<AcceptedVersion>,
 }
 
 impl From<PersonProfile> for PersonProfileBody {
@@ -159,6 +162,7 @@ impl From<PersonProfile> for PersonProfileBody {
                 .into_iter()
                 .map(PersonWorkspace::from)
                 .collect(),
+            acceptances: profile.acceptances.into_iter().map(Into::into).collect(),
         }
     }
 }

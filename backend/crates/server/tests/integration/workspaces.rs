@@ -37,13 +37,17 @@ use Access::{Member, Needs, Offered, Owner, PlatformStaff, Public, SignedIn};
 const INSIDE: &str = "/api/v1/workspaces/{workspaceId}";
 const LEAVE: &str = "/api/v1/workspaces/{workspaceId}/leave";
 
-const ENDPOINTS: [(&str, &str, Access); 171] = [
+const ENDPOINTS: [(&str, &str, Access); 176] = [
     ("get", "/health/live", Public),
     ("get", "/health/ready", Public),
     ("get", "/api/v1/status", Public),
     // Does not exist in production.
     ("get", "/api/v1/system/status", Public),
     ("post", "/api/v1/registrations", Public),
+    // Published legal documents are for everyone (D-326).
+    ("get", "/api/v1/legal", Public),
+    ("get", "/api/v1/legal/{reference}", Public),
+    ("get", "/api/v1/legal/{reference}/versions/{number}", Public),
     ("post", "/api/v1/email-verifications", Public),
     ("post", "/api/v1/email-verifications/confirm", Public),
     ("post", "/api/v1/password-resets", Public),
@@ -63,6 +67,8 @@ const ENDPOINTS: [(&str, &str, Access); 171] = [
     ("post", "/api/v1/sessions/current/passkey/confirm", SignedIn),
     ("get", "/api/v1/account", SignedIn),
     ("put", "/api/v1/account", SignedIn),
+    ("get", "/api/v1/account/legal", SignedIn),
+    ("post", "/api/v1/account/legal/acceptances", SignedIn),
     ("post", "/api/v1/account/email", SignedIn),
     ("post", "/api/v1/account/email/confirm", SignedIn),
     ("get", "/api/v1/account/devices", SignedIn),

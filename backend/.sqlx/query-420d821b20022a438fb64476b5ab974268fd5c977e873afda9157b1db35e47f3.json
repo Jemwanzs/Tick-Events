@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT v.id, v.document_id, d.reference, v.number, v.title, v.body,\n                    v.change_summary, v.acceptance, v.revision, v.review_statement,\n                    v.reviewed_revision, v.reviewed_at, v.effective_from, v.published_at,\n                    v.updated_at,\n                    person_name(rb.display_name, rb.first_name, rb.last_name) AS reviewed_by,\n                    person_name(pb.display_name, pb.first_name, pb.last_name) AS published_by,\n                    person_name(ub.display_name, ub.first_name, ub.last_name) AS updated_by\n               FROM legal_document_versions v\n               JOIN legal_documents d ON d.id = v.document_id\n               LEFT JOIN users rb ON rb.id = v.reviewed_by\n               LEFT JOIN users pb ON pb.id = v.published_by\n               LEFT JOIN users ub ON ub.id = v.updated_by\n              WHERE v.id = $1 AND v.document_id = $2",
+  "query": "SELECT v.id, v.document_id, d.reference, v.number, v.title, v.body,\n                    v.change_summary, v.acceptance, v.revision, v.review_statement,\n                    v.reviewed_revision, v.reviewed_at, v.effective_from, v.published_at,\n                    v.updated_at,\n                    person_name(rb.display_name, rb.first_name, rb.last_name) AS reviewed_by,\n                    person_name(pb.display_name, pb.first_name, pb.last_name) AS published_by,\n                    person_name(ub.display_name, ub.first_name, ub.last_name) AS updated_by,\n                    (SELECT count(*) FROM legal_acceptances a\n                      WHERE a.version_id = v.id) AS \"acceptances!\"\n               FROM legal_document_versions v\n               JOIN legal_documents d ON d.id = v.document_id\n               LEFT JOIN users rb ON rb.id = v.reviewed_by\n               LEFT JOIN users pb ON pb.id = v.published_by\n               LEFT JOIN users ub ON ub.id = v.updated_by\n              WHERE v.id = $1 AND v.document_id = $2",
   "describe": {
     "columns": [
       {
@@ -185,6 +185,12 @@
         "name": "updated_by",
         "type_info": "Text",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "acceptances!",
+        "type_info": "Int8",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -211,8 +217,9 @@
       false,
       null,
       null,
+      null,
       null
     ]
   },
-  "hash": "68eb37cc3a5b246381727bcedbb5d6bfb25c42b463d2307e71725daafee37a9d"
+  "hash": "420d821b20022a438fb64476b5ab974268fd5c977e873afda9157b1db35e47f3"
 }

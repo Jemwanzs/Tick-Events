@@ -52,6 +52,9 @@ beforeEach(() => {
   asked.length = 0;
   for (const key of Object.keys(answers)) Reflect.deleteProperty(answers, key);
   answers['GET /api/v1/account'] = () => problem(401, 'NOT_SIGNED_IN');
+  // No legal document asks for acceptance unless a test says so.
+  answers['GET /api/v1/legal'] = () => Response.json({ items: [] });
+  answers['GET /api/v1/account/legal'] = () => Response.json({ pending: [], accepted: [] });
   vi.stubGlobal('scrollTo', vi.fn());
   // jsdom has no layout, so nothing ever changes size.
   vi.stubGlobal(

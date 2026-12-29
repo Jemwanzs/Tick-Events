@@ -2,16 +2,18 @@
 //! against real PostgreSQL: a draft is published only once someone recorded who reviewed
 //! the words as they are and a second person approved; a published version never
 //! changes; a later version applies from its start and the one before stays readable;
-//! no workspace reads them; and only the staff whose roles allow it reach them.
+//! nobody outside the console reads a draft; only the staff whose roles allow it reach
+//! them; and accounts accept the versions in force on registration and when asked, with
+//! a record that never changes (P04-M6 part 2, D-326).
 
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use tickevents_core::id::TenantId;
-use tickevents_tenancy::{StaffTx, TenantTx};
+use tickevents_tenancy::{StaffTx, TenantTx, UserTx};
 use time::{Duration, format_description::well_known::Rfc3339};
 
 use crate::{
-    accounts::{Reply, START, Site},
+    accounts::{PASSWORD, Reply, START, Site},
     approvals::colleague,
     markets::prepared,
     plans::{REASON, codes, decide, pairs, post},
@@ -358,21 +360,35 @@ async fn only_the_staff_whose_roles_allow_it_reach_legal_documents() {
     assert_eq!(refusal(&reply), (403, "NOT_ALLOWED"));
     approved(&site, &compliance, &session, &asked).await;
 
-    // A workspace's transaction reads none of them and changes none.
+    // A workspace's transaction reads the published version and no draft, and changes
+    // nothing.
+    let path = format!("staff/legal/{document}/versions");
+    let reply = post(&site, &compliance, &path, json!({})).await;
+    assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
+    let mut unpublished = terms_of_service();
+    unpublished["reference"] = json!("privacy");
+    unpublished["kind"] = json!("privacy_notice");
+    let reply = create_document(&site, &compliance, unpublished).await;
+    assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
     let user = site.user_id("amara@harbour.test").await;
     let tenant = TenantId(harbour.parse().unwrap());
     let mut inside = TenantTx::begin(&site.database.pool, user, tenant)
         .await
         .unwrap();
-    for sql in [
-        "SELECT count(*) FROM legal_documents",
-        "SELECT count(*) FROM legal_document_versions",
+    for (sql, expected) in [
+        ("SELECT count(*) FROM legal_documents", 1),
+        ("SELECT count(*) FROM legal_document_versions", 1),
+        (
+            "SELECT count(*) FROM legal_document_versions WHERE state = 'draft'",
+            0,
+        ),
+        ("SELECT count(*) FROM legal_acceptances", 0),
     ] {
         let seen: i64 = sqlx::query_scalar(sql)
             .fetch_one(inside.connection())
             .await
             .unwrap();
-        assert_eq!(seen, 0, "{sql}");
+        assert_eq!(seen, expected, "{sql}");
     }
     let done = sqlx::query("UPDATE legal_documents SET updated_at = now()")
         .execute(inside.connection())
@@ -380,5 +396,249 @@ async fn only_the_staff_whose_roles_allow_it_reach_legal_documents() {
         .unwrap();
     assert_eq!(done.rows_affected(), 0);
     drop(inside);
+    site.close().await;
+}
+
+/// Publishes the first version of a new document at once, as `maker` with `checker`.
+async fn published(site: &Site, maker: &str, checker: &str, body: Value) -> (String, String) {
+    let reply = create_document(site, maker, body).await;
+    assert_eq!(reply.status, StatusCode::CREATED, "{}", reply.body);
+    let document = reply.body["id"].as_str().unwrap().to_owned();
+    let first = reply.body["versionId"].as_str().unwrap().to_owned();
+    review(site, maker, &document, &first, 1).await;
+    let asked = ask(site, maker, &document, &first, 1, None).await;
+    approved(site, maker, checker, &asked).await;
+    (document, first)
+}
+
+fn registration(email: &str, accepted: Option<Value>) -> Value {
+    let mut body = json!({ "firstName": "Sample", "email": email, "password": PASSWORD });
+    if let Some(accepted) = accepted {
+        body["acceptedVersions"] = accepted;
+    }
+    body
+}
+
+async fn accept(site: &Site, session: &str, versions: Value) -> Reply {
+    let body = json!({ "versions": versions });
+    site.call(
+        Method::POST,
+        "account/legal/acceptances",
+        session,
+        Some(body),
+    )
+    .await
+}
+
+fn references(list: &Value) -> Vec<(String, i64)> {
+    list.as_array()
+        .unwrap()
+        .iter()
+        .map(|v| {
+            let reference = v["reference"].as_str().unwrap().to_owned();
+            (reference, v["number"].as_i64().unwrap())
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn accounts_accept_the_versions_in_force_and_the_record_never_changes() {
+    let site = Site::open().await;
+    // An account made before anything asked for acceptance.
+    let amara = someone(&site, "amara@harbour.test").await;
+    let (session, _) = owner(&site).await;
+    let (compliance, compliance_secret) = colleague(
+        &site,
+        "compliance@example.test",
+        &["compliance_administrator"],
+    )
+    .await;
+
+    // Nothing published: nothing listed, nothing asked.
+    let reply = site.call(Method::GET, "legal", "", None).await;
+    assert_eq!(reply.body["items"], json!([]), "{}", reply.body);
+    let reply = get(&site, "account/legal", &amara.session).await;
+    assert_eq!(reply.body["pending"], json!([]), "{}", reply.body);
+
+    // A draft answers like a missing document.
+    let reply = create_document(&site, &compliance, terms_of_service()).await;
+    let document = reply.body["id"].as_str().unwrap().to_owned();
+    let first = reply.body["versionId"].as_str().unwrap().to_owned();
+    for path in [
+        "legal/terms-of-service",
+        "legal/terms-of-service/versions/1",
+    ] {
+        let reply = site.call(Method::GET, path, "", None).await;
+        assert_eq!(reply.status, StatusCode::NOT_FOUND, "{path}");
+    }
+
+    // Published, the terms are asked of every account; a notice asking nothing is not,
+    // nor is a document for attendees, who have no account.
+    review(&site, &compliance, &document, &first, 1).await;
+    let asked = ask(&site, &compliance, &document, &first, 1, None).await;
+    approved(&site, &compliance, &session, &asked).await;
+    let mut notice = terms_of_service();
+    notice["reference"] = json!("privacy-notice");
+    notice["kind"] = json!("privacy_notice");
+    notice["words"]["acceptance"] = json!("none");
+    published(&site, &compliance, &session, notice).await;
+    let mut refunds = terms_of_service();
+    refunds["reference"] = json!("refunds");
+    refunds["kind"] = json!("refund_policy");
+    refunds["audience"] = json!("attendees");
+    published(&site, &compliance, &session, refunds).await;
+    let reply = site.call(Method::GET, "legal", "", None).await;
+    assert_eq!(
+        references(&reply.body["items"]),
+        [
+            ("privacy-notice".to_owned(), 1),
+            ("refunds".to_owned(), 1),
+            ("terms-of-service".to_owned(), 1)
+        ]
+    );
+    let reply = site
+        .call(Method::GET, "legal/terms-of-service", "", None)
+        .await;
+    assert_eq!(reply.body["current"]["number"], 1, "{}", reply.body);
+    assert_eq!(reply.body["current"]["versionId"], first.as_str());
+    assert!(
+        reply.body["current"]["body"]
+            .as_str()
+            .unwrap()
+            .contains("every account")
+    );
+    assert!(reply.body["current"].get("reviewStatement").is_none());
+
+    // The form must send exactly the versions asked for.
+    let reply = site
+        .post("registrations", registration("sam@example.test", None))
+        .await;
+    assert_eq!(codes(&reply), pairs(&[("acceptedVersions", "REQUIRED")]));
+    let stale = json!([first, "0190f0f0-0000-7000-8000-000000000000"]);
+    let reply = site
+        .post(
+            "registrations",
+            registration("sam@example.test", Some(stale)),
+        )
+        .await;
+    assert_eq!(codes(&reply), pairs(&[("acceptedVersions", "OUT_OF_DATE")]));
+    assert!(site.mail().await.is_empty());
+    let reply = site
+        .post(
+            "registrations",
+            registration("sam@example.test", Some(json!([first]))),
+        )
+        .await;
+    assert_eq!(reply.status, StatusCode::ACCEPTED, "{}", reply.body);
+    let sam = site.user_id("sam@example.test").await;
+    let reply = get(&site, &format!("staff/people/{}", sam.0), &session).await;
+    assert_eq!(reply.status, StatusCode::OK, "{}", reply.body);
+    assert_eq!(
+        reply.body["acceptances"][0]["reference"],
+        "terms-of-service"
+    );
+    assert_eq!(reply.body["acceptances"][0]["way"], "registration");
+
+    // The earlier account is asked, accepts once, and a second click changes nothing.
+    let reply = get(&site, "account/legal", &amara.session).await;
+    assert_eq!(
+        references(&reply.body["pending"]),
+        [("terms-of-service".to_owned(), 1)]
+    );
+    let reply = accept(&site, &amara.session, json!([])).await;
+    assert_eq!(codes(&reply), pairs(&[("versions", "REQUIRED")]));
+    for _ in 0..2 {
+        let reply = accept(&site, &amara.session, json!([first])).await;
+        assert_eq!(reply.status, StatusCode::NO_CONTENT, "{}", reply.body);
+    }
+    let reply = get(&site, "account/legal", &amara.session).await;
+    assert_eq!(reply.body["pending"], json!([]));
+    assert_eq!(reply.body["accepted"][0]["way"], "prompt");
+    let activity = get(&site, "account/activity", &amara.session).await;
+    let accepted = activity.body["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|item| item["action"] == "legal.accepted")
+        .count();
+    assert_eq!(accepted, 1);
+    let seen = version(&site, &session, &document, &first).await;
+    assert_eq!(seen["acceptances"], 2);
+
+    // A new version to start later is shown in advance and asked once it starts; the
+    // old one cannot be accepted any more.
+    let path = format!("staff/legal/{document}/versions");
+    let reply = post(&site, &compliance, &path, json!({})).await;
+    let second = reply.body["id"].as_str().unwrap().to_owned();
+    review(&site, &compliance, &document, &second, 1).await;
+    let starts = START + Duration::days(3);
+    let asked = ask(&site, &compliance, &document, &second, 1, Some(starts)).await;
+    approved(&site, &compliance, &session, &asked).await;
+    let reply = site
+        .call(Method::GET, "legal/terms-of-service", "", None)
+        .await;
+    assert_eq!(reply.body["upcoming"][0]["number"], 2, "{}", reply.body);
+    let reply = get(&site, "account/legal", &amara.session).await;
+    assert_eq!(reply.body["pending"], json!([]));
+    site.clock.advance(Duration::days(4));
+    let amara_session = sign_in(&site, amara.email, &amara.secret, false)
+        .await
+        .cookie();
+    let reply = get(&site, "account/legal", &amara_session).await;
+    assert_eq!(
+        references(&reply.body["pending"]),
+        [("terms-of-service".to_owned(), 2)]
+    );
+    let reply = accept(&site, &amara_session, json!([first])).await;
+    assert_eq!(codes(&reply), pairs(&[("versions", "OUT_OF_DATE")]));
+    let reply = site
+        .call(Method::GET, "legal/terms-of-service", "", None)
+        .await;
+    assert_eq!(
+        references(&reply.body["earlier"]),
+        [("terms-of-service".to_owned(), 1)]
+    );
+    let reply = site
+        .call(Method::GET, "legal/terms-of-service/versions/1", "", None)
+        .await;
+    assert_eq!(reply.body["number"], 1, "{}", reply.body);
+
+    // The record is the account's own and never changes; nobody records an acceptance
+    // for someone else or for a draft.
+    let user = site.user_id("amara@harbour.test").await;
+    let compliance = sign_in(&site, "compliance@example.test", &compliance_secret, false)
+        .await
+        .cookie();
+    let reply = post(&site, &compliance, &path, json!({})).await;
+    let draft_id = reply.body["id"].as_str().unwrap().to_owned();
+    let insert = "INSERT INTO legal_acceptances (id, user_id, version_id, way, accepted_at)
+                  VALUES (gen_random_uuid(), $1, $2, 'prompt', now())";
+    let second: uuid::Uuid = second.parse().unwrap();
+    let draft: uuid::Uuid = draft_id.parse().unwrap();
+    for (sql, binds) in [
+        ("UPDATE legal_acceptances SET way = 'prompt'", None),
+        ("DELETE FROM legal_acceptances", None),
+        (insert, Some((sam.0, second))),
+        (insert, Some((user.0, draft))),
+    ] {
+        let mut own = UserTx::begin(&site.database.pool, user).await.unwrap();
+        let mut query = sqlx::query(sql);
+        if let Some((who, which)) = binds {
+            query = query.bind(who).bind(which);
+        }
+        let error = query.execute(own.connection()).await.unwrap_err();
+        let code = error.as_database_error().and_then(|e| e.code());
+        assert!(
+            matches!(code.as_deref(), Some("42501" | "23514")),
+            "{sql}: {code:?}"
+        );
+    }
+    let mut own = UserTx::begin(&site.database.pool, user).await.unwrap();
+    let seen: i64 = sqlx::query_scalar("SELECT count(*) FROM legal_acceptances")
+        .fetch_one(own.connection())
+        .await
+        .unwrap();
+    assert_eq!(seen, 1, "only its own");
+    drop(own);
     site.close().await;
 }

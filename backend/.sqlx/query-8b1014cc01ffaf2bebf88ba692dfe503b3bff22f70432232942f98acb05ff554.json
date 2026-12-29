@@ -1,0 +1,161 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id AS document_id, d.reference, d.kind, d.audience, d.country,\n                  v.id AS version_id, v.number, v.title, v.change_summary, v.acceptance,\n                  v.effective_from AS \"effective_from!\", v.body\n             FROM legal_document_versions v\n             JOIN legal_documents d ON d.id = v.document_id\n            WHERE d.reference = $1 AND v.number = $2 AND v.state = 'published'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "document_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "legal_documents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_documents",
+            "name": "reference"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_documents",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "audience",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_documents",
+            "name": "audience"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "country",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_documents",
+            "name": "country"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "version_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "title",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "title"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "change_summary",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "change_summary"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "acceptance",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "acceptance"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "effective_from!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "effective_from"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "body",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "legal_document_versions",
+            "name": "body"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "8b1014cc01ffaf2bebf88ba692dfe503b3bff22f70432232942f98acb05ff554"
+}

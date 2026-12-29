@@ -301,6 +301,13 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner merges #70 (migration 0027 runs in production). Part 2, acceptance, follows.
 
+- Part 2 on `feat/p04-m6-acceptance`, branched from `feat/p04-m6-legal`: migration 0028 (published versions and their documents readable by every transaction, drafts not; `legal_acceptances`, the person's own rows, read by staff, insert only, with a trigger that accepts only a published, started version asking for account acceptance). A new crate `tickevents-legal` (published versions, the version in force, what an account is asked, recording acceptance) used by accounts and staff; the `Legal` service in the app state. Five endpoints: three public (`/api/v1/legal…`), two for the signed-in person (`/api/v1/account/legal`, `…/acceptances`); registration takes `acceptedVersions`. Web: public pages at `/legal` with a footer link, the box on the registration form only while something is asked, a dialog in every signed-in area for versions not yet accepted, the count on each version and a person's acceptances in the console.
+- The details are D-326 (Implemented as recommended; for the owner to confirm), with one open question: whether an account that has not accepted the version in force is stopped until it does. Built not to block.
+- Tests: 1 new backend integration test (`accounts_accept_the_versions_in_force_and_the_record_never_changes`), the workspace check updated for public published versions, 201 in all pass, with 4 unit tests in the legal crate; 12 new unit tests (`features/legal/legal.test.tsx` and two console tests), 435 in all pass; the browser test for public pages, the prompt and the form passes at 320px light and 1280px dark in Chromium, WebKit and Firefox, with the API's answers for an asked version stood in, since publishing one would ask every other test's accounts. The registration, account, layout and people browser tests still pass.
+- The disk filled during the session; the Rust incremental build cache (23.5 GB, rebuilt on demand) was cleared.
+
+**Next step:** the owner merges #70; the part 2 pull request is then retargeted to `main`. The owner confirms D-326 and answers its question. Part 3, the verification queue, follows.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

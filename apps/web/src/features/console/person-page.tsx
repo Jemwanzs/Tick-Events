@@ -98,6 +98,11 @@ export function PersonPage(): ReactNode {
             content: <Workspaces workspaces={data.workspaces} />,
           },
           {
+            id: 'legal',
+            label: tc('console.person.legal'),
+            content: <Acceptances acceptances={data.acceptances} />,
+          },
+          {
             id: 'activity',
             label: tc('console.person.activity'),
             content: (
@@ -228,6 +233,46 @@ function roleName({ owner, administrator }: PersonWorkspace): string {
   if (owner) return tc('console.person.role.owner');
   if (administrator) return tc('console.person.role.administrator');
   return tc('console.person.role.member');
+}
+
+type Acceptance = PersonProfile['acceptances'][number];
+
+const ways: Record<string, string> = {
+  registration: tc('console.person.legalWay.registration'),
+  prompt: tc('console.person.legalWay.prompt'),
+};
+
+/** The legal versions the account accepted: evidence, which never changes (D-326). */
+function Acceptances({ acceptances }: { acceptances: Acceptance[] }): ReactNode {
+  const columns: Column<Acceptance>[] = [
+    {
+      id: 'document',
+      header: tc('console.person.legalDocument'),
+      role: 'identifier',
+      cell: ({ title, number }) => tc('console.person.legalVersion', { title, number }),
+    },
+    {
+      id: 'way',
+      header: tc('console.person.legalWay'),
+      role: 'value',
+      cell: ({ way }) => ways[way] ?? tc('console.person.legalWay.other'),
+    },
+    {
+      id: 'at',
+      header: tc('console.person.legalAt'),
+      cell: ({ acceptedAt }) => <Moment at={acceptedAt} />,
+    },
+  ];
+  return (
+    <DataRegister
+      label={tc('console.person.legal')}
+      rows={acceptances}
+      rowKey={({ reference, number }) => `${reference}/${String(number)}`}
+      rowLabel={({ title, number }) => tc('console.person.legalVersion', { title, number })}
+      columns={columns}
+      empty={<p>{tc('console.person.legalNone')}</p>}
+    />
+  );
 }
 
 function Workspaces({ workspaces }: { workspaces: PersonWorkspace[] }): ReactNode {

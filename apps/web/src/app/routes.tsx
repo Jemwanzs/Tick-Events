@@ -42,6 +42,28 @@ const entryPages: RouteObject[] = __ACCOUNTS__
           return { Component: page.SignInPage };
         },
       },
+      // The published legal documents, which registration asks people to accept.
+      {
+        path: 'legal',
+        lazy: async () => {
+          const page = await import('../features/legal/legal-pages');
+          return { Component: page.LegalIndexPage };
+        },
+      },
+      {
+        path: 'legal/:reference',
+        lazy: async () => {
+          const page = await import('../features/legal/legal-pages');
+          return { Component: page.LegalDocumentPage };
+        },
+      },
+      {
+        path: 'legal/:reference/versions/:number',
+        lazy: async () => {
+          const page = await import('../features/legal/legal-pages');
+          return { Component: page.LegalPublishedVersionPage };
+        },
+      },
       {
         path: 'confirm-email',
         lazy: async () => {

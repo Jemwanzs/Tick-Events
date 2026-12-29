@@ -31,6 +31,7 @@ Tick-Events/
 │   │   ├── entitlements/     What a workspace's plan includes: the one service modules ask (D-305)
 │   │   ├── features/         Whether a feature is switched on for a workspace: the one flag service (D-150, D-321)
 │   │   ├── jobs/             Background job queue
+│   │   ├── legal/            Published legal documents and their acceptance by accounts (D-326)
 │   │   ├── limits/           Limits on repeated attempts
 │   │   ├── tenancy/          Workspace isolation in the database
 │   │   ├── staff/            The platform console: staff, approvals, registers, plans, subscriptions, feature flags, discounts, legal documents

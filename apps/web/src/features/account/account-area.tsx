@@ -10,6 +10,7 @@ import type { NavItem } from '../../shared/layout/nav';
 import { Page } from '../../shared/page';
 import { Loading, ServiceUnavailable } from '../../shared/ui/feedback';
 import { Activity, Building2, CircleUser, LayoutDashboard, Shield } from '../../shared/ui/icons';
+import { PendingTerms } from '../legal/terms';
 import { accountQuery, isSignedOut, type Account } from './account';
 import { AccountContext } from './use-account';
 
@@ -75,6 +76,7 @@ export function SignedIn({
       // Someone else may have signed in meanwhile, in another tab. Then start afresh.
       <AccountContext key={data.id} value={data}>
         {children(data)}
+        <PendingTerms />
       </AccountContext>
     );
   }

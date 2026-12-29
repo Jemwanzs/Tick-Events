@@ -1321,7 +1321,7 @@
   "console.legal.changeSummaryHint": "A short summary for readers and staff, such as what this version adds or corrects.",
   "console.legal.firstVersion": "First version",
   "console.legal.acceptance": "Asked to accept",
-  "console.legal.acceptanceHint": "Recording acceptance arrives with the next part of this milestone; until then this is kept with the version.",
+  "console.legal.acceptanceHint": "An account accepts on the form that creates it, and existing accounts are asked once a version comes into force. Asking for a workspace waits for organizer onboarding (Phase 05).",
   "console.legal.acceptance.none": "Never: it is only shown",
   "console.legal.acceptance.account": "When an account is made",
   "console.legal.acceptance.workspace": "When a workspace is set up",
@@ -1408,5 +1408,15 @@
   "console.quote.whom.country": "One country",
   "console.quote.recordedUsed": "Approved discounts considered: {references}",
   "console.quote.recordedNone": "No approved discount is in force for this.",
-  "console.quote.problems.for.NOT_VALID": "Name a workspace or a country, not both."
+  "console.quote.problems.for.NOT_VALID": "Name a workspace or a country, not both.",
+  "console.legal.acceptances": "Accounts that accepted it",
+  "console.person.legal": "Legal acceptances",
+  "console.person.legalNone": "This person has not accepted any legal document.",
+  "console.person.legalDocument": "Document",
+  "console.person.legalVersion": "{title}, version {number}",
+  "console.person.legalWay": "How",
+  "console.person.legalWay.registration": "When creating the account",
+  "console.person.legalWay.prompt": "When asked after it came into force",
+  "console.person.legalWay.other": "Another way",
+  "console.person.legalAt": "Accepted"
 }

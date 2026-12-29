@@ -253,6 +253,8 @@ pub(super) struct LegalVersionBody {
     /// The open request to publish this draft. It cannot be changed meanwhile.
     #[serde(skip_serializing_if = "Option::is_none")]
     request_id: Option<Uuid>,
+    /// How many accounts accepted this version.
+    acceptances: i64,
     catalogue: LegalCatalogue,
 }
 
@@ -276,6 +278,7 @@ impl From<LegalVersion> for LegalVersionBody {
             updated_by: version.updated_by,
             updated_at: version.updated_at,
             request_id: version.request_id,
+            acceptances: version.acceptances,
             catalogue: catalogue(),
         }
     }

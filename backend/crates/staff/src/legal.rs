@@ -133,6 +133,8 @@ pub struct LegalVersion {
     pub updated_at: OffsetDateTime,
     /// The open request to publish this version.
     pub request_id: Option<Uuid>,
+    /// How many accounts accepted it (D-326).
+    pub acceptances: i64,
 }
 
 type Problems = Vec<(&'static str, &'static str)>;
@@ -842,19 +844,21 @@ impl Staff {
         version: Uuid,
     ) -> Result<LegalVersion, StaffError> {
         let row = sqlx::query!(
-            "SELECT v.id, v.document_id, d.reference, v.number, v.title, v.body,
+            r#"SELECT v.id, v.document_id, d.reference, v.number, v.title, v.body,
                     v.change_summary, v.acceptance, v.revision, v.review_statement,
                     v.reviewed_revision, v.reviewed_at, v.effective_from, v.published_at,
                     v.updated_at,
                     person_name(rb.display_name, rb.first_name, rb.last_name) AS reviewed_by,
                     person_name(pb.display_name, pb.first_name, pb.last_name) AS published_by,
-                    person_name(ub.display_name, ub.first_name, ub.last_name) AS updated_by
+                    person_name(ub.display_name, ub.first_name, ub.last_name) AS updated_by,
+                    (SELECT count(*) FROM legal_acceptances a
+                      WHERE a.version_id = v.id) AS "acceptances!"
                FROM legal_document_versions v
                JOIN legal_documents d ON d.id = v.document_id
                LEFT JOIN users rb ON rb.id = v.reviewed_by
                LEFT JOIN users pb ON pb.id = v.published_by
                LEFT JOIN users ub ON ub.id = v.updated_by
-              WHERE v.id = $1 AND v.document_id = $2",
+              WHERE v.id = $1 AND v.document_id = $2"#,
             version,
             document
         )
@@ -893,6 +897,7 @@ impl Staff {
             updated_by: row.updated_by,
             updated_at: row.updated_at,
             request_id: None,
+            acceptances: row.acceptances,
         })
     }
 

@@ -42,6 +42,7 @@ describe('creating an account', () => {
       lastName: null,
       email: 'ada@example.org',
       password: PASSWORD,
+      acceptedVersions: [],
     });
     // The button that was pressed is gone, so focus goes to the new step.
     await focusOn(() => screen.getByRole('main'));
@@ -382,8 +383,9 @@ describe('the profile', () => {
     await client.invalidateQueries({ queryKey: ['account'] });
     await heading('Welcome back.');
     expect(router.state.location.state).toEqual({ from: '/account' });
-    // At first, when the session had ended, and for the sign-in page: no more.
-    expect(asked.length).toBeLessThanOrEqual(3);
+    // At first, when the session had ended, and for the sign-in page: no more. The
+    // terms to accept are the account's too, so they are asked again with it.
+    expect(asked.filter((path) => path !== '/api/v1/account/legal').length).toBeLessThanOrEqual(3);
   });
 
   test('does not say signed out when the API did not answer', async () => {
