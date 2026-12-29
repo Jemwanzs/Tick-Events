@@ -244,7 +244,7 @@ Newest session first. Replace details that are out of date; keep a short history
 
 - The owner confirmed D-304 and merged #62 (D-051), and asked for part 2.
 - Part 2 on `feat/p04-m5-subscriptions`: migration 0024 (`tenant_subscriptions`, with `tenant_id` and forced policies, read by the workspace and changed only through `console_assign_plan` and `console_change_subscription`; `console_subscriptions`, `console_tenant_subscriptions`, `subscription_in_force` and `workspace_entitlements`); the crate `tickevents-entitlements`, which now holds the 14 entitlement keys that `plan.rs` uses; `staff/src/subscription.rs`; `platform.subscriptions.manage` built; `platform_subscriptions.rs` with 6 routes; console pages for the register and one workspace's plan in the Commercial group, linked from Organizer 360.
-- The details are D-305, and the second definer exception in the isolation guard is D-306 (both Implemented as recommended; for the owner to confirm). The guard matches `workspace_entitlements` by name, settings and its exact condition; do not widen it.
+- The details are D-305, and the second definer exception in the isolation guard is D-306 (both approved on 2026-12-29, D-052). The guard matches `workspace_entitlements` by name, settings and its exact condition; do not widen it.
 - A row lock under row security needs an UPDATE policy: the owner login has only `owner_read` on plan versions, so assigning a plan does not lock the version, which is harmless because retired versions keep their terms.
 - A key between two rows of one tenant-owned table must pair `tenant_id`: `replaces` is `(tenant_id, replaces)` against `UNIQUE (tenant_id, id)`.
 - Plan history records had no words since part 1 ("Something was changed on the platform"); they now have words, and a unit test checks every plan and subscription action has them.
@@ -253,14 +253,23 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner reviews the pull request for part 2 and confirms D-305 and D-306 (migration 0024 runs in production on merge). Then part 3: feature flags in the order of D-150.
 
-- The owner confirmed D-305 and D-306 and merged #63 (recorded as D-052 with Prompt 012, on its own branch), and asked to continue the current work before Phase 11.
+- The owner confirmed D-305 and D-306, merged #63 (D-052), and sent P012 (Phase 11, event operations) with eleven concept images, to follow "right after the current developments".
+- On `docs/p012-record`: P012 archived word for word as `prompts/P012.md` without the Railway address (copied from the conversation by a script, so the text is exact); its section map and the images described in the prompt register; the P11 roadmap entry rewritten in P012's nine milestones; a new outline, [EVENT_OPERATIONS](../05-functional-modules/EVENT_OPERATIONS.md), instead of the forty files §127 lists; D-307 to D-320; GAP-062 (no malware scanning). Nothing is built.
+- The one decision that touches a CLAUDE.md money rule is D-311: a recorded cash payment in an open cashier session would count as verified for its order. It needs the owner's explicit approval.
+- One image greets a sample name; the register describes it that way.
+
+**Next step:** the owner reviews the pull request for P012 and decides D-307 to D-320 before a Phase 11 plan. P04-M5 part 3 (feature flags in the order of D-150) continues on its own branch.
+
+- The owner confirmed D-305 and D-306 and merged #63 (D-052), and asked to continue the current work before Phase 11.
 - Part 3 on `feat/p04-m5-flags`: migration 0025 (`feature_flags` and `feature_flag_rules`, readable by every transaction and changed only by staff; `workspace_feature_rules`, with `tenant_id`, read by the workspace and changed only through `console_add_workspace_feature_rule` and `console_remove_workspace_feature_rule`; the trigger `keep_retired_feature_flags`); crate `tickevents-features` with the one flag service; staff methods in `feature.rs`; seven endpoints under `/api/v1/staff/features`; the console's "Feature flags" register and flag page.
-- The details are D-321, and the choice of a read policy of `true` over a third definer exception is D-322 (both Implemented as recommended; for the owner to confirm). The isolation guard lists both policies and the three console functions by name.
+- The details are D-321, and the choice of a read policy of `true` over a third definer exception is D-322 (approved by the owner on 2026-12-29, D-053, who also merged #64). The isolation guard lists both policies and the three console functions by name.
 - The definer functions take the moment from the caller, so a flag's history keeps the order of the test clock; with the database's `now()` the records came out of order.
 - `READ_BY_THE_APPLICATION` is empty, so every flag says it is read by nothing. A module adds its key there when it starts asking.
 - Tests: 3 new backend integration tests (`features.rs`), 193 in all pass, with 5 unit tests in the features crate and 2 in `feature.rs`; 12 unit tests (`features.test.tsx`), 400 in all pass; the browser test "staff add a flag, give one workspace a rule, switch it and stop it" passes at 320px light and 1280px dark in Chromium, Firefox and WebKit.
 
-**Next step:** the owner reviews the pull request for part 3 and confirms D-321 and D-322 (migration 0025 runs in production on merge). Then part 4: discounts and the calculator.
+- #65 conflicted with #64 in four documents; `main` was merged into the branch, keeping both sides (no force-push).
+
+**Next step:** the owner merges #65 (migration 0025 runs in production). Part 4, discounts and the calculator, follows.
 
 ## Session 003: 2026-12-13, Phase 01 under P002
 

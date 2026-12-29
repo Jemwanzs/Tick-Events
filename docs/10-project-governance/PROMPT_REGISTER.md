@@ -1,6 +1,6 @@
 # Development prompt register
 
-**Status:** Current on 2026-12-28.
+**Status:** Current on 2026-12-29.
 
 Each main development prompt from the product owner gets the next sequential reference. Its sections are cited as P00n §n throughout the documents. Requirements taken from a prompt are in [PRODUCT_REQUIREMENTS](../01-product/PRODUCT_REQUIREMENTS.md) and traced in [REQUIREMENTS_TRACEABILITY](REQUIREMENTS_TRACEABILITY.md). Conflicts between prompts are settled in the [decision log](DECISION_LOG.md#conflicts-found-in-source-material).
 
@@ -18,6 +18,7 @@ Each main development prompt from the product owner gets the next sequential ref
 | P009 | Dynamic registration forms, Attendee Book, ticket categories, ticket inventory, orders and digital ticketing engine | 2026-12-24 | P08 | Planned in the proposed [Phase 08 plan](../07-development/PHASE_08_PLAN.md), awaiting approval. Starts after Phase 07. [Full text](prompts/P009.md) |
 | P010 | Global payment gateway architecture, M-Pesa STK Push, card and bank payments, financial transactions, reconciliation, refunds and organizer settlements | 2026-12-28 | P09 | Recorded; to be planned in a Phase 09 plan once Phase 08 is planned in full and D-201 is settled. Starts after Phase 08 and the owner's approval. Four concept images came with it. [Full text](prompts/P010.md) |
 | P011 | Access control, QR scanning, manual admission codes, scanner personnel, gate management and real-time attendance | 2026-12-28 | P10 | Recorded; to be planned in a Phase 10 plan once Phase 08 is planned in full. Starts after Phase 08 and the owner's approval, before or after Phase 09 (roadmap adjustment 7). Nine concept images came with it, one a preview of P012. [Full text](prompts/P011.md) |
+| P012 | Event operations, workforce, tasks, programmes, incidents, walk-in registration and the operational command centre | 2026-12-29 | P11 | Recorded; to be planned in a Phase 11 plan once Phases 08 to 10 are planned. Starts after them and the owner's approval. Eleven concept images came with it, one a preview of P013. [Full text](prompts/P012.md) |
 
 ## P003 section map
 
@@ -609,3 +610,73 @@ Nine images, kept in the conversation and not in the repository. They are concep
 | 10 Temporary attendee lifecycle | One verified number: event A completed (temporary account removed), event B active, event C open to register | Confirms P006 and ATTENDEE_IDENTITY. Its +254 is the Kenyan example only |
 | 11 Cross-module flow | Event Book, Attendee Book, Orders and Payments, Ticket Book, Access Control, Live Attendance, Event Completion, Finance and Settlement | The order of phases P06 to P10 and P12 |
 | 14 Next milestone (P012) | Phase 11: event workforce, tasks, programmes, incidents, walk-in registration, operational command centre, partners and vendors, event closure | A preview only; recorded against P11 in the roadmap and settled when P012 arrives |
+
+## P012 section map
+
+P012 describes Phase 11. It arrived on 2026-12-29, while Phase 04 was being built, and asks for Prompts 001 to 011 to be in place first (§2, §132). The owner asked for it to follow "right after the current developments", so it is recorded now and built in its turn; its last line, "Proceed with Phase 11", is read with that order and with the rule that each phase starts only with the owner's approval. Phase 11 rests on events (P06), tickets and orders (P08), payments (P09) and admission (P10). None of those exists yet, so nothing in P012 is built. Every row without another state is Planned.
+
+| § | Subject | Where it is handled | Note on 2026-12-29 |
+|---|---|---|---|
+| 1, 127, 132 | Standing instructions | [CLAUDE.md](../../CLAUDE.md), D-001 | Unchanged stack |
+| 2 | Review of earlier phases | [PROJECT_STATUS](PROJECT_STATUS.md) | P00 to P03 complete; P04 in progress (P04-M5 part 2 merged); P05 to P10 planned, not built. Event schedules, tickets, payments, admission and attendee cleanup exist only as plans |
+| 3, 4 | Objective and navigation | [EVENT_OPERATIONS](../05-functional-modules/EVENT_OPERATIONS.md); M09 and M14 in [ORGANIZER_WORKSPACE](../05-functional-modules/ORGANIZER_WORKSPACE.md) | Event 360 tabs are added only where a module is switched on for that event (§4 progressive disclosure) |
+| 5, 107 | Operations settings and plan entitlements | EVENT_OPERATIONS; the entitlement service of P04-M5 (D-305) | Each switch reads `Entitlements`, the one service P005 §16 asks for. A lapsed plan never stops admission, incident reporting or access to money owed (D-226) |
+| 6, 103 | Operational templates and lessons learned | EVENT_OPERATIONS | Separate from Design Studio templates (P07). Never copy attendees, payments, credentials, assignments or incident details |
+| 7 | Operational plan | EVENT_OPERATIONS | Approving it never publishes the event or changes its state (P007 lifecycle) |
+| 8 | Departments and teams | EVENT_OPERATIONS | Organizer-defined; no fixed structure |
+| 9 to 14, 101 | Workforce, classification, onboarding, temporary access, register, Personnel 360 | **D-308**, **D-309**; [ROLES_AND_PERMISSIONS](../06-security-and-compliance/ROLES_AND_PERMISSIONS.md) | Ordinary accounts with event-scoped assignments, as D-301 recommends for scanner staff. No separate sign-in system (§9) |
+| 15, 92 | Personal workforce workspace and mobile use | EVENT_OPERATIONS | A small mobile area that shows only the person's own assignments |
+| 16, 17 | Shifts, rosters and scheduling rules | EVENT_OPERATIONS; D-308 for conflicts with other organizers | UTC instants and the event's IANA zone; shifts across midnight. No claim of labour-law compliance (§17) |
+| 18, 19 | Workforce attendance | EVENT_OPERATIONS | Separate from attendee admission; never uses a ticket entitlement. Absent only after the shift and grace period end |
+| 20 | Geofencing | D-302 | Same rules as scanners: off by default, read only at check-in, never the only control |
+| 21 | Staff passes | [ACCESS_CONTROL](../05-functional-modules/ACCESS_CONTROL.md), D-273 | One credential service; each scan names the operation it is for |
+| 22 | Compensation records | **D-309** | Recommended for Phase 12, beside the accounting engine. No payroll and no payouts |
+| 23 to 29 | Tasks: fields, states, priorities, views, dependencies, collaboration, reminders | EVENT_OPERATIONS | Overdue is derived, never a state (§24). Circular dependencies refused. Drag-and-drop always has a keyboard alternative |
+| 30 to 33 | Checklists, readiness engine and scoring, opening approval | **D-312** | Score only over configured applicable items; blockers shown apart from the score; never called a safety certificate |
+| 34 to 38, 41 | Programme, views, states, conflicts, run of show, change notices | D-249 (the P06 agenda); EVENT_OPERATIONS | Builds on the one P06 agenda, never a second schedule. Original times kept beside actual ones. Run-of-show cues never reach public pages |
+| 39, 40 | Speakers and performers, their portal | EVENT_OPERATIONS; **D-318** | Only approved details are published; contact details never |
+| 42 | Session admission | ACCESS_CONTROL, D-298 | Session entitlements come from P10; no entitlement from the attendee register alone |
+| 43 to 52 | Partners, sponsors, deliverables, branding, sponsor money, vendors, service orders, vendor portal, exhibitors, booths | **D-318**; M14 (GAP-015) | One organization record per workspace, linked to many events. Sponsor amounts are commitments until a receipt is confirmed. Booths allocated in one transaction |
+| 46 | Sponsor branding | [EVENT_DESIGN_STUDIO](../03-brand-and-design/EVENT_DESIGN_STUDIO.md), P008 | Sponsor art never covers or crowds a QR code; admission credentials never enter a design |
+| 53 to 57 | Resources, allocation, issue and return, states, logistics | EVENT_OPERATIONS | Movements are never deleted; corrections add a compensating movement. No fleet management |
+| 58 to 60 | Budgets and expense requests | **D-319**; [FINANCIAL_INTEGRITY](../05-functional-modules/FINANCIAL_INTEGRITY.md) | Records only, integer minor units with a currency; stages never summed together; no ledger until P12 |
+| 61 to 64, 71 to 75 | Walk-in registration, settings, identity, stock, issuance, immediate admission, printing, complimentary, register | **D-310**; [TICKETING_ENGINE](../05-functional-modules/TICKETING_ENGINE.md); [ATTENDEE_IDENTITY](../05-functional-modules/ATTENDEE_IDENTITY.md) | A sales channel on the P08 order, not a second ticket store. A number typed by an operator is never marked verified (P006) |
+| 65, 66 | On-site payment methods, M-Pesa at the desk | [PAYMENT_INTEGRATIONS](../05-functional-modules/PAYMENT_INTEGRATIONS.md), D-295 | Only configured methods are shown. An STK Push request is never proof of payment |
+| 67 to 70 | Cash, desks and cashier sessions, reconciliation, handover | **D-311** | Changes the money rule that only a provider can verify a payment, so it needs the owner's approval. Tick'Events records cash and never holds it |
+| 76 to 83 | Incidents, severity, lifecycle, escalation, Incident 360, lost and found, guest assistance | EVENT_OPERATIONS | Coordination only; urgent cases point to venue responders and emergency services first. Medical and security details limited to named roles |
+| 84 to 86 | Announcements, audiences, acknowledgements | **D-317** | In-app and email until an SMS provider is approved (DEP-011, DEP-015). "Sent", "delivered" and "acknowledged" stay distinct |
+| 87, 28 | Documents and attachments | **D-316**; DEP-014 | Uses the object storage planned for P05. No malware scanning service yet (GAP-062) |
+| 88 to 91, 95 | Command centre, views, activity feed, alerts, analytics | EVENT_OPERATIONS; D-303 for live updates | Every figure from records, with a written definition; unconfigured figures say so rather than show zero |
+| 93 | Poor connectivity and local drafts | **D-314**; D-012, D-300 | Drafts only for low-risk updates; never payments, tickets, stock or admission |
+| 94 | Approvals | [ADR 0008](../adr/0008-approvals-by-a-second-person.md) | One approval service; no self-approval |
+| 96, 97 | Feedback, including after attendee cleanup | **D-315** | No account is recreated to collect feedback |
+| 98 to 100, 104 | Closure checklist, completion, attendee cleanup, archiving | **D-313**; [PHASE_06_PLAN](../07-development/PHASE_06_PLAN.md), ATTENDEE_IDENTITY | One completion action (P007), the only trigger for cleanup, for that event alone. Money still owed continues after completion |
+| 102, 117 | Post-event report and exports | D-276 | CSV first; XLSX and PDF wait for approved libraries (GAP-057) |
+| 105, 106 | Permissions and role templates | **D-320**; ROLES_AND_PERMISSIONS | Mapped to our `area.object.action` form without underscores |
+| 108 | Platform owner console | [PLATFORM_OWNER_CONSOLE](../05-functional-modules/PLATFORM_OWNER_CONSOLE.md), D-280 | Totals only; no staff changes to a workspace's workforce or money |
+| 109 to 112 | Data, invariants, API, audit | DATA_DICTIONARY, API_STANDARDS, DATABASE_ARCHITECTURE | Logical names, adapted; every table carries `tenant_id` with forced policies |
+| 113 to 116 | Privacy, security, accessibility, languages, performance | [DATA_PRIVACY](../06-security-and-compliance/DATA_PRIVACY.md), [RESPONSIVE_TEST_MATRIX](../08-quality-assurance/RESPONSIVE_TEST_MATRIX.md), [QA_STRATEGY](../08-quality-assurance/QA_STRATEGY.md#performance-targets) | No biometrics or continuous tracking. No compliance or large-event claim without evidence |
+| 118 | Cross-module integration | EVENT_OPERATIONS | Every view reads the same records as its home module |
+| 119 to 126, 130, 131 | Milestones, tests, acceptance, report | The Phase 11 plan, when written; **D-307** | Nine milestones as P012 lists them |
+| 127 | Documentation list | Existing documents are extended rather than duplicated, as §127 itself allows; one module specification, EVENT_OPERATIONS, instead of some forty files | `PROMPT_012.md` is kept as `prompts/P012.md`, the existing naming |
+| 128 | GitHub and Railway | [RAILWAY_DEPLOYMENT](../09-infrastructure/RAILWAY_DEPLOYMENT.md) | The Railway address is left out of the public copy |
+| 129 | Out of scope | EVENT_OPERATIONS | No payroll, HRMIS, procurement, general ledger, tax filing, payouts, emergency or crowd-safety systems, biometrics or offline money |
+| 131 Q | Phase 12 preview | [DEVELOPMENT_ROADMAP](../07-development/DEVELOPMENT_ROADMAP.md) | P12 builds billing on the plans and subscriptions of P04-M5 rather than a second record |
+
+### Concept images that came with P012
+
+Eleven images, kept in the conversation and not in the repository. They are concepts, not designs to copy. Their names are sample names and their figures are synthetic.
+
+| Image | What it shows | How it is used |
+|---|---|---|
+| Next milestone (P013) | Phase 12: advanced analytics, financial management, accounting engine, organizer settlements, subscription management, SaaS billing, revenue intelligence, financial governance | A preview only; recorded against P12 in the roadmap and settled when P013 arrives |
+| 05 Workforce structure | Event manager over operations, guest services and finance supervisors, each with example teams | Departments are organizer-defined (§8); the three columns are an example |
+| Personal workforce workspace | Phone screen greeting a sample name: active event, department, hours, checked-in state, counts of tasks, shifts and announcements, quick actions. Labelled illustrative | The shape of the personal workspace (§15) |
+| 06 Task board | Assigned, in progress and completed columns with priorities and a completion bar. Labelled as a concept whose rules the backend enforces | Task views (§26); the board also needs a keyboard alternative |
+| 07 Event programme | One day of sessions with times, rooms and states (completed, in progress, scheduled). Labelled illustrative; internal cues kept apart | Programme states (§36). Its "EAT" is an example zone; times follow each event's IANA zone |
+| Walk-in flow | Attendee, desk, stock, payment, verified payment, ticket, admission, admitted | The order D-310 keeps: payment verified before issue, admission by the P10 engine |
+| Walk-in desk | Name, mobile number, three categories, quantity, M-Pesa, card or cash, total, a disabled "Simulate payment initiation". Labelled demonstration only | The desk screen (§61). Its +254 and KES are Kenyan examples only; only configured methods appear |
+| 09 Cashier reconciliation | Opening float, cash sales, refunds and handovers giving expected cash; counted cash and a shortage | Arithmetic for D-311: 5,000 + 78,500 − 2,500 − 50,000 = 31,000 expected; 30,500 counted; 500 short. The KES example is not a default |
+| 10 Event readiness | Ten weighted items totalling 100, two incomplete; 80 % with one critical blocker; opening blocked. Labelled not a safety assessment | Scoring and blockers for D-312 |
+| 11 Event completion | One completion action, then admissions closed, sales stopped, scanner and workforce access ended, temporary attendee accounts removed, reporting finalized; refunds, settlements, vendor payments and history preserved; then review and archiving | The completion order for D-313 |
+| Operations command centre | Readiness, admitted, workforce on duty, tasks, walk-ins, incidents, vendors, punctuality, department readiness bars | Command centre content (§88). Each figure needs a written definition before it is shown |
