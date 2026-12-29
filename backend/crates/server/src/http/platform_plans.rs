@@ -14,8 +14,10 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use tickevents_accounts::SignedIn;
+use tickevents_core::pricing::Reduced;
 use tickevents_staff::{
-    BILLING, Entitlement, Outcome, PlanProfile, PlanRow, PlanVersion, Price, Terms, VersionSummary,
+    BILLING, Entitlement, Outcome, PlanProfile, PlanRow, PlanVersion, Price, QuoteRequest, Terms,
+    VersionSummary, WhatIf,
 };
 use time::OffsetDateTime;
 use utoipa::ToSchema;
@@ -727,4 +729,171 @@ pub(super) async fn plan_history(
         .plan_history(person.user, id, query.before)
         .await?;
     Ok(Json(page_of(records)))
+}
+
+/// A discount typed for a preview; nothing is kept.
+#[derive(Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct WhatIfBody {
+    #[schema(example = "launch")]
+    reference: Option<String>,
+    /// `subscription` or `ticket_fee`.
+    #[schema(example = "subscription")]
+    applies: Option<String>,
+    /// `percent` (basis points, 1 to 10 000) or `amount` (minor units of the quote's
+    /// currency).
+    #[schema(example = "percent")]
+    kind: Option<String>,
+    #[schema(example = 1000)]
+    value: Option<i64>,
+    /// Higher comes first.
+    #[serde(default)]
+    priority: i32,
+    /// Added to the ones before only if they all stack.
+    #[serde(default)]
+    stacks: bool,
+}
+
+#[derive(Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(super) struct QuoteBody {
+    /// One the version is priced in.
+    #[schema(example = "GHS")]
+    currency: Option<String>,
+    /// `half_up`, `half_even`, `down` or `up`. There is no default: the rule for fees is
+    /// open (D-219).
+    #[schema(example = "half_even")]
+    rounding: Option<String>,
+    /// One ticket's price in minor units, for the fee on it.
+    #[schema(example = 150000)]
+    ticket_price: Option<i64>,
+    /// Up to five what-if discounts.
+    #[serde(default)]
+    discounts: Vec<WhatIfBody>,
+}
+
+#[derive(Serialize, ToSchema)]
+pub(super) struct QuoteLine {
+    #[schema(example = "launch")]
+    reference: String,
+    /// Taken off, in minor units.
+    amount: i64,
+}
+
+/// `start − Σ lines = total`, exactly.
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct Reduction {
+    start: i64,
+    lines: Vec<QuoteLine>,
+    /// Discounts that apply but do not stack with the ones taken.
+    left_out: Vec<String>,
+    total: i64,
+}
+
+impl From<Reduced> for Reduction {
+    fn from(reduced: Reduced) -> Self {
+        Self {
+            start: reduced.start,
+            lines: reduced
+                .lines
+                .into_iter()
+                .map(|line| QuoteLine {
+                    reference: line.reference,
+                    amount: line.amount,
+                })
+                .collect(),
+            left_out: reduced.left_out,
+            total: reduced.total,
+        }
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct TicketFeeBody {
+    /// The organizer's sale, not SyncScore's revenue.
+    price: i64,
+    percentage_part: i64,
+    fixed_part: i64,
+    /// The Tick'Events fee on the ticket. Who pays it is open (D-209).
+    fee: Reduction,
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub(super) struct QuoteAnswer {
+    #[schema(example = "GHS")]
+    currency: String,
+    #[schema(example = "half_even")]
+    rounding: String,
+    /// One period of the subscription, or the version's base amount per event.
+    subscription: Reduction,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ticket: Option<TicketFeeBody>,
+}
+
+/// What a version's terms come to in one currency, with a rounding rule the caller
+/// names and up to five what-if discounts: a preview that charges and keeps nothing
+/// (D-323). 422 `REQUIRED` or `NOT_VALID` on `rounding`, `NOT_PRICED` on `currency`,
+/// `BELOW_ZERO` on `discounts` when one would take an amount below zero. Needs
+/// `platform.plans.read`.
+#[utoipa::path(
+    post,
+    path = "/api/v1/staff/plans/{id}/versions/{version}/quote",
+    params(("id" = Uuid, Path), ("version" = Uuid, Path)),
+    request_body = QuoteBody,
+    responses(
+        (status = 200, body = QuoteAnswer),
+        (status = 400, body = Problem, content_type = "application/problem+json"),
+        (status = 401, body = Problem, content_type = "application/problem+json"),
+        (status = 403, body = Problem, content_type = "application/problem+json"),
+        (status = 404, body = Problem, content_type = "application/problem+json"),
+        (status = 422, body = Problem, content_type = "application/problem+json"),
+    )
+)]
+pub(super) async fn quote_version(
+    State(state): State<AppState>,
+    Person(person): Person,
+    path: Result<Path<(Uuid, Uuid)>, PathRejection>,
+    body: Result<Input<QuoteBody>, ApiError>,
+) -> Result<Json<QuoteAnswer>, ApiError> {
+    let (plan, version) = ids_in(&state, person, path).await?;
+    let Input(body) = readable(&state, person, body).await?;
+    let quote = state
+        .staff
+        .plan_quote(
+            person.user,
+            plan,
+            version,
+            QuoteRequest {
+                currency: body.currency.as_deref(),
+                rounding: body.rounding.as_deref(),
+                ticket_price: body.ticket_price,
+                what_ifs: body
+                    .discounts
+                    .iter()
+                    .map(|one| WhatIf {
+                        reference: one.reference.as_deref(),
+                        applies: one.applies.as_deref(),
+                        kind: one.kind.as_deref(),
+                        value: one.value,
+                        priority: one.priority,
+                        stacks: one.stacks,
+                    })
+                    .collect(),
+            },
+        )
+        .await?;
+    Ok(Json(QuoteAnswer {
+        currency: quote.currency,
+        rounding: quote.rounding.key().to_owned(),
+        subscription: quote.subscription.into(),
+        ticket: quote.ticket.map(|ticket| TicketFeeBody {
+            price: ticket.price,
+            percentage_part: ticket.percentage_part,
+            fixed_part: ticket.fixed_part,
+            fee: ticket.fee.into(),
+        }),
+    }))
 }

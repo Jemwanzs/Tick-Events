@@ -26,6 +26,7 @@ import {
   PLANS_READ,
   VersionState,
 } from './plans-page';
+import { QuoteSection } from './quote-section';
 import { planVersionQuery, type PlanCatalogue, type PlanTerms, type PlanVersion } from './queries';
 import { ConsoleUnread } from './refusal';
 import { ReasonInput } from './register-form';
@@ -119,6 +120,7 @@ export function PlanVersionPage(): ReactNode {
         <h2 id="plan-entitlements">{tc('console.plan.entitlements')}</h2>
         <Entitlements terms={terms} catalogue={version.catalogue} />
       </section>
+      <QuoteSection version={version} />
     </ConsolePage>
   );
 }

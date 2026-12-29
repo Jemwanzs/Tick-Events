@@ -961,7 +961,7 @@ async fn summaries(
         .collect())
 }
 
-async fn version_detail(
+pub(crate) async fn version_detail(
     connection: &mut PgConnection,
     plan: Uuid,
     version: Uuid,
