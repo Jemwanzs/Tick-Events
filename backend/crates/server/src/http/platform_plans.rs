@@ -16,8 +16,8 @@ use serde::{Deserialize, Serialize};
 use tickevents_accounts::SignedIn;
 use tickevents_core::pricing::Reduced;
 use tickevents_staff::{
-    BILLING, Entitlement, Outcome, PlanProfile, PlanRow, PlanVersion, Price, QuoteRequest, Terms,
-    VersionSummary, WhatIf,
+    BILLING, Entitlement, Outcome, PlanProfile, PlanRow, PlanVersion, Price, QuoteFor,
+    QuoteRequest, Terms, VersionSummary, WhatIf,
 };
 use time::OffsetDateTime;
 use utoipa::ToSchema;
@@ -770,6 +770,16 @@ pub(super) struct QuoteBody {
     /// Up to five what-if discounts.
     #[serde(default)]
     discounts: Vec<WhatIfBody>,
+    /// Also take the approved discounts in force now: those for the plan alone, and
+    /// those for the workspace or country named (D-324). Needs the right to read the
+    /// discount register.
+    #[serde(default)]
+    recorded: bool,
+    /// The workspace recorded discounts are looked up for. Not with `country`.
+    tenant_id: Option<Uuid>,
+    /// The country recorded discounts are looked up for, ISO 3166-1 alpha-2.
+    #[schema(example = "GH")]
+    country: Option<String>,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -831,13 +841,17 @@ pub(super) struct QuoteAnswer {
     subscription: Reduction,
     #[serde(skip_serializing_if = "Option::is_none")]
     ticket: Option<TicketFeeBody>,
+    /// The references of recorded discounts that were considered, taken or left out.
+    recorded: Vec<String>,
 }
 
 /// What a version's terms come to in one currency, with a rounding rule the caller
 /// names and up to five what-if discounts: a preview that charges and keeps nothing
 /// (D-323). 422 `REQUIRED` or `NOT_VALID` on `rounding`, `NOT_PRICED` on `currency`,
-/// `BELOW_ZERO` on `discounts` when one would take an amount below zero. Needs
-/// `platform.plans.read`.
+/// `BELOW_ZERO` on `discounts` when one would take an amount below zero,
+/// `REFERENCE_REPEATED` when a what-if has the reference of a recorded discount. Needs
+/// `platform.plans.read`, and `platform.discounts.request` or `.approve` with
+/// `recorded`.
 #[utoipa::path(
     post,
     path = "/api/v1/staff/plans/{id}/versions/{version}/quote",
@@ -882,6 +896,11 @@ pub(super) async fn quote_version(
                         stacks: one.stacks,
                     })
                     .collect(),
+                recorded: body.recorded,
+                whom: QuoteFor {
+                    tenant: body.tenant_id,
+                    country: body.country.as_deref(),
+                },
             },
         )
         .await?;
@@ -895,5 +914,6 @@ pub(super) async fn quote_version(
             fixed_part: ticket.fixed_part,
             fee: ticket.fee.into(),
         }),
+        recorded: quote.recorded,
     }))
 }

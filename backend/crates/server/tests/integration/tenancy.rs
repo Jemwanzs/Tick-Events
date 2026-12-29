@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 40] = [
+const NOT_TENANT_OWNED: [(&str, &str); 41] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -25,6 +25,10 @@ const NOT_TENANT_OWNED: [(&str, &str); 40] = [
     (
         "approval_requests",
         "the platform's own requests; only staff read them",
+    ),
+    (
+        "commercial_adjustments",
+        "the platform's discounts for plans and countries; only staff read them",
     ),
     (
         "currencies",
@@ -341,7 +345,15 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                 ('feature_flag_rules', 'SELECT', 'true', ''),
                 ('feature_flag_rules', 'INSERT', '',
                  '(acting_as_staff() AND (created_by = current_user_id()))'),
-                ('feature_flag_rules', 'DELETE', 'acting_as_staff()', ''))
+                ('feature_flag_rules', 'DELETE', 'acting_as_staff()', ''),
+                -- Discounts (D-324): staff only. One is added pending by whoever adds it,
+                -- and its terms are kept by a trigger, not by policies. Discounts for one
+                -- workspace name it in a table that carries tenant_id.
+                ('commercial_adjustments', 'SELECT', 'acting_as_staff()', ''),
+                ('commercial_adjustments', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()) AND (status = ''pending''::text))'),
+                ('commercial_adjustments', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'))
             -- Staff add roles only to an invitation they made themselves.
             AND NOT (tablename = 'staff_invitation_roles' AND cmd = 'INSERT'
                      AND regexp_replace(with_check, '[[:space:]]+', ' ', 'g') =
@@ -444,7 +456,7 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                          '%WHERE ((s.id = subscription_in_force(workspace_entitlements.tenant, workspace_entitlements.at)) AND ((workspace_entitlements.tenant = current_tenant_id()) OR acting_as_staff()))%'
                      AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) NOT LIKE '%UNION%')
             -- The console's paths to workspace data (ADR 0010, D-188, D-198, D-199, D-291, D-292,
-            -- D-305, D-321), each
+            -- D-305, D-321, D-324), each
             -- named here, with a fixed search path, and asking for a staff transaction.
             AND NOT (proname IN ('console_tenants', 'console_tenant_people',
                                  'console_tenant_owners', 'console_reveal_owner_email',
@@ -458,7 +470,10 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                                  'console_change_subscription',
                                  'console_workspace_feature_rules',
                                  'console_add_workspace_feature_rule',
-                                 'console_remove_workspace_feature_rule')
+                                 'console_remove_workspace_feature_rule',
+                                 'console_adjustment_workspaces',
+                                 'console_link_workspace_adjustment',
+                                 'console_record_workspace_adjustment')
                      AND proconfig = ARRAY['search_path=pg_catalog, public']
                      AND pg_get_functiondef(oid) LIKE '%acting_as_staff()%'
                      AND pg_get_functiondef(oid) NOT LIKE '%OR acting_as_staff()%'

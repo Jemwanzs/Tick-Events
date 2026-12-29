@@ -1,0 +1,92 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.reference, a.applies, a.basis_points, a.amount, a.priority, a.stacks\n           FROM commercial_adjustments a\n          WHERE a.status = 'approved' AND greatest(a.starts_at, a.approved_at) <= $1\n            AND (a.ends_at IS NULL OR a.ends_at > $1)\n            AND (a.plan_reference IS NULL OR a.plan_reference = $2)\n            AND (a.currency IS NULL OR a.currency = $3)\n            AND ((NOT a.for_workspace AND a.country IS NULL)\n                 OR a.country = $4\n                 OR ($5::uuid IS NOT NULL AND a.for_workspace AND a.id IN (\n                         SELECT adjustment_id FROM console_adjustment_workspaces(NULL, $5))))\n          ORDER BY a.reference",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "reference",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "commercial_adjustments",
+            "name": "reference"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "applies",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "commercial_adjustments",
+            "name": "applies"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "basis_points",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "commercial_adjustments",
+            "name": "basis_points"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "commercial_adjustments",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "priority",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "commercial_adjustments",
+            "name": "priority"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "stacks",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "commercial_adjustments",
+            "name": "stacks"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "hash": "ceb8c02dad30e7204092eb097ba63ba6fdcb7ac01048d107299c51001ed1f7f9"
+}

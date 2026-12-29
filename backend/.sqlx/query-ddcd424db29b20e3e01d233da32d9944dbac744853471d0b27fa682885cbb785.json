@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO commercial_adjustments\n                 (id, reference, description, applies, basis_points, amount, currency, priority,\n                  stacks, plan_reference, country, for_workspace, starts_at, ends_at,\n                  uses_limit, reason, created_by, created_at, updated_by, updated_at)\n             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16,\n                     $17, $18, $17, $18)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Int8",
+        "Text",
+        "Int4",
+        "Bool",
+        "Text",
+        "Text",
+        "Bool",
+        "Timestamptz",
+        "Timestamptz",
+        "Int4",
+        "Text",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ddcd424db29b20e3e01d233da32d9944dbac744853471d0b27fa682885cbb785"
+}

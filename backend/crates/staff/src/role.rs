@@ -120,7 +120,9 @@ impl Role {
             ),
             Permission::PlansCreate
             | Permission::PlansPublish
-            | Permission::SubscriptionsManage => {
+            | Permission::SubscriptionsManage
+            | Permission::DiscountsRequest
+            | Permission::DiscountsApprove => {
                 matches!(self, Self::PlatformOwner | Self::FinanceAdministrator)
             }
         }
@@ -176,10 +178,14 @@ pub enum Permission {
     /// Feature flags and their rules, changed at once with a reason (D-321). A flag
     /// only switches features off or limits who has them.
     FeaturesManage,
+    /// Reading the discount register, asking for a discount and ending one (D-324).
+    DiscountsRequest,
+    /// Approving a discount, besides reviewing requests (D-324).
+    DiscountsApprove,
 }
 
 impl Permission {
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 22] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -200,6 +206,8 @@ impl Permission {
         Self::PlansPublish,
         Self::SubscriptionsManage,
         Self::FeaturesManage,
+        Self::DiscountsRequest,
+        Self::DiscountsApprove,
     ];
 
     pub fn name(self) -> &'static str {
@@ -224,6 +232,8 @@ impl Permission {
             Self::PlansPublish => "platform.plans.publish",
             Self::SubscriptionsManage => "platform.subscriptions.manage",
             Self::FeaturesManage => "platform.features.manage",
+            Self::DiscountsRequest => "platform.discounts.request",
+            Self::DiscountsApprove => "platform.discounts.approve",
         }
     }
 }
@@ -281,6 +291,14 @@ mod tests {
         assert_eq!(
             holders(Permission::FeaturesManage),
             [o, o, o, x, x, x, x, x]
+        );
+        assert_eq!(
+            holders(Permission::DiscountsRequest),
+            [o, x, x, x, o, x, x, x]
+        );
+        assert_eq!(
+            holders(Permission::DiscountsApprove),
+            [o, x, x, x, o, x, x, x]
         );
     }
 

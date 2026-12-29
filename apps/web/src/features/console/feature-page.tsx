@@ -1,4 +1,4 @@
-import { parseDate, toZoned, today } from '@internationalized/date';
+import { today } from '@internationalized/date';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
@@ -15,6 +15,7 @@ import { TextLink } from '../../shared/ui/link';
 import { EmptyState, InlineAlert } from '../../shared/ui/status';
 import { Tabs } from '../../shared/ui/tabs';
 import { Moment, useOwnTimeZone } from '../account/security/moment';
+import { Choices, dayStart, WorkspacePicker } from './choice-fields';
 import { consoleBase } from './console-area';
 import { ConsolePage, NotAllowed } from './console-page';
 import {
@@ -27,7 +28,6 @@ import {
 import {
   featureHistoryQuery,
   featureQuery,
-  tenantsQuery,
   type FeatureEntry,
   type FeatureProfile,
   type FeatureRule,
@@ -383,24 +383,12 @@ function Rules({ profile }: { profile: FeatureProfile }): ReactNode {
   );
 }
 
-/** The first moment of a day in a time zone, as the API takes instants. */
-function dayStart(date: string, timeZone: string): string | undefined {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined;
-  try {
-    return toZoned(parseDate(date), timeZone).toDate().toISOString();
-  } catch {
-    return undefined;
-  }
-}
-
 type Target = 'workspace' | 'plan' | 'country';
 
 function RuleForm({ feature, onDone }: { feature: FeatureEntry; onDone: () => void }): ReactNode {
-  const { person } = useConsole();
   const timeZone = useOwnTimeZone();
   const { run, isBusy, problem, identity } = useChange();
   const [target, setTarget] = useState<Target>('workspace');
-  const [search, setSearch] = useState('');
   const [tenantId, setTenantId] = useState('');
   const [plan, setPlan] = useState('');
   const [country, setCountry] = useState('');
@@ -410,12 +398,6 @@ function RuleForm({ feature, onDone }: { feature: FeatureEntry; onDone: () => vo
   const [reason, setReason] = useState('');
   const [fault, setFault] = useState<string>();
   const tomorrow = today(timeZone).add({ days: 1 }).toString();
-  const { data: tenants } = useQuery({
-    ...tenantsQuery(person, { search: search.trim(), state: '', sort: 'name', page: 1 }),
-    enabled: target === 'workspace',
-  });
-  const choices = (tenants?.items ?? []).filter(({ state }) => state !== 'closed');
-  const chosen = choices.some(({ id }) => id === tenantId) ? tenantId : '';
   return (
     <form
       className="form"
@@ -424,7 +406,7 @@ function RuleForm({ feature, onDone }: { feature: FeatureEntry; onDone: () => vo
         event.preventDefault();
         const effectiveFrom = later ? dayStart(day, timeZone) : undefined;
         const missing =
-          target === 'workspace' && !chosen
+          target === 'workspace' && !tenantId
             ? 'console.feature.missing.workspace'
             : target === 'plan' && !plan.trim()
               ? 'console.feature.missing.plan'
@@ -449,7 +431,7 @@ function RuleForm({ feature, onDone }: { feature: FeatureEntry; onDone: () => vo
                 (body) => typeof body.id === 'string',
                 {
                   target,
-                  tenantId: target === 'workspace' ? chosen : null,
+                  tenantId: target === 'workspace' ? tenantId : null,
                   planReference: target === 'plan' ? plan.trim() : null,
                   country: target === 'country' ? country.trim() : null,
                   enabled,
@@ -485,47 +467,7 @@ function RuleForm({ feature, onDone }: { feature: FeatureEntry; onDone: () => vo
         onChange={setTarget}
       />
       {target === 'workspace' && (
-        <>
-          <div className="field">
-            <label className="field-label" htmlFor="feature-rule-search">
-              {tc('console.feature.workspaceSearch')}
-            </label>
-            <input
-              id="feature-rule-search"
-              className="input"
-              type="search"
-              autoComplete="off"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-              }}
-            />
-          </div>
-          <div className="field">
-            <label className="field-label" htmlFor="feature-rule-workspace">
-              {tc('console.feature.workspace')}
-            </label>
-            {tenants && choices.length === 0 ? (
-              <p id="feature-rule-workspace">{tc('console.feature.noWorkspaces')}</p>
-            ) : (
-              <select
-                id="feature-rule-workspace"
-                className="select"
-                value={chosen}
-                onChange={(event) => {
-                  setTenantId(event.target.value);
-                }}
-              >
-                <option value="">{tc('console.feature.chooseWorkspace')}</option>
-                {choices.map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-        </>
+        <WorkspacePicker id="feature-rule-workspace" value={tenantId} onChange={setTenantId} />
       )}
       {target === 'plan' && (
         <div className="field">
@@ -677,44 +619,5 @@ function RemoveForm({
       </div>
       {identity}
     </form>
-  );
-}
-
-/** One choice among a few, in the markup of the shared choice fields. */
-function Choices<Value extends string>({
-  name,
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  name: string;
-  label: string;
-  options: readonly { value: Value; label: string }[];
-  value: Value;
-  onChange: (value: Value) => void;
-}): ReactNode {
-  return (
-    <fieldset className="field fieldset">
-      <legend className="field-label">{label}</legend>
-      <div className="choice-list">
-        {options.map((option) => (
-          <div key={option.value} className="check-field">
-            <input
-              id={`${name}-${option.value}`}
-              type="radio"
-              className="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => {
-                onChange(option.value);
-              }}
-            />
-            <label htmlFor={`${name}-${option.value}`}>{option.label}</label>
-          </div>
-        ))}
-      </div>
-    </fieldset>
   );
 }

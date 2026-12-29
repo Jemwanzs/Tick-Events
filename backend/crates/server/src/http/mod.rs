@@ -7,6 +7,7 @@ mod health;
 mod middleware;
 mod passkeys;
 mod people;
+mod platform_discounts;
 mod platform_features;
 mod platform_integrations;
 mod platform_markets;
@@ -217,6 +218,11 @@ pub struct AppState {
         platform_features::add_feature_rule,
         platform_features::remove_feature_rule,
         platform_features::feature_history,
+        platform_discounts::discounts,
+        platform_discounts::request_discount,
+        platform_discounts::discount,
+        platform_discounts::end_discount,
+        platform_discounts::discount_history,
     ),
     components(schemas(crate::error::Problem))
 )]
@@ -633,6 +639,22 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/features/{id}/history",
             get(platform_features::feature_history),
+        )
+        .route(
+            "/api/v1/staff/discounts",
+            get(platform_discounts::discounts).post(platform_discounts::request_discount),
+        )
+        .route(
+            "/api/v1/staff/discounts/{id}",
+            get(platform_discounts::discount),
+        )
+        .route(
+            "/api/v1/staff/discounts/{id}/end",
+            post(platform_discounts::end_discount),
+        )
+        .route(
+            "/api/v1/staff/discounts/{id}/history",
+            get(platform_discounts::discount_history),
         )
         .route(
             "/api/v1/staff/invitations",
