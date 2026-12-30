@@ -118,6 +118,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/account/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The legal documents the signed-in person is asked to accept, and those they did. */
+        get: operations["account_terms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/legal/acceptances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept versions in force that the person is asked to accept. A version no longer in
+         *     force is refused with `OUT_OF_DATE`, so the reader loads the texts again.
+         */
+        post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/passkeys": {
         parameters: {
             query?: never;
@@ -327,6 +364,60 @@ export interface paths {
          *     person knows which address to sign in or register with.
          */
         post: operations["open_invitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The version in force of each published legal document. */
+        get: operations["documents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/legal/{reference}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One legal document: the version in force, any published to start later, and those
+         *     that applied before. A document with nothing published does not exist here.
+         */
+        get: operations["document"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/legal/{reference}/versions/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One published version of a legal document, with its words. */
+        get: operations["version"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2844,6 +2935,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description A version the person accepted. */
+        AcceptedVersion: {
+            /** Format: date-time */
+            acceptedAt: string;
+            /**
+             * Format: int32
+             * @example 1
+             */
+            number: number;
+            /** @example terms-of-service */
+            reference: string;
+            /** @example Terms of service */
+            title: string;
+            /**
+             * @description `registration` or `prompt`.
+             * @example registration
+             */
+            way: string;
+        };
+        Accepting: {
+            /** @description Versions asked of the person now. One accepted before changes nothing. */
+            versions: string[];
+        };
         AccessInput: {
             permissions: components["schemas"]["PermissionGrant"][];
             roles: components["schemas"]["RoleGrant"][];
@@ -2860,6 +2974,13 @@ export interface components {
              *     own routes check this again at every request.
              */
             staff: boolean;
+        };
+        /** @description What the person is asked to accept now, and what they accepted before. */
+        AccountTerms: {
+            /** @description Newest first. */
+            accepted: components["schemas"]["AcceptedVersion"][];
+            /** @description Versions in force they have not accepted yet. */
+            pending: components["schemas"]["PublishedVersion"][];
         };
         Activity: {
             items: components["schemas"]["ActivityItem"][];
@@ -3741,6 +3862,11 @@ export interface components {
             statement?: string | null;
         };
         LegalVersionBody: {
+            /**
+             * Format: int64
+             * @description How many accounts accepted this version.
+             */
+            acceptances: number;
             catalogue: components["schemas"]["LegalCatalogue"];
             /** Format: uuid */
             documentId: string;
@@ -3996,6 +4122,13 @@ export interface components {
             more: boolean;
         };
         NewAccount: {
+            /**
+             * @description The published versions accepted on the form: exactly those that `GET /api/v1/legal`
+             *     lists in force with `acceptance` `account`, written for everyone or organizers and
+             *     for no single country. Missing ones are refused with `REQUIRED`, others with
+             *     `OUT_OF_DATE`. None while none is asked.
+             */
+            acceptedVersions?: string[];
             /** Format: email */
             email: string;
             firstName: string;
@@ -4435,6 +4568,8 @@ export interface components {
             email: string;
         };
         PersonProfileBody: {
+            /** @description Legal versions the account accepted, newest first. */
+            acceptances: components["schemas"]["AcceptedVersion"][];
             /** Format: int64 */
             passkeys: number;
             person: components["schemas"]["PersonSummary"];
@@ -4722,6 +4857,63 @@ export interface components {
             reason?: string | null;
             /** Format: int32 */
             revision: number;
+        };
+        /** @description A document as it stands now. */
+        PublishedDocument: {
+            current?: components["schemas"]["PublishedText"] | null;
+            /** @description Versions that applied before, newest first. */
+            earlier: components["schemas"]["PublishedVersion"][];
+            /** @description Versions published to start later, soonest first. */
+            upcoming: components["schemas"]["PublishedVersion"][];
+        };
+        /** @description One published version with its words. */
+        PublishedText: components["schemas"]["PublishedVersion"] & {
+            /** @description Plain text. A blank line starts a paragraph. */
+            body: string;
+        };
+        /** @description One published version, without its words. */
+        PublishedVersion: {
+            /**
+             * @description `none`, `account` (asked of every account) or `workspace` (asked when a
+             *     workspace is set up, later).
+             * @example account
+             */
+            acceptance: string;
+            /**
+             * @description `everyone`, `organizers` or `attendees`.
+             * @example everyone
+             */
+            audience: string;
+            changeSummary: string;
+            /**
+             * @description The one country it applies to, if it is not for everywhere.
+             * @example KE
+             */
+            country?: string | null;
+            /** Format: date-time */
+            effectiveFrom: string;
+            /**
+             * @description One of the kinds of legal document, such as `terms_of_service`.
+             * @example terms_of_service
+             */
+            kind: string;
+            /**
+             * Format: int32
+             * @example 2
+             */
+            number: number;
+            /** @example terms-of-service */
+            reference: string;
+            /** @example Terms of service */
+            title: string;
+            /**
+             * Format: uuid
+             * @description What the version accepted names.
+             */
+            versionId: string;
+        };
+        PublishedVersions: {
+            items: components["schemas"]["PublishedVersion"][];
         };
         QuoteAnswer: {
             /** @example GHS */
@@ -5849,6 +6041,71 @@ export interface operations {
             };
         };
     };
+    account_terms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountTerms"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Accepting"];
+            };
+        };
+        responses: {
+            /** @description Recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     passkeys: {
         parameters: {
             query?: never;
@@ -6499,6 +6756,84 @@ export interface operations {
                 };
             };
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    documents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedVersions"];
+                };
+            };
+        };
+    };
+    document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedDocument"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    version: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishedText"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

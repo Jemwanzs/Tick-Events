@@ -59,6 +59,7 @@ function version(extra: Partial<LegalVersion> = {}) {
     },
     revision: 2,
     updatedAt: '2026-12-29T09:00:00Z',
+    acceptances: 0,
     catalogue,
     ...extra,
   };
@@ -253,6 +254,22 @@ describe('legal documents', () => {
     expect(screen.queryByRole('link', { name: 'Edit the draft' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ask to publish' })).toBeNull();
     expect(screen.queryByText('Nothing is published unreviewed')).toBeNull();
+  });
+
+  it('counts the accounts that accepted a published version', async () => {
+    staff([MANAGE]);
+    version({
+      state: 'in_force',
+      reviewStatement: 'Reviewed by Sample Name, counsel',
+      reviewedRevision: 2,
+      effectiveFrom: '2026-12-29T10:00:00Z',
+      publishedBy: 'Sample Name',
+      acceptances: 1204,
+    });
+    open('/console/legal/l1/versions/v1');
+    await heading('Terms of service, version 1');
+    expect(screen.getByText('Accounts that accepted it')).toBeTruthy();
+    expect(screen.getByText('1,204')).toBeTruthy();
   });
 
   it('warns that saving a reviewed draft needs a new review', async () => {

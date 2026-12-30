@@ -47,6 +47,7 @@ So that the tables below need only say what is particular:
 | `Page` | An ordinary page | One `h1`, also the browser title | Wraps `Main` |
 | `Main` | A page that arranges its own heading, such as the proposed homepage | The `main` landmark; receives focus after navigation | Without it a page has no margins and the skip link leads nowhere, so a browser test checks every layout for it |
 | `NotFoundPage` | An unknown address | "Page not found", with a link home | |
+| `LegalText` | The words of a legal document, in the console and on the public pages | Paragraphs split on blank lines, line ends kept, at a readable measure; plain text, so nothing typed becomes markup | Wraps at 320px |
 | `ErrorPage` | A page that failed to load or draw | A heading and a link home | Never shows technical detail. The link reloads the app, to clear the fault |
 | `Logo` | The approved logo | "Tick'Events" | Dark surfaces only (D-017). Keeps its proportions |
 | `ThemeSelect` | Auto, light or dark | Named "Theme"; a native select | Remembered on the device |

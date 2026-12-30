@@ -194,3 +194,47 @@ export async function endAllStaffRoles(): Promise<void> {
 async function pastTheOwnerRule(admin: pg.Client): Promise<void> {
   await admin.query('ALTER TABLE staff_roles DISABLE TRIGGER staff_keeps_an_owner');
 }
+
+/**
+ * Publishes terms for attendees that ask nobody to accept them, as staff would through
+ * the console with a second person (D-325), so that the public pages have something to
+ * show. Browsers that run together share the database: the first one adds it, and it
+ * asks nothing of any account, so no other test sees a difference. Only in the
+ * database made for this run of the tests.
+ */
+export async function publishAttendeeTerms(email: string): Promise<void> {
+  await asAdmin(async (admin) => {
+    await admin.query('BEGIN');
+    const { rows } = await admin.query<{ id: string }>('SELECT id FROM users WHERE email = $1', [
+      email,
+    ]);
+    const user = rows[0];
+    if (!user) throw new Error('No such person');
+    const added = await admin.query<{ id: string }>(
+      `INSERT INTO legal_documents (id, reference, kind, audience, created_by, created_at,
+                                    updated_by, updated_at)
+       VALUES (gen_random_uuid(), 'e2e-attendee-terms', 'terms_of_service', 'attendees',
+               $1, now(), $1, now())
+       ON CONFLICT DO NOTHING RETURNING id`,
+      [user.id],
+    );
+    const document = added.rows[0];
+    if (document) {
+      await admin.query(
+        `INSERT INTO legal_document_versions (id, document_id, number, state, title, body,
+             change_summary, acceptance, revision, review_statement, reviewed_revision,
+             reviewed_by, reviewed_at, effective_from, published_by, published_at,
+             created_by, created_at, updated_by, updated_at)
+         VALUES (gen_random_uuid(), $1, 1, 'published', 'Terms for attendees', $3,
+                 'First version', 'none', 1, 'Reviewed by Sample Name, counsel', 1,
+                 $2, now(), now() - interval '1 minute', $2, now(), $2, now(), $2, now())`,
+        [
+          document.id,
+          user.id,
+          'These terms are for a browser test.\n\nThey ask nobody to accept them.',
+        ],
+      );
+    }
+    await admin.query('COMMIT');
+  });
+}

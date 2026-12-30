@@ -44,6 +44,12 @@ pub(super) struct NewAccount {
     /// has two-step sign-in before it uses a workspace (D-288).
     #[schema(value_type = String, format = "password", min_length = 8, max_length = 128)]
     password: SecretString,
+    /// The published versions accepted on the form: exactly those that `GET /api/v1/legal`
+    /// lists in force with `acceptance` `account`, written for everyone or organizers and
+    /// for no single country. Missing ones are refused with `REQUIRED`, others with
+    /// `OUT_OF_DATE`. None while none is asked.
+    #[serde(default)]
+    accepted_versions: Vec<Uuid>,
 }
 
 #[derive(Deserialize, ToSchema)]
@@ -296,6 +302,7 @@ pub(super) async fn register(
         last_name: input.last_name,
         email: input.email,
         password: input.password,
+        accepted: input.accepted_versions,
     };
     steady(state.accounts.register(&caller, new)).await?;
     Ok(StatusCode::ACCEPTED)

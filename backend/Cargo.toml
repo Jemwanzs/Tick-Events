@@ -17,6 +17,7 @@ tickevents-email = { path = "crates/email" }
 tickevents-entitlements = { path = "crates/entitlements" }
 tickevents-features = { path = "crates/features" }
 tickevents-jobs = { path = "crates/jobs" }
+tickevents-legal = { path = "crates/legal" }
 tickevents-limits = { path = "crates/limits" }
 tickevents-staff = { path = "crates/staff" }
 tickevents-tenancy = { path = "crates/tenancy" }

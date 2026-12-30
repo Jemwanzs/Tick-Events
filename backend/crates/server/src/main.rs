@@ -15,6 +15,7 @@ use tickevents_core::{
     id::{IdSource, TimeOrderedIds},
 };
 use tickevents_email::{Address, Mailer};
+use tickevents_legal::Legal;
 use tickevents_limits::Limiter;
 use tickevents_server::{
     config::{self, ApiConfig, Environment, MigrateConfig, WorkerConfig},
@@ -103,6 +104,7 @@ async fn api() -> Result<(), Box<dyn Error>> {
         ids.clone(),
         limiter.clone(),
     );
+    let legal = Legal::new(pool.clone(), Arc::new(SystemClock));
     let staff = Staff::new(
         pool.clone(),
         Arc::new(SystemClock),
@@ -117,6 +119,7 @@ async fn api() -> Result<(), Box<dyn Error>> {
         accounts: Arc::new(accounts),
         workspaces: Arc::new(workspaces),
         staff: Arc::new(staff),
+        legal: Arc::new(legal),
         web_origin: config.web_origin,
         client_address: config.client_address,
     };

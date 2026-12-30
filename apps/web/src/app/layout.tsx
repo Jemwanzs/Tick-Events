@@ -21,7 +21,15 @@ const publicLinks: readonly NavItem[] = __ACCOUNTS__
     ]
   : [];
 // The same for legal, contact and support links in the footer.
-const footerLinks: readonly LinkGroup[] = [];
+const footerLinks: readonly LinkGroup[] = __ACCOUNTS__
+  ? [
+      {
+        id: 'footer-legal',
+        label: t('footer.legal'),
+        links: [{ to: '/legal', label: t('footer.legalDocuments') }],
+      },
+    ]
+  : [];
 
 /** Header and footer around every public page. */
 export function Layout({

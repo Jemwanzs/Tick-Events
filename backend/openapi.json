@@ -371,6 +371,77 @@
         }
       }
     },
+    "/api/v1/account/legal": {
+      "get": {
+        "tags": [
+          "legal"
+        ],
+        "summary": "The legal documents the signed-in person is asked to accept, and those they did.",
+        "operationId": "account_terms",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountTerms"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/account/legal/acceptances": {
+      "post": {
+        "tags": [
+          "legal"
+        ],
+        "summary": "Accept versions in force that the person is asked to accept. A version no longer in\nforce is refused with `OUT_OF_DATE`, so the reader loads the texts again.",
+        "operationId": "accept",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Accepting"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Recorded"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/account/passkeys": {
       "get": {
         "tags": [
@@ -1105,6 +1176,113 @@
             }
           },
           "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/legal": {
+      "get": {
+        "tags": [
+          "legal"
+        ],
+        "summary": "The version in force of each published legal document.",
+        "operationId": "documents",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedVersions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/legal/{reference}": {
+      "get": {
+        "tags": [
+          "legal"
+        ],
+        "summary": "One legal document: the version in force, any published to start later, and those\nthat applied before. A document with nothing published does not exist here.",
+        "operationId": "document",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedDocument"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/legal/{reference}/versions/{number}": {
+      "get": {
+        "tags": [
+          "legal"
+        ],
+        "summary": "One published version of a legal document, with its words.",
+        "operationId": "version",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedText"
+                }
+              }
+            }
+          },
+          "404": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11644,6 +11822,58 @@
   },
   "components": {
     "schemas": {
+      "AcceptedVersion": {
+        "type": "object",
+        "description": "A version the person accepted.",
+        "required": [
+          "reference",
+          "number",
+          "title",
+          "way",
+          "acceptedAt"
+        ],
+        "properties": {
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "example": 1
+          },
+          "reference": {
+            "type": "string",
+            "example": "terms-of-service"
+          },
+          "title": {
+            "type": "string",
+            "example": "Terms of service"
+          },
+          "way": {
+            "type": "string",
+            "description": "`registration` or `prompt`.",
+            "example": "registration"
+          }
+        }
+      },
+      "Accepting": {
+        "type": "object",
+        "required": [
+          "versions"
+        ],
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Versions asked of the person now. One accepted before changes nothing."
+          }
+        },
+        "additionalProperties": false
+      },
       "AccessInput": {
         "type": "object",
         "required": [
@@ -11693,6 +11923,30 @@
           "staff": {
             "type": "boolean",
             "description": "Whether this person runs the platform and may open the console. The console's\nown routes check this again at every request."
+          }
+        }
+      },
+      "AccountTerms": {
+        "type": "object",
+        "description": "What the person is asked to accept now, and what they accepted before.",
+        "required": [
+          "pending",
+          "accepted"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcceptedVersion"
+            },
+            "description": "Newest first."
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedVersion"
+            },
+            "description": "Versions in force they have not accepted yet."
           }
         }
       },
@@ -13837,9 +14091,15 @@
           "words",
           "revision",
           "updatedAt",
+          "acceptances",
           "catalogue"
         ],
         "properties": {
+          "acceptances": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many accounts accepted this version."
+          },
           "catalogue": {
             "$ref": "#/components/schemas/LegalCatalogue"
           },
@@ -14461,6 +14721,14 @@
           "password"
         ],
         "properties": {
+          "acceptedVersions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The published versions accepted on the form: exactly those that `GET /api/v1/legal`\nlists in force with `acceptance` `account`, written for everyone or organizers and\nfor no single country. Missing ones are refused with `REQUIRED`, others with\n`OUT_OF_DATE`. None while none is asked."
+          },
           "email": {
             "type": "string",
             "format": "email"
@@ -15481,9 +15749,17 @@
           "person",
           "sessions",
           "passkeys",
-          "workspaces"
+          "workspaces",
+          "acceptances"
         ],
         "properties": {
+          "acceptances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcceptedVersion"
+            },
+            "description": "Legal versions the account accepted, newest first."
+          },
           "passkeys": {
             "type": "integer",
             "format": "int64"
@@ -16132,6 +16408,140 @@
           }
         },
         "additionalProperties": false
+      },
+      "PublishedDocument": {
+        "type": "object",
+        "description": "A document as it stands now.",
+        "required": [
+          "upcoming",
+          "earlier"
+        ],
+        "properties": {
+          "current": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PublishedText",
+                "description": "The version in force, if one has started."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "earlier": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedVersion"
+            },
+            "description": "Versions that applied before, newest first."
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedVersion"
+            },
+            "description": "Versions published to start later, soonest first."
+          }
+        }
+      },
+      "PublishedText": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PublishedVersion"
+          },
+          {
+            "type": "object",
+            "required": [
+              "body"
+            ],
+            "properties": {
+              "body": {
+                "type": "string",
+                "description": "Plain text. A blank line starts a paragraph."
+              }
+            }
+          }
+        ],
+        "description": "One published version with its words."
+      },
+      "PublishedVersion": {
+        "type": "object",
+        "description": "One published version, without its words.",
+        "required": [
+          "versionId",
+          "reference",
+          "kind",
+          "audience",
+          "number",
+          "title",
+          "changeSummary",
+          "acceptance",
+          "effectiveFrom"
+        ],
+        "properties": {
+          "acceptance": {
+            "type": "string",
+            "description": "`none`, `account` (asked of every account) or `workspace` (asked when a\nworkspace is set up, later).",
+            "example": "account"
+          },
+          "audience": {
+            "type": "string",
+            "description": "`everyone`, `organizers` or `attendees`.",
+            "example": "everyone"
+          },
+          "changeSummary": {
+            "type": "string"
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The one country it applies to, if it is not for everywhere.",
+            "example": "KE"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "string",
+            "description": "One of the kinds of legal document, such as `terms_of_service`.",
+            "example": "terms_of_service"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "example": 2
+          },
+          "reference": {
+            "type": "string",
+            "example": "terms-of-service"
+          },
+          "title": {
+            "type": "string",
+            "example": "Terms of service"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "What the version accepted names."
+          }
+        }
+      },
+      "PublishedVersions": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishedVersion"
+            }
+          }
+        }
       },
       "QuoteAnswer": {
         "type": "object",

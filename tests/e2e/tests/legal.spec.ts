@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { ApiProcess } from '../api-process.ts';
-import { setStaffRoles } from '../database.ts';
+import { publishAttendeeTerms, setStaffRoles } from '../database.ts';
 import { Mailbox } from '../mailbox.ts';
 import {
   button,
@@ -133,5 +133,80 @@ for (const [index, [width, height, colorScheme]] of (
     await expectSound(page);
 
     await setStaffRoles(staff, []);
+  });
+}
+
+/**
+ * What a version asking every account to accept it looks like to the browser. Publishing
+ * a real one would ask every other test's accounts too, since browsers share a database,
+ * so these answers stand in for the API's to check the layout only. The backend tests
+ * check what the API accepts and records (D-326).
+ */
+const asked = {
+  versionId: '0190f0f0-0000-7000-8000-000000000001',
+  reference: 'e2e-asked',
+  kind: 'terms_of_service',
+  audience: 'everyone',
+  country: null,
+  number: 2,
+  title: 'Terms of service',
+  changeSummary: 'Clearer wording about refunds',
+  acceptance: 'account',
+  effectiveFrom: '2027-01-10T09:00:00Z',
+};
+
+for (const [width, height, colorScheme] of [
+  [320, 568, 'light'],
+  [1280, 800, 'dark'],
+] as const) {
+  test(`anyone reads a published document, and accounts are asked to accept, at ${String(width)}px in ${colorScheme} mode`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width, height });
+    const email = newAddress();
+    await registerAndConfirm(page, mailbox, email);
+    await publishAttendeeTerms(email);
+
+    // The footer leads to the documents in force; a published one reads as typed.
+    await page
+      .getByRole('contentinfo')
+      .getByRole('link', { name: 'Terms, notices and policies' })
+      .click();
+    await expect(heading(page, 'Legal documents')).toBeVisible();
+    await main(page).getByRole('link', { name: 'Terms for attendees' }).click();
+    await expect(heading(page, 'Terms for attendees')).toBeVisible();
+    await expect(main(page).getByText('They ask nobody to accept them.')).toBeVisible();
+    await expect(main(page).getByText(/Version 1, in force since/)).toBeVisible();
+    await expectSound(page);
+
+    // Signed in, a version not yet accepted is asked for, and can wait.
+    await page.route('**/api/v1/account/legal', (route) =>
+      route.fulfill({ json: { pending: [asked], accepted: [] } }),
+    );
+    await page.goto('/account');
+    const prompt = page.getByRole('dialog', { name: 'Please accept the documents in force' });
+    await expect(prompt).toBeVisible();
+    await expect(prompt.getByText('What changed: Clearer wording about refunds')).toBeVisible();
+    await expectSound(page);
+    await prompt.getByRole('button', { name: 'Not now' }).click();
+    await expect(prompt).toHaveCount(0);
+    await expect(heading(page, 'Your profile')).toBeVisible();
+
+    // The form that creates an account links to each version and asks for acceptance.
+    await page.context().clearCookies();
+    await page.route('**/api/v1/legal', (route) => route.fulfill({ json: { items: [asked] } }));
+    await page.goto('/create-account');
+    await expect(heading(page, 'Create your account')).toBeVisible();
+    await expect(
+      main(page).getByRole('link', { name: /Terms of service \(version 2\)/ }),
+    ).toBeVisible();
+    await button(page, 'Create account').click();
+    await expect(
+      main(page).getByText('Accept the documents to create an account').first(),
+    ).toBeVisible();
+    await expect(field(page, 'I have read and accept these documents')).toBeVisible();
+    await expectSound(page);
   });
 }

@@ -53,6 +53,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - One calculator for plan terms: what a subscription and the fee on a ticket come to in any currency, with discounts applied in a fixed order and never below zero, and a rounding rule that staff must choose while the rule for fees is undecided. Staff can work out a quote on a plan version; nothing is charged or kept.
 - A register of discounts in the platform console: a percentage or fixed amount off the subscription or the fee on each ticket, for a plan, a country or one workspace, between set dates. Every discount waits for a second person, its terms never change once asked, ending one only brings its end forward, and approved discounts in force can be included in quotes. Nothing is charged.
 - Legal documents in the platform console: terms, notices and agreements with versions, a recorded review of each draft, and publishing by a second person from a chosen date. A published version never changes. Acceptance comes next.
+- Accepting legal documents: anyone reads the published versions, the form that creates an account asks to accept those in force, and a signed-in person is asked to accept a new version once it applies. Each acceptance is kept as evidence that never changes, and staff see it in the console.
 
 ### Changed
 

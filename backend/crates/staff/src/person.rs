@@ -77,6 +77,8 @@ pub struct PersonProfile {
     /// While restricted: since when.
     pub restricted_since: Option<OffsetDateTime>,
     pub memberships: Vec<PersonMembership>,
+    /// The legal versions the account accepted, newest first (D-326).
+    pub acceptances: Vec<tickevents_legal::Acceptance>,
 }
 
 /// A workspace the person belongs or belonged to. Its state is the membership's, which
@@ -214,12 +216,14 @@ impl Staff {
         } else {
             None
         };
+        let acceptances = tickevents_legal::acceptances(tx.connection(), UserId(id)).await?;
         Ok(PersonProfile {
             person,
             sessions: security.sessions,
             passkeys: security.passkeys,
             restricted_since,
             memberships,
+            acceptances,
         })
     }
 

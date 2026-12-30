@@ -22,6 +22,7 @@ mod sealed;
 mod second_step;
 mod secret;
 mod session;
+mod terms;
 
 use std::sync::Arc;
 
@@ -33,6 +34,7 @@ use tickevents_core::{
     id::{IdSource, UserId},
 };
 use tickevents_email::Address;
+use tickevents_legal as legal;
 use tickevents_limits::{Decision, Limiter, Quota};
 use tickevents_tenancy::{LookupTx, UserTx};
 use time::Duration;
@@ -54,6 +56,7 @@ pub use session::{
     CONFIRMED, LONGEST, Opened, STAFF_IDLE_MINUTES, STAFF_SESSION_HOURS, Session, SignedIn,
     purge_expired,
 };
+pub use terms::Terms;
 
 #[derive(Debug, Error)]
 pub enum AccountError {
@@ -112,6 +115,9 @@ pub struct Registration {
     pub last_name: Option<String>,
     pub email: String,
     pub password: SecretString,
+    /// The published versions the person accepted on the form: exactly those asked of
+    /// a new account now (D-326).
+    pub accepted: Vec<Uuid>,
 }
 
 /// A person's own details, for themselves.
@@ -183,10 +189,15 @@ impl Accounts {
             .await?;
         self.use_quota(figures::REGISTER, &email.to_lowercase())
             .await?;
+        // Checked before the address is looked up, so the answer stays the same
+        // whether or not it has an account.
+        let accepted = self.terms_for_registration(&new.accepted).await?;
 
         let hash = self.passwords.hash(&new.password).await?;
         if let Some(user) = self.find(email).await? {
-            return self.register_again(caller, user, name, &hash).await;
+            return self
+                .register_again(caller, user, name, &hash, &accepted)
+                .await;
         }
         let user = UserId(self.ids.next_id());
         let mut tx = UserTx::begin(&self.pool, user).await?;
@@ -205,10 +216,14 @@ impl Accounts {
             drop(tx);
             let user = self.find(email).await?;
             let user = user.ok_or(AccountError::Internal("register_conflict"))?;
-            return self.register_again(caller, user, name, &hash).await;
+            return self
+                .register_again(caller, user, name, &hash, &accepted)
+                .await;
         }
         set_password(&mut tx, &hash).await?;
         self.note(&mut tx, caller, "account.registered").await?;
+        self.record_terms(&mut tx, caller, &accepted, legal::Way::Registration)
+            .await?;
         self.notify(&mut tx, caller, Notice::VerifyEmail).await?;
         tx.commit().await?;
         Ok(())
@@ -220,6 +235,7 @@ impl Accounts {
         user: UserId,
         (first, last): (&str, Option<&str>),
         hash: &str,
+        accepted: &[legal::Summary],
     ) -> Result<(), AccountError> {
         let mut tx = UserTx::begin(&self.pool, user).await?;
         // Also locks the row, so that a link opened now sees one state or the other.
@@ -235,6 +251,8 @@ impl Accounts {
         if pending.rows_affected() == 1 {
             set_password(&mut tx, hash).await?;
             self.note(&mut tx, caller, "account.registered").await?;
+            self.record_terms(&mut tx, caller, accepted, legal::Way::Registration)
+                .await?;
             self.notify(&mut tx, caller, Notice::VerifyEmail).await?;
         } else {
             self.notify(&mut tx, caller, Notice::AccountExists).await?;

@@ -76,7 +76,7 @@ P004 restates Phase 03 and widens it. Four milestones were already merged when i
 | 6 | Tenant lifecycle and separate statuses | P03-M5, D-142 | Only active and suspended so far. Effects on public pages, tickets and refunds: D-227 |
 | 7 | Tables and migrations | [DATA_DICTIONARY](../04-architecture/DATA_DICTIONARY.md) | Our names differ where the content is the same; see the amendment |
 | 8 | Tenant isolation | [MULTI_TENANCY](../04-architecture/MULTI_TENANCY.md), ADR 0005 | Merged in the database; endpoints with P03-M5 |
-| 9 | Registration | P03-M4; form in P03-M7 | Merged. First and last name: D-137. Terms: GAP-040 |
+| 9 | Registration | P03-M4; form in P03-M7 | Merged. First and last name: D-137. Terms: acceptance built (D-326), texts missing (GAP-040) |
 | 10 | Email verification | P03-M4; changing an address in P03-M6 | Merged except the change of address |
 | 11 | Sign-in | P03-M4; screen in P03-M7 | Merged. Remember me: D-143 |
 | 12 | Passwords | P03-M4; P03-M6; P04 | Merged, with a minimum of 12, then 15 (D-136). Lowered to 8 with two-step sign-in for every account (D-288), Implemented. Upgrading old hashes: P03-M6 |
@@ -170,7 +170,7 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 29 | Communications | P04-M7 | Inside the product. Email waits for a domain |
 | 30 | Banners | P04-M7 | – |
 | 31 | Brand and templates | P04-M7 | Approved logo unchanged; light version missing (GAP-001) |
-| 32 | Legal documents | P04-M6 | The tool, not the texts (GAP-040). Part 1 implemented: versions, a recorded review, publishing by a second person, published versions never change (D-325). Acceptance in part 2 |
+| 32 | Legal documents | P04-M6 | The tool, not the texts (GAP-040). Part 1 implemented: versions, a recorded review, publishing by a second person, published versions never change (D-325). Part 2 implemented: public pages, acceptance on registration and when a version comes into force, evidence that never changes (D-326) |
 | 33 | Security centre | P04-M8 | Uses events recorded since P03-M2 |
 | 34 | System health | P04-M8 | – |
 | 35 | Audit | P03-M2 (Implemented), P04-M8 (search) | – |

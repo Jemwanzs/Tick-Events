@@ -4,7 +4,9 @@ import { useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { ApiError, apiAsk, apiSend } from '../../shared/api/client';
+import { currentLocale } from '../../shared/i18n';
 import { tc } from '../../shared/i18n/console';
+import { LegalText } from '../../shared/legal-text';
 import { NotFoundPage } from '../../shared/not-found-page';
 import { Button } from '../../shared/ui/button';
 import { DescriptionList } from '../../shared/ui/description-list';
@@ -63,26 +65,6 @@ export function useLegalVersion(
   };
 }
 
-/** The words as typed: a blank line starts a paragraph, and a line end is kept. */
-export function LegalText({ body }: { body: string }): ReactNode {
-  const paragraphs = body.split(/\n\s*\n/).filter((one) => one.trim() !== '');
-  return (
-    <div className="stack measure">
-      {/* Paragraphs have no identity beyond their place, and the text never reorders. */}
-      {paragraphs.map((paragraph, index) => (
-        <p key={index}>
-          {paragraph.split('\n').map((line, at) => (
-            <span key={at}>
-              {at > 0 && <br />}
-              {line}
-            </span>
-          ))}
-        </p>
-      ))}
-    </div>
-  );
-}
-
 /** One version of a legal document: its words, its review and what may be done with it. */
 export function LegalVersionPage(): ReactNode {
   const { version, page } = useLegalVersion(tc('console.menu.legal'));
@@ -137,6 +119,14 @@ export function LegalVersionPage(): ReactNode {
               value: version.effectiveFrom ? <Moment at={version.effectiveFrom} /> : undefined,
             },
             { label: tc('console.legal.publishedBy'), value: version.publishedBy },
+            ...(version.state !== 'draft' && version.words.acceptance === 'account'
+              ? [
+                  {
+                    label: tc('console.legal.acceptances'),
+                    value: new Intl.NumberFormat(currentLocale()).format(version.acceptances),
+                  },
+                ]
+              : []),
             {
               label: tc('console.markets.updated'),
               value: <Moment at={version.updatedAt} />,
