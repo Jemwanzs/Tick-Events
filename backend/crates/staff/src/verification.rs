@@ -646,7 +646,7 @@ impl Staff {
 }
 
 /// Types with the number of active requirements naming each, all or one.
-async fn organizer_types(
+pub(crate) async fn organizer_types(
     connection: &mut PgConnection,
     id: Option<Uuid>,
 ) -> Result<Vec<OrganizerType>, sqlx::Error> {
@@ -681,7 +681,7 @@ async fn organizer_types(
 }
 
 /// Requirements, active first, then by name.
-async fn requirements(
+pub(crate) async fn requirements(
     connection: &mut PgConnection,
     id: Option<Uuid>,
 ) -> Result<Vec<Requirement>, sqlx::Error> {

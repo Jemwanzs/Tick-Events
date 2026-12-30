@@ -320,6 +320,13 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner merges #71, then confirms D-327 and merges part 3a (migration 0029). Part 3b, the queue of cases, follows.
 
+- The owner approved D-327 and merged #71 (D-058), which also approves the console half of D-164. `main` was merged into `feat/p04-m6-verification-rules` keeping its files (the diff with the old base was empty), and #72 was retargeted to `main`.
+- Part 3b on the same branch, so #72 carries all of part 3: migration 0030 (`verification_cases`, `verification_case_requirements`, `verification_case_steps`, tenant-owned, every foreign key between them carrying the tenant; at most one open case per workspace; the workspace reads its own rows and writes none; five `console_*` functions named in the isolation guard). A new module `case.rs` in the staff crate holds the transitions and who may take each step. Five endpoints: the queue, opening a case, one case, taking a step, and the staff who may review. Web: a Cases tab first on the Verification page (filters by status and reviewer, paging, "Open a case"), and a page per case with its facts, what it asks for, the steps the reader may take now, and every step taken. The workspace's own history names each step as done by Tick'Events.
+- The details are D-328 (Implemented as recommended; for the owner to confirm). Evidence is words only; documents arrive with P05-M4, which adds the organizer's side to these same cases.
+- Tests: 3 new backend integration tests (`verification.rs`, including the cross-tenant negative test), the isolation guard and the endpoint list (188) updated, 2 new unit tests in the staff crate; 5 new frontend unit tests and the earlier ones moved to the types tab (450 in all pass); a second browser test (open a case, record what was received, review, verify, read the history and the queue) passes at 320px light and 1280px dark in Chromium, WebKit and Firefox. It found that the queue hid the workspace on a phone; the workspace now sits under the case number.
+
+**Next step:** the owner confirms D-328 and merges #72 (migrations 0029 and 0030 run in production). M7 (support cases, announcements, templates) follows.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

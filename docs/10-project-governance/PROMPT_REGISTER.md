@@ -149,7 +149,7 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 8 | Organizer 360 | P04-M3 | Documents with file storage in P05; events in P06 |
 | 9 | Tenant lifecycle | P03-M5 (states), P04-M3 (operations) | Service continuity: D-227 |
 | 10 | Provisioning | P04-M3 | Uses invitations from P03-M9 |
-| 11 | Verification | P04-M6 | Organizers send documents in P05. Not a regulatory approval. Part 3a implemented: organizer types and requirements configured in the console, a requirement never changing once added, and what applies to a type, country, plan and ticket selling (D-327). Part 3b, the queue of cases, follows |
+| 11 | Verification | P04-M6 | Organizers send documents in P05. Not a regulatory approval. Part 3a implemented: organizer types and requirements configured in the console, a requirement never changing once added, and what applies to a type, country, plan and ticket selling (D-327). Part 3b implemented: one case per workspace keeping what applied, the queue with filters, steps with reasons and evidence in words, verify and reject needing approve, expiry derived, and the workspace reading its own case (D-328) |
 | 12 | People register | P04-M3 | No signing in as a customer: D-217 |
 | 13 | Platform administrators | P03-M10, P04-M2 | Eighth role, Compliance: D-146 |
 | 14 | Plans and pricing | P04-M5 part 1 (D-304) | Implemented: versions that never change once published |

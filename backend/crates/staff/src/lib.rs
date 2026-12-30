@@ -9,6 +9,7 @@
 
 mod appoint;
 mod approval;
+mod case;
 mod change;
 mod discount;
 mod feature;
@@ -44,6 +45,10 @@ use uuid::Uuid;
 
 pub use appoint::{AppointError, appoint_first_owner};
 pub use approval::{Allowed, Kind, Listing, Request, Status, Step};
+pub use case::{
+    Assigned, CASE_STATUSES, CASE_STEPS, CasePage, CaseProfile, CaseQuery, CaseRow, CaseStep,
+    CaseStepInput, NewCase, Reviewer, allowed_steps, next_status, step_permission,
+};
 pub use change::Outcome;
 pub use discount::{DISCOUNT_STATES, DiscountRow, NewDiscount, QuoteFor, is_discount_reference};
 pub use feature::{

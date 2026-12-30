@@ -131,8 +131,8 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.discounts.request` | ✓ | | | | ✓ | | | | Built (M5 part 4b: read the discount register, ask for a discount, end one early, include approved discounts in quotes, D-324) |
 | `platform.discounts.approve` (decides `discount.grant` requests) | ✓ | | | | ✓ | | | | Built (M5 part 4b: read the register and decide whether a discount goes into force; every discount needs a second person, D-324) |
 | `platform.features.manage` | ✓ | ✓ | ✓ | | | | | | Built (M5 part 3: read and change feature flags and their rules, at once, with a reason, D-321) |
-| `platform.verification.review` | ✓ | | | | | | ✓ | | Built (M6 part 3a: read organizer types and verification requirements, and what applies, D-327; the queue in part 3b) |
-| `platform.verification.approve` | ✓ | | | | | | ✓ | | Built (M6 part 3a: add and change organizer types, add and retire requirements, at once, with a reason, D-327; decisions in part 3b) |
+| `platform.verification.review` | ✓ | | | | | | ✓ | | Built (M6 part 3a: read organizer types and verification requirements, and what applies, D-327; part 3b: read the queue and cases, open cases, record what was received, assign, start a review and ask for information, D-328) |
+| `platform.verification.approve` | ✓ | | | | | | ✓ | | Built (M6 part 3a: add and change organizer types, add and retire requirements, at once, with a reason, D-327; part 3b: verify and reject cases, at once, with a reason, D-328) |
 | `platform.legal.manage` (publishing: second person) | ✓ | | | | | | ✓ | | Built (M6 part 1: the register of legal documents, drafts, recording a review, and asking for and deciding `legal.publish` requests; D-325) |
 | `platform.support.manage` | ✓ | | ✓ | | | ✓ | | | M7 |
 | `platform.communications.publish` (broad notices: second person) | ✓ | ✓ | ✓ | | | | | | M7 |

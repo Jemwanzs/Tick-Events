@@ -1,24 +1,33 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 
 import { ApiError, apiAsk, apiSend } from '../../shared/api/client';
 import { t } from '../../shared/i18n';
 import { knownText, tc } from '../../shared/i18n/console';
 import { DataRegister, type Column } from '../../shared/register/data-register';
+import { FilterBar } from '../../shared/register/filter-bar';
+import { Pagination } from '../../shared/register/pagination';
 import { Button } from '../../shared/ui/button';
 import { Dialog } from '../../shared/ui/dialog';
 import { DescriptionList } from '../../shared/ui/description-list';
 import { Ellipsis, Shield } from '../../shared/ui/icons';
 import { ActionMenu } from '../../shared/ui/menu';
-import { StatusBadge } from '../../shared/ui/status-badge';
+import { TextLink } from '../../shared/ui/link';
+import { StatusBadge, type StatusTone } from '../../shared/ui/status-badge';
 import { EmptyState, InlineAlert } from '../../shared/ui/status';
 import { Tabs } from '../../shared/ui/tabs';
 import { Moment } from '../account/security/moment';
 import { Waiting } from '../account/security/waiting';
-import { Choices } from './choice-fields';
+import { Choices, WorkspacePicker } from './choice-fields';
+import { consoleBase } from './console-area';
 import { ConsolePage, NotAllowed } from './console-page';
 import {
   applicableQuery,
+  CASE_PAGE,
+  verificationCasesQuery,
+  type CaseEntry,
+  type CaseFilter,
   verificationHistoryQuery,
   verificationQuery,
   type Circumstances,
@@ -31,15 +40,53 @@ import { ReasonInput } from './register-form';
 import { useChange } from './use-change';
 import { useConsole } from './use-console';
 
-/** Reading organizer types and requirements, and later the queue (D-327). */
+/** Reading organizer types and requirements, and reviewing cases (D-327, D-328). */
 export const VERIFICATION_REVIEW = 'platform.verification.review';
-/** Changing them, and later deciding cases. */
+/** Changing types and requirements, and verifying or rejecting cases. */
 export const VERIFICATION_APPROVE = 'platform.verification.approve';
 
 const GROUPS = ['individual', 'business', 'agency', 'organization'] as const;
 const EVIDENCE = ['document', 'detail', 'statement'] as const;
 const APPLIES_TO = ['all_events', 'paid_events'] as const;
 type Status = 'active' | 'retired';
+
+/** Every status a case can show; `expired` is a verified case past its expiry (D-328). */
+export const CASE_STATUSES = [
+  'not_required',
+  'not_submitted',
+  'pending_review',
+  'under_review',
+  'information_required',
+  'verified',
+  'rejected',
+  'expired',
+] as const;
+
+const CASE_TONES: Record<string, StatusTone> = {
+  not_required: 'neutral',
+  not_submitted: 'neutral',
+  pending_review: 'info',
+  under_review: 'info',
+  information_required: 'warning',
+  verified: 'success',
+  rejected: 'error',
+  expired: 'warning',
+};
+
+/** A case's status in words, never by colour alone. A newer API may know one this page does not. */
+export function CaseStatus({ status }: { status: string }): ReactNode {
+  return (
+    <StatusBadge tone={CASE_TONES[status] ?? 'neutral'}>
+      {knownText(`console.verificationCase.status.${status}`) ??
+        tc('console.verification.status.other')}
+    </StatusBadge>
+  );
+}
+
+/** How a case is named to people: V-12. */
+export function caseName(number: number): string {
+  return tc('console.verificationCase.name', { number: String(number) });
+}
 
 function groupName(group: string): string {
   return knownText(`console.verification.group.${group}`) ?? group;
@@ -74,11 +121,12 @@ export function askedOf(requirement: RequirementEntry): string {
 }
 
 /** A refusal of one field, in words. */
-function fieldProblem(refused: ApiError): string {
+export function fieldProblem(refused: ApiError): string {
   const [first] = refused.fields;
   const field = first?.field ?? '';
   const code = first?.code ?? '';
   return (
+    knownText(`console.verificationCase.problems.${field}.${code}`) ??
     knownText(`console.verification.problems.${field}.${code}`) ??
     knownText(`console.registers.problems.${code}`) ??
     tc('console.change.problems.NOT_VALID')
@@ -86,7 +134,7 @@ function fieldProblem(refused: ApiError): string {
 }
 
 /** Runs a request whose refused fields are shown in the form, not as a failure. */
-async function orFault(
+export async function orFault(
   request: () => Promise<unknown>,
   setFault: (fault: string) => void,
 ): Promise<boolean> {
@@ -131,6 +179,11 @@ function Setup(): ReactNode {
         <Tabs
           label={tc('console.verification.sections')}
           items={[
+            {
+              id: 'cases',
+              label: tc('console.verificationCase.cases'),
+              content: <Cases types={data.types} />,
+            },
             {
               id: 'types',
               label: tc('console.verification.types'),
@@ -1075,5 +1128,265 @@ function Check({ types }: { types: readonly OrganizerTypeEntry[] }): ReactNode {
           </div>
         ))}
     </section>
+  );
+}
+
+const everyCase: CaseFilter = { status: '', assigned: '', page: 1 };
+
+/** The queue of cases, newest activity first, with who reviews each. */
+function Cases({ types }: { types: readonly OrganizerTypeEntry[] }): ReactNode {
+  const { person } = useConsole();
+  const id = useId();
+  const [filter, setFilter] = useState(everyCase);
+  const [opening, setOpening] = useState(false);
+  const { data, error, refetch } = useQuery(verificationCasesQuery(person, filter));
+  const active = [filter.status, filter.assigned].filter(Boolean).length;
+  // Any other filter starts again at the first page.
+  const change = (next: Partial<CaseFilter>) => {
+    setFilter({ ...filter, page: 1, ...next });
+  };
+  const columns: readonly Column<CaseEntry>[] = [
+    {
+      id: 'case',
+      header: tc('console.verificationCase.case'),
+      role: 'identifier',
+      // The workspace goes with the number, so a phone shows whose case it is.
+      cell: (one) => (
+        <span className="stack">
+          <TextLink to={`${consoleBase}/verification/cases/${one.id}`}>
+            {caseName(one.number)}
+          </TextLink>
+          <span>{one.tenantName}</span>
+        </span>
+      ),
+    },
+    {
+      id: 'status',
+      header: tc('console.registers.status'),
+      role: 'status',
+      cell: ({ status }) => <CaseStatus status={status} />,
+    },
+    {
+      id: 'type',
+      header: tc('console.verification.organizerType'),
+      priority: true,
+      cell: ({ organizerTypeName }) => organizerTypeName,
+    },
+    {
+      id: 'submitted',
+      header: tc('console.verificationCase.submitted'),
+      cell: ({ submittedAt }) =>
+        submittedAt ? <Moment at={submittedAt} /> : tc('console.verificationCase.notYet'),
+    },
+    {
+      id: 'reviewer',
+      header: tc('console.verificationCase.reviewer'),
+      cell: ({ assignedName }) => assignedName ?? tc('console.verificationCase.nobody'),
+    },
+  ];
+  return (
+    <section className="stack">
+      <p>{tc('console.verificationCase.casesLead')}</p>
+      <div>
+        <Button
+          onClick={() => {
+            setOpening(true);
+          }}
+        >
+          {tc('console.verificationCase.open')}
+        </Button>
+      </div>
+      <FilterBar
+        activeCount={active}
+        onClear={() => {
+          setFilter(everyCase);
+        }}
+      >
+        <div className="field">
+          <label className="field-label" htmlFor={`${id}-status`}>
+            {tc('console.registers.status')}
+          </label>
+          <select
+            id={`${id}-status`}
+            className="select"
+            value={filter.status}
+            onChange={(event) => {
+              change({ status: event.target.value });
+            }}
+          >
+            <option value="">{tc('console.verificationCase.anyStatus')}</option>
+            {CASE_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {tc(`console.verificationCase.status.${status}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label className="field-label" htmlFor={`${id}-assigned`}>
+            {tc('console.verificationCase.reviewer')}
+          </label>
+          <select
+            id={`${id}-assigned`}
+            className="select"
+            value={filter.assigned}
+            onChange={(event) => {
+              const assigned = event.target.value;
+              change({ assigned: assigned === 'me' || assigned === 'nobody' ? assigned : '' });
+            }}
+          >
+            <option value="">{tc('console.verificationCase.anyone')}</option>
+            <option value="me">{tc('console.verificationCase.me')}</option>
+            <option value="nobody">{tc('console.verificationCase.nobody')}</option>
+          </select>
+        </div>
+      </FilterBar>
+      <DataRegister
+        label={tc('console.verificationCase.cases')}
+        rows={data?.items ?? []}
+        rowKey={(one) => one.id}
+        rowLabel={(one) => caseName(one.number)}
+        columns={columns}
+        error={
+          !data && (
+            <ConsoleUnread
+              error={error}
+              onRetry={() => {
+                void refetch();
+              }}
+            />
+          )
+        }
+        empty={
+          <EmptyState
+            icon={Shield}
+            title={tc(
+              active > 0 ? 'console.verificationCase.noneFound' : 'console.verificationCase.none',
+            )}
+          />
+        }
+      />
+      {data && data.total > CASE_PAGE && (
+        <Pagination
+          page={filter.page}
+          pageSize={CASE_PAGE}
+          total={data.total}
+          onPageChange={(page) => {
+            setFilter({ ...filter, page });
+          }}
+        />
+      )}
+      <Dialog
+        title={tc('console.verificationCase.open')}
+        isOpen={opening}
+        onOpenChange={setOpening}
+      >
+        {(close) => (
+          <OpenCaseForm types={types.filter(({ status }) => status === 'active')} onDone={close} />
+        )}
+      </Dialog>
+    </section>
+  );
+}
+
+/**
+ * Opens a case for a workspace. What applies is worked out by the API from the
+ * circumstances given here, and kept with the case.
+ */
+function OpenCaseForm({
+  types,
+  onDone,
+}: {
+  types: readonly OrganizerTypeEntry[];
+  onDone: () => void;
+}): ReactNode {
+  const { run, isBusy, problem, identity } = useChange();
+  const navigate = useNavigate();
+  const [tenant, setTenant] = useState('');
+  const [organizerType, setOrganizerType] = useState('');
+  const [country, setCountry] = useState('');
+  const [plan, setPlan] = useState('');
+  const [sellsTickets, setSellsTickets] = useState(false);
+  const [reason, setReason] = useState('');
+  const [fault, setFault] = useState<string>();
+  return (
+    <form
+      className="form"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const missing = !tenant
+          ? 'console.verificationCase.missing.workspace'
+          : !organizerType
+            ? 'console.verificationCase.missing.type'
+            : !country.trim()
+              ? 'console.verificationCase.missing.country'
+              : !reason.trim()
+                ? 'console.change.problems.reason'
+                : undefined;
+        if (missing) {
+          setFault(tc(missing));
+          return;
+        }
+        setFault(undefined);
+        const opened = { id: '' };
+        void run(
+          () =>
+            orFault(async () => {
+              const made = await apiAsk(
+                'post',
+                '/api/v1/staff/verification/cases',
+                (answer) => typeof answer.id === 'string',
+                {
+                  tenantId: tenant,
+                  organizerTypeId: organizerType,
+                  country: country.trim(),
+                  planReference: plan.trim() || null,
+                  sellsTickets,
+                  reason: reason.trim(),
+                },
+              );
+              opened.id = made.id;
+            }, setFault),
+          () => tc('console.verificationCase.opened'),
+        ).then((done) => {
+          if (!done) return;
+          onDone();
+          void navigate(`${consoleBase}/verification/cases/${opened.id}`);
+        });
+      }}
+    >
+      {problem}
+      {fault && <InlineAlert tone="error" title={fault} announce />}
+      <WorkspacePicker id="case-workspace" value={tenant} onChange={setTenant} />
+      <TypeSelect
+        id="case-type"
+        types={types}
+        empty={tc('console.verification.chooseType')}
+        value={organizerType}
+        onChange={setOrganizerType}
+      />
+      <CountryInput id="case-country" value={country} onChange={setCountry} />
+      <PlanInput id="case-plan" value={plan} onChange={setPlan} />
+      <div className="check-field">
+        <input
+          id="case-sells"
+          type="checkbox"
+          className="checkbox"
+          checked={sellsTickets}
+          onChange={(event) => {
+            setSellsTickets(event.target.checked);
+          }}
+        />
+        <label htmlFor="case-sells">{tc('console.verification.sellsTickets')}</label>
+      </div>
+      <ReasonInput id="case-reason" value={reason} onChange={setReason} />
+      <div>
+        <Button type="submit" isPending={isBusy} pendingLabel={tc('console.change.saving')}>
+          {tc('console.verificationCase.open')}
+        </Button>
+      </div>
+      {identity}
+    </form>
   );
 }

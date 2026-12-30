@@ -111,7 +111,7 @@ P006 §48 lists possible tables and asks to reuse what exists.
 | `organizer_verification_documents` | `verification_documents`: the case of P04-M6, file key, type, size, checksum, state. The file is in object storage | `tenant_id`; reviewers through a named console path |
 | `organizer_workspace_preferences` | `workspace_preferences` | `tenant_id` |
 | `legal_document_acceptances` | `legal_acceptances` of P04-M6 | Own rows |
-| `commercial_plan_versions`, `tenant_subscriptions`, `organizer_verification_cases` | Tables of P04-M5 and P04-M6 | Unchanged |
+| `commercial_plan_versions`, `tenant_subscriptions`, `organizer_verification_cases` | Tables of P04-M5 and P04-M6; the cases are `verification_cases` with their requirements and steps (D-328) | Unchanged; P05-M4 adds the organizer's side to the same cases |
 | `temporary_attendee_identities` | `attendee_identities` | Platform table; reached only through the attendee service |
 | `attendee_otp_challenges` | `code_challenges`, shared by every purpose that sends a code | Platform table; no tenant reads it |
 | `attendee_sessions`, `event_attendee_access`, `attendee_cleanup_jobs`, `_results` | P06, with the events table (D-158). Cleanup uses the existing job queue; results are counts | `tenant_id` and event |

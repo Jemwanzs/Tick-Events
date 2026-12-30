@@ -529,7 +529,12 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                                  'console_remove_workspace_feature_rule',
                                  'console_adjustment_workspaces',
                                  'console_link_workspace_adjustment',
-                                 'console_record_workspace_adjustment')
+                                 'console_record_workspace_adjustment',
+                                 'console_verification_cases',
+                                 'console_verification_case_requirements',
+                                 'console_verification_case_steps',
+                                 'console_open_verification_case',
+                                 'console_step_verification_case')
                      AND proconfig = ARRAY['search_path=pg_catalog, public']
                      AND pg_get_functiondef(oid) LIKE '%acting_as_staff()%'
                      AND pg_get_functiondef(oid) NOT LIKE '%OR acting_as_staff()%'

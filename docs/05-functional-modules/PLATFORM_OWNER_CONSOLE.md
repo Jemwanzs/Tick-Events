@@ -201,7 +201,7 @@ The texts themselves need legal advice (GAP-040); the tool writes none.
 
 ## Verification
 
-P005 §11, P006 §8. **As built (P04-M6 part 3a, D-327).** The Platform group holds "Verification" (`X05.verification`), for `platform.verification.review`; changes need `platform.verification.approve` (both: platform owner, compliance administrator). The page has three sections: organizer types, requirements, and what applies. The queue of cases follows in part 3b.
+P005 §11, P006 §8. **As built (P04-M6 part 3a, D-327).** The Platform group holds "Verification" (`X05.verification`), for `platform.verification.review`; changes need `platform.verification.approve` (both: platform owner, compliance administrator). The page has three sections: organizer types, requirements, and what applies. **Part 3b (D-328)** adds a fourth, first: the queue of cases, and a page for each case (`/console/verification/cases/{id}`).
 
 | Rule | How it holds |
 |---|---|
@@ -212,6 +212,19 @@ P005 §11, P006 §8. **As built (P04-M6 part 3a, D-327).** The Platform group ho
 | Not regulatory approval | The page says that platform verification is not regulatory approval and is separate from a payment provider's own checks |
 | Audit | Every change needs a reason and a confirmed identity, and is in the item's history and the audit log |
 | Phones | The registers are cards at 320px; details, history and changes open from each row's menu, and the sections are a select |
+
+**The queue (part 3b, D-328).** Each case shows its number (V-12) with the workspace, its status, the organizer type, when what applies was received and the reviewer. Filters: status (the eight of P005 §11) and reviewer (anyone, me, nobody); 50 a page.
+
+| Rule | How it holds |
+|---|---|
+| One open case | A workspace has at most one case that is not submitted, pending review, under review or waiting for information; the database refuses a second |
+| What it was judged by | Opening works out what applies from the circumstances given (type, country, plan, ticket selling) and keeps those requirements with the case; nothing applying makes it "not required" |
+| Steps | Record what was received; assign a reviewer (or nobody); start the review (which assigns whoever starts if nobody has it); ask for more information; verify (with what was checked and an optional expiry at most five years ahead); reject. The case page offers only the steps the reader may take now |
+| Deciding | Verify and reject need `platform.verification.approve`; every other step needs review. A step names the case version it saw, so a step on a changed case is refused |
+| Evidence | Words only, up to 2,000 characters; never a document, password, full identity number or payment detail. Documents arrive in P05-M4 |
+| Expiry | Expired is not stored: a verified case shows as expired once its expiry passes |
+| Audit | Every step needs a confirmed identity and is kept on the case for good; it is in platform history, and, unnamed, in the workspace's own history as done by Tick'Events |
+| Isolation | Staff reach cases only through named console functions; a workspace can read its own case (for P05-M4) and change nothing |
 
 ## First administrator
 

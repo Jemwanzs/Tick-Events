@@ -467,6 +467,13 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'verification/cases/:id',
+            lazy: async () => {
+              const page = await import('../features/console/verification-case-page');
+              return { Component: page.VerificationCasePage };
+            },
+          },
+          {
             path: 'features',
             lazy: async () => {
               const page = await import('../features/console/features-page');

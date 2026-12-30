@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT console_step_verification_case($1, $2, $3, $4, $5, $6, $7, $8, $9, $10,\n                                                   $11, $12, $13)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "console_step_verification_case",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6b6b0e28dc6cdea47a4de35462825c906758b7916833db2c586a0a246bd088ff"
+}

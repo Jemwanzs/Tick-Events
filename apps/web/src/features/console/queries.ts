@@ -605,3 +605,68 @@ export function verificationHistoryQuery(person: string, id: string): RecordsQue
     apiGet(['/api/v1/staff/verification/history/{id}', id], hasItems, signal, { before }),
   );
 }
+
+export type CaseEntry = ApiBody<'/api/v1/staff/verification/cases'>['items'][number];
+export type CaseProfile = ApiBody<'/api/v1/staff/verification/cases/{id}'>;
+export type CaseStepEntry = CaseProfile['steps'][number];
+export type ReviewerEntry = ApiBody<'/api/v1/staff/verification/reviewers'>['items'][number];
+
+/** Which cases the queue shows. */
+export interface CaseFilter {
+  /** Empty for every status. */
+  status: string;
+  /** Empty for anyone's. */
+  assigned: '' | 'me' | 'nobody';
+  /** Counted from 1. */
+  page: number;
+}
+
+/** How many cases the API answers at a time. */
+export const CASE_PAGE = 50;
+
+function isCasePage(body: { items?: unknown; total?: unknown }): boolean {
+  return Array.isArray(body.items) && typeof body.total === 'number';
+}
+
+/** One page of the verification queue (D-328). The page before stays while the next comes. */
+export function verificationCasesQuery(person: string, filter: CaseFilter) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'verification', 'cases', filter],
+    queryFn: ({ signal }) =>
+      apiGet('/api/v1/staff/verification/cases', isCasePage, signal, {
+        status: filter.status,
+        assigned: filter.assigned,
+        page: String(filter.page),
+      }),
+    placeholderData: keepPreviousData,
+    retry,
+  });
+}
+
+function isCaseProfile(body: Partial<CaseProfile>): boolean {
+  return (
+    typeof body.case === 'object' &&
+    Array.isArray(body.requirements) &&
+    Array.isArray(body.steps) &&
+    Array.isArray(body.allowed)
+  );
+}
+
+/** One case: what it asks for, every step taken, and the steps the reader may take. */
+export function verificationCaseQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'verification', 'cases', id],
+    queryFn: ({ signal }) =>
+      apiGet(['/api/v1/staff/verification/cases/{id}', id], isCaseProfile, signal),
+    retry,
+  });
+}
+
+/** The staff a case may be assigned to. */
+export function verificationReviewersQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'verification', 'reviewers'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/verification/reviewers', hasItems, signal),
+    retry,
+  });
+}

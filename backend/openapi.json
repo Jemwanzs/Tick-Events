@@ -9764,6 +9764,320 @@
         }
       }
     },
+    "/api/v1/staff/verification/cases": {
+      "get": {
+        "tags": [
+          "platform_verification"
+        ],
+        "summary": "The queue of cases, newest first, 50 a page. 422 `NOT_VALID` on `status` or\n`assigned`. Needs `platform.verification.review`.",
+        "operationId": "verification_cases",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "One of the statuses, `expired` included; absent for all.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assigned",
+            "in": "query",
+            "description": "`me` or `nobody`; absent for anyone.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "From 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cases"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "platform_verification"
+        ],
+        "summary": "Opens a case for a workspace, with a reason. What applies is decided now and kept;\na case with nothing to ask is not required. 422 `NOT_FOUND`, `CLOSED` or `CASE_OPEN`\non `tenantId`; `NOT_FOUND` or `RETIRED` on `organizerTypeId`; `NOT_FOUND` on\n`country` or `planReference`. Needs `platform.verification.review` and a confirmed\nidentity.",
+        "operationId": "open_verification_case",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCaseBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadeEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/verification/cases/{id}": {
+      "get": {
+        "tags": [
+          "platform_verification"
+        ],
+        "summary": "One case with what it asks for, its history and the steps the reader may take.\nNeeds `platform.verification.review`.",
+        "operationId": "verification_case",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/verification/cases/{id}/steps": {
+      "post": {
+        "tags": [
+          "platform_verification"
+        ],
+        "summary": "Takes one step on a case. 422 `NOT_ALLOWED` on `step` when the case's status does\nnot allow it; `REQUIRED` on `reason` or `evidence` where the step needs one;\n`NOT_A_REVIEWER` or `UNCHANGED` on `assigneeId`; `NOT_VALID` on `expiresAt`. 409\n`STALE_VERSION` after another change. Verifying and rejecting need\n`platform.verification.approve`; every step needs `platform.verification.review`\nand a confirmed identity.",
+        "operationId": "step_verification_case",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseStepBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/verification/history/{id}": {
       "get": {
         "tags": [
@@ -10145,6 +10459,53 @@
             }
           },
           "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/verification/reviewers": {
+      "get": {
+        "tags": [
+          "platform_verification"
+        ],
+        "summary": "Staff who may review cases now, by name. Needs `platform.verification.review`.",
+        "operationId": "verification_reviewers",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reviewers"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12907,6 +13268,301 @@
         },
         "additionalProperties": false
       },
+      "CaseBody": {
+        "type": "object",
+        "required": [
+          "case",
+          "requirements",
+          "steps",
+          "allowed"
+        ],
+        "properties": {
+          "allowed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The steps the reader may take now."
+          },
+          "case": {
+            "$ref": "#/components/schemas/CaseEntry"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequirementEntry"
+            },
+            "description": "What the case asks for: the requirements that applied when it was opened."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseStepEntry"
+            },
+            "description": "Oldest first."
+          }
+        }
+      },
+      "CaseEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "tenantId",
+          "tenantName",
+          "tenantState",
+          "organizerTypeId",
+          "organizerTypeName",
+          "country",
+          "sellsTickets",
+          "status",
+          "version",
+          "openedAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "assignedName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Sample Name"
+          },
+          "assignedTo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "country": {
+            "type": "string",
+            "example": "UG"
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Shown as V-12.",
+            "example": 12
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "organizerTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizerTypeName": {
+            "type": "string",
+            "example": "Registered company"
+          },
+          "planReference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "growth"
+          },
+          "sellsTickets": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "description": "`not_required`, `not_submitted`, `pending_review`, `under_review`,\n`information_required`, `verified`, `rejected` or `expired`.",
+            "example": "pending_review"
+          },
+          "submittedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantName": {
+            "type": "string",
+            "example": "Sample Events"
+          },
+          "tenantState": {
+            "type": "string",
+            "example": "active"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CaseStepBody": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "assigneeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "For `assigned`: a reviewer, or absent to take the reviewer off."
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Up to 2000 characters: what was received and how, or what was checked. Needed to\nrecord what was received and to verify. Never a document, secret or payment\ndetail."
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "For `verified`: when it stops counting, at most five years ahead; absent for no\nexpiry."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed to ask for information, verify and reject."
+          },
+          "step": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`received`, `assigned`, `review_started`, `information_requested`, `verified` or\n`rejected`.",
+            "example": "received"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CaseStepEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "toStatus",
+          "at"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "`opened`, `received`, `assigned`, `review_started`, `information_requested`,\n`verified` or `rejected`.",
+            "example": "received"
+          },
+          "assignedName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignedTo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Sample Name"
+          },
+          "evidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What was received or checked, as the reviewer wrote it."
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "fromStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "toStatus": {
+            "type": "string"
+          }
+        }
+      },
+      "Cases": {
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaseEntry"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Of all pages."
+          }
+        }
+      },
       "Created": {
         "type": "object",
         "required": [
@@ -15311,6 +15967,51 @@
         },
         "additionalProperties": false
       },
+      "NewCaseBody": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A country in the market register.",
+            "example": "UG"
+          },
+          "organizerTypeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "planReference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A plan's reference; absent before one is chosen.",
+            "example": "growth"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sellsTickets": {
+            "type": "boolean"
+          },
+          "tenantId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "NewCredentials": {
         "type": "object",
         "required": [
@@ -17622,6 +18323,37 @@
           "email": {
             "type": "string",
             "example": "amara@example.com"
+          }
+        }
+      },
+      "ReviewerEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Sample Name"
+          }
+        }
+      },
+      "Reviewers": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewerEntry"
+            }
           }
         }
       },

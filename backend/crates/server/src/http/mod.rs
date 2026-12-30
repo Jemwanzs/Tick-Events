@@ -246,6 +246,11 @@ pub struct AppState {
         platform_verification::add_requirement,
         platform_verification::retire_requirement,
         platform_verification::verification_history,
+        platform_verification::verification_cases,
+        platform_verification::open_verification_case,
+        platform_verification::verification_case,
+        platform_verification::step_verification_case,
+        platform_verification::verification_reviewers,
         platform_legal::review_legal_draft,
         platform_legal::publish_legal_version,
         platform_legal::legal_history,
@@ -717,6 +722,23 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/verification/history/{id}",
             get(platform_verification::verification_history),
+        )
+        .route(
+            "/api/v1/staff/verification/cases",
+            get(platform_verification::verification_cases)
+                .post(platform_verification::open_verification_case),
+        )
+        .route(
+            "/api/v1/staff/verification/cases/{id}",
+            get(platform_verification::verification_case),
+        )
+        .route(
+            "/api/v1/staff/verification/cases/{id}/steps",
+            post(platform_verification::step_verification_case),
+        )
+        .route(
+            "/api/v1/staff/verification/reviewers",
+            get(platform_verification::verification_reviewers),
         )
         .route(
             "/api/v1/staff/legal",

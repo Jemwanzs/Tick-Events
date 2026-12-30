@@ -55,6 +55,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - Legal documents in the platform console: terms, notices and agreements with versions, a recorded review of each draft, and publishing by a second person from a chosen date. A published version never changes. Acceptance comes next.
 - Accepting legal documents: anyone reads the published versions, the form that creates an account asks to accept those in force, and a signed-in person is asked to accept a new version once it applies. Each acceptance is kept as evidence that never changes, and staff see it in the console.
 - Organizer types and verification requirements in the platform console: staff list what organizers may be, what each is asked to provide by type, country, plan and whether they sell tickets, and see what applies. A requirement never changes once added; it is retired and replaced. The review queue comes next.
+- Verification cases and their queue in the platform console: staff open one case per workspace, which keeps the requirements that applied, then record what was received, assign a reviewer, review, ask for more information, and verify (with an optional expiry) or reject, each with a reason and the evidence in words. Verifying and rejecting need the right to approve. The workspace's own history shows each step, done by Tick'Events. Platform verification is not regulatory approval.
 
 ### Changed
 
