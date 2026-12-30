@@ -199,6 +199,20 @@ P005 §32. **As built (P04-M6 parts 1 and 2, D-325, D-326).** The Platform group
 
 The texts themselves need legal advice (GAP-040); the tool writes none.
 
+## Verification
+
+P005 §11, P006 §8. **As built (P04-M6 part 3a, D-327).** The Platform group holds "Verification" (`X05.verification`), for `platform.verification.review`; changes need `platform.verification.approve` (both: platform owner, compliance administrator). The page has three sections: organizer types, requirements, and what applies. The queue of cases follows in part 3b.
+
+| Rule | How it holds |
+|---|---|
+| One list | Types and requirements are configuration, entered by staff; no module keeps its own list. What applies is one function: every active requirement whose type, country, plan and ticket-selling conditions all match, an empty condition matching everyone |
+| Free events | A requirement can be asked only of organizers who sell tickets, so nobody running a small free event is asked for company papers unless a rule says so |
+| Versions | A requirement never changes once added; staff retire it, for good, and add another, so a case keeps exactly what it was judged by. The database allows nothing else |
+| Types | A type keeps its key; its name, description and group can change, and it can be retired (offered to nobody new) and restored |
+| Not regulatory approval | The page says that platform verification is not regulatory approval and is separate from a payment provider's own checks |
+| Audit | Every change needs a reason and a confirmed identity, and is in the item's history and the audit log |
+| Phones | The registers are cards at 320px; details, history and changes open from each row's menu, and the sections are a select |
+
 ## First administrator
 
 Created by a one-time command run by an authorized operator, never by a default password or an open sign-up page.

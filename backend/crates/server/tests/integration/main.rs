@@ -33,4 +33,5 @@ mod tenancy;
 mod tenant_creation;
 mod tenant_register;
 mod tenant_states;
+mod verification;
 mod workspaces;

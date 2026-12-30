@@ -2441,6 +2441,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every organizer type and every requirement. Needs `platform.verification.review`. */
+        get: operations["verification_setup"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/verification/applicable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The active requirements an organizer of this type, country and plan is asked for,
+         *     and whether selling tickets adds any. 422 `REQUIRED` or `NOT_FOUND` on
+         *     `organizerType`. Needs `platform.verification.review`.
+         */
+        get: operations["applicable_requirements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/verification/history/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What was done to one organizer type or requirement, newest first. Needs
+         *     `platform.verification.review`.
+         */
+        get: operations["verification_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/verification/organizer-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adds an organizer type, active, with a reason. 422 `NOT_VALID` or `ALREADY_EXISTS`
+         *     on `key`, `ALREADY_EXISTS` on `name`. Needs `platform.verification.approve` and a
+         *     confirmed identity.
+         */
+        post: operations["create_organizer_type"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/verification/organizer-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Changes a type's name, description or group, or retires or restores it, at once,
+         *     with a reason. Its key never changes. 422 `UNCHANGED` on `change`; 409
+         *     `STALE_VERSION` after another change. Needs `platform.verification.approve` and a
+         *     confirmed identity.
+         */
+        put: operations["change_organizer_type"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/verification/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adds a requirement, active from now, with a reason. It never changes after this.
+         *     422 `ALREADY_EXISTS` on `key`; `NOT_FOUND` on `organizerTypeId`, `country` or
+         *     `planReference`; `RETIRED` on `organizerTypeId`. Needs
+         *     `platform.verification.approve` and a confirmed identity.
+         */
+        post: operations["add_requirement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/verification/requirements/{id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retires a requirement for good, with a reason: nobody new is asked for it. 422
+         *     `RETIRED` on `status` when it is already. Needs `platform.verification.approve` and
+         *     a confirmed identity.
+         */
+        post: operations["retire_requirement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/status": {
         parameters: {
             query?: never;
@@ -3011,6 +3155,9 @@ export interface components {
              *     digits, 30 seconds. Shown once.
              */
             secret: string;
+        };
+        ApplicableRequirements: {
+            items: components["schemas"]["RequirementEntry"][];
         };
         ApprovalNote: {
             /** @description Required to reject or return a request. */
@@ -4341,6 +4488,26 @@ export interface components {
              */
             stay: boolean;
         };
+        NewOrganizerTypeBody: {
+            /** @description Up to 500 characters. */
+            description?: string | null;
+            /**
+             * @description `individual`, `business`, `agency` or `organization`.
+             * @example business
+             */
+            group?: string | null;
+            /**
+             * @description Lowercase words joined by underscores. Kept for good.
+             * @example sole_trader
+             */
+            key?: string | null;
+            /**
+             * @description Up to 80 characters, unique ignoring case.
+             * @example Sole trader
+             */
+            name?: string | null;
+            reason?: string | null;
+        };
         NewPasskey: {
             ceremony: string;
             /**
@@ -4362,6 +4529,46 @@ export interface components {
              */
             reference?: string | null;
             terms: components["schemas"]["TermsBody"];
+        };
+        NewRequirementBody: {
+            /**
+             * @description `all_events` or `paid_events`.
+             * @example paid_events
+             */
+            appliesTo?: string | null;
+            /**
+             * @description A country in the market register; absent for every country.
+             * @example UG
+             */
+            country?: string | null;
+            /** @description Up to 1000 characters: what is provided and what the reviewer checks. */
+            description?: string | null;
+            /**
+             * @description `document`, `detail` or `statement`.
+             * @example document
+             */
+            evidence?: string | null;
+            /**
+             * @description Lowercase words joined by underscores, never reused.
+             * @example certificate_of_incorporation
+             */
+            key?: string | null;
+            /**
+             * @description Up to 120 characters.
+             * @example Certificate of incorporation
+             */
+            name?: string | null;
+            /**
+             * Format: uuid
+             * @description Absent for every type.
+             */
+            organizerTypeId?: string | null;
+            /**
+             * @description A plan's reference; absent for every plan.
+             * @example growth
+             */
+            planReference?: string | null;
+            reason?: string | null;
         };
         NewSubscription: {
             /**
@@ -4443,6 +4650,48 @@ export interface components {
              *     ]
              */
             roles: string[];
+        };
+        OrganizerTypeChangeBody: {
+            description?: string | null;
+            group?: string | null;
+            name?: string | null;
+            reason?: string | null;
+            /**
+             * @description `active` (restore) or `retired`.
+             * @example retired
+             */
+            status?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
+        OrganizerTypeEntry: {
+            description: string;
+            /**
+             * @description `individual`, `business`, `agency` or `organization`.
+             * @example business
+             */
+            group: string;
+            /** Format: uuid */
+            id: string;
+            /** @example sole_trader */
+            key: string;
+            /** @example Sole trader */
+            name: string;
+            /**
+             * Format: int64
+             * @description Active requirements that name this type.
+             * @example 2
+             */
+            requirements: number;
+            /**
+             * @description `active` or `retired` (offered to nobody new).
+             * @example active
+             */
+            status: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
         };
         /** @description A role someone has. */
         OwnRole: {
@@ -4998,6 +5247,55 @@ export interface components {
              * @description The request a second person approves.
              */
             requestId: string;
+        };
+        RequirementEntry: {
+            /**
+             * @description `all_events`, or `paid_events` for organizers who sell tickets only.
+             * @example paid_events
+             */
+            appliesTo: string;
+            /**
+             * @description Absent for every country.
+             * @example UG
+             */
+            country?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description What the organizer provides and what the reviewer checks. */
+            description: string;
+            /**
+             * @description `document`, `detail` or `statement`.
+             * @example document
+             */
+            evidence: string;
+            /** Format: uuid */
+            id: string;
+            /** @example certificate_of_incorporation */
+            key: string;
+            /** @example Certificate of incorporation */
+            name: string;
+            /**
+             * Format: uuid
+             * @description Absent for every type.
+             */
+            organizerTypeId?: string | null;
+            /** @example Registered company */
+            organizerTypeName?: string | null;
+            /**
+             * @description Absent for every plan.
+             * @example growth
+             */
+            planReference?: string | null;
+            /** Format: date-time */
+            retiredAt?: string | null;
+            /**
+             * @description `active` or `retired` (for good).
+             * @example active
+             */
+            status: string;
+        };
+        RequirementRetirement: {
+            reason?: string | null;
         };
         RevealedEmail: {
             /** @example amara@example.com */
@@ -5561,6 +5859,12 @@ export interface components {
             reason?: string | null;
             /** Format: int32 */
             version: number;
+        };
+        VerificationSetupBody: {
+            /** @description Active first, then by name. */
+            requirements: components["schemas"]["RequirementEntry"][];
+            /** @description By group, active first, then by name. */
+            types: components["schemas"]["OrganizerTypeEntry"][];
         };
         /** @description The version that was read. An older one is refused. */
         Version: {
@@ -13443,6 +13747,432 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    verification_setup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationSetupBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    applicable_requirements: {
+        parameters: {
+            query?: {
+                organizerType?: string;
+                /** @description A country code; absent for none. */
+                country?: string;
+                /** @description Absent before a plan is chosen: then no requirement for a plan applies. */
+                planReference?: string;
+                /** @description Whether the organizer sells tickets. Absent: no. */
+                sellsTickets?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicableRequirements"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    verification_history: {
+        parameters: {
+            query?: {
+                /** @description The last record already seen. */
+                before?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformRecords"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_organizer_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewOrganizerTypeBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_organizer_type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrganizerTypeChangeBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    add_requirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRequirementBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    retire_requirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequirementRetirement"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

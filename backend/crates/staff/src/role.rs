@@ -118,7 +118,9 @@ impl Role {
                     | Self::SupportAdministrator
                     | Self::PlatformAuditor
             ),
-            Permission::LegalManage => {
+            Permission::LegalManage
+            | Permission::VerificationReview
+            | Permission::VerificationApprove => {
                 matches!(self, Self::PlatformOwner | Self::ComplianceAdministrator)
             }
             Permission::PlansCreate
@@ -188,10 +190,15 @@ pub enum Permission {
     /// Legal documents and their versions. Publishing a reviewed draft waits for a
     /// second person (D-325).
     LegalManage,
+    /// Reading organizer types and verification requirements, and later the queue of
+    /// cases (D-327).
+    VerificationReview,
+    /// Configuring organizer types and requirements, and later deciding cases (D-327).
+    VerificationApprove,
 }
 
 impl Permission {
-    pub const ALL: [Self; 23] = [
+    pub const ALL: [Self; 25] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -215,6 +222,8 @@ impl Permission {
         Self::DiscountsRequest,
         Self::DiscountsApprove,
         Self::LegalManage,
+        Self::VerificationReview,
+        Self::VerificationApprove,
     ];
 
     pub fn name(self) -> &'static str {
@@ -242,6 +251,8 @@ impl Permission {
             Self::DiscountsRequest => "platform.discounts.request",
             Self::DiscountsApprove => "platform.discounts.approve",
             Self::LegalManage => "platform.legal.manage",
+            Self::VerificationReview => "platform.verification.review",
+            Self::VerificationApprove => "platform.verification.approve",
         }
     }
 }
@@ -309,6 +320,14 @@ mod tests {
             [o, x, x, x, o, x, x, x]
         );
         assert_eq!(holders(Permission::LegalManage), [o, x, x, x, x, x, o, x]);
+        assert_eq!(
+            holders(Permission::VerificationReview),
+            [o, x, x, x, x, x, o, x]
+        );
+        assert_eq!(
+            holders(Permission::VerificationApprove),
+            [o, x, x, x, x, x, o, x]
+        );
     }
 
     /// D-193: the roles that can change staff, settings or security.

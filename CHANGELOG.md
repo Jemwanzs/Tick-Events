@@ -54,6 +54,7 @@ Notable changes to Tick'Events, newest first. The format follows Keep a Changelo
 - A register of discounts in the platform console: a percentage or fixed amount off the subscription or the fee on each ticket, for a plan, a country or one workspace, between set dates. Every discount waits for a second person, its terms never change once asked, ending one only brings its end forward, and approved discounts in force can be included in quotes. Nothing is charged.
 - Legal documents in the platform console: terms, notices and agreements with versions, a recorded review of each draft, and publishing by a second person from a chosen date. A published version never changes. Acceptance comes next.
 - Accepting legal documents: anyone reads the published versions, the form that creates an account asks to accept those in force, and a signed-in person is asked to accept a new version once it applies. Each acceptance is kept as evidence that never changes, and staff see it in the console.
+- Organizer types and verification requirements in the platform console: staff list what organizers may be, what each is asked to provide by type, country, plan and whether they sell tickets, and see what applies. A requirement never changes once added; it is retired and replaced. The review queue comes next.
 
 ### Changed
 

@@ -1,17 +1,17 @@
 # Project status
 
-**Updated:** 2026-12-29
+**Updated:** 2026-12-30
 
 | Item | State |
 |---|---|
 | Current phase | P04 Platform owner console, global administration and SaaS governance |
 | Phase status | P01: complete and approved (D-018). P02: approved with the manual device and screen reader checks open ([report](../07-development/PHASE_02_REPORT.md), D-027, GAP-032). P03: complete and approved (D-035), with GAP-032 and GAP-033 open ([report](../07-development/PHASE_03_REPORT.md)). P04: started 2026-12-24 |
 | Last completed milestone | P03-M11, the workspace screens: workspaces, people and invitations (#37), roles, member access and ownership (#40), and security, history and settings (#41), merged by 2026-12-23. Like the account screens, left out of the live site until the API is hosted (P03-A6) |
-| Current milestone | P04-M5 is complete in code: plans (#62), subscriptions (#63), feature flags (#65), the calculator (#66, carried to `main` by #67) and the discount register with approval (D-324, approved D-055, migration 0026; #68, which landed in the calculator branch and was carried to `main` by #69). P04-M6 (P005 §11, §32) is built in three parts within the approved plan: part 1, legal documents with versions, a recorded review and publishing by a second person (D-325, approved D-056, migration 0027), merged as #70; part 2, acceptance (D-326, approved D-057, migration 0028), is implemented in #71; the verification queue follows. Prompt 012 (Phase 11) recorded by #64 |
+| Current milestone | P04-M5 is complete in code: plans (#62), subscriptions (#63), feature flags (#65), the calculator (#66, carried to `main` by #67) and the discount register with approval (D-324, approved D-055, migration 0026; #68, which landed in the calculator branch and was carried to `main` by #69). P04-M6 (P005 §11, §32) is built in three parts within the approved plan: part 1, legal documents with versions, a recorded review and publishing by a second person (D-325, approved D-056, migration 0027), merged as #70; part 2, acceptance (D-326, approved D-057, migration 0028), is implemented in #71; part 3a, organizer types and verification requirements in the console (D-327, migration 0029), is implemented on a branch stacked on #71; part 3b, the queue of cases, follows. Prompt 012 (Phase 11) recorded by #64 |
 | Approved scope | [PHASE_04_PLAN](../07-development/PHASE_04_PLAN.md) (D-032); prompts in the [prompt register](PROMPT_REGISTER.md) |
 | Deployment | The whole application runs in `production` for testing (D-039, #49): web, API, migrations and PostgreSQL 17 in Amsterdam with daily, weekly and monthly backups, at a Railway-generated address kept out of the repository. No worker yet, so no email (DEP-009, DEP-003). `staging` is unused. `main` deploys after CI passes. [Details](../09-infrastructure/RAILWAY_DEPLOYMENT.md) |
 | Remote repository | Public since 2026-12-13 (D-019). `main` requires a pull request and five passing checks (GAP-017 closed) |
-| **Next action** | **Merge #71, P04-M6 part 2 (migration 0028 runs in production).** Decide with counsel whether an account that has not accepted the version in force is stopped until it does (D-326, open). Then review part 3, the verification queue. D-307 to D-320 are to be decided before a Phase 11 plan; D-311 would change the money rule for cash |
+| **Next action** | **Merge #71, P04-M6 part 2 (migration 0028 runs in production).** Decide with counsel whether an account that has not accepted the version in force is stopped until it does (D-326, open). Then confirm D-327 (organizer types and verification requirements; confirming it also approves the console half of D-164) and merge part 3a. Part 3b, the queue of cases, follows. D-307 to D-320 are to be decided before a Phase 11 plan; D-311 would change the money rule for cash |
 
 ## Decisions needed now
 

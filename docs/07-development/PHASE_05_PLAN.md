@@ -116,7 +116,7 @@ P006 §48 lists possible tables and asks to reuse what exists.
 | `attendee_otp_challenges` | `code_challenges`, shared by every purpose that sends a code | Platform table; no tenant reads it |
 | `attendee_sessions`, `event_attendee_access`, `attendee_cleanup_jobs`, `_results` | P06, with the events table (D-158). Cleanup uses the existing job queue; results are counts | `tenant_id` and event |
 | `retention_policy_configurations` | Platform settings of P04-M2, typed and with history | Platform |
-| New: organizer types and requirement rules | `organizer_types`, `verification_rules` | Platform |
+| Organizer types and verification requirements, built in P04-M6 part 3a (D-327) | `organizer_types`, `verification_requirements` | Platform |
 
 No foreign key leads from an order, ticket, payment or admission to an attendee identity (D-166).
 
@@ -127,7 +127,7 @@ P006 §53 in dependency order. Larger milestones may take more than one pull req
 | ID | Content | P006 | Done when |
 |---|---|---|---|
 | P05-M1 | Review of Phases 03 and 04; threat model for onboarding, uploads, codes and attendee identity; ADRs for attendee identity, object storage and phone numbers; documents reconciled | 05.1; §2, §58 | Every earlier attendee rule agrees with P006 or is marked superseded |
-| P05-M2 | Organizer types and rules in the console; the draft workspace as onboarding; steps 1 to 4; address; resume on another device | 05.2, market part of 05.3; §6 to §10, §15, §18 | A failed or repeated creation leaves exactly one complete workspace; a closed market is refused by the API |
+| P05-M2 | Organizer types and requirements from the console (P04-M6, D-327) offered in onboarding; the draft workspace as onboarding; steps 1 to 4; address; resume on another device | 05.2, market part of 05.3; §6 to §10, §15, §18 | A failed or repeated creation leaves exactly one complete workspace; a closed market is refused by the API |
 | P05-M3 | Plan choice, entitlements, legal acceptance, activation prerequisites | 05.3; §11, §21 | Only published plan versions are offered; the version chosen is kept when the plan changes; nothing charges |
 | P05-M4 | Object storage; verification documents; the case in the P04 queue; reviewer decisions shown to the organizer | 05.4; §12 to §14 | A file of the wrong type, size or content is refused; no document is reachable without a check; both sides read one case |
 | P05-M5 | Branding with logo upload, preferences, team step, integration status | 05.4; §16, §17, §19, §20 | Another workspace's logo or settings are never returned; no integration shows as connected without proof |

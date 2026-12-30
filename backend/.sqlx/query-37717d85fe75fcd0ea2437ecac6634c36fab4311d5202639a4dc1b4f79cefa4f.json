@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE verification_requirements\n                SET status = 'retired', retired_by = $2, retired_at = $3\n              WHERE id = $1 AND status = 'active'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "37717d85fe75fcd0ea2437ecac6634c36fab4311d5202639a4dc1b4f79cefa4f"
+}

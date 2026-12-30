@@ -558,3 +558,50 @@ export function legalHistoryQuery(person: string, id: string): RecordsQuery {
     apiGet(['/api/v1/staff/legal/{id}/history', id], hasItems, signal, { before }),
   );
 }
+
+export type VerificationSetup = ApiBody<'/api/v1/staff/verification'>;
+export type OrganizerTypeEntry = VerificationSetup['types'][number];
+export type RequirementEntry = VerificationSetup['requirements'][number];
+
+function isVerificationSetup(body: Partial<VerificationSetup>): boolean {
+  return Array.isArray(body.types) && Array.isArray(body.requirements);
+}
+
+/** Every organizer type and verification requirement (D-327). */
+export function verificationQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'verification'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/verification', isVerificationSetup, signal),
+    retry,
+  });
+}
+
+/** Who an organizer is, to find what they are asked for. */
+export interface Circumstances {
+  organizerType: string;
+  country: string;
+  planReference: string;
+  sellsTickets: boolean;
+}
+
+/** The active requirements that apply in these circumstances. */
+export function applicableQuery(person: string, circumstances: Circumstances) {
+  const { organizerType, country, planReference, sellsTickets } = circumstances;
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'verification', 'applicable', circumstances],
+    queryFn: ({ signal }) =>
+      apiGet('/api/v1/staff/verification/applicable', hasItems, signal, {
+        organizerType,
+        country,
+        planReference,
+        sellsTickets: sellsTickets ? 'true' : undefined,
+      }),
+    retry,
+  });
+}
+
+export function verificationHistoryQuery(person: string, id: string): RecordsQuery {
+  return recordPages([...consoleKey(person), 'verification', id, 'history'], (signal, before) =>
+    apiGet(['/api/v1/staff/verification/history/{id}', id], hasItems, signal, { before }),
+  );
+}

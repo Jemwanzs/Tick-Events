@@ -312,6 +312,14 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner merges #71 (migration 0028 runs in production). Part 3, the verification queue, follows.
 
+- Part 3 is split in two in the plan row: 3a, organizer types and requirements configured in the console; 3b, verification cases per workspace with the queue, decisions, reasons and evidence.
+- Part 3a on `feat/p04-m6-verification-rules`, branched from `feat/p04-m6-acceptance` (stacked on #71): migration 0029 (`organizer_types`, `verification_requirements`, staff only; a requirement's only change is retiring it, for good, kept by column grants and a policy). The permissions `platform.verification.review` and `platform.verification.approve` enter the code (platform owner, compliance administrator, D-287). Seven endpoints under `/api/v1/staff/verification`: the registers, what applies to a type, country, plan and ticket selling, adding and changing a type, adding and retiring a requirement, and the history of either. One function decides what applies (`requirement_applies`), for onboarding and the queue to call. Web: "Verification" in the console's Platform group, with organizer types, requirements and a check of what applies; each row's menu opens its details and history, or the change staff may make.
+- No types or requirements are seeded: staff enter the thirteen types of P006 §8 and their groups, so no mapping is invented in code.
+- The details are D-327 (Implemented as recommended; for the owner to confirm). Confirming it also approves the console half of D-164, which is still Proposed; the onboarding half stays with P05-M2.
+- Tests: 3 new backend integration tests (`verification.rs`), the isolation guard (46 platform tables, policies word for word), the endpoint list (183) and the permission map updated; 1 new unit test in the staff crate. 10 new frontend unit tests (`verification.test.tsx`), 445 in all pass. A new browser test passes at 320px light and 1280px dark in Chromium, WebKit and Firefox. It found that a read-only dialog could not be scrolled from the keyboard at 320px; the details end with a Close button.
+
+**Next step:** the owner merges #71, then confirms D-327 and merges part 3a (migration 0029). Part 3b, the queue of cases, follows.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.
