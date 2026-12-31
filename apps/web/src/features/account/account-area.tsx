@@ -9,7 +9,14 @@ import { ta } from '../../shared/i18n/account';
 import type { NavItem } from '../../shared/layout/nav';
 import { Page } from '../../shared/page';
 import { Loading, ServiceUnavailable } from '../../shared/ui/feedback';
-import { Activity, Building2, CircleUser, LayoutDashboard, Shield } from '../../shared/ui/icons';
+import {
+  Activity,
+  Building2,
+  CircleUser,
+  LayoutDashboard,
+  LifeBuoy,
+  Shield,
+} from '../../shared/ui/icons';
 import { PendingTerms } from '../legal/terms';
 import { accountQuery, isSignedOut, type Account } from './account';
 import { AccountContext } from './use-account';
@@ -39,6 +46,12 @@ const links: readonly NavItem[] = [
     to: '/account/activity',
     label: ta('account.menu.activity'),
     icon: Activity,
+  },
+  {
+    id: 'account-support',
+    to: '/account/support',
+    label: ta('account.menu.support'),
+    icon: LifeBuoy,
   },
 ];
 

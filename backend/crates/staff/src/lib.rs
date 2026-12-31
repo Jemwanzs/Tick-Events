@@ -25,6 +25,7 @@ mod quote;
 mod role;
 mod setting;
 mod subscription;
+mod support;
 mod tenant;
 mod verification;
 
@@ -85,6 +86,10 @@ pub use setting::{Changed, Setting, SettingState, Unit};
 pub use subscription::{
     Assignment, InForce, Offer, SUBSCRIPTION_STATES, SubscriptionChange, SubscriptionEntry,
     SubscriptionRow, WorkspacePlan,
+};
+pub use support::{
+    SupportEvent, SupportMessage, SupportNote, SupportPage, SupportProfile, SupportQuery,
+    SupportRow, SupportStepInput,
 };
 pub use tenant::{
     NewTenant, OWNER_INVITED, Owner, OwnerInvitation, OwnerSummary, People, STATES, Suspension,

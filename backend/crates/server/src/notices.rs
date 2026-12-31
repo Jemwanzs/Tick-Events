@@ -40,6 +40,16 @@ impl Notices {
             Notice::NewDevice { device } => device_name(&mut tx, device).await?,
             _ => None,
         };
+        let case = match notice {
+            Notice::SupportReplied { case } | Notice::SupportResolved { case } => {
+                // The person's own case, read as them. Gone means nothing to say.
+                let Some(number) = case_number(&mut tx, case).await? else {
+                    return Ok(());
+                };
+                Some((case, number))
+            }
+            _ => None,
+        };
         // Made here and not when the job was saved, because a job holds no
         // secrets. If sending fails, the next attempt makes another.
         let secret = match purpose(notice) {
@@ -56,7 +66,7 @@ impl Notices {
         // Not held open while the provider answers.
         tx.commit().await?;
 
-        let letter = self.letter(notice, secret.as_ref(), device.as_deref());
+        let letter = self.letter(notice, secret.as_ref(), device.as_deref(), case);
         self.deliver(job.id, &to, &letter).await
     }
 
@@ -82,7 +92,23 @@ impl Notices {
 
     // English only for now: the interface has no other language either. No message
     // repeats a name or an address, because a stranger may have typed it.
-    fn letter(&self, notice: Notice, secret: Option<&Secret>, device: Option<&str>) -> Letter {
+    fn letter(
+        &self,
+        notice: Notice,
+        secret: Option<&Secret>,
+        device: Option<&str>,
+        case: Option<(Uuid, i64)>,
+    ) -> Letter {
+        // Not a secret: the page asks the person to sign in.
+        let (case_link, reference) = case.map_or_else(
+            || (String::new(), String::new()),
+            |(id, number)| {
+                (
+                    format!("{}/account/support/{id}", self.web_origin.as_str()),
+                    format!("S-{number}"),
+                )
+            },
+        );
         // After `#`, so that the browser never sends the value to a server.
         let link = |path: &str| {
             let secret = secret.map(Secret::expose).unwrap_or_default();
@@ -271,6 +297,20 @@ impl Notices {
                     "If you did not ask for this, change your password and check your \
                      two-step sign-in.",
                 ),
+            Notice::SupportReplied { .. } => Letter::new("Tick'Events support replied")
+                .text(format!(
+                    "There is a new reply in your support case {reference}. Sign in to \
+                         read it and to answer."
+                ))
+                .button("Open the case", case_link),
+            Notice::SupportResolved { .. } => {
+                Letter::new("Your Tick'Events support case is resolved")
+                    .text(format!(
+                        "Tick'Events support resolved your case {reference}. Sign in to read \
+                         how. If something is still wrong, reply in the case and it opens again."
+                    ))
+                    .button("Open the case", case_link)
+            }
         }
     }
 }
@@ -316,6 +356,15 @@ async fn recipient(
     }
 }
 
+/// The number of the person's own case, if it is theirs.
+async fn case_number(tx: &mut JobTx, case: Uuid) -> Result<Option<i64>, Failure> {
+    Ok(
+        sqlx::query_scalar!("SELECT number FROM support_cases WHERE id = $1", case)
+            .fetch_optional(tx.connection())
+            .await?,
+    )
+}
+
 /// Such as `Firefox on Android`.
 async fn device_name(tx: &mut JobTx, device: Uuid) -> Result<Option<String>, Failure> {
     let device = sqlx::query!("SELECT browser, system FROM devices WHERE id = $1", device)
@@ -350,7 +399,9 @@ fn purpose(notice: Notice) -> Option<Purpose> {
         | Notice::JoinedStaff
         | Notice::AccountRestricted
         | Notice::AccountRestored
-        | Notice::SignedOutByStaff => None,
+        | Notice::SignedOutByStaff
+        | Notice::SupportReplied { .. }
+        | Notice::SupportResolved { .. } => None,
     }
 }
 

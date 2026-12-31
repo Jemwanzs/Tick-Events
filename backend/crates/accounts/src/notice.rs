@@ -58,6 +58,16 @@ pub enum Notice {
     AccountRestored,
     /// Tick'Events ended every session of the account.
     SignedOutByStaff,
+    /// Tick'Events support replied in one of the person's cases (D-329). Queued by the
+    /// database function that adds the reply (migration 0031). The email names the case,
+    /// never the words of the reply.
+    SupportReplied {
+        case: Uuid,
+    },
+    /// Tick'Events support resolved one of the person's cases.
+    SupportResolved {
+        case: Uuid,
+    },
 }
 
 /// Saves the notice with the caller's change, for the person it acts for.

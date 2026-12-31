@@ -18,6 +18,7 @@ use tickevents_server::{
     http::{AppState, router},
 };
 use tickevents_staff::Staff;
+use tickevents_support::Support;
 use tickevents_workspaces::Workspaces;
 use uuid::Uuid;
 
@@ -153,6 +154,12 @@ impl TestDatabase {
         );
         let keys = Keys::new(&[SecretBox::new(Box::new(TEST_KEY))]).unwrap();
         let legal = Legal::new(self.pool.clone(), clock.clone());
+        let support = Support::new(
+            self.pool.clone(),
+            clock.clone(),
+            ids.clone(),
+            limiter.clone(),
+        );
         let staff = Staff::new(
             self.pool.clone(),
             clock.clone(),
@@ -178,6 +185,7 @@ impl TestDatabase {
             workspaces: Arc::new(workspaces),
             staff: Arc::new(staff),
             legal: Arc::new(legal),
+            support: Arc::new(support),
             web_origin: WEB_ORIGIN.parse().unwrap(),
             client_address: ClientAddress::Header("x-real-ip".parse().unwrap()),
         };

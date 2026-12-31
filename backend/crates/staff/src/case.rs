@@ -294,7 +294,7 @@ impl Staff {
         let (mut tx, _) = self
             .open(user, Some(Permission::VerificationReview))
             .await?;
-        let found = reviewers(tx.connection()).await?;
+        let found = staff_holding(tx.connection(), Permission::VerificationReview).await?;
         tx.commit().await?;
         Ok(found)
     }
@@ -491,7 +491,7 @@ impl Staff {
         let assignee = match step {
             "assigned" => {
                 if let Some(chosen) = input.assignee
-                    && !reviewers(tx.connection())
+                    && !staff_holding(tx.connection(), Permission::VerificationReview)
                         .await?
                         .iter()
                         .any(|r| r.id == chosen)
@@ -568,7 +568,12 @@ fn step_action(step: &str) -> &'static str {
     }
 }
 
-async fn reviewers(connection: &mut PgConnection) -> Result<Vec<Reviewer>, sqlx::Error> {
+/// Staff who hold a permission now: their roles allow it, and they are neither
+/// suspended nor restricted.
+pub(crate) async fn staff_holding(
+    connection: &mut PgConnection,
+    permission: Permission,
+) -> Result<Vec<Reviewer>, sqlx::Error> {
     let rows = sqlx::query!(
         r#"SELECT h.user_id AS "user_id!", h.role AS "role!",
                   person_name(u.display_name, u.first_name, u.last_name) AS "name!"
@@ -591,11 +596,7 @@ async fn reviewers(connection: &mut PgConnection) -> Result<Vec<Reviewer>, sqlx:
     }
     let mut found: Vec<Reviewer> = people
         .into_iter()
-        .filter(|(_, (_, roles))| {
-            roles
-                .iter()
-                .any(|role| role.allows(Permission::VerificationReview))
-        })
+        .filter(|(_, (_, roles))| roles.iter().any(|role| role.allows(permission)))
         .map(|(id, (name, _))| Reviewer { id, name })
         .collect();
     found.sort_by(|a, b| a.name.cmp(&b.name).then(a.id.cmp(&b.id)));

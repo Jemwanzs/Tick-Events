@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO support_cases\n                 (id, requester_id, workspace_id, category, subject, opened_at, updated_at)\n             VALUES ($1, $2, $3, $4, $5, $6, $6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5574461a5d31d0bf381fce82f3ebdccf81f80fe129a7ebe1f6ffa0067ae91510"
+}

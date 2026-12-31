@@ -134,7 +134,7 @@ Columns: O owner, Su super administrator, Op operations, Se security, F finance,
 | `platform.verification.review` | ✓ | | | | | | ✓ | | Built (M6 part 3a: read organizer types and verification requirements, and what applies, D-327; part 3b: read the queue and cases, open cases, record what was received, assign, start a review and ask for information, D-328) |
 | `platform.verification.approve` | ✓ | | | | | | ✓ | | Built (M6 part 3a: add and change organizer types, add and retire requirements, at once, with a reason, D-327; part 3b: verify and reject cases, at once, with a reason, D-328) |
 | `platform.legal.manage` (publishing: second person) | ✓ | | | | | | ✓ | | Built (M6 part 1: the register of legal documents, drafts, recording a review, and asking for and deciding `legal.publish` requests; D-325) |
-| `platform.support.manage` | ✓ | | ✓ | | | ✓ | | | M7 |
+| `platform.support.manage` | ✓ | | ✓ | | | ✓ | | | Built (M7 part 1: read the support queue and cases with their internal notes, assign, reply, note, change priority, resolve, reopen and close, D-329; no access to workspace data, which needs its own decision under D-217) |
 | `platform.communications.publish` (broad notices: second person) | ✓ | ✓ | ✓ | | | | | | M7 |
 | `platform.security.read` | ✓ | | | ✓ | | | | ✓ | M8 |
 | `platform.security.respond` | ✓ | | | ✓ | | | | | M8 |

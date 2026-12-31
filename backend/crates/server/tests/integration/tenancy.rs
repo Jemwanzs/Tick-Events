@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 46] = [
+const NOT_TENANT_OWNED: [(&str, &str); 50] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -143,6 +143,22 @@ const NOT_TENANT_OWNED: [(&str, &str); 46] = [
         "staff_suspensions",
         "whether a staff member is suspended; staff read them",
     ),
+    (
+        "support_case_events",
+        "the status history of a person's own support cases; the person adds, staff read",
+    ),
+    (
+        "support_case_messages",
+        "messages in a person's own support cases; policies use the person",
+    ),
+    (
+        "support_case_notes",
+        "staff notes on support cases; the application cannot read them",
+    ),
+    (
+        "support_cases",
+        "a person's own support cases (D-329); the workspace named grants nothing",
+    ),
     ("system_info", "product identifier"),
     ("tenants", "is the tenant; policies use its id"),
     ("user_factors", "a person's own authenticator app"),
@@ -161,7 +177,7 @@ const NOT_TENANT_OWNED: [(&str, &str); 46] = [
 const WITHOUT_POLICIES: [&str; 3] = ["_sqlx_migrations", "rate_limits", "system_info"];
 
 /// Those whose policies check the person instead of the tenant.
-const PERSON_OWNED: [&str; 14] = [
+const PERSON_OWNED: [&str; 17] = [
     "account_events",
     "devices",
     "email_changes",
@@ -173,6 +189,9 @@ const PERSON_OWNED: [&str; 14] = [
     "sessions",
     "staff_roles",
     "staff_suspensions",
+    "support_case_events",
+    "support_case_messages",
+    "support_cases",
     "user_factors",
     "user_passwords",
     "users",
@@ -512,7 +531,7 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                          '%WHERE ((s.id = subscription_in_force(workspace_entitlements.tenant, workspace_entitlements.at)) AND ((workspace_entitlements.tenant = current_tenant_id()) OR acting_as_staff()))%'
                      AND split_part(pg_get_functiondef(oid), 'BEGIN ATOMIC', 2) NOT LIKE '%UNION%')
             -- The console's paths to workspace data (ADR 0010, D-188, D-198, D-199, D-291, D-292,
-            -- D-305, D-321, D-324), each
+            -- D-305, D-321, D-324, D-328, D-329), each
             -- named here, with a fixed search path, and asking for a staff transaction.
             AND NOT (proname IN ('console_tenants', 'console_tenant_people',
                                  'console_tenant_owners', 'console_reveal_owner_email',
@@ -534,7 +553,14 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                                  'console_verification_case_requirements',
                                  'console_verification_case_steps',
                                  'console_open_verification_case',
-                                 'console_step_verification_case')
+                                 'console_step_verification_case',
+                                 'console_support_cases',
+                                 'console_support_case_messages',
+                                 'console_support_case_notes',
+                                 'console_support_case_events',
+                                 'console_step_support_case',
+                                 'console_reply_support_case',
+                                 'console_note_support_case')
                      AND proconfig = ARRAY['search_path=pg_catalog, public']
                      AND pg_get_functiondef(oid) LIKE '%acting_as_staff()%'
                      AND pg_get_functiondef(oid) NOT LIKE '%OR acting_as_staff()%'

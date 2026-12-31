@@ -2294,6 +2294,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/support/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Staff who may take cases now, by name. Needs `platform.support.manage`. */
+        get: operations["support_agents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/support/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The support queue, most recently changed first, 50 a page. 422 `NOT_VALID` on
+         *     `status`, `category`, `priority` or `assigned`. Needs `platform.support.manage`.
+         */
+        get: operations["support_cases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/support/cases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One case with its messages, internal notes, history and the steps its status
+         *     allows. Needs `platform.support.manage`.
+         */
+        get: operations["support_case"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/support/cases/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Writes an internal note, in any status. The person never sees it. 422 `REQUIRED` or
+         *     `TOO_LONG` on `body`. Needs `platform.support.manage`.
+         */
+        post: operations["note_support_case"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/support/cases/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replies to the person, who reads it signed as Tick'Events support and gets an email
+         *     that names the case. 422 `CLOSED` on `status`; `REQUIRED` or `TOO_LONG` on `body`.
+         *     409 `STALE_VERSION` after another change. Needs `platform.support.manage`.
+         */
+        post: operations["reply_support_case"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/support/cases/{id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Takes one step on a case. 422 `NOT_ALLOWED` on `step` when the case's status does
+         *     not allow it; `REQUIRED` on `resolution` to resolve, on `reason` to close and on
+         *     `priority` to change it; `UNCHANGED` on `priority` or `assigneeId`;
+         *     `NOT_AN_AGENT` on `assigneeId`. 409 `STALE_VERSION` after another change. Needs
+         *     `platform.support.manage`.
+         */
+        post: operations["step_support_case"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/tenants": {
         parameters: {
             query?: never;
@@ -2684,6 +2805,91 @@ export interface paths {
         get: operations["service_status"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in person's support cases, most recently changed first, 50 a page. 409
+         *     `STAFF_ACCOUNT` for staff, who work in the console.
+         */
+        get: operations["own_cases"];
+        put?: never;
+        /**
+         * Opens a support case with its first message. 422 `REQUIRED` or `NOT_VALID` on
+         *     `category`; `REQUIRED` or `TOO_LONG` on `subject` or `body`; `NOT_FOUND` on
+         *     `workspaceId` when the person is not an active member of it. 429 after 10 cases in a
+         *     day.
+         */
+        post: operations["open_own_case"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/cases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the person's cases with its messages. Anyone else's answers 404. */
+        get: operations["own_case"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/cases/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Closes one of the person's cases: they need nothing more. 422 `CLOSED` on `status`
+         *     when it is closed already. 409 `STALE_VERSION` after another change.
+         */
+        post: operations["close_own_case"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/cases/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Writes again in one of the person's cases. A resolved case opens again; one that
+         *     waited for the person goes back to support. 422 `CLOSED` on `status` for a closed
+         *     case; `REQUIRED` or `TOO_LONG` on `body`. 409 `STALE_VERSION` after another change.
+         *     429 after 100 messages in a day.
+         */
+        post: operations["reply_own_case"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4731,6 +4937,22 @@ export interface components {
             name?: string | null;
             reason?: string | null;
         };
+        NewOwnCaseBody: {
+            /**
+             * @description The first message, up to 5000 characters. Never a password, a code or a card
+             *     number.
+             */
+            body?: string | null;
+            /** @example technical */
+            category?: string | null;
+            /** @description Up to 150 characters. */
+            subject?: string | null;
+            /**
+             * Format: uuid
+             * @description A workspace the person is an active member of, if the case is about one.
+             */
+            workspaceId?: string | null;
+        };
         NewPasskey: {
             ceremony: string;
             /**
@@ -4913,6 +5135,80 @@ export interface components {
             status: string;
             /** Format: date-time */
             updatedAt: string;
+            /** Format: int32 */
+            version: number;
+        };
+        OwnCaseBody: {
+            case: components["schemas"]["OwnCaseEntry"];
+            /** @description Oldest first. */
+            messages: components["schemas"]["OwnMessageEntry"][];
+        };
+        OwnCaseEntry: {
+            /**
+             * @description `account_access`, `verification`, `commercial`, `technical`, `security` or
+             *     `general`.
+             * @example technical
+             */
+            category: string;
+            /** Format: date-time */
+            closedAt?: string | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description Shown as S-12.
+             * @example 12
+             */
+            number: number;
+            /** Format: date-time */
+            openedAt: string;
+            /** @description What Tick'Events support wrote when it resolved the case. */
+            resolution?: string | null;
+            /** Format: date-time */
+            resolvedAt?: string | null;
+            /**
+             * @description `open`, `assigned`, `in_progress`, `awaiting_customer`,
+             *     `awaiting_internal_review`, `resolved`, `closed` or `reopened`.
+             * @example awaiting_customer
+             */
+            status: string;
+            subject: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            workspaceId?: string | null;
+            /**
+             * @description Absent when the person no longer belongs to the workspace.
+             * @example Sample Events
+             */
+            workspaceName?: string | null;
+        };
+        OwnCases: {
+            items: components["schemas"]["OwnCaseEntry"][];
+            /**
+             * Format: int64
+             * @description Of all pages.
+             */
+            total: number;
+        };
+        OwnCloseBody: {
+            /** Format: int32 */
+            version: number;
+        };
+        OwnMessageEntry: {
+            body: string;
+            /** @description Written by Tick'Events support; otherwise by the person. */
+            fromStaff: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        OwnReplyBody: {
+            /** @description Up to 5000 characters. */
+            body?: string | null;
             /** Format: int32 */
             version: number;
         };
@@ -5858,6 +6154,149 @@ export interface components {
         };
         Subscriptions: {
             items: components["schemas"]["SubscriptionRegisterEntry"][];
+        };
+        SupportCaseBody: {
+            /** @description The steps that the case's status allows now. */
+            allowed: string[];
+            case: components["schemas"]["SupportCaseEntry"];
+            /** @description Changes of status, assignee and priority, oldest first. */
+            events: components["schemas"]["SupportEventEntry"][];
+            /** @description Between the person and staff, oldest first. */
+            messages: components["schemas"]["SupportMessageEntry"][];
+            /** @description For staff only, oldest first. */
+            notes: components["schemas"]["SupportNoteEntry"][];
+        };
+        SupportCaseEntry: {
+            /** @example Sample Name */
+            assignedName?: string | null;
+            /** Format: uuid */
+            assignedTo?: string | null;
+            /** @example technical */
+            category: string;
+            /** Format: date-time */
+            closedAt?: string | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description Shown as S-12.
+             * @example 12
+             */
+            number: number;
+            /** Format: date-time */
+            openedAt: string;
+            /**
+             * @description `low`, `normal`, `high` or `urgent`.
+             * @example normal
+             */
+            priority: string;
+            /** Format: uuid */
+            requesterId: string;
+            /** @example Sample Name */
+            requesterName: string;
+            resolution?: string | null;
+            /** Format: date-time */
+            resolvedAt?: string | null;
+            /**
+             * @description `open`, `assigned`, `in_progress`, `awaiting_customer`,
+             *     `awaiting_internal_review`, `resolved`, `closed` or `reopened`.
+             * @example open
+             */
+            status: string;
+            subject: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            version: number;
+            /** Format: uuid */
+            workspaceId?: string | null;
+            /** @example Sample Events */
+            workspaceName?: string | null;
+            /** @example active */
+            workspaceState?: string | null;
+        };
+        SupportCases: {
+            items: components["schemas"]["SupportCaseEntry"][];
+            /**
+             * Format: int64
+             * @description Of all pages.
+             */
+            total: number;
+        };
+        SupportEventEntry: {
+            /**
+             * @description `opened`, `assigned`, `started`, `awaiting_customer`, `awaiting_review`,
+             *     `resolved`, `reopened`, `closed`, `priority` or `replied` (the person's reply
+             *     moved the case).
+             * @example assigned
+             */
+            action: string;
+            assignedName?: string | null;
+            /** Format: uuid */
+            assignedTo?: string | null;
+            /** Format: date-time */
+            at: string;
+            /** @example Sample Name */
+            by: string;
+            fromPriority?: string | null;
+            fromStatus?: string | null;
+            /** Format: uuid */
+            id: string;
+            reason?: string | null;
+            toPriority?: string | null;
+            toStatus: string;
+        };
+        SupportMessageEntry: {
+            /** @example Sample Name */
+            authorName: string;
+            body: string;
+            fromStaff: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        SupportNoteBody: {
+            /** @description Up to 5000 characters, for staff only. */
+            body?: string | null;
+        };
+        SupportNoteEntry: {
+            /** @example Sample Name */
+            authorName: string;
+            body: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            writtenAt: string;
+        };
+        SupportReplyBody: {
+            /** @description Waits for the person afterwards, when the case is active. */
+            awaitCustomer?: boolean;
+            /** @description Up to 5000 characters; the person reads it signed as Tick'Events support. */
+            body?: string | null;
+            /** Format: int32 */
+            version: number;
+        };
+        SupportStepBody: {
+            /**
+             * Format: uuid
+             * @description For `assigned`: a member of staff who may take cases, or absent for nobody.
+             */
+            assigneeId?: string | null;
+            /** @description For `priority`: `low`, `normal`, `high` or `urgent`. */
+            priority?: string | null;
+            /** @description For staff only; needed to close. */
+            reason?: string | null;
+            /** @description For `resolved`: up to 2000 characters that the person reads. */
+            resolution?: string | null;
+            /**
+             * @description `assigned`, `started`, `awaiting_customer`, `awaiting_review`, `resolved`,
+             *     `reopened`, `closed` or `priority`.
+             * @example started
+             */
+            step?: string | null;
+            /** Format: int32 */
+            version: number;
         };
         SystemStatus: {
             /** Format: date-time */
@@ -13453,6 +13892,372 @@ export interface operations {
             };
         };
     };
+    support_agents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reviewers"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    support_cases: {
+        parameters: {
+            query?: {
+                /**
+                 * @description One of the statuses, or `active` for every one not resolved or closed; absent
+                 *     for all.
+                 */
+                status?: string;
+                category?: string;
+                priority?: string;
+                /** @description `me` or `nobody`; absent for anyone. */
+                assigned?: string;
+                /** @description Words in the subject, or the reference, such as S-12. */
+                q?: string;
+                /** @description From 1. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportCases"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    support_case: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportCaseBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    note_support_case: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportNoteBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reply_support_case: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportReplyBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    step_support_case: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportStepBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     tenants: {
         parameters: {
             query?: {
@@ -14728,6 +15533,294 @@ export interface operations {
                 };
             };
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    own_cases: {
+        parameters: {
+            query?: {
+                /** @description From 1. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnCases"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    open_own_case: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewOwnCaseBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MadeEntry"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    own_case: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnCaseBody"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    close_own_case: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnCloseBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    reply_own_case: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnReplyBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

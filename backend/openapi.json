@@ -8917,6 +8917,484 @@
         }
       }
     },
+    "/api/v1/staff/support/agents": {
+      "get": {
+        "tags": [
+          "platform_support"
+        ],
+        "summary": "Staff who may take cases now, by name. Needs `platform.support.manage`.",
+        "operationId": "support_agents",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reviewers"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/support/cases": {
+      "get": {
+        "tags": [
+          "platform_support"
+        ],
+        "summary": "The support queue, most recently changed first, 50 a page. 422 `NOT_VALID` on\n`status`, `category`, `priority` or `assigned`. Needs `platform.support.manage`.",
+        "operationId": "support_cases",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "One of the statuses, or `active` for every one not resolved or closed; absent\nfor all.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "priority",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assigned",
+            "in": "query",
+            "description": "`me` or `nobody`; absent for anyone.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Words in the subject, or the reference, such as S-12.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "From 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportCases"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/support/cases/{id}": {
+      "get": {
+        "tags": [
+          "platform_support"
+        ],
+        "summary": "One case with its messages, internal notes, history and the steps its status\nallows. Needs `platform.support.manage`.",
+        "operationId": "support_case",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportCaseBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/support/cases/{id}/notes": {
+      "post": {
+        "tags": [
+          "platform_support"
+        ],
+        "summary": "Writes an internal note, in any status. The person never sees it. 422 `REQUIRED` or\n`TOO_LONG` on `body`. Needs `platform.support.manage`.",
+        "operationId": "note_support_case",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportNoteBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/support/cases/{id}/replies": {
+      "post": {
+        "tags": [
+          "platform_support"
+        ],
+        "summary": "Replies to the person, who reads it signed as Tick'Events support and gets an email\nthat names the case. 422 `CLOSED` on `status`; `REQUIRED` or `TOO_LONG` on `body`.\n409 `STALE_VERSION` after another change. Needs `platform.support.manage`.",
+        "operationId": "reply_support_case",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportReplyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/staff/support/cases/{id}/steps": {
+      "post": {
+        "tags": [
+          "platform_support"
+        ],
+        "summary": "Takes one step on a case. 422 `NOT_ALLOWED` on `step` when the case's status does\nnot allow it; `REQUIRED` on `resolution` to resolve, on `reason` to close and on\n`priority` to change it; `UNCHANGED` on `priority` or `assigneeId`;\n`NOT_AN_AGENT` on `assigneeId`. 409 `STALE_VERSION` after another change. Needs\n`platform.support.manage`.",
+        "operationId": "step_support_case",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportStepBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/staff/tenants": {
       "get": {
         "tags": [
@@ -10535,6 +11013,362 @@
             }
           },
           "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/support/cases": {
+      "get": {
+        "tags": [
+          "support"
+        ],
+        "summary": "The signed-in person's support cases, most recently changed first, 50 a page. 409\n`STAFF_ACCOUNT` for staff, who work in the console.",
+        "operationId": "own_cases",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "From 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnCases"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "support"
+        ],
+        "summary": "Opens a support case with its first message. 422 `REQUIRED` or `NOT_VALID` on\n`category`; `REQUIRED` or `TOO_LONG` on `subject` or `body`; `NOT_FOUND` on\n`workspaceId` when the person is not an active member of it. 429 after 10 cases in a\nday.",
+        "operationId": "open_own_case",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewOwnCaseBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MadeEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/support/cases/{id}": {
+      "get": {
+        "tags": [
+          "support"
+        ],
+        "summary": "One of the person's cases with its messages. Anyone else's answers 404.",
+        "operationId": "own_case",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OwnCaseBody"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/support/cases/{id}/close": {
+      "post": {
+        "tags": [
+          "support"
+        ],
+        "summary": "Closes one of the person's cases: they need nothing more. 422 `CLOSED` on `status`\nwhen it is closed already. 409 `STALE_VERSION` after another change.",
+        "operationId": "close_own_case",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnCloseBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/support/cases/{id}/messages": {
+      "post": {
+        "tags": [
+          "support"
+        ],
+        "summary": "Writes again in one of the person's cases. A resolved case opens again; one that\nwaited for the person goes back to support. 422 `CLOSED` on `status` for a closed\ncase; `REQUIRED` or `TOO_LONG` on `body`. 409 `STALE_VERSION` after another change.\n429 after 100 messages in a day.",
+        "operationId": "reply_own_case",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnReplyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -16520,6 +17354,41 @@
         },
         "additionalProperties": false
       },
+      "NewOwnCaseBody": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first message, up to 5000 characters. Never a password, a code or a card\nnumber."
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "technical"
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Up to 150 characters."
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "A workspace the person is an active member of, if the case is about one."
+          }
+        },
+        "additionalProperties": false
+      },
       "NewPasskey": {
         "type": "object",
         "required": [
@@ -16940,6 +17809,190 @@
             "format": "int32"
           }
         }
+      },
+      "OwnCaseBody": {
+        "type": "object",
+        "required": [
+          "case",
+          "messages"
+        ],
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/OwnCaseEntry"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnMessageEntry"
+            },
+            "description": "Oldest first."
+          }
+        }
+      },
+      "OwnCaseEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "category",
+          "subject",
+          "status",
+          "version",
+          "openedAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "`account_access`, `verification`, `commercial`, `technical`, `security` or\n`general`.",
+            "example": "technical"
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Shown as S-12.",
+            "example": 12
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resolution": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What Tick'Events support wrote when it resolved the case."
+          },
+          "resolvedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "`open`, `assigned`, `in_progress`, `awaiting_customer`,\n`awaiting_internal_review`, `resolved`, `closed` or `reopened`.",
+            "example": "awaiting_customer"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "workspaceName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Absent when the person no longer belongs to the workspace.",
+            "example": "Sample Events"
+          }
+        }
+      },
+      "OwnCases": {
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnCaseEntry"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Of all pages."
+          }
+        }
+      },
+      "OwnCloseBody": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OwnMessageEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "fromStaff",
+          "body",
+          "sentAt"
+        ],
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "fromStaff": {
+            "type": "boolean",
+            "description": "Written by Tick'Events support; otherwise by the person."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OwnReplyBody": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Up to 5000 characters."
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "OwnRole": {
         "type": "object",
@@ -19131,6 +20184,401 @@
             }
           }
         }
+      },
+      "SupportCaseBody": {
+        "type": "object",
+        "required": [
+          "case",
+          "messages",
+          "notes",
+          "events",
+          "allowed"
+        ],
+        "properties": {
+          "allowed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The steps that the case's status allows now."
+          },
+          "case": {
+            "$ref": "#/components/schemas/SupportCaseEntry"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportEventEntry"
+            },
+            "description": "Changes of status, assignee and priority, oldest first."
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportMessageEntry"
+            },
+            "description": "Between the person and staff, oldest first."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportNoteEntry"
+            },
+            "description": "For staff only, oldest first."
+          }
+        }
+      },
+      "SupportCaseEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "requesterId",
+          "requesterName",
+          "category",
+          "subject",
+          "priority",
+          "status",
+          "version",
+          "openedAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "assignedName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Sample Name"
+          },
+          "assignedTo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "example": "technical"
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Shown as S-12.",
+            "example": 12
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "priority": {
+            "type": "string",
+            "description": "`low`, `normal`, `high` or `urgent`.",
+            "example": "normal"
+          },
+          "requesterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requesterName": {
+            "type": "string",
+            "example": "Sample Name"
+          },
+          "resolution": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolvedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "`open`, `assigned`, `in_progress`, `awaiting_customer`,\n`awaiting_internal_review`, `resolved`, `closed` or `reopened`.",
+            "example": "open"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workspaceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "workspaceName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Sample Events"
+          },
+          "workspaceState": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "active"
+          }
+        }
+      },
+      "SupportCases": {
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportCaseEntry"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Of all pages."
+          }
+        }
+      },
+      "SupportEventEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "toStatus",
+          "by",
+          "at"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "`opened`, `assigned`, `started`, `awaiting_customer`, `awaiting_review`,\n`resolved`, `reopened`, `closed`, `priority` or `replied` (the person's reply\nmoved the case).",
+            "example": "assigned"
+          },
+          "assignedName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignedTo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "by": {
+            "type": "string",
+            "example": "Sample Name"
+          },
+          "fromPriority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fromStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "toPriority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "toStatus": {
+            "type": "string"
+          }
+        }
+      },
+      "SupportMessageEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "fromStaff",
+          "authorName",
+          "body",
+          "sentAt"
+        ],
+        "properties": {
+          "authorName": {
+            "type": "string",
+            "example": "Sample Name"
+          },
+          "body": {
+            "type": "string"
+          },
+          "fromStaff": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SupportNoteBody": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Up to 5000 characters, for staff only."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SupportNoteEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "authorName",
+          "body",
+          "writtenAt"
+        ],
+        "properties": {
+          "authorName": {
+            "type": "string",
+            "example": "Sample Name"
+          },
+          "body": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "writtenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SupportReplyBody": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "awaitCustomer": {
+            "type": "boolean",
+            "description": "Waits for the person afterwards, when the case is active."
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Up to 5000 characters; the person reads it signed as Tick'Events support."
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SupportStepBody": {
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "assigneeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "For `assigned`: a member of staff who may take cases, or absent for nobody."
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For `priority`: `low`, `normal`, `high` or `urgent`."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For staff only; needed to close."
+          },
+          "resolution": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For `resolved`: up to 2000 characters that the person reads."
+          },
+          "step": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`assigned`, `started`, `awaiting_customer`, `awaiting_review`, `resolved`,\n`reopened`, `closed` or `priority`.",
+            "example": "started"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "SystemStatus": {
         "type": "object",

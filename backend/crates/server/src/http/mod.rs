@@ -16,10 +16,12 @@ mod platform_markets;
 mod platform_people;
 mod platform_plans;
 mod platform_subscriptions;
+mod platform_support;
 mod platform_verification;
 pub mod request_id;
 mod staff;
 mod status;
+mod support;
 mod system;
 mod tenants;
 mod workspaces;
@@ -37,6 +39,7 @@ use tickevents_accounts::Accounts;
 use tickevents_core::id::IdSource;
 use tickevents_legal::Legal;
 use tickevents_staff::Staff;
+use tickevents_support::Support;
 use tickevents_workspaces::Workspaces;
 use tower_http::{catch_panic::CatchPanicLayer, cors::CorsLayer, limit::RequestBodyLimitLayer};
 use utoipa::OpenApi;
@@ -55,6 +58,7 @@ pub struct AppState {
     pub workspaces: Arc<Workspaces>,
     pub staff: Arc<Staff>,
     pub legal: Arc<Legal>,
+    pub support: Arc<Support>,
     pub web_origin: WebOrigin,
     pub client_address: ClientAddress,
 }
@@ -87,6 +91,11 @@ pub struct AppState {
         legal::version,
         legal::account_terms,
         legal::accept,
+        support::own_cases,
+        support::open_own_case,
+        support::own_case,
+        support::reply_own_case,
+        support::close_own_case,
         accounts::change_account,
         accounts::request_email_change,
         accounts::confirm_email_change,
@@ -251,6 +260,12 @@ pub struct AppState {
         platform_verification::verification_case,
         platform_verification::step_verification_case,
         platform_verification::verification_reviewers,
+        platform_support::support_cases,
+        platform_support::support_case,
+        platform_support::step_support_case,
+        platform_support::reply_support_case,
+        platform_support::note_support_case,
+        platform_support::support_agents,
         platform_legal::review_legal_draft,
         platform_legal::publish_legal_version,
         platform_legal::legal_history,
@@ -277,6 +292,19 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         )
         .route("/api/v1/account/legal", get(legal::account_terms))
         .route("/api/v1/account/legal/acceptances", post(legal::accept))
+        .route(
+            "/api/v1/support/cases",
+            get(support::own_cases).post(support::open_own_case),
+        )
+        .route("/api/v1/support/cases/{id}", get(support::own_case))
+        .route(
+            "/api/v1/support/cases/{id}/messages",
+            post(support::reply_own_case),
+        )
+        .route(
+            "/api/v1/support/cases/{id}/close",
+            post(support::close_own_case),
+        )
         .route(
             "/api/v1/email-verifications",
             post(accounts::request_verification),
@@ -739,6 +767,30 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/verification/reviewers",
             get(platform_verification::verification_reviewers),
+        )
+        .route(
+            "/api/v1/staff/support/cases",
+            get(platform_support::support_cases),
+        )
+        .route(
+            "/api/v1/staff/support/cases/{id}",
+            get(platform_support::support_case),
+        )
+        .route(
+            "/api/v1/staff/support/cases/{id}/steps",
+            post(platform_support::step_support_case),
+        )
+        .route(
+            "/api/v1/staff/support/cases/{id}/replies",
+            post(platform_support::reply_support_case),
+        )
+        .route(
+            "/api/v1/staff/support/cases/{id}/notes",
+            post(platform_support::note_support_case),
+        )
+        .route(
+            "/api/v1/staff/support/agents",
+            get(platform_support::support_agents),
         )
         .route(
             "/api/v1/staff/legal",

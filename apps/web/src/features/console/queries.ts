@@ -670,3 +670,72 @@ export function verificationReviewersQuery(person: string) {
     retry,
   });
 }
+
+export type SupportCaseEntry = ApiBody<'/api/v1/staff/support/cases'>['items'][number];
+export type SupportProfile = ApiBody<'/api/v1/staff/support/cases/{id}'>;
+export type SupportMessageEntry = SupportProfile['messages'][number];
+export type SupportNoteEntry = SupportProfile['notes'][number];
+export type SupportEventEntry = SupportProfile['events'][number];
+
+/** Which cases the support queue shows. Empty means any. */
+export interface SupportFilter {
+  /** A status, or `active` for every one not resolved or closed. */
+  status: string;
+  category: string;
+  priority: string;
+  assigned: '' | 'me' | 'nobody';
+  /** Words in the subject, or a reference such as S-12. */
+  q: string;
+  /** Counted from 1. */
+  page: number;
+}
+
+/** How many cases the API answers at a time. */
+export const SUPPORT_PAGE = 50;
+
+/** One page of the support queue (D-329). The page before stays while the next comes. */
+export function supportCasesQuery(person: string, filter: SupportFilter) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'support', 'cases', filter],
+    queryFn: ({ signal }) =>
+      apiGet('/api/v1/staff/support/cases', isCasePage, signal, {
+        status: filter.status,
+        category: filter.category,
+        priority: filter.priority,
+        assigned: filter.assigned,
+        q: filter.q.trim(),
+        page: String(filter.page),
+      }),
+    placeholderData: keepPreviousData,
+    retry,
+  });
+}
+
+function isSupportProfile(body: Partial<SupportProfile>): boolean {
+  return (
+    typeof body.case === 'object' &&
+    Array.isArray(body.messages) &&
+    Array.isArray(body.notes) &&
+    Array.isArray(body.events) &&
+    Array.isArray(body.allowed)
+  );
+}
+
+/** One support case with its messages, internal notes, history and the steps it allows. */
+export function supportCaseQuery(person: string, id: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'support', 'cases', id],
+    queryFn: ({ signal }) =>
+      apiGet(['/api/v1/staff/support/cases/{id}', id], isSupportProfile, signal),
+    retry,
+  });
+}
+
+/** The staff a support case may be assigned to. */
+export function supportAgentsQuery(person: string) {
+  return queryOptions({
+    queryKey: [...consoleKey(person), 'support', 'agents'],
+    queryFn: ({ signal }) => apiGet('/api/v1/staff/support/agents', hasItems, signal),
+    retry,
+  });
+}

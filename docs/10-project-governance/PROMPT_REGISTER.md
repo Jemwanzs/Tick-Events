@@ -165,7 +165,7 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 24 | Integration registry | P04-M4 part 2 | Implemented (D-296): one entry per provider, category and environment, with markets, currencies, notes and a version. Status is available, configured or disabled; verified, tested, operational and degraded wait for adapters and health checks (P09, P11). No provider connections |
 | 25 | Integration secrets | P04-M4 part 2 | Implemented (D-296): sealed on arrival, never returned or logged, not even readable by the application login; replaced with a second person, revoked at once, erased when no longer usable. Organizers' own credentials arrive in P09 with `tenant_id` |
 | 26 | Events overview | P06 | Described only; no event tables |
-| 27 | Support centre | P04-M7 | Attachments with file storage in P05 |
+| 27 | Support centre | P04-M7 | Part 1 implemented (D-329): cases owned by the person who opens them, the console queue, replies signed by support, internal notes apart, emails without the words. Attachments with file storage in P05; a contact route for people who cannot sign in waits for DEP-009 |
 | 28 | Support access | D-217 | Deferred: no access to customer workspaces in P04 |
 | 29 | Communications | P04-M7 | Inside the product. Email waits for a domain |
 | 30 | Banners | P04-M7 | – |

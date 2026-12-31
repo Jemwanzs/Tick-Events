@@ -24,6 +24,7 @@ use tickevents_server::{
     notices, telemetry, worker,
 };
 use tickevents_staff::{Staff, appoint_first_owner};
+use tickevents_support::Support;
 use tickevents_workspaces::Workspaces;
 use tokio::{net::TcpListener, sync::watch};
 
@@ -105,6 +106,12 @@ async fn api() -> Result<(), Box<dyn Error>> {
         limiter.clone(),
     );
     let legal = Legal::new(pool.clone(), Arc::new(SystemClock));
+    let support = Support::new(
+        pool.clone(),
+        Arc::new(SystemClock),
+        ids.clone(),
+        limiter.clone(),
+    );
     let staff = Staff::new(
         pool.clone(),
         Arc::new(SystemClock),
@@ -120,6 +127,7 @@ async fn api() -> Result<(), Box<dyn Error>> {
         workspaces: Arc::new(workspaces),
         staff: Arc::new(staff),
         legal: Arc::new(legal),
+        support: Arc::new(support),
         web_origin: config.web_origin,
         client_address: config.client_address,
     };

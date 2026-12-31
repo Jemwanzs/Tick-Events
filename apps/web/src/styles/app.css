@@ -137,6 +137,13 @@ main:focus {
   font-weight: 600;
 }
 
+/* What someone wrote, with the lines they made. */
+.message-body {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* What a record of a workspace's history changed. */
 .activity-changes {
   margin: 0;

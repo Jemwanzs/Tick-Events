@@ -640,6 +640,18 @@ pub(super) struct Reviewers {
     items: Vec<ReviewerEntry>,
 }
 
+impl ReviewerEntry {
+    pub(super) fn new(id: Uuid, name: String) -> Self {
+        Self { id, name }
+    }
+}
+
+impl Reviewers {
+    pub(super) fn new(items: Vec<ReviewerEntry>) -> Self {
+        Self { items }
+    }
+}
+
 #[derive(Deserialize, IntoParams)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[into_params(parameter_in = Query)]
