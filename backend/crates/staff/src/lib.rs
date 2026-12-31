@@ -9,6 +9,7 @@
 
 mod appoint;
 mod approval;
+mod case;
 mod change;
 mod discount;
 mod feature;
@@ -25,6 +26,7 @@ mod role;
 mod setting;
 mod subscription;
 mod tenant;
+mod verification;
 
 use std::sync::Arc;
 
@@ -43,6 +45,10 @@ use uuid::Uuid;
 
 pub use appoint::{AppointError, appoint_first_owner};
 pub use approval::{Allowed, Kind, Listing, Request, Status, Step};
+pub use case::{
+    Assigned, CASE_STATUSES, CASE_STEPS, CasePage, CaseProfile, CaseQuery, CaseRow, CaseStep,
+    CaseStepInput, NewCase, Reviewer, allowed_steps, next_status, step_permission,
+};
 pub use change::Outcome;
 pub use discount::{DISCOUNT_STATES, DiscountRow, NewDiscount, QuoteFor, is_discount_reference};
 pub use feature::{
@@ -83,6 +89,11 @@ pub use subscription::{
 pub use tenant::{
     NewTenant, OWNER_INVITED, Owner, OwnerInvitation, OwnerSummary, People, STATES, Suspension,
     SuspensionKind, TenantPage, TenantProfile, TenantQuery, TenantRow, TenantSort,
+};
+pub use verification::{
+    APPLIES_TO, CONFIGURATION_STATUSES, Circumstances, EVIDENCE_KINDS, NewOrganizerType,
+    NewRequirement, ORGANIZER_GROUPS, OrganizerType, OrganizerTypeChange, Requirement,
+    VerificationSetup, is_configuration_key, requirement_applies,
 };
 
 /// Entries in one page.
@@ -282,7 +293,7 @@ pub(crate) async fn records(
                   person_name(a.display_name, a.first_name, a.last_name) AS by_name,
                   coalesce(person_name(t.display_name, t.first_name, t.last_name), s.key, i.email,
                            mk.country, cu.code, la.tag, ig.provider, pl.reference, ff.key,
-                           ca.reference, ld.reference)
+                           ca.reference, ld.reference, ot.key, vr.key)
                       AS target_name
              FROM platform_events e
              LEFT JOIN users a ON a.id = e.actor_user_id
@@ -299,6 +310,10 @@ pub(crate) async fn records(
              LEFT JOIN commercial_adjustments ca
                     ON e.target_kind = 'discount' AND ca.id = e.target_id
              LEFT JOIN legal_documents ld ON e.target_kind = 'legal' AND ld.id = e.target_id
+             LEFT JOIN organizer_types ot
+                    ON e.target_kind = 'organizer_type' AND ot.id = e.target_id
+             LEFT JOIN verification_requirements vr
+                    ON e.target_kind = 'verification_requirement' AND vr.id = e.target_id
             WHERE ($1::text IS NULL OR (e.target_kind = $1 AND e.target_id = $2))
               AND ($3::uuid IS NULL OR (e.occurred_at, e.id) <
                    (SELECT occurred_at, id FROM platform_events WHERE id = $3))

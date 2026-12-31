@@ -25,6 +25,7 @@ import {
   CreditCard,
   ScrollText,
   Settings,
+  Shield,
   UserCog,
   Users,
 } from '../../shared/ui/icons';
@@ -181,6 +182,13 @@ function menu(): NavGroup[] {
           label: tc('console.menu.settings'),
           icon: Settings,
           permission: 'platform.settings.manage',
+        },
+        {
+          id: 'X05.verification',
+          to: `${consoleBase}/verification`,
+          label: tc('console.menu.verification'),
+          icon: Shield,
+          permission: 'platform.verification.review',
         },
         {
           id: 'X05.legal',

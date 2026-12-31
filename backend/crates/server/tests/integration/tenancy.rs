@@ -12,7 +12,7 @@ use crate::common::TestDatabase;
 
 /// Tables that hold no tenant data, with the reason. Everything else in the
 /// schema must be tenant-owned. Changing this list needs a security review.
-const NOT_TENANT_OWNED: [(&str, &str); 44] = [
+const NOT_TENANT_OWNED: [(&str, &str); 46] = [
     ("_sqlx_migrations", "migration history"),
     (
         "account_events",
@@ -98,6 +98,10 @@ const NOT_TENANT_OWNED: [(&str, &str); 44] = [
         "what was done to the platform; only staff read it",
     ),
     (
+        "organizer_types",
+        "the platform's organizer types; only staff read them",
+    ),
+    (
         "passkey_challenges",
         "passkey ceremonies under way, each seen only through its own hash; policies use the person",
     ),
@@ -146,6 +150,10 @@ const NOT_TENANT_OWNED: [(&str, &str); 44] = [
     (
         "users",
         "a person may join several tenants; policies use the person",
+    ),
+    (
+        "verification_requirements",
+        "what the platform asks organizers to provide; only staff read them",
     ),
 ];
 
@@ -379,6 +387,19 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                  '(acting_as_staff() AND (state = ''draft''::text) AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
                 ('legal_document_versions', 'UPDATE', 'acting_as_staff()',
                  '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                -- Organizer types and requirements (D-327): staff only; each row names
+                -- whoever wrote it. A requirement is added active and its only change is
+                -- retiring it, for good: a retired row is out of reach of any update.
+                ('organizer_types', 'SELECT', 'acting_as_staff()', ''),
+                ('organizer_types', 'INSERT', '',
+                 '(acting_as_staff() AND (created_by = current_user_id()) AND (updated_by = current_user_id()))'),
+                ('organizer_types', 'UPDATE', 'acting_as_staff()',
+                 '(acting_as_staff() AND (updated_by = current_user_id()))'),
+                ('verification_requirements', 'SELECT', 'acting_as_staff()', ''),
+                ('verification_requirements', 'INSERT', '',
+                 '(acting_as_staff() AND (status = ''active''::text) AND (created_by = current_user_id()))'),
+                ('verification_requirements', 'UPDATE', '(acting_as_staff() AND (status = ''active''::text))',
+                 '(acting_as_staff() AND (status = ''retired''::text) AND (retired_by = current_user_id()))'),
                 -- Published versions are public (D-326): the texts people accept, read
                 -- before an account exists. Drafts stay with staff.
                 ('legal_document_versions', 'SELECT', '(state = ''published''::text)', ''))
@@ -508,7 +529,12 @@ async fn isolation_faults(pool: &PgPool) -> Vec<String> {
                                  'console_remove_workspace_feature_rule',
                                  'console_adjustment_workspaces',
                                  'console_link_workspace_adjustment',
-                                 'console_record_workspace_adjustment')
+                                 'console_record_workspace_adjustment',
+                                 'console_verification_cases',
+                                 'console_verification_case_requirements',
+                                 'console_verification_case_steps',
+                                 'console_open_verification_case',
+                                 'console_step_verification_case')
                      AND proconfig = ARRAY['search_path=pg_catalog, public']
                      AND pg_get_functiondef(oid) LIKE '%acting_as_staff()%'
                      AND pg_get_functiondef(oid) NOT LIKE '%OR acting_as_staff()%'

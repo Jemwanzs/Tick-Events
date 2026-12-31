@@ -16,6 +16,7 @@ mod platform_markets;
 mod platform_people;
 mod platform_plans;
 mod platform_subscriptions;
+mod platform_verification;
 pub mod request_id;
 mod staff;
 mod status;
@@ -238,6 +239,18 @@ pub struct AppState {
         platform_legal::start_legal_draft,
         platform_legal::legal_version,
         platform_legal::change_legal_draft,
+        platform_verification::verification_setup,
+        platform_verification::applicable_requirements,
+        platform_verification::create_organizer_type,
+        platform_verification::change_organizer_type,
+        platform_verification::add_requirement,
+        platform_verification::retire_requirement,
+        platform_verification::verification_history,
+        platform_verification::verification_cases,
+        platform_verification::open_verification_case,
+        platform_verification::verification_case,
+        platform_verification::step_verification_case,
+        platform_verification::verification_reviewers,
         platform_legal::review_legal_draft,
         platform_legal::publish_legal_version,
         platform_legal::legal_history,
@@ -681,6 +694,51 @@ pub fn router(state: AppState, allowed_origins: &[HeaderValue], limits: RequestL
         .route(
             "/api/v1/staff/discounts/{id}/history",
             get(platform_discounts::discount_history),
+        )
+        .route(
+            "/api/v1/staff/verification",
+            get(platform_verification::verification_setup),
+        )
+        .route(
+            "/api/v1/staff/verification/applicable",
+            get(platform_verification::applicable_requirements),
+        )
+        .route(
+            "/api/v1/staff/verification/organizer-types",
+            post(platform_verification::create_organizer_type),
+        )
+        .route(
+            "/api/v1/staff/verification/organizer-types/{id}",
+            put(platform_verification::change_organizer_type),
+        )
+        .route(
+            "/api/v1/staff/verification/requirements",
+            post(platform_verification::add_requirement),
+        )
+        .route(
+            "/api/v1/staff/verification/requirements/{id}/retire",
+            post(platform_verification::retire_requirement),
+        )
+        .route(
+            "/api/v1/staff/verification/history/{id}",
+            get(platform_verification::verification_history),
+        )
+        .route(
+            "/api/v1/staff/verification/cases",
+            get(platform_verification::verification_cases)
+                .post(platform_verification::open_verification_case),
+        )
+        .route(
+            "/api/v1/staff/verification/cases/{id}",
+            get(platform_verification::verification_case),
+        )
+        .route(
+            "/api/v1/staff/verification/cases/{id}/steps",
+            post(platform_verification::step_verification_case),
+        )
+        .route(
+            "/api/v1/staff/verification/reviewers",
+            get(platform_verification::verification_reviewers),
         )
         .route(
             "/api/v1/staff/legal",

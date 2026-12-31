@@ -149,7 +149,7 @@ P005 describes Phase 04. It arrived while Phase 03 was being built and itself as
 | 8 | Organizer 360 | P04-M3 | Documents with file storage in P05; events in P06 |
 | 9 | Tenant lifecycle | P03-M5 (states), P04-M3 (operations) | Service continuity: D-227 |
 | 10 | Provisioning | P04-M3 | Uses invitations from P03-M9 |
-| 11 | Verification | P04-M6 | Organizers send documents in P05. Not a regulatory approval |
+| 11 | Verification | P04-M6 | Organizers send documents in P05. Not a regulatory approval. Part 3a implemented: organizer types and requirements configured in the console, a requirement never changing once added, and what applies to a type, country, plan and ticket selling (D-327). Part 3b implemented: one case per workspace keeping what applied, the queue with filters, steps with reasons and evidence in words, verify and reject needing approve, expiry derived, and the workspace reading its own case (D-328) |
 | 12 | People register | P04-M3 | No signing in as a customer: D-217 |
 | 13 | Platform administrators | P03-M10, P04-M2 | Eighth role, Compliance: D-146 |
 | 14 | Plans and pricing | P04-M5 part 1 (D-304) | Implemented: versions that never change once published |
@@ -221,7 +221,7 @@ P006 describes Phase 05. It arrived while Phase 03 was being built, and asks for
 | 5 | Entry points on the public site | P05-M2 for organizers; P06 and P07 for attendees | Attendee links need events. No dead buttons (P002) |
 | 6 | Organizer registration | P03-M4 (Implemented in the API), P03-M7 (screens), P05-M2 | First and last name and country exist since P03-M6; mobile number: D-241; terms: GAP-040 |
 | 7 | Onboarding wizard | P05-M2 to M6, D-163 | The draft workspace holds the progress |
-| 8 | Organizer types | P05-M2, D-164 | Configured in the console; an addition to P04-M6 |
+| 8 | Organizer types | P05-M2, D-164 | Configured in the console; an addition to P04-M6. The console part is implemented (P04-M6 part 3a, D-327); onboarding offers the types in P05-M2 |
 | 9 | Business details | P05-M2 | Fields by rule; no Kenyan identifiers assumed |
 | 10 | Country and market | P05-M2, from P04-M4 | – |
 | 11 | Plan choice | P05-M3, from P04-M5 | Nothing charges until P12 |

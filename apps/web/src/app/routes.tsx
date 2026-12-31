@@ -460,6 +460,20 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             },
           },
           {
+            path: 'verification',
+            lazy: async () => {
+              const page = await import('../features/console/verification-page');
+              return { Component: page.VerificationPage };
+            },
+          },
+          {
+            path: 'verification/cases/:id',
+            lazy: async () => {
+              const page = await import('../features/console/verification-case-page');
+              return { Component: page.VerificationCasePage };
+            },
+          },
+          {
             path: 'features',
             lazy: async () => {
               const page = await import('../features/console/features-page');

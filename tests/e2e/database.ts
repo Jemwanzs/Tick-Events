@@ -238,3 +238,63 @@ export async function publishAttendeeTerms(email: string): Promise<void> {
     await admin.query('COMMIT');
   });
 }
+
+/**
+ * A planned market for a country, with one currency, language and time zone, as staff
+ * set one up, unless the country has one already. Only in the database made for this
+ * run of the tests.
+ */
+export async function ensureMarket(
+  country: string,
+  currency: string,
+  timezone: string,
+  staff: string,
+): Promise<void> {
+  await asAdmin(async (admin) => {
+    await admin.query('BEGIN');
+    try {
+      const by = await admin.query<{ id: string }>('SELECT id FROM users WHERE email = $1', [
+        staff,
+      ]);
+      const person = by.rows[0]?.id;
+      if (!person) throw new Error('No such person');
+      await admin.query(
+        `INSERT INTO currencies (id, code, created_by, created_at, updated_by, updated_at)
+         VALUES (gen_random_uuid(), $1, $2, now(), $2, now()) ON CONFLICT (code) DO NOTHING`,
+        [currency, person],
+      );
+      await admin.query(
+        `INSERT INTO languages (id, tag, direction, translation, created_by, created_at,
+                                updated_by, updated_at)
+         VALUES (gen_random_uuid(), 'en', 'ltr', 'reviewed', $1, now(), $1, now())
+         ON CONFLICT (tag) DO NOTHING`,
+        [person],
+      );
+      const made = await admin.query<{ id: string }>(
+        `INSERT INTO markets (id, country, default_currency, default_language, default_timezone,
+                              calling_code, created_by, created_at, updated_by, updated_at)
+         VALUES (gen_random_uuid(), $1, $2, 'en', $3, '+44', $4, now(), $4, now())
+         ON CONFLICT (country) DO NOTHING RETURNING id`,
+        [country, currency, timezone, person],
+      );
+      const market = made.rows[0]?.id;
+      if (market) {
+        await admin.query('INSERT INTO market_currencies (market_id, currency) VALUES ($1, $2)', [
+          market,
+          currency,
+        ]);
+        await admin.query("INSERT INTO market_languages (market_id, tag) VALUES ($1, 'en')", [
+          market,
+        ]);
+        await admin.query('INSERT INTO market_timezones (market_id, zone) VALUES ($1, $2)', [
+          market,
+          timezone,
+        ]);
+      }
+      await admin.query('COMMIT');
+    } catch (failure) {
+      await admin.query('ROLLBACK');
+      throw failure;
+    }
+  });
+}

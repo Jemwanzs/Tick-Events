@@ -349,5 +349,12 @@
   "workspace.history.action.feature.workspace_rule_added": "Tick'Events set a feature for the workspace",
   "workspace.history.action.feature.workspace_rule_removed": "Tick'Events removed a feature setting for the workspace",
   "workspace.history.action.discount.approved": "Tick'Events put a discount for the workspace into force",
-  "workspace.history.action.discount.ended": "Tick'Events ended a discount for the workspace"
+  "workspace.history.action.discount.ended": "Tick'Events ended a discount for the workspace",
+  "workspace.history.action.verification.opened": "Tick'Events opened a verification case for the workspace",
+  "workspace.history.action.verification.received": "Tick'Events recorded what it received for the workspace's verification",
+  "workspace.history.action.verification.assigned": "Tick'Events changed who reviews the workspace's verification",
+  "workspace.history.action.verification.review_started": "Tick'Events started reviewing the workspace's verification",
+  "workspace.history.action.verification.information_requested": "Tick'Events asked for more information to verify the workspace",
+  "workspace.history.action.verification.verified": "Tick'Events verified the workspace",
+  "workspace.history.action.verification.rejected": "Tick'Events rejected the workspace's verification"
 }

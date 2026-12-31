@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT CASE\n                        WHEN EXISTS (SELECT 1 FROM organizer_types WHERE id = $1)\n                            THEN 'organizer_type'\n                        WHEN EXISTS (SELECT 1 FROM verification_requirements WHERE id = $1)\n                            THEN 'verification_requirement'\n                      END AS kind",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0046196d8a3009900195905c64cc8229aba92ca8ebd3fe2cf62c91205fcdc13e"
+}

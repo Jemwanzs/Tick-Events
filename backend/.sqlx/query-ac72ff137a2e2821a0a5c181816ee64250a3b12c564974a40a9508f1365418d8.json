@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT number AS \"number!\"\n                 FROM console_verification_cases($1, NULL, NULL, false, $2, 1, 0)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "number!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ac72ff137a2e2821a0a5c181816ee64250a3b12c564974a40a9508f1365418d8"
+}
