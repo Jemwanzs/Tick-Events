@@ -16,6 +16,7 @@ tickevents-features.workspace = true
 tickevents-jobs.workspace = true
 tickevents-legal.workspace = true
 tickevents-limits.workspace = true
+tickevents-support.workspace = true
 tickevents-tenancy.workspace = true
 secrecy.workspace = true
 serde.workspace = true

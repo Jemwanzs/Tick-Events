@@ -158,7 +158,7 @@ async fn only_a_protected_account_outside_any_workspace_becomes_the_owner() {
                 "platform.subscriptions.manage", "platform.features.manage",
                 "platform.discounts.request", "platform.discounts.approve",
                 "platform.legal.manage", "platform.verification.review",
-                "platform.verification.approve"
+                "platform.verification.approve", "platform.support.manage"
             ]
         })
     );

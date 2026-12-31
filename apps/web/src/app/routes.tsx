@@ -174,6 +174,27 @@ const accountArea: RouteObject[] = __ACCOUNTS__
               return { Component: page.ActivityPage };
             },
           },
+          {
+            path: 'support',
+            lazy: async () => {
+              const page = await import('../features/support/support-page');
+              return { Component: page.SupportPage };
+            },
+          },
+          {
+            path: 'support/new',
+            lazy: async () => {
+              const page = await import('../features/support/new-case-page');
+              return { Component: page.NewCasePage };
+            },
+          },
+          {
+            path: 'support/:id',
+            lazy: async () => {
+              const page = await import('../features/support/case-page');
+              return { Component: page.CasePage };
+            },
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
@@ -471,6 +492,20 @@ const accountArea: RouteObject[] = __ACCOUNTS__
             lazy: async () => {
               const page = await import('../features/console/verification-case-page');
               return { Component: page.VerificationCasePage };
+            },
+          },
+          {
+            path: 'support',
+            lazy: async () => {
+              const page = await import('../features/console/support-page');
+              return { Component: page.SupportPage };
+            },
+          },
+          {
+            path: 'support/:id',
+            lazy: async () => {
+              const page = await import('../features/console/support-case-page');
+              return { Component: page.SupportCasePage };
             },
           },
           {

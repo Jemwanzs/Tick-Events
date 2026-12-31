@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE support_cases\n            SET status = $3, closed_at = $4, version = version + 1, updated_at = $5\n          WHERE id = $1 AND version = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4",
+        "Text",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "78c37435870ff452389e524fb39358d9aa87998c4f31d92d4d1bac70a88617fe"
+}

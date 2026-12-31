@@ -106,6 +106,39 @@ export function TextField({
 }
 
 /**
+ * Several lines of text, such as a message. `maxLength` stops typing at the limit the
+ * API keeps, so nobody writes a long text only to have it refused.
+ */
+export function TextAreaField({
+  name,
+  label,
+  description,
+  isOptional,
+  rows = 5,
+  maxLength,
+}: CommonProps & { rows?: number; maxLength?: number }): ReactNode {
+  const { register } = useFormContext();
+  const error = useFieldError(name);
+  const { id, describedBy } = useDescribedBy(name, Boolean(description), Boolean(error));
+  return (
+    <div className="field">
+      <Label htmlFor={id} label={label} isOptional={isOptional} />
+      <Description id={id}>{description}</Description>
+      <ErrorMessage id={id} message={error} />
+      <textarea
+        {...register(name)}
+        id={id}
+        className="input"
+        rows={rows}
+        maxLength={maxLength}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      />
+    </div>
+  );
+}
+
+/**
  * A password. Pasting and password managers work as in any field; the button
  * shows what was typed, for people who cannot check it otherwise.
  */

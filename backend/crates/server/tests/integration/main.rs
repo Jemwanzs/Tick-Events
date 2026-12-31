@@ -29,6 +29,7 @@ mod staff;
 mod staff_changes;
 mod staff_invitations;
 mod subscriptions;
+mod support;
 mod tenancy;
 mod tenant_creation;
 mod tenant_register;

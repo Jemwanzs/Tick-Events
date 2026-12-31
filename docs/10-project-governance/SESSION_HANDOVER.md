@@ -327,6 +327,16 @@ Newest session first. Replace details that are out of date; keep a short history
 
 **Next step:** the owner merges #72 (migrations 0029 and 0030 run in production). M7 (support cases, announcements, templates) follows.
 
+- The owner merged #72 (2026-12-31), so P04-M6 is complete in code. M7 is built in three parts, one pull request each: support cases; announcements and banners; template versions.
+- Part 1 on `feat/p04-m7-support`, from `main`: migration 0031 (`support_cases`, `support_case_messages`, `support_case_notes`, `support_case_events`). A case belongs to the person who opened it, not to a workspace, because `TenantTx` refuses suspended and closed workspaces and their owners still need help; a case may name a workspace where the person is an active member, and that grants nobody else anything. Internal notes have no application policy at all. Staff reach every table only through seven `console_*` functions named in the guard. New crate `tickevents-support` (the person's side, statuses and transitions); staff side in `staff/src/support.rs`; permission `platform.support.manage` (owner, operations, support).
+- Screens: `/account/support` (list, new case, case with reply and close) and the console Operations group with the queue and a case page (steps from `allowed`, reply with "wait for their answer", notes, history). `TextAreaField` joins the shared form fields; `.message-body` keeps line breaks. `orFault` now takes how a refusal is put in words.
+- Emails `support_replied` and `support_resolved` name the case (S-12) and link to it, never the words.
+- The details are D-329, approved by the owner on 2026-12-31 (D-060). Not in this part: attachments (P05), support access to workspace data (§28, D-217), a contact route for people who cannot sign in (DEP-009).
+- Tests: 4 new backend integration tests (`support.rs`: the whole journey with emails and history, nobody else reading or moving a case including direct SQL and the daily limit, only the right staff roles, no reconfirmation); the isolation guard, the endpoint list (199) and the owner's permission list updated; the full backend suite passed except that list, now fixed and passing. 20 new frontend unit tests (`support/support.test.tsx`, `console/support.test.tsx`). A new browser test (`support.spec.ts`) at 320px light and 1280px dark passes in Chromium and Firefox, and at 320px in WebKit. Lint, clippy, formatting and the saved queries pass; all 470 unit tests pass two files at a time.
+- **Not passing on this computer:** with about 2 GB of memory free, the full unit run with every file at once timed out on the first page of 8 files (10 seconds), and WebKit ran every action in 2 to 4 seconds. So the support test at 1280px in WebKit ran out of its 3 minutes, and the older staff invitation and workspace role tests in WebKit failed at changing steps. The full three-browser run (CI=1) had 822 passed, 10 failed (all WebKit, in those older tests) and 32 skipped, in 3.9 hours. CI on Linux runs all three browsers on the pull request and decides.
+
+**Next step:** CI passes on the part 1 pull request and the owner merges it (migration 0031 runs in production). Part 2, announcements and banners, follows.
+
 ## Session 003: 2026-12-13, Phase 01 under P002
 
 **Goal:** push earlier work, then close the gap between the foundation and Development Prompt 002.

@@ -123,6 +123,10 @@ impl Role {
             | Permission::VerificationApprove => {
                 matches!(self, Self::PlatformOwner | Self::ComplianceAdministrator)
             }
+            Permission::SupportManage => matches!(
+                self,
+                Self::PlatformOwner | Self::OperationsAdministrator | Self::SupportAdministrator
+            ),
             Permission::PlansCreate
             | Permission::PlansPublish
             | Permission::SubscriptionsManage
@@ -195,10 +199,13 @@ pub enum Permission {
     VerificationReview,
     /// Configuring organizer types and requirements, and later deciding cases (D-327).
     VerificationApprove,
+    /// The support queue: replying to people, internal notes, assigning, priority and
+    /// status (D-329).
+    SupportManage,
 }
 
 impl Permission {
-    pub const ALL: [Self; 25] = [
+    pub const ALL: [Self; 26] = [
         Self::AuditRead,
         Self::ApprovalsReview,
         Self::SettingsManage,
@@ -224,6 +231,7 @@ impl Permission {
         Self::LegalManage,
         Self::VerificationReview,
         Self::VerificationApprove,
+        Self::SupportManage,
     ];
 
     pub fn name(self) -> &'static str {
@@ -253,6 +261,7 @@ impl Permission {
             Self::LegalManage => "platform.legal.manage",
             Self::VerificationReview => "platform.verification.review",
             Self::VerificationApprove => "platform.verification.approve",
+            Self::SupportManage => "platform.support.manage",
         }
     }
 }
@@ -328,6 +337,7 @@ mod tests {
             holders(Permission::VerificationApprove),
             [o, x, x, x, x, x, o, x]
         );
+        assert_eq!(holders(Permission::SupportManage), [o, x, o, x, x, o, x, x]);
     }
 
     /// D-193: the roles that can change staff, settings or security.

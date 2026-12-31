@@ -19,6 +19,7 @@ import {
   Globe,
   Languages,
   LayoutDashboard,
+  LifeBuoy,
   Plug,
   Receipt,
   Scale,
@@ -142,6 +143,19 @@ function menu(): NavGroup[] {
           label: tc('console.menu.features'),
           icon: Flag,
           permission: 'platform.features.manage',
+        },
+      ],
+    },
+    {
+      id: 'operations',
+      label: tc('console.menu.operations'),
+      items: [
+        {
+          id: 'X05.support',
+          to: `${consoleBase}/support`,
+          label: tc('console.menu.support'),
+          icon: LifeBuoy,
+          permission: 'platform.support.manage',
         },
       ],
     },

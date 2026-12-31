@@ -226,6 +226,22 @@ P005 §11, P006 §8. **As built (P04-M6 part 3a, D-327).** The Platform group ho
 | Audit | Every step needs a confirmed identity and is kept on the case for good; it is in platform history, and, unnamed, in the workspace's own history as done by Tick'Events |
 | Isolation | Staff reach cases only through named console functions; a workspace can read its own case (for P05-M4) and change nothing |
 
+## Support
+
+P005 §27. **As built (P04-M7 part 1, D-329).** An Operations group holds "Support" (`X05.support`), for `platform.support.manage` (platform owner, operations administrator, support administrator). The queue shows cases still needing work first; filters are status (or still needing work), subject, priority, agent (anyone, me, nobody) and words in the subject or a reference such as S-12; 50 a page. Each case has a page (`/console/support/{id}`) with its facts, the messages, internal notes, the steps it allows now and its history.
+
+| Rule | How it holds |
+|---|---|
+| Whose case | A case belongs to the person who opened it, from their account (`/account/support`). It may name a workspace where they are an active member, whatever the workspace's state; the workspace's other members never see it |
+| What staff see | The requester's name, and the workspace's name and state. Nothing else of the person or the workspace: support access to workspace data is deferred (P005 §28, D-217) |
+| Replies and notes | A reply is read by the person, signed "Tick'Events support", never by a name. Internal notes are in their own table that the application login cannot read, and are marked on the page as never shown to the person |
+| Steps | Start work (taking the case if nobody has it); change the agent (only staff who handle support, or nobody); wait for the person; ask for internal review; change the priority; resolve, with a resolution the person reads; reopen a resolved case; close, with a reason. Only the steps the status allows are offered, and the API refuses the rest. A step names the case version it saw |
+| The person | Replies to an open or resolved case (a resolved case opens again; one waiting for them goes back to its agent), and closes it. A closed case takes no more messages |
+| Email | A reply or a resolution sends the person an email naming the case (S-12) and linking to it, never the words |
+| Limits | 10 new cases and 100 messages a day per person; messages and notes up to 5,000 characters, resolutions 2,000, reasons 1,000 |
+| Audit | Every step, reply and note is in platform history without message text; routine steps need no fresh identity confirmation |
+| Phones | The queue is cards at 320px with the filters behind a button; long messages keep their line breaks and wrap |
+
 ## First administrator
 
 Created by a one-time command run by an authorized operator, never by a default password or an open sign-up page.

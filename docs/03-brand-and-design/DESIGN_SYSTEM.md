@@ -93,6 +93,7 @@ Code is in `apps/web/src/shared/forms/`. React Hook Form holds values; Valibot s
 |---|---|---|
 | `TextField` | Text | `type`, `autoComplete` and `inputMode` set per use |
 | `SelectField` | A value from a list | Native `<select>` |
+| `TextAreaField` | Several lines of text, such as a message | `rows` (5 by default) and `maxLength` set per use; the person's line breaks are kept when shown (`.message-body`) |
 | `CheckboxField` | true or false | `isSwitch` gives `role="switch"` for settings that apply at once |
 | `RadioGroupField` | One value | Fieldset and legend; arrow keys move between choices |
 | `CheckboxGroupField` | A list of values | Fieldset and legend; Tab moves between choices, Space picks one. Given `groups`, each group of choices is a fieldset of its own, with its label as the legend |

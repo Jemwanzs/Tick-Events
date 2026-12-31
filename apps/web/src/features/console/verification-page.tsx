@@ -133,17 +133,21 @@ export function fieldProblem(refused: ApiError): string {
   );
 }
 
-/** Runs a request whose refused fields are shown in the form, not as a failure. */
+/**
+ * Runs a request whose refused fields are shown in the form, not as a failure. `describe`
+ * puts a refusal in words; by default as verification does.
+ */
 export async function orFault(
   request: () => Promise<unknown>,
   setFault: (fault: string) => void,
+  describe: (refused: ApiError) => string = fieldProblem,
 ): Promise<boolean> {
   try {
     await request();
     return true;
   } catch (refused) {
     if (refused instanceof ApiError && refused.fields.length > 0) {
-      setFault(fieldProblem(refused));
+      setFault(describe(refused));
       return false;
     }
     throw refused;
